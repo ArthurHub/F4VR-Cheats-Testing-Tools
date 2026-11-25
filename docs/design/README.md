@@ -1,38 +1,78 @@
-# Cheats and Testing Tools design
+# Cheats and Testing Tools VR design
 
-A VR-native cheat and testing menu for Fallout 4 VR: one panel in the world, operated with a controller ray, that does what Cheat Terminal and RobCo PALM's Spawner and Console do, then goes further. The feature list is written first; architecture and a work plan follow once it is reviewed.
+A toolkit for changing and testing the running game in Fallout 4 VR, without leaving the headset or typing console commands. One panel in the world, operated with a controller ray, for three purposes:
+
+- **Cheating**: get past the game's limits, get equipment, change the character.
+- **Experimenting**: build encounters, change NPCs and the world, try the game's mechanics.
+- **Testing mods**: set up a test quickly, read the game's state, repeat the test, clean up after it.
+
+It grows in three steps, each a reason to use it:
+
+1. **Cheat Terminal for VR**: cheats, equipment, spawning, teleporting, the game's settings. It brings players.
+2. **A sandbox**: encounters, objects and actors moved and changed by hand. It makes the mod interesting on its own.
+3. **A developer toolkit**: repeatable scenarios, inspection, debug views, other mods' test tools. It makes the mod infrastructure for Fallout 4 VR modding.
+
+What sets it apart from another cheat menu: pointing at the world, tracked changes that clean up, repeatable scenarios, and other mods plugging in.
 
 ## Documents
 
-- [Cheat Terminal parity](cheat-terminal.md): every menu of Cheat Terminal and how this mod handles it. Priority 1.
-- [PALM parity](palm.md): RobCo PALM's Spawner, Console and Developer actions, which now live in RPS UI Framework, and how this mod handles them. Priority 2.
-- [Extensions](extensions.md): what neither has, for cheating and for testing mods. Priority 3.
-- [Open questions](open-questions.md): decisions the feature list leaves open.
+- [Features](features.md): every feature by capability area, with its source and phase, and the operation classes.
+- [Cheat Terminal parity](cheat-terminal.md): every menu of Cheat Terminal and how this mod handles it. Phase 1's checklist.
+- [PALM parity](palm.md): RobCo PALM's Spawner, Console and Developer actions, which live in RPS UI Framework, and how this mod handles them.
+- [Open questions](open-questions.md): decisions still open.
 
-## Priorities
+## Phases
 
-1. **Everything Cheat Terminal has.** A player who uses Cheat Terminal in VR loses nothing by switching. Two exceptions, each replaced: the quest fixes (by the quest browser) and the portable Merchant (by bringing a real vendor). Sources: the menu tree of `CheatTerminal.esp` (gir489 build, 1653 terminal pages, 13 218 menu entries), read from the copy in Modding-Reference (`F4VR/manual-repos/silver/Cheat Terminal`), and the analysis in `F4VR/Analysis/silver/Cheat-Terminal_*`.
-2. **Everything PALM has for testing.** The Spawner, the Console with its shortcut buttons, and a place for other mods' developer actions. Source: `FO4VR-RobCo_PALM` 2.1.0 and `FO4VR-RPS_UI_Framework` (`src/settings_menu/`).
-3. **Extensions**: the things a DLL and a VR controller make possible, which a terminal menu could not do.
+A proposed order, not dates. Each feature's phase is in [Features](features.md).
 
-A feature of a later priority does not start before the earlier priority's features are designed, but can be built earlier where it is the same work (the Spawner's load-order index serves Cheat Terminal's item menus).
+| Phase | Goal | Done when |
+| --- | --- | --- |
+| 1. Cheat Terminal for VR | Everything Cheat Terminal has, on the Spawner's item index; the spawn registry, Reset, favourites and the active-cheats badge | Every row of [Cheat Terminal parity](cheat-terminal.md) is covered. Two are replaced: the quest fixes by the quest browser, the portable Merchant by bringing a real vendor |
+| 2. Sandbox | The rest of PALM (Console, shortcuts, the wheel); pointing: inspect, act on, move and teleport; actors changed; the form browser | Every row of [PALM parity](palm.md) is covered |
+| 3. Testing | Sessions, scenarios, sharing, presets and batch actions | |
+| 4. Developer platform | The extension API, debug views, editing globals and game settings, events, devbench | |
 
 ## Design principles
 
-- Fallout 4 VR only.
-- A DLL only, with no plugin, unless a feature proves it needs one ([open](open-questions.md#a-plugin-or-dll-only)).
-- VR-native: pointing, grabbing and the world around the player are the input, not a terminal's list of lines. Point at a thing to act on it where Cheat Terminal acts on "the nearest" one.
-- A value is one control that shows the current value, not a list of "Set to" entries followed by a list of "Current value" entries.
-- Lists come from the load order where the game data has them (items, perks, weather, map markers, factions, NPCs), so DLC and mods show without patches. A curated list ships as data the player can extend, where Cheat Terminal's curation adds something the data lacks (merchants, item groups such as bobbleheads).
-- Every change says what it did in a result line. A toggle shows whether it is on.
-- The game keeps running while the panel is open.
-- A cheat that stays on (god mode, infinite ammo) is visible somewhere outside the panel, so a test run does not happen with a cheat forgotten on.
-- The mod's own settings are edited in Mods Config FO4 VR, not in a Configuration menu of its own.
+| Principle | Meaning |
+| --- | --- |
+| Fallout 4 VR only | Flat Fallout 4 is not supported |
+| VR-native | Everything works in the headset. Pointing, grabbing and the world are the input: point at a thing to act on it, where Cheat Terminal acts on "the nearest" |
+| Immediate | A change takes effect as it is made, while the game keeps running |
+| From the load order | Items, perks, weather, map markers, factions, NPCs, quests come from the game data, so DLC and mods show without patches. A curated list ships as data the player can extend, only where Cheat Terminal's curation adds what the data lacks (vendors, item groups such as bobbleheads) |
+| No console knowledge needed | Common operations need no command, form ID or engine term |
+| One control per value | A value is one control that shows the current value, not lists of "Set to" and "Current value" entries |
+| Repeatable | A test setup is easy to make again |
+| Reversible where it can be | The mod tracks what it spawned and changed, and cleans up; scoped to its own changes, not a rollback of the game |
+| Visible | Every action says what it did. A cheat that stays on shows outside the panel |
+| Non-intrusive | Nothing changes until the player acts. Cheats do not come back on another save unless the player asks |
+| Extensible | Other mods add their own test tools |
+| DLL only | No plugin, unless a feature proves it needs one ([open](open-questions.md#a-plugin-or-dll-only)) |
+
+## Mods Config FO4 VR
+
+The two mods share the panel's interaction and look, and stay apart in purpose. This mod's own settings are edited in Mods Config, not in a menu of its own.
+
+| Mods Config FO4 VR | Cheats and Testing Tools VR |
+| --- | --- |
+| How mods behave | The running game |
+| Saved preferences | Actions and temporary overrides |
+| Config values | Game state and diagnostics |
+| Normal play | Experimenting and testing |
+| Each mod's own settings | General game and developer operations |
+
+## Not goals
+
+- A replacement for the Creation Kit, xEdit, a debugger or a save editor.
+- A gameplay overhaul, a settlement building framework, or a scripting language.
+
+Its job is finding, inspecting, changing and testing the running game.
 
 ## Names
 
-To be decided ([Open questions](open-questions.md#names)).
-
 | What | Name |
 | --- | --- |
+| Player-facing title | **Cheats and Testing Tools VR** (proposed) |
 | Repository | `F4VR-Cheats-Testing-Tools` |
+
+The rest is [open](open-questions.md#names).

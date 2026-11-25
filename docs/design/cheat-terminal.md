@@ -2,6 +2,18 @@
 
 Every menu of Cheat Terminal and how this mod handles it, read from the menu tree of `CheatTerminal.esp` (gir489 build) in Modding-Reference: 1653 terminal pages, 13 218 menu entries. The order of the sections is the terminal's top menu. A count in brackets is the number of entries the terminal has there.
 
+This is [phase 1](README.md#phases)'s checklist: phase 1 is done when every row is covered. The features themselves, with what this mod adds, are in [Features](features.md):
+
+| Cheat Terminal menu | Area in Features |
+| --- | --- |
+| SPECIALs and Perks, Cheats, Player manipulation | [Player](features.md#player) |
+| Items and Equipment, Personal Storage, Item manipulation | [Items](features.md#items) |
+| Spawn NPC, Companion manipulation, Reputation, Teleport merchants | [Actors](features.md#actors) |
+| World manipulation, Survival manipulation, Workshop manipulation, DLC actions | [World](features.md#world) |
+| Move to Location, Map markers, Position | [Navigation](features.md#navigation) |
+| Unlock nearest | [Inspection and manipulation](features.md#inspection-and-manipulation) |
+| Quests | [Quests](features.md#quests) |
+
 - **As in CT**: the same effect.
 - **Improved**: the same effect through a better control, from the load order instead of a fixed list, or the VR-native way.
 - **Replaced**: the need is met another way, named in the row.
@@ -63,7 +75,7 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Quest fixes [94] | One action per known vanilla quest bug, in 8 groups: main (13), Minutemen (22), Minutemen radiant (10), Brotherhood (12), Brotherhood side and radiant (8), Railroad (11), Railroad side and radiant (13), Institute (5). A fix moves an NPC to the player, sets a stage, unlocks a door, and so on; one changes the timescale | Replaced: the [quest browser](extensions.md#quests-and-progression) sets any stage and moves to a quest's target, for any quest. The fixes are for players stuck in the story, little use for testing; copying them would need decompiling Cheat Terminal's fragments and gir489's permission |
+| Quest fixes [94] | One action per known vanilla quest bug, in 8 groups: main (13), Minutemen (22), Minutemen radiant (10), Brotherhood (12), Brotherhood side and radiant (8), Railroad (11), Railroad side and radiant (13), Institute (5). A fix moves an NPC to the player, sets a stage, unlocks a door, and so on; one changes the timescale | Replaced: the [quest browser](features.md#quests) sets any stage and moves to a quest's target, for any quest. The fixes are for players stuck in the story, little use for testing; copying them would need decompiling Cheat Terminal's fragments and gir489's permission |
 
 ## Game Alterations
 
@@ -76,7 +88,7 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | Weather [7] | Clear, dark skies, dusty, foggy, misty, radiation storm, rain | Improved: every weather of the load order, CT's 7 first |
 | Timescale | A list of rates | Improved: a slider with presets |
 | Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: date and time pickers showing the game's date |
-| Position [~150] | Move the player along X, Y or Z by a step from 1 to 1000, in units, feet or metres (a setting) | Improved: one nudge control per axis with a step and a unit. Teleport to the pointed spot is an [extension](extensions.md#teleport-and-movement) |
+| Position [~150] | Move the player along X, Y or Z by a step from 1 to 1000, in units, feet or metres (a setting) | Improved: one nudge control per axis with a step and a unit. Teleport to the pointed spot is [added](features.md#navigation) |
 | Mysterious Stranger chance [18] | 10% to 100% | Improved: a slider |
 | Teleport merchants [67] | 67 named vendors in 6 groups, with settlement merchants; they come to you or you go to them (a setting) | As in CT, the list as data. Coming or going is a choice in the action |
 | Map markers | Show all; enable all for fast travel | As in CT |
@@ -103,7 +115,7 @@ Shown in Survival mode, as in CT.
 | Damage | Incoming and outgoing damage ×0 to ×10 | Improved: a slider each |
 | Cell respawn | Hours to respawn a cell, and a cleared cell: 0 to 72 hours | Improved: a slider each |
 | Re-enable Survival mode | | As in CT |
-| Surviving a load | Toggles applied again on each load; the console allowed in Survival | As in CT. Where the state is kept and whether Survival blocks what the mod does is [open](open-questions.md#survival-mode) |
+| Surviving a load | Toggles applied again on each load; the console allowed in Survival | Replaced: cheats last for the session, and keeping them with a save is a setting ([classes](features.md#operation-classes)). Whether Survival blocks what the mod does is [open](open-questions.md#survival-mode) |
 
 ### Workshops
 
@@ -131,9 +143,9 @@ Shown in Survival mode, as in CT.
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Reputation [22 factions] | Major (Brotherhood, Institute, Minutemen, Railroad), minor (Atom Cats, Covenant, Gunners, Goodneighbor guards, raiders, Diamond City security, Ironsides), creature (11): neutral, enemy, ally, friend | As in CT. Any faction of the load order is an [extension](extensions.md#npcs-and-combat) |
+| Reputation [22 factions] | Major (Brotherhood, Institute, Minutemen, Railroad), minor (Atom Cats, Covenant, Gunners, Goodneighbor guards, raiders, Diamond City security, Ironsides), creature (11): neutral, enemy, ally, friend | As in CT. Any faction of the load order is [added](features.md#changing-actors) |
 | The Merchant | A vendor who comes to you: trade, reset stock, reset inventory. Settings: which goods (weapons, throwables, clothing, armor, power armor, ammo, crafting, consumables), how it teleports | Replaced: [Teleport merchants](#levels-items-and-the-world) brings a real vendor to the player. A vendor of the mod's own needs a plugin ([open](open-questions.md#a-plugin-or-dll-only)) |
-| Unlock nearest | Door, terminal or container; or potions that do it later | Improved: unlock what is pointed at, or the nearest. The potions are replaced by [quick actions](extensions.md#workflow) |
+| Unlock nearest | Door, terminal or container; or potions that do it later | Improved: unlock what is pointed at, or the nearest. The potions are replaced by [quick actions](features.md#shared-capabilities) |
 
 ## Personal Storage
 
@@ -147,7 +159,7 @@ Shown in Survival mode, as in CT.
 | --- | --- | --- |
 | Places [276] | Map markers in alphabetical groups: Commonwealth (140), Boston (100), Cambridge (17), Glowing Sea (19). DLC places in their own menus | Improved: every map marker of the load order, by worldspace and alphabetical, with search, discovered or not |
 | Custom [60] | 30 slots: set a slot to here, move to a slot | Improved: named saved places, as many as wanted, kept across saves |
-| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, unused cells; Leave Debug Rooms | As in CT; leaving goes back to where the player was. Any interior cell is an [extension](extensions.md#teleport-and-movement) |
+| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, unused cells; Leave Debug Rooms | As in CT; leaving goes back to where the player was. Any interior cell is [added](features.md#navigation) |
 
 ## Downloadable Content
 

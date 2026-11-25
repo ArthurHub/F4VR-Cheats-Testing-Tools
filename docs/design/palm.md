@@ -4,7 +4,7 @@ What RobCo PALM gives for cheating and testing, and how this mod handles it. Sin
 
 PALM's wheel itself (favourite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it instead: see [PALM's wheel](#palms-wheel).
 
-The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
+This is [phase 2](README.md#phases)'s checklist, but for the Spawner, which phase 1 builds as the base of the item browser. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Shared capabilities](features.md#shared-capabilities). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
 
 ## Spawner
 
@@ -24,14 +24,14 @@ The column headings and words are those of [Cheat Terminal parity](cheat-termina
 | --- | --- | --- |
 | Output | Everything the game console prints, captured at a call site in the engine; scrolling up stops following new lines | As in PALM |
 | Command line | Typed on the on-screen keyboard or on the real keyboard while the game window has focus. Enter runs, Up and Down recall earlier commands, Page Up and Page Down scroll, Escape clears | As in PALM. Commands run as if typed into the console, so `;` chains and commands that load or quit work |
-| Status | The console's selected reference, the keyboard, window focus, and whether output is captured | As in PALM. Pointing at a thing selects it as the console's reference ([extension](extensions.md#inspect-and-target)) |
+| Status | The console's selected reference, the keyboard, window focus, and whether output is captured | As in PALM. Pointing at a thing selects it as the console's reference ([inspection](features.md#inspection-and-manipulation)) |
 | Shortcut buttons | `ConsoleCommands.ini`: each `[Label]` is a button that runs its lines in order; Reload reads the file again; the defaults are God mode (`tgm`) and No clip (`tcl`) | As in PALM, in this mod's folder under `Mods_Config` |
 
 ## Developer actions
 
 | Feature | PALM | This mod |
 | --- | --- | --- |
-| A shared developer wheel | Mods register actions (a mod-qualified id, a label, a callback on the game task thread) through PALM's Developer API; shown while PALM's Developer mode is on; at most 8 actions across all mods | Improved: an API of this mod where other mods add their test actions and pages, without that limit ([extension](extensions.md#integrations)). Their actions also show on PALM's Developer wheel through PALM's API, while it is loaded |
+| A shared developer wheel | Mods register actions (a mod-qualified id, a label, a callback on the game task thread) through PALM's Developer API; shown while PALM's Developer mode is on; at most 8 actions across all mods | Replaced: mods keep using PALM's Developer wheel. This mod's [extension API](features.md#integrations-and-extensibility), for actions, values, diagnostics and pages without that limit, comes in phase 4 |
 
 ## Opening
 
@@ -42,4 +42,4 @@ The column headings and words are those of [Cheat Terminal parity](cheat-termina
 
 ## PALM's wheel
 
-PALM's Menu API lets a mod add a section to the wheel: up to 8 items, each with an icon, a name and an optional quantity; a new section stays hidden until the player turns it on in PALM's settings. This mod adds one, while PALM is loaded: chosen cheats and actions as quick toggles (god mode, no clip, unlock what is pointed at), and Open. The player picks what it holds ([quick actions](extensions.md#workflow)).
+PALM's Menu API lets a mod add a section to the wheel: up to 8 items, each with an icon, a name and an optional quantity; a new section stays hidden until the player turns it on in PALM's settings. This mod adds one, while PALM is loaded: chosen cheats and actions as quick toggles (god mode, no clip, unlock what is pointed at), and Open. The player picks what it holds ([quick actions](features.md#shared-capabilities)).

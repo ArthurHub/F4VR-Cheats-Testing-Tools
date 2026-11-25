@@ -4,13 +4,13 @@ The decisions the feature list leaves open. A recommendation, where there is one
 
 ## Names
 
-- The player-facing title, the short name for the panel's title bar, the DLL and F4SE plugin name, the C++ namespace, the config folder under `Mods_Config`.
+- The player-facing title is proposed as **Cheats and Testing Tools VR**. Open: the short name for the panel's title bar, the DLL and F4SE plugin name, the C++ namespace, the config folder under `Mods_Config`.
 
 ## UI host
 
 - **CommonFramework's panel**, as Mods Config FO4 VR: vrui and ImGui with the framework's `imgui::controls`, controller-ray pointing, the framework keyboard, and Mods Config's design system for the look. No dependency on ROCK.
 - **RPS UI Framework's panels**, as PALM: world-space panels with scene-depth occlusion and RPS UI's input API, the Spawner and Console code next to it. RPS UI requires ROCK.
-- Recommendation: CommonFramework, so the mod runs without ROCK and looks like Mods Config. ROCK, PALM and RPS UI are used when they are loaded ([Integrations](extensions.md#integrations)).
+- Recommendation: CommonFramework, so the mod runs without ROCK and looks like Mods Config. ROCK, PALM and RPS UI are used when they are loaded ([Integrations](features.md#integrations-and-extensibility)).
 
 ## Opening
 
@@ -29,7 +29,7 @@ The mod starts as a DLL only. Some of Cheat Terminal's features rest on forms in
 | Spawn and fighter grenades | A projectile and an explosion per NPC | Spawning at the pointed spot; a thrown vanilla item whose landing spot the mod watches | The thrown version takes work to feel right |
 | No Recoil, Rapid Fire, Automatic | Object mods | Cheats that change the held weapon's data, applied again on each equip and load | |
 
-- A plugin is decided when the Cheats section is designed. Perks are where it pays: Cheat Terminal proved them in VR, and they need no RE per cheat.
+- A plugin is decided when the Cheats section is designed. Perks are where it pays: Cheat Terminal proved them in VR, and they need no RE per cheat. Against them: a perk stays in the save, while cheats are meant to last for the session ([operation classes](features.md#operation-classes)), so the mod would remove them as a save loads.
 - A plugin would be an ESP: Fallout 4 VR loads `.esl` files only with Daytripper's ESL support.
 - How Cheat Terminal's "remove quest status" works, which needs decompiling its scripts.
 
@@ -40,7 +40,30 @@ The mod starts as a DLL only. Some of Cheat Terminal's features rest on forms in
 ## Survival mode
 
 - Whether Survival blocks what the mod does: console commands run by the mod, the console tab, teleporting. Cheat Terminal sets `bEnableConsoleMenuDuringSurvival`.
-- Where the state of cheats is kept across loads: the F4SE co-save (per save game) or perks and globals in the save, as Cheat Terminal.
+
+## State across saves
+
+Decided: cheats last for the session; keeping them with a save is a setting. Reset restores only what the mod changed ([operation classes](features.md#operation-classes)). Open:
+
+- Where kept cheats, recorded values and the spawn registry live: the F4SE co-save, per save game, is the likely place.
+- What the spawn registry does with a reference the game deleted or a save that no longer has it.
+
+## Editor IDs
+
+- Fallout 4 is believed to drop most editor IDs at load (weapons, armor), keeping them for some types (cells, quests, globals). To verify on VR. Finding by editor ID would then need them read from the plugin files at start, at a cost in load time and memory.
+
+## Moving references
+
+- ROCK's held placement already moves objects with the hand. Whether moving a reference uses ROCK while it is loaded, and what the mod does without it.
+
+## Physics and game speed
+
+- The world's time multiplier, gravity and Havok parameters interact with ROCK, Heisenberg's `HavokTimingFix` and other native mods. What is safe to change, and what each change breaks, is to try before it is designed.
+
+## Feasibility
+
+- Inspecting Papyrus state, animation-graph variables and game events on Fallout 4 VR: what the engine exposes and at what cost.
+- A file format for scenarios, kits and bookmarks that survives load-order changes: plugin name and local form ID, as PALM's co-save does.
 
 ## Coexistence
 
