@@ -10,13 +10,13 @@ It grows in three steps, each a reason to use it:
 
 1. **Cheat Terminal for VR**: cheats, equipment, spawning, teleporting, the game's settings. It brings players.
 2. **A sandbox**: encounters, objects and actors moved and changed by hand. It makes the mod interesting on its own.
-3. **A developer toolkit**: repeatable scenarios, inspection, debug views, other mods' test tools. It makes the mod infrastructure for Fallout 4 VR modding.
+3. **A developer toolkit**: repeatable tests, inspection, debug views, other mods' test tools. It makes the mod infrastructure for Fallout 4 VR modding.
 
-What sets it apart from another cheat menu: pointing at the world, tracked changes that clean up, repeatable scenarios, and other mods plugging in.
+What sets it apart from another cheat menu: pointing at the world, tracked changes that clean up, tests repeated from a named save, and other mods plugging in.
 
 ## Documents
 
-- [Features](features.md): every feature by capability area, with its source and phase, and the operation classes.
+- [Features](features.md): every feature by capability area, with its source and milestone, and the operation classes.
 - [Mod work plan](mod-plan.md): the milestones, each with its "done when".
 - [Cheat Terminal parity](cheat-terminal.md): every menu of Cheat Terminal and how this mod handles it. A reference, not a gate.
 - [PALM parity](palm.md): RobCo PALM's Spawner, Console and Developer actions, which live in RPS UI Framework, and how this mod handles them.
@@ -24,14 +24,13 @@ What sets it apart from another cheat menu: pointing at the world, tracked chang
 
 ## Phases
 
-A proposed order, not dates or releases; when to release is decided separately. The milestones are in the [Mod work plan](mod-plan.md), each feature's phase in [Features](features.md).
+A proposed order, not dates or releases; when to release is decided separately. The milestones are in the [Mod work plan](mod-plan.md), each feature's milestone in [Features](features.md).
 
 | Phase | Goal |
 | --- | --- |
-| 1. Core | The action model and the Console; the item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset, Save first and the active-cheats badge |
-| 2. Sandbox | Pointing: inspect, act on, spawn and teleport; changing actors; scenarios; debug views; then the entry-point cheats, mods and legendary effects, the quest browser, quick actions and what is carried of the rest of Cheat Terminal |
-| 3. Testing | Editing and sharing scenarios, registry actions, checkpoints, the snapshot, the damage readout |
-| 4. Developer platform | The extension API, game and INI settings, events, devbench |
+| 1. Core | The action model, run from the panel and from devbench, and the Console; the item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset, Save first and the active-cheats badge |
+| 2. Sandbox | Pointing: inspect, act on, spawn and teleport; changing actors; checkpoints; debug views; then the entry-point cheats, mods and legendary effects, the quest browser and what is carried of the rest of Cheat Terminal |
+| 3. Developer toolkit | The backlog, planned when phase 2 ends: the weapon and armor inspectors, the form, cell and globals browsers, moving references, game and INI settings, events, the snapshot, sharing bookmarks, the extension API |
 
 ## Design principles
 
@@ -43,11 +42,11 @@ A proposed order, not dates or releases; when to release is decided separately. 
 | From the load order | Items, perks, weather, map markers, factions, NPCs, quests come from the game data, so DLC and mods show without patches. A curated list ships as data the player can extend, only where Cheat Terminal's curation adds what the data lacks (vendors, item groups such as bobbleheads) |
 | No console knowledge needed | Common operations need no command, form ID or engine term |
 | One control per value | A value is one control that shows the current value, not lists of "Set to" and "Current value" entries |
-| Repeatable | A test setup is easy to make again |
-| Reversible where it can be | The mod tracks what it spawned and changed, and cleans up; scoped to its own changes, not a rollback of the game |
+| Repeatable | A test is set up once and kept as a named save; loading it starts the test again |
+| Reversible where it can be | The mod tracks what it spawned and changed in the session, and cleans up; scoped to its own changes, not a rollback of the game. The rollback is a named save |
 | Visible | Every action says what it did. A cheat that stays on shows outside the panel |
-| Non-intrusive | Nothing changes until the player acts. Cheats do not come back on another save unless the player asks |
-| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, Repeat, quick actions, scenarios and other mods' tools all run the same action |
+| Non-intrusive | Nothing changes until the player acts, and the mod writes nothing of its own to the save. Cheats do not come back after a load unless the player asks |
+| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, History, devbench and other mods' tools all run the same action |
 | Extensible | Other mods add their own test tools |
 | DLL only | No plugin. A cheat is not a perk, and a feature that rests on a plugin's forms is built another way or not carried ([open](open-questions.md#dll-only)) |
 

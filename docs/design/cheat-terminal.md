@@ -83,7 +83,7 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
 | Levels and perk points [12] | Add 1, 5, 10, 20, 50 or 100 levels, or perk points | Improved: an amount and Add |
-| Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | The containers as in CT: vanilla containers the mod places in a cell, their references kept in the co-save ([open](open-questions.md#dll-only)). Making quest items droppable is not carried: it rests on Cheat Terminal's quest and scripts |
+| Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | The containers as in CT, as vanilla containers ([open](open-questions.md#dll-only): which, and how they are found again after a load). Making quest items droppable is not carried: it rests on Cheat Terminal's quest and scripts |
 | Weather [7] | Clear, dark skies, dusty, foggy, misty, radiation storm, rain | Improved: every weather of the load order, CT's 7 first |
 | Timescale | A list of rates | Improved: a slider with presets |
 | Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: date and time pickers showing the game's date |
@@ -114,7 +114,7 @@ Shown in Survival mode, as in CT.
 | Damage | Incoming and outgoing damage ×0 to ×10 | Improved: a slider each |
 | Cell respawn | Hours to respawn a cell, and a cleared cell: 0 to 72 hours | Improved: a slider each |
 | Re-enable Survival mode | | As in CT |
-| Surviving a load | Toggles applied again on each load; the console allowed in Survival | Replaced: cheats last for the session, and keeping them with a save is a setting ([classes](features.md#operation-classes)). Whether Survival blocks what the mod does is [open](open-questions.md#survival-mode) |
+| Surviving a load | Toggles applied again on each load; the console allowed in Survival | Replaced: cheats last for the session, and stay on across a checkpoint loaded from the panel ([classes](features.md#operation-classes)). Whether Survival blocks what the mod does is [open](open-questions.md#survival-mode) |
 
 ### Workshops
 
@@ -144,13 +144,13 @@ Shown in Survival mode, as in CT.
 | --- | --- | --- |
 | Reputation [22 factions] | Major (Brotherhood, Institute, Minutemen, Railroad), minor (Atom Cats, Covenant, Gunners, Goodneighbor guards, raiders, Diamond City security, Ironsides), creature (11): neutral, enemy, ally, friend | As in CT. Any faction of the load order is [added](features.md#changing-actors) |
 | The Merchant | A vendor who comes to you: trade, reset stock, reset inventory. Settings: which goods (weapons, throwables, clothing, armor, power armor, ammo, crafting, consumables), how it teleports | Replaced: [Teleport merchants](#levels-items-and-the-world) brings a real vendor to the player. A vendor of the mod's own would need a plugin |
-| Unlock nearest | Door, terminal or container; or potions that do it later | Improved: unlock what is pointed at, or the nearest. The potions are replaced by [quick actions](features.md#shared-capabilities) |
+| Unlock nearest | Door, terminal or container; or potions that do it later | Improved: unlock what is pointed at, or the nearest. The potions are not carried: Unlock is kept as a favorite |
 
 ## Personal Storage
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Storage [8] | Containers that open from the menu: weapons, armor, ammo, aid, misc, general 1 to 3 | As in CT: vanilla containers the mod places in a cell, their references kept in the co-save ([open](open-questions.md#dll-only)) |
+| Storage [8] | Containers that open from the menu: weapons, armor, ammo, aid, misc, general 1 to 3 | As in CT, as vanilla containers ([open](open-questions.md#dll-only): which, and how they are found again after a load) |
 
 ## Move to Location
 

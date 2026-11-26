@@ -26,7 +26,8 @@ Which panel the mod is drawn on:
 - **The entry-point hook.** Whether one detour on `BGSEntryPoint::HandleEntryPoint` holds in Fallout 4 VR, for the cheats that are perk entry points ([How the cheats work](features.md#how-the-cheats-work)). Milestone 13 of the [Mod work plan](mod-plan.md) starts by trying it.
 - **One-shot kill and perfect stealth without the hook.** Whether the outgoing damage multiplier covers explosions, and whether the detection toggle is close enough: it stops every actor detecting anyone, not only the player. If not, the cheat joins the hook.
 - **Cheats whose mechanism is not known.** How Cheat Terminal does pacify chance, Mysterious Stranger chance and power armor never breaks: they are not in its entry-point map.
-- **The storage containers.** Which cell holds the containers of Personal Storage and the scratch containers: one the player never loads.
+- **Cheat Terminal features whose mechanism is not known.** How Cheat Terminal does the Survival rules, re-enabling Survival, companion affinity, and the workshop's happiness, repair, unlocks and build size. Each is checked when milestone 16 starts; one that is a script of Cheat Terminal's own is not carried.
+- **The storage containers.** Which containers Personal Storage and the scratch containers use, and how the mod finds them again after a load, with nothing kept in the save. Proposed: containers that already exist in a vanilla cell the player never visits, known by their form IDs.
 - **A spawned NPC as a companion.** Whether the game's follower system takes any actor without a quest of the mod's own.
 
 ## Cheat Terminal's data
@@ -36,10 +37,6 @@ Which panel the mod is drawn on:
 ## Survival mode
 
 - Whether Survival blocks what the mod does: console commands run by the mod, the console tab, teleporting, and the save that Save first makes. Cheat Terminal's way around it is in [How Cheat Terminal works](cheat-terminal.md#how-cheat-terminal-works).
-
-## State across saves
-
-- What the spawn registry does with a reference the game deleted, or a save that no longer has it.
 
 ## Editor IDs
 
@@ -57,7 +54,9 @@ Which panel the mod is drawn on:
 ## Feasibility
 
 - Inspecting Papyrus state, animation-graph variables and game events on Fallout 4 VR: what the engine exposes and at what cost.
-- The file format for scenarios and bookmarks, which must survive load-order changes. Proposed: plugin name and local form ID, as PALM's co-save does.
+- The file format for favorites and bookmarks, which must survive load-order changes. Proposed: plugin name and local form ID, as PALM's co-save does.
+- The damage readout: which event gives the damage of each hit on Fallout 4 VR.
+- The extension API: how another mod reaches the action registry, by F4SE messaging or by exported functions. Not needed until phase 3.
 
 ## Localization
 

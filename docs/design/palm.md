@@ -2,9 +2,9 @@
 
 What RobCo PALM gives for cheating and testing, and how this mod handles it. Since PALM 2.0 the Spawner and the Console live in RPS UI Framework's settings menu (`src/settings_menu/` in `FO4VR-RPS_UI_Framework`), which PALM's Config and RPS UI's own holotape open. Read from PALM 2.1.0 and RPS UI Framework at `b98a5a7`.
 
-PALM's wheel itself (favorite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it instead: see [PALM's wheel](#palms-wheel).
+PALM's wheel itself (favorite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it to open the panel: see [PALM's wheel](#palms-wheel).
 
-In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is milestone 3, the base of the item browser; the wheel is milestone 16. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Shared capabilities](features.md#shared-capabilities). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
+In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is milestone 3, the base of the item browser. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Integrations](features.md#integrations-and-extensibility). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
 
 ## Spawner
 
@@ -31,7 +31,7 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 
 | Feature | PALM | This mod |
 | --- | --- | --- |
-| A shared developer wheel | Mods register actions (a mod-qualified id, a label, a callback on the game task thread) through PALM's Developer API; shown while PALM's Developer mode is on; at most 8 actions across all mods | Replaced: mods keep using PALM's Developer wheel. This mod's [extension API](features.md#integrations-and-extensibility), for actions, values, diagnostics and pages without that limit, comes in phase 4 |
+| A shared developer wheel | Mods register actions (a mod-qualified id, a label, a callback on the game task thread) through PALM's Developer API; shown while PALM's Developer mode is on; at most 8 actions across all mods | Replaced: mods keep using PALM's Developer wheel. This mod's [extension API](features.md#integrations-and-extensibility), for actions and switches without that limit, comes last, in phase 3 |
 
 ## Opening
 
@@ -42,4 +42,4 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 
 ## PALM's wheel
 
-PALM's Menu API lets a mod add a section to the wheel: up to 8 items, each with an icon, a name and an optional quantity; a new section stays hidden until the player turns it on in PALM's settings. This mod adds one, while PALM is loaded: chosen cheats and actions as quick toggles (god mode, no clip, unlock what is pointed at), and Open. The player picks what it holds ([quick actions](features.md#shared-capabilities)).
+PALM's Menu API lets a mod add a section to the wheel: up to 8 items, each with an icon, a name and an optional quantity; a new section stays hidden until the player turns it on in PALM's settings. This mod adds one, while PALM is loaded, that holds Open: it opens the panel ([open](open-questions.md#opening)). Cheats and actions are not put on the wheel: they run from the panel's Favorites.
