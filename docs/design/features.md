@@ -90,21 +90,22 @@ The hook is one detour on `BGSEntryPoint::HandleEntryPoint` (address library ID 
 | Item browser | Every item of the load order by plugin (in load order) and type, with search; an All ammo source | PALM | 3 |
 | Browser filters | Non-playable items, equipment slot, legendary; plugins by load order or by name, either way | MX | backlog |
 | Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it. No 3D model: the item spawned at the pointed spot or into the hand is the preview | FCM, MX | backlog |
-| Item groups | Cheat Terminal's groups (bobbleheads, magazines, armor families, ...) as filters, or as curated lists shipped as data | CT | 16 |
+| Item groups | Groups such as Cheat Terminal's (bobbleheads, magazines, armor families, ...) as filters, or as curated lists the mod ships as its own data | CT | 16 |
 | Add to inventory | Any amount, the last one remembered; a weapon with its ammo | CT, PALM | 3 |
 | Bulk adds | Every crafting component, every key, caps, every magazine or bobblehead | CT | 3 |
 | Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way | CT | 14 |
 | Remove | Every item (after a confirmation), or chosen items | CT, New | 3 |
-| Personal storage | Eight containers that open from the panel ([open](open-questions.md#dll-only): which containers, and how they are found again after a load) | CT | 16 |
+| Personal storage | Eight containers that open from the panel | CT | 16 |
 | Scratch containers | Two containers to open, purge and copy | CT | 16 |
+| Vanilla containers | Personal storage and the scratch containers are containers that already exist in a vanilla cell the player never visits, known by their form IDs, so nothing of the mod's own is in the save. Which ones is picked when milestone 16 starts | New | 16 |
 | Add and equip | Add, then equip; with ROCK, into the hand | New | 14 |
 | Spawn in the world | At the pointed spot | New | 9 |
 | Objects | Furniture, containers, movable objects and statics, spawned in the world | New | backlog |
 | Duplicate | A copy of the held or pointed item | New | 9 |
 | Power armor, ready to wear | A frame with a full set and a fusion core, placed at the pointed spot | GME | 14 |
 | Condition | Repair the equipped items; set the health of each power armor piece | New | backlog |
-| Weapon inspector | The held weapon's damage, fire rate, reload speed, recoil, spread, range, projectile, ammo and mods; edited live, which changes the base weapon until the game quits ([open](open-questions.md#base-record-edits)) | New, PR | backlog |
-| Armor inspector | The chosen armor's rating, resistances, weight and value; edited live, which changes the base armor until the game quits ([open](open-questions.md#base-record-edits)) | PR | backlog |
+| Weapon inspector | The held weapon's damage, fire rate, reload speed, recoil, spread, range, projectile, ammo and mods; edited live, which changes the base weapon until the game quits. A changed value is amber with the plugin's value beside it, and Reset puts it back | New, PR | backlog |
+| Armor inspector | The chosen armor's rating, resistances, weight and value; edited live, which changes the base armor until the game quits, shown as the weapon inspector's | PR | backlog |
 
 ## Actors
 
@@ -114,7 +115,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Spawn an NPC | Any NPC of the load order, Cheat Terminal's 47 as the first list, with a count | CT | 6 |
+| Spawn an NPC | Any NPC of the load order, a curated list of the mod's own first, with a count | CT | 6 |
 | Where | Beside the player | CT | 6 |
 | Where, pointed | At the pointed spot, or beside the pointed actor | New | 9 |
 | Disposition | Temporary ally, neutral, foe; companion if the game allows it without a quest of the mod ([open](open-questions.md#dll-only)) | CT | 6 |
@@ -201,7 +202,7 @@ A **base record** is the definition of a thing (the Combat Rifle), used to find,
 | Inspect an actor | Actor values, factions, perks, inventory, equipment, AI package, combat target | New | 10 |
 | Form browser | Every record by type, plugin and form ID; by editor ID too, if the game keeps them ([open](open-questions.md#editor-ids)) | New | backlog |
 | Console selection | Make it the console's selected reference | New | 9 |
-| Move, rotate, scale | Grab and move it with the hand, or nudge; its size ([open](open-questions.md#moving-references)) | New | backlog |
+| Move, rotate, scale | Grab and move it with the hand, or nudge; its size. The mod's own controls, not ROCK's held placement | New | backlog |
 | Duplicate | Spawn another of its base record | New | 9 |
 | Enable, disable, lock, unlock, activate, owner | | CT, New | 9 |
 | Unlock | What is pointed at, or the nearest door, terminal or container | CT | 9 |
@@ -261,22 +262,21 @@ They apply across every area, as one system each, and each runs the [actions](#a
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Favorites | Any action with its parameters, kept to run again: a weapon to add, a weather, a place, an actor-value change. All favorites of one kind | New | 8 |
+| Favorites | Any action with its parameters, kept to run again: a weapon to add, a weather, a place, an actor-value change. All favorites of one kind. Kept in the mod's own file under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
 | Active-cheats badge | A small badge on the wrist listing what is on, so no test runs with a cheat forgotten | New | 8 |
 | Global search | One field that finds an action or a page by name. Items, NPCs, places and quests are found in their own browsers | New | backlog |
 | History | What the mod did in this session, newest first: each entry with its parameters, its result and Run again. The last entry also runs again from the front page | New | 8 |
 | Sharing | Bookmarks are a file, exported and imported | New | backlog |
 | Missing content | A favorite or bookmark whose plugin or record is missing says which | New | backlog |
-| Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages ([open](open-questions.md#localization)). Names from the game data come from the game, in its own language | FCM, MX | 1; the files when asked for |
+| Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages. The file format and the fonts are Mods Config FO4 VR's. Names from the game data come from the game, in its own language | FCM, MX | 1; the files when asked for |
 
 ## Integrations and extensibility
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Mods Config FO4 VR | The mod's settings as a config spec page | New | 1 |
-| PALM | An item on PALM's wheel that opens the panel, while PALM is loaded ([open](open-questions.md#opening)) | PALM | backlog |
+| Mods Config FO4 VR | The mod's settings as a config spec page, and its quick launch entry, the only way to open the panel: pressing it closes Mods Config and opens the panel | New | 1 |
 | ROCK | Items into the hand | New | 14 |
-| Extension API | Other mods register actions and switches in the [registry](#actions) the mod's own features use: each gets a row, shows on the badge while on, and goes off with Reset. Such as FRIK's skeleton view and ROCK's grab zones. Built last: until then, a mod's debug toggle is a setting in Mods Config FO4 VR | New | backlog |
+| Extension API | Other mods register actions and switches in the [registry](#actions) the mod's own features use: each gets a row, shows on the badge while on, and goes off with Reset. Such as FRIK's skeleton view and ROCK's grab zones. Reached the same way as Mods Config FO4 VR's native API, so a mod author learns one pattern. Built last: until then, a mod's debug toggle is a setting in Mods Config FO4 VR | New | backlog |
 | devbench | The mod's actions as a devbench tool: list them, run one with its parameters, read its result. An agent or a script sets up a test in a running game and checks it | New | 1 |
 
 ## Other mods

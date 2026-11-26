@@ -17,7 +17,7 @@ A reference, not a gate: a feature of Cheat Terminal comes when its milestone of
 - **As in CT**: the same effect.
 - **Improved**: the same effect through a better control, from the load order instead of a fixed list, or the VR-native way.
 - **Replaced**: the need is met another way, named in the row.
-- **Not carried**: left out, with the reason. Cheat Terminal runs in VR, so a player who wants such a feature keeps Cheat Terminal installed ([coexistence](open-questions.md#coexistence)).
+- **Not carried**: left out, with the reason. Cheat Terminal runs in VR, so a player who wants such a feature keeps Cheat Terminal installed. This mod ignores Cheat Terminal's perks: the badge and Reset cover only this mod's own changes.
 
 ## How Cheat Terminal works
 
@@ -83,13 +83,13 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
 | Levels and perk points [12] | Add 1, 5, 10, 20, 50 or 100 levels, or perk points | Improved: an amount and Add |
-| Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | The containers as in CT, as vanilla containers ([open](open-questions.md#dll-only): which, and how they are found again after a load). Making quest items droppable is not carried: it rests on Cheat Terminal's quest and scripts |
+| Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | The containers as in CT, as [vanilla containers](features.md#items). Making quest items droppable is not carried: it rests on Cheat Terminal's quest and scripts |
 | Weather [7] | Clear, dark skies, dusty, foggy, misty, radiation storm, rain | Improved: every weather of the load order, CT's 7 first |
 | Timescale | A list of rates | Improved: a slider with presets |
 | Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: date and time pickers showing the game's date |
 | Position [~150] | Move the player along X, Y or Z by a step from 1 to 1000, in units, feet or metres (a setting) | Improved: one nudge control per axis with a step and a unit. Teleport to the pointed spot is [added](features.md#navigation) |
 | Mysterious Stranger chance [18] | 10% to 100% | Improved: a slider |
-| Teleport merchants [67] | 67 named vendors in 6 groups, with settlement merchants; they come to you or you go to them (a setting) | As in CT, the list as data. Coming or going is a choice in the action |
+| Teleport merchants [67] | 67 named vendors in 6 groups, with settlement merchants; they come to you or you go to them (a setting) | As in CT, the list as the mod's own data. Coming or going is a choice in the action |
 | Map markers | Show all; enable all for fast travel | As in CT |
 
 ### The player
@@ -150,7 +150,7 @@ Shown in Survival mode, as in CT.
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Storage [8] | Containers that open from the menu: weapons, armor, ammo, aid, misc, general 1 to 3 | As in CT, as vanilla containers ([open](open-questions.md#dll-only): which, and how they are found again after a load) |
+| Storage [8] | Containers that open from the menu: weapons, armor, ammo, aid, misc, general 1 to 3 | As in CT, as [vanilla containers](features.md#items) |
 
 ## Move to Location
 
@@ -162,7 +162,7 @@ Shown in Survival mode, as in CT.
 
 ## Downloadable Content
 
-The DLC have no sections of their own. Their items, perks, map markers and NPCs join the general features (item browser, perk chart, Move to, Spawn NPC) while the plugin is loaded, and their companions and merchants join the teleport lists. Places without a map marker (DiMA's memories, the Cappy locations) come with [Cheat Terminal's data](open-questions.md#cheat-terminals-data). The actions that are only a DLC's own are not carried: each is one of Cheat Terminal's scripts.
+The DLC have no sections of their own. Their items, perks, map markers and NPCs join the general features (item browser, perk chart, Move to, Spawn NPC) while the plugin is loaded, and their companions and merchants join the teleport lists. Places without a map marker (DiMA's memories, the Cappy locations) come from the mod's own list of places. The actions that are only a DLC's own are not carried: each is one of Cheat Terminal's scripts.
 
 | DLC | Cheat Terminal | This mod |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ The DLC have no sections of their own. Their items, perks, map markers and NPCs 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
 | Spawn grenade | A grenade that spawns the chosen NPC where it lands | Replaced: the NPC spawns at the pointed spot |
-| NPCs [47] | 10 groups: animals, synths, raiders, robots, bugs, Gunners, Brotherhood, Minutemen, ghouls, super mutants; DLC NPCs in DLC menus | Improved: any NPC of the load order, CT's 47 as the first list; a count per spawn |
+| NPCs [47] | 10 groups: animals, synths, raiders, robots, bugs, Gunners, Brotherhood, Minutemen, ghouls, super mutants; DLC NPCs in DLC menus | Improved: any NPC of the load order, a curated list of the mod's own first; a count per spawn |
 | Fighter grenades [8] | Deathclaw, Liberty Prime, Mr. Gutsy, Sentry Bot, Behemoth, Synth, La Cucaracha, Brotherhood power armor: an ally that fights for a while (5 s to 5 min) | Replaced: any NPC spawned as an ally at the pointed spot, and taken away by Remove spawned. No timer |
 | Affinity | Temporary ally, companion, foe | Temporary ally, neutral or foe, a choice per spawn. Companion is [open](open-questions.md#dll-only) |
 | Spawn and leave effects [11] | Teleport, debug, mini nuke, bottlecap mine, smoke screen, plasma ball, kersploosh, bird, sandbags, goop and guts, green boom | Not carried, with the grenades |
@@ -213,4 +213,4 @@ The DLC have no sections of their own. Their items, perks, map markers and NPCs 
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Portable terminal | A holotape and a workshop recipe place the terminal; "Give portable terminal" | Replaced: the panel's opening ([open](open-questions.md#opening)) |
+| Portable terminal | A holotape and a workshop recipe place the terminal; "Give portable terminal" | Replaced: the panel opens from [Mods Config FO4 VR's quick launch](README.md#mods-config-fo4-vr) |

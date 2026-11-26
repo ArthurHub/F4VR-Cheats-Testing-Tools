@@ -39,7 +39,7 @@ A proposed order, not dates or releases; when to release is decided separately. 
 | Fallout 4 VR only | Flat Fallout 4 is not supported |
 | VR-native | Everything works in the headset. Pointing, grabbing and the world are the input: point at a thing to act on it, where Cheat Terminal acts on "the nearest" |
 | Immediate | A change takes effect as it is made, while the game keeps running |
-| From the load order | Items, perks, weather, map markers, factions, NPCs, quests come from the game data, so DLC and mods show without patches. A curated list ships as data the player can extend, only where Cheat Terminal's curation adds what the data lacks (vendors, item groups such as bobbleheads) |
+| From the load order | Items, perks, weather, map markers, factions, NPCs, quests come from the game data, so DLC and mods show without patches. A curated list of the mod's own ships as data the player can extend, only where the data lacks it (vendors, item groups such as bobbleheads, places without a map marker). Cheat Terminal's lists are not copied |
 | No console knowledge needed | Common operations need no command, form ID or engine term |
 | One control per value | A value is one control that shows the current value, not lists of "Set to" and "Current value" entries |
 | Repeatable | A test is set up once and kept as a named save; loading it starts the test again |
@@ -53,6 +53,10 @@ A proposed order, not dates or releases; when to release is decided separately. 
 ## Mods Config FO4 VR
 
 The two mods share the panel's interaction and look, and stay apart in purpose. This mod's own settings are edited in Mods Config, not in a menu of its own.
+
+The panel is drawn on CommonFramework, as Mods Config's: vrui and ImGui, controller-ray pointing, the framework keyboard, and no dependency on ROCK. The panel shell (title bar, breadcrumbs, tree, help line) lives in the framework, shared by both mods, with as little as possible in each mod. As in Mods Config, the panel is either open or minimized: it is not pinned in the world while the player plays.
+
+The panel opens only from Mods Config's quick launch: the mod registers one entry through Mods Config's native API, and pressing it closes Mods Config and opens the panel. No binding, holotape or other way in.
 
 | Mods Config FO4 VR | Cheats and Testing Tools VR |
 | --- | --- |
@@ -76,7 +80,7 @@ Its job is finding, inspecting, changing and testing the running game.
 
 | What | Name |
 | --- | --- |
-| Player-facing title | **Cheats and Testing Tools VR** (proposed) |
+| Player-facing title | **Cheats and Testing Tools VR** |
 | Repository | `F4VR-Cheats-Testing-Tools` |
 
 The rest is [open](open-questions.md#names).

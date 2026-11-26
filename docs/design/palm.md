@@ -1,10 +1,10 @@
 # PALM parity
 
-What RobCo PALM gives for cheating and testing, and how this mod handles it. Since PALM 2.0 the Spawner and the Console live in RPS UI Framework's settings menu (`src/settings_menu/` in `FO4VR-RPS_UI_Framework`), which PALM's Config and RPS UI's own holotape open. Read from PALM 2.1.0 and RPS UI Framework at `b98a5a7`.
+What RobCo PALM gives for cheating and testing, and how this mod handles it. Since PALM 2.0 the Spawner and the Console live in RPS UI Framework's settings menu (`src/settings_menu/` in `FO4VR-RPS_UI_Framework`), which PALM's Config and RPS UI's own holotape open. Read from PALM 2.1.0 and RPS UI Framework at `b98a5a7`. This mod's Spawner and Console sit beside RPS UI's: with both installed, the player uses either, and neither replaces the other.
 
-PALM's wheel itself (favorite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it to open the panel: see [PALM's wheel](#palms-wheel).
+PALM's wheel itself (favorite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied, nor used to open the panel: see [Opening](#opening).
 
-In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is milestone 3, the base of the item browser. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Integrations](features.md#integrations-and-extensibility). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
+In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is milestone 3, the base of the item browser. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
 
 ## Spawner
 
@@ -15,7 +15,7 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 | Search | Of the sources, and of the items of the current source and type: every word must be in the name, ignoring case | As in PALM. Also a search across every source |
 | Adding | An item's menu: Add ×1, ×5, ×25, ammo ×1, ×25, ×100, ×1000; a weapon also offers ×100 of its ammo | Improved: any amount, the last one remembered; Add to the inventory, to the hand (with ROCK), to a container or follower pointed at, or into the world at the pointed spot |
 | Result | A line saying what was added and how many are in the inventory | As in PALM |
-| Navigation | Pointer, or triggers and grips to move, open and go back | Pointer, as the rest of the panel ([open](open-questions.md#ui-host)) |
+| Navigation | Pointer, or triggers and grips to move, open and go back | Pointer, as the rest of the panel |
 | Index | Built once, of form IDs and names only; a form is looked up again when it is added, and a missing one fails safe | As in PALM |
 
 ## Console
@@ -37,9 +37,5 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 
 | Feature | PALM (RPS UI) | This mod |
 | --- | --- | --- |
-| From the wheel | Config on PALM's wheel opens Mods Config FO4 VR; RPS UI settings (legacy) opens the Spawner and the Console | A section on PALM's wheel opens the panel, while PALM is loaded |
-| Holotape | The ROCK Family Configurator holotape, given when a game starts | [Open](open-questions.md#opening) |
-
-## PALM's wheel
-
-PALM's Menu API lets a mod add a section to the wheel: up to 8 items, each with an icon, a name and an optional quantity; a new section stays hidden until the player turns it on in PALM's settings. This mod adds one, while PALM is loaded, that holds Open: it opens the panel ([open](open-questions.md#opening)). Cheats and actions are not put on the wheel: they run from the panel's Favorites.
+| From the wheel | Config on PALM's wheel opens Mods Config FO4 VR; RPS UI settings (legacy) opens the Spawner and the Console | Not carried: the panel opens only from [Mods Config FO4 VR's quick launch](README.md#mods-config-fo4-vr) |
+| Holotape | The ROCK Family Configurator holotape, given when a game starts | Not carried, as above |
