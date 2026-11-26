@@ -28,7 +28,7 @@ A proposed order, not dates or releases; when to release is decided separately. 
 
 | Phase | Goal |
 | --- | --- |
-| 1. Core | The action model, run from the panel and from devbench, and the Console; the item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset, Save first and the active-cheats badge |
+| 1. Core | The action model, run from the panel and from devbench, and the Console; the item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset and Save first |
 | 2. Sandbox | Pointing: inspect, act on, spawn and teleport; changing actors; checkpoints; debug views; then the entry-point cheats, mods and legendary effects, the quest browser and what is carried of the rest of Cheat Terminal |
 | 3. Developer toolkit | The backlog, planned when phase 2 ends: the weapon and armor inspectors, the form, cell and globals browsers, moving references, game and INI settings, events, the snapshot, sharing bookmarks, the extension API |
 
@@ -44,9 +44,9 @@ A proposed order, not dates or releases; when to release is decided separately. 
 | One control per value | A value is one control that shows the current value, not lists of "Set to" and "Current value" entries |
 | Repeatable | A test is set up once and kept as a named save; loading it starts the test again |
 | Reversible where it can be | The mod tracks what it spawned and changed in the session, and cleans up; scoped to its own changes, not a rollback of the game. The rollback is a named save |
-| Visible | Every action says what it did. A cheat that stays on shows outside the panel |
+| Visible | Every action says what it did. What the mod has on or changed is listed on the front page, where the panel opens |
 | Non-intrusive | Nothing changes until the player acts, and the mod writes nothing of its own to the save. Cheats do not come back after a load unless the player asks |
-| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, History, devbench and other mods' tools all run the same action |
+| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, Run again, devbench and other mods' tools all run the same action |
 | Extensible | Other mods add their own test tools |
 | DLL only | No plugin. A cheat is not a perk, and a feature that rests on a plugin's forms is built another way or not carried ([open](open-questions.md#dll-only)) |
 

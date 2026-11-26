@@ -1,0 +1,14 @@
+A one-shot action: its name, its parameter, and its verb on a button.
+
+- **The amount control.** An amount that changes from use to use (an item's amount, an NPC count, levels) is Mods Config's slider over round stops, such as 1, 2, 5, 10, 25, 50, 100, 250, 500, 1000 for an item. In the value box's place is the action's button, which says the amount: "Add 25", "Spawn 5". One box shows the amount and runs the action, and the row lines up with a value row's slider and value box. The last amount is remembered.
+- The arrows jump to the next stop. An exact amount off the stops: a long press on the button opens the framework keyboard, and the button becomes a field with the typed number in its place. Done runs the action with it; Cancel gives the button back.
+- A plain action has its verb alone ("Go", "Refill"). The button is `value-width`, as the value box is.
+- The stops are per action, as data: an item's amount 1 to 1000, components 10 to 1000, caps 100 to 100 000. A label too wide for the button drops to `t-detail` ("Add 10 000").
+- **Running:** while an action has not returned (a bulk add, Remove every item, a spawn of many), its button is pressed with the `glow` outline and says "Running" after a turning arc, as Mods Config's `ButtonRow`. A press on it does nothing. A quick action skips it.
+- **The result**, as Mods Config's `ButtonRow`: a mark after the name and the text in the help line (`HelpLine`), nothing written in the row. Done: the info mark, a 2 px `green` circle 17 px across with an `i`, until the result is read: it goes when the ray leaves the row after being on it, so a result that comes back while the ray is on the row is read at once. Refused: the hollow `amber` triangle; failed: the filled `red` one; both stay until the row runs again or the page is left.
+- Persistent: no amber mark, because Reset does not undo it; the result says what changed.
+- Destructive (remove every item, delete a reference): the button is outlined in `red`, and pressing it opens the `ConfirmDialog`.
+- The slot holds the favorite star: a favorite is the action with these parameters, run from Favorites.
+- An action on a target does not keep its target: run from Favorites or Run again it acts on what is picked now, and is disabled while nothing is picked.
+- An action that cannot run here (no target picked, a plugin not loaded, a teleport that needs the ray) is disabled, and the help line says what it needs: "Pick a target first." Nothing is written in the row.
+- Nothing else goes after the name but marks and tags: how many are in the inventory, the plugin, what the action does in more words, all in the help line.

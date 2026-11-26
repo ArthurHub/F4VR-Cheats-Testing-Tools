@@ -13,13 +13,13 @@ Each feature has its source, and its milestone in the [Mod work plan](mod-plan.m
 
 Every operation of the mod is an action: registered once, with an id, its parameters, its [class](#operation-classes) and a result that says what it did. A row of the panel runs an action, and so does everything else:
 
-- Favorites and History keep actions with their parameters, and run them again.
+- Favorites keep actions with their parameters, and run them again; the front page keeps the last action, with Run again.
 - devbench runs them, from the first milestone: a script or an agent drives a test in a running game and reads each result.
 - Other mods register their own in the same registry ([extension API](#integrations-and-extensibility)).
 
 A favorite is what saves an action: one action with its parameters. There are no saved lists of actions: a test's whole setup is kept as a [named save](#testing-sessions).
 
-An action on a target (kill, freeze AI, inspect) does not keep its target: run from Favorites or History, it acts on what is picked now, and is disabled while nothing is picked.
+An action on a target (kill, freeze AI, inspect) does not keep its target: run from Favorites or by Run again, it acts on what is picked now, and is disabled while nothing is picked.
 
 ## Operation classes
 
@@ -28,13 +28,13 @@ Not every operation has the same consequences. Each action has a class, which de
 | Class | Examples | How the mod treats it |
 | --- | --- | --- |
 | Read-only | Inspect a reference, read actor values | Nothing changes |
-| Temporary | God mode, AI frozen, a debug view | Shown on the active-cheats badge while on; Reset turns it off |
+| Temporary | God mode, AI frozen, a debug view | Listed on the front page while on; Reset turns it off |
 | Restorable | Movement speed, carry weight, timescale, weather | The value before the mod's first change is kept; Reset puts it back. An override (a forced weather, a frozen time of day) is released instead: the game chooses its own again |
 | Persistent | Add items, add a perk, change the level | Part of the save from then on; Reset does not undo it |
 | Destructive | Delete a reference, set a quest stage | Asks for a confirmation that says what cannot be undone, and offers Save first, which makes a save before the action |
 
 - Restoring is scoped to what the mod changed: it records a value the first time it changes it, and nothing else. Other mods and the game may change the same value meanwhile; Reset still puts back the recorded one.
-- The class follows where the change lives. A cheat the DLL holds on (a flag, [the hook](#how-the-cheats-work)) is temporary: a load starts without it. A value written to an actor value or a global is restorable, and the game saves it. It outlives the session, so its row shows the game's default beside the current value where one is known (timescale 20): after a restart, the only cue that a value was left changed.
+- The class follows where the change lives. A cheat the DLL holds on (a flag, [the hook](#how-the-cheats-work)) is temporary: a load starts without it. A value written to an actor value or a global is restorable, and the game saves it. It outlives the session, so the help line shows the game's default for its row where one is known (timescale 20): after a restart, the only cue that a value was left changed.
 - What the mod tracks (the cheats that are on, the recorded values, the spawn registry) lasts for the session: until a save loads or the game quits. The mod writes nothing of its own to the save.
 - Loading a save turns the cheats off and empties what was tracked. A checkpoint loaded from the panel keeps the cheats and debug views on: the player asked for that load. A changed value or a spawn that was saved with the game is the game's own after the load: Reset and Remove spawned no longer act on it.
 - The way back from a test, and the way to repeat it, is a named save: [Save first and Checkpoints](#testing-sessions).
@@ -152,9 +152,9 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Date and time | Date and time pickers; freeze the time of day | CT, New | 7 |
-| Timescale | A slider with presets | CT | 7 |
-| Weather | Every weather of the load order, grouped by kind (clear, rain, fog, storm), the current one shown: set, force, or transition. Reset releases a forced weather to the game's own | CT, F4S | 7 |
+| Date and time | Time of day, day, month and year, each a row as any value; freeze the time of day | CT, New | 7 |
+| Timescale | A slider over round stops (1 real time, 20 the default, up to 200) | CT | 7 |
+| Weather | Every weather of the load order, grouped by kind (clear, rain, fog, storm), the current one shown: set; holding it and blending in are switches. Reset releases a held weather to the game's own | CT, F4S | 7 |
 | Difficulty and damage | The difficulty; incoming and outgoing damage multipliers | CT, New | 7 |
 | World toggles | AI, combat AI, detection, grass and the like, with their state shown | New | 10 |
 | Clear the area | Kill, pacify or resurrect every actor near the player | New | 10 |
@@ -182,11 +182,10 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
 | Map markers | Every map marker of the load order by worldspace, with search; show all, enable all for fast travel | CT | 5 |
-| Test cells | Cheat Terminal's debug cells; leaving goes back | CT | 5 |
+| Test cells | Cheat Terminal's debug cells. Left by a Go to a map marker or a bookmark, or by loading a save | CT | 5 |
 | Test range | Targets spawned at measured distances, in a test cell or in front of the player, for weapon and lighting tests. One action, not a cell of the mod's own | SR | backlog |
 | Workshops | Go to any settlement's workbench, from a list | F4S | 16 |
 | Bookmarks | Named places with their cell or worldspace, position and facing, kept across saves | CT | 5 |
-| Back | Undo the last teleport, from a history of places | New | 5 |
 | Nudge | Move the player along X, Y or Z by a step, in units, feet or metres | CT | 16 |
 | Teleport to the pointed spot | A blink to where the ray hits | New | 9 |
 | Cell browser | Every interior, and exteriors by worldspace and grid | New | backlog |
@@ -270,9 +269,8 @@ They apply across every area, as one system each, and each runs the [actions](#a
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
 | Favorites | Any action with its parameters, kept to run again: a weapon to add, a weather, a place, an actor-value change. All favorites of one kind. Kept in the mod's own file under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
-| Active-cheats badge | A small badge on the wrist listing what is on, so no test runs with a cheat forgotten | New | 8 |
-| Global search | One field that finds an action or a page by name. Items, NPCs, places and quests are found in their own browsers | New | backlog |
-| History | What the mod did in this session, newest first: each entry with its parameters, its result and Run again. The last entry also runs again from the front page | New | 8 |
+| Search | The panel's one search, the area list's header, as Mods Config FO4 VR's search of its tree. It finds the name of every row (an action, a cheat, a value) and the entries of every list (items, NPCs, map markers, perks, weathers, quests): while there is a query, the area list keeps only the pages with a match, each with how many, and the open page shows only its rows that match. Pages have no search field of their own. A list joins the search when its page's milestone ships | New, MX | 1
+| Last action | The last action with its parameters, on the front page, with Run again and its result in the help line. Only the last one is kept: favorites are for actions to keep | New | 8 |
 | Sharing | Bookmarks are a file, exported and imported | New | backlog |
 | Missing content | A favorite or bookmark whose plugin or record is missing says which | New | backlog |
 | Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages. The file format and the fonts are Mods Config FO4 VR's. Names from the game data come from the game, in its own language | FCM, MX | 1; the files when asked for |
@@ -283,7 +281,7 @@ They apply across every area, as one system each, and each runs the [actions](#a
 | --- | --- | --- | --- |
 | Mods Config FO4 VR | The mod's settings as a config spec page, and its quick launch entry, the only way to open the panel: pressing it closes Mods Config and opens the panel | New | 1 |
 | ROCK | Items into the hand | New | 14 |
-| Extension API | Other mods register actions and switches in the [registry](#actions) the mod's own features use: each gets a row, shows on the badge while on, and goes off with Reset. Such as FRIK's skeleton view and ROCK's grab zones. Reached the same way as Mods Config FO4 VR's native API, so a mod author learns one pattern. Built last: until then, a mod's debug toggle is a setting in Mods Config FO4 VR | New | backlog |
+| Extension API | Other mods register actions and switches in the [registry](#actions) the mod's own features use: each gets a row, is listed on the front page while on, and goes off with Reset. Such as FRIK's skeleton view and ROCK's grab zones. Reached the same way as Mods Config FO4 VR's native API, so a mod author learns one pattern. Built last: until then, a mod's debug toggle is a setting in Mods Config FO4 VR | New | backlog |
 | devbench | The mod's actions as a devbench tool: list them, run one with its parameters, read its result. An agent or a script sets up a test in a running game and checks it | New | 1 |
 
 ## Other mods

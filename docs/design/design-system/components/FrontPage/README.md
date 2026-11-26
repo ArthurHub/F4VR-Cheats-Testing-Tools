@@ -1,0 +1,10 @@
+The front page: where the panel opens, with what this session changed and the way back from it.
+
+- **Opening:** the panel opens from Mods Config FO4 VR's quick launch, on the front page every time. Minimize keeps the open page: Restore on the wrist brings the panel back where it was. Close and open again starts at the front page. The first breadcrumb, `CHEATS AND TESTING`, opens it from any page, and is the selected crumb while it is open, as in Mods Config. No area is expanded.
+- **Changed by this mod** (temporary and restorable): every cheat that is on, every value the mod changed and every override it holds, each with the amber dot, its value in `amber` where it has one, and its own **Turn off**, **Put back** or **Release**. Then **Reset all** with the count. With nothing changed the section says so, and Reset all is disabled.
+- **Last action** (milestone 8): one row, named by the action with its parameters ("Spawn 5 × Raider Waster beside you, as foes"), with **Run again** and the star, which keeps it in Favorites. Its result is in the help line, with the info mark until it is read. The mod keeps this one action, not a history. An action on a target runs again on what is picked now, and is disabled while nothing is.
+- **Spawned this session:** what the spawn registry holds, by kind, with **Remove spawned** and **Open** (Testing » Spawned).
+- **Saves**, the way back from what Reset does not undo, which the help line says: **Save here**, the same row as on Checkpoints, makes a named save of now (milestone 3); the newest checkpoint as a row with **Load**, its place and time in the help line, and **Open** for Testing » Checkpoints (milestone 11).
+- Everything the mod tracks lasts for the session: after a save loads, the first two sections are empty. A checkpoint loaded from the panel keeps the cheats and debug views on.
+- While the area list's search has a query, the page says how many match and that the area list has their pages.
+- The help line is at the foot of this page too, as on every page: for a change under the ray, where it lives ("On Player » Cheats.") and what its button does.

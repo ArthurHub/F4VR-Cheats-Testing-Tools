@@ -1,0 +1,165 @@
+Cheats and Testing Tools VR is one panel in the world for changing and testing the running game in Fallout 4 VR, operated with a controller ray. It looks like Mods Config FO4 VR because the two mods sit side by side: the same dark glass, the same phosphor green, Roboto Medium, 48 px targets and drawn icons. Its layout, though, is built around what this mod does. You pick an area, act on a row or on the thing the ray picked, see what each action did, and put changes back with Reset. These rules are for the C++ that draws it with Dear ImGui on a CommonFramework panel. The previews recreate the ImGui output at 1 layout pixel to 1 CSS pixel.
+
+The source of the components is the mod's design docs (`docs/design`: Features, Mod work plan, Cheat Terminal and PALM parity, Open questions). The tokens, type and icon style are Mods Config FO4 VR's design system, copied with this mod's meaning for each color.
+
+## What is shared and what is not
+
+| Shared with Mods Config FO4 VR | This mod's own |
+| --- | --- |
+| Colors and their contrast checks, the glass, the type sizes, spacing, radii, borders | What amber and accent mean (Color) |
+| The interaction states: idle, hover, focused, active, selected, disabled | No Save: every change takes effect as it is made |
+| Buttons, toggle, slider, stepper, search field, text field, section heading, dialog; the help line, with a button's result first and its info mark | The front page, the area list; Favorites and Checkpoints |
+| Drawn icons at 24 px with 2.5 px strokes; nothing moves; no motion | Cheat, value and action rows; what Reset does, in each row's help |
+| The panel shell and its size, 24 x 15 vrui units | The target bar, the item browser, the inspection |
+
+The `mc-` classes in `components/bundle.css` are Mods Config's preview style, copied unchanged. The `ct-` classes at its end are this mod's components. When Mods Config's look changes, copy its colors and `mc-` rules here again.
+
+## Principles
+
+- **One hue, as Mods Config.** Draw text, borders, fills and focus in `green`, at full value or as a tint. The other hues each carry one meaning: `amber` for what the mod changed, `red` for destructive and failed, `accent` for what the ray picked.
+- **Immediate.** A change takes effect as it is made, while the game runs. There is no Save, and no pending state. A row always shows the game's current value, not a copy of it.
+- **Visible.** Every action says what it did in the help line, with the info mark on its row until it is read. What the mod has on or changed is listed on the front page, where the panel opens; Minimize keeps the panel at hand while testing.
+- **Amber means "Reset puts this back".** A cheat that is on and a value the mod changed are drawn in amber, with the dot after the name. Nothing else is amber except a warning's hollow triangle, as in Mods Config.
+- **Say what Reset does, where the player acts.** Every row's help line ends with what Reset does to it: "Reset turns it off.", "Reset puts back the default.", or "It stays in the save: Reset does not take it back." The ray is on the row whenever it is pressed, so the sentence is always in view. Headings group by topic and carry no tag. A destructive action asks first, says what cannot be undone, and offers Save first.
+- **A named save is the way back.** Reset puts back what the mod tracked in this session. Everything else (a persistent or destructive action, a value left changed from an earlier session) is undone by loading a named save, made from the panel or by Save first. The front page shows both ways back.
+- **Point at it.** Whatever acts on a thing in the world acts on the target bar's pick, outlined in `accent` in the panel and in the world.
+- **Nothing moves.** The help line, the control column and each row's slot keep their place whether in use or not. A button that cannot act is disabled, not hidden.
+- **Rows say state, the help line explains.** After a row's name go only marks and tags: the amber dot, the info mark, the warning triangles, and a state tag (`Not discovered`, `Dead`, `Save first`). Defaults, maximums, counts, plugins, requirements and why a row is disabled go in the help line, as Mods Config has it.
+- **Tables are the exception.** A read-only property table (the inspection) puts a short note after a value ("created in game", "set by this mod, was 1.00"): it is read, not operated, and is denser than rows on purpose.
+- **Big enough for a ray.** Every pressable thing is at least `control-height` (48 px, one vrui unit) tall. Read-only lines (an inspection) may be `prop-row` (32 px).
+
+## Scale
+
+As Mods Config FO4 VR. A `UIImGuiPanel` gets 48 px per vrui unit, so the panel at 24 x 15 units is `panel-width` x `panel-height`, 1152 x 720 px. Set `setFontSizePixels` to the `t-body` size, 21, keep `setSupersample` at 1.5, and set `TouchExtraPadding` to `space-1` on each side. The panel shell (title bar, breadcrumbs, tree, help line) lives in CommonFramework, shared with Mods Config FO4 VR, so the sizes are the same.
+
+## Color
+
+Checked with a white sky behind the glass, the worst case. These are Mods Config's values: the colors are unchanged, only their meaning is this mod's.
+
+| Text | On `glass` | On `hover` | On `pressed` | Here it means |
+| --- | --- | --- | --- | --- |
+| `green` | 9.0:1 | 6.8:1 | 5.6:1 | All primary text, every value the game reports, a favorite's star |
+| `green-muted` | 8.3:1 | 6.3:1 | 5.2:1 | Page help, counts, plugins and form IDs, the result's consequence |
+| `amber` | 7.7:1 | 5.8:1 | 4.8:1 | Changed by the mod: a cheat that is on, a changed value, Reset's count |
+| `red` | 6.0:1 | 4.5:1 | never | A destructive action, a failed or refused action and its reason |
+| `accent` | 7.4:1 | 5.6:1 | 4.6:1 | The picked target: the target bar and the outline in the world |
+| `on-amber` on `amber` | 11:1 | | | The On cell of a cheat that is on |
+| `on-green` on `green` | 13:1 | | | The selected area, a dropdown's current option, a primary button |
+
+- Tint with green, never gray: `plate` for fixed regions (the area list, the target bar), `track` for the empty part of a control, `hover` under the ray, `pressed` while the trigger is held.
+- Outline controls in `frame-border` (3.7:1); section rules in `rule`, which is decorative.
+- A changed row is never told by color alone: it has the amber dot after its name, and a cheat's cell says On.
+
+## Operation classes
+
+Every row belongs to one of the five classes of Features. The class decides the row's marks, what its slot holds and what Reset does.
+
+| Class | Rows | While changed | The slot | Reset |
+| --- | --- | --- | --- | --- |
+| Read-only | An inspection, actor values read | Nothing changes | None | Nothing |
+| Temporary | God mode, AI frozen, a debug view | Amber dot; the On cell amber; listed on the front page | Favorite star | Turns it off |
+| Restorable | Movement speed, carry weight, timescale; an override (holding the weather, freezing the time of day), which is a switch | Amber dot; value, fill and grab amber, or the On cell for an override; listed on the front page. The game's default in the help line | Reset, which puts back the recorded value; the star for an override's switch | Puts it back, or turns the override off and releases it |
+| Persistent | Add items, add a perk, set the level | No amber: the result says what changed | Favorite star, or nothing for a value | Nothing |
+| Destructive | Delete a reference, set a quest stage, remove every item | The button in `red`; a confirmation first, with Save first | Favorite star | Nothing; the dialog says so |
+
+- The help line says a row's class in words; its state shows it once changed (the amber dot, the slot's Reset, the amber On cell). Sections group by topic, and may mix classes.
+- A restorable value records the game's value the first time the mod changes it. Reset, per row or Reset all on the front page, puts back that recorded value, even if another mod changed the value in between.
+- What the mod tracks (cheats that are on, recorded values, the spawn registry, the last action) lasts for the session: until a save loads or the game quits. The mod writes nothing of its own to the save. After a load, nothing is amber.
+- A checkpoint loaded from the panel keeps the cheats and debug views on: the player asked for that load.
+- A restorable value is saved by the game, so it outlives the session. Its help line has the game's default where one is known ("(Default: 20)"), which after a load is the only cue that it was left changed.
+- Refused: references the mod did not create, quest-critical actors, persistent references, unloaded objects and base-record edits get extra care. An action that would be unsafe is disabled on the target, and the target bar says why.
+
+## Type
+
+As Mods Config: one face, Roboto Medium, the font the framework embeds, in three sizes pushed around the call: `t-title` (26 px), `t-body` (21 px), `t-detail` (18 px). Nothing smaller than `t-detail`. Roboto has `×`, `°`, `±`, `•`, `›`, `»` and `…`, but no arrows, check marks, stars or triangles: draw those (Iconography). Use `×` for counts and multipliers: "25 × Stimpak", "2.00×". Write the panel's title and the wrist titles in capitals, and everything else in sentence case. Write names from the game data exactly as the game gives them.
+
+## States
+
+Mods Config's states: idle, hover, focused, active, selected and disabled, drawn the same way. This mod has no pending or invalid state. In their place:
+
+| State | When | How it looks |
+| --- | --- | --- |
+| Changed | A cheat is on, or a restorable value differs from the one recorded | Amber dot after the name; the On cell or the value, fill and grab in `amber`; Reset in the slot for a value |
+| Picked | The ray picked a reference | The target bar outlined in `accent`, and the reference outlined in `accent` in the world |
+| Left changed | A restorable value differs from the game's default, from before this session | No amber and no Reset: the mod no longer tracks it. The default in the help line says so |
+| Refused | The action would be unsafe on the target | The row disabled; the target bar's hollow amber triangle and the reason. Run from Favorites or the front page: the hollow triangle after the name, and the reason in the help line in `amber` |
+| Failed | The game refused or the record is missing | The filled `red` triangle after the name until the row runs again; the help line in `red` with the reason |
+| Running | An action has not returned yet | Its button pressed with the `glow` outline, the turning arc and "Running"; a press does nothing |
+| Reading | The item index is read, the first time the item browser opens | Its filters disabled, one row with a progress track and the percent (`ItemBrowserFirstOpen`) |
+| Result to read | An action gave a result the player has not seen | The info mark after the name, a 2 px `green` circle with an `i`, until the ray has been on the row; the result first in the help line |
+
+## ImGui style
+
+Mods Config's `ImGuiStyle` and `ImGuiCol_` tables apply unchanged: generate `Theme.h` from this system's `tokens.json` with the same `gen_theme.py`. The one size that differs is `nav-width` (240 px, 5 units), and the new sizes are `toggle-cell`, `prop-row` and `prop-key-width`.
+
+## Layout
+
+- **Panel** (`ToolPanel`): the title bar (`titlebar-height`) with the breadcrumbs, Minimize and Close (no `?`: no Help page); then the area list (`nav-width`), with the search as its header, and the content pane side by side with a `space-4` gap; then the help line (`footer-height`).
+- **Breadcrumbs**: `CHEATS AND TESTING » <area> » <page>` in `t-title`, as Mods Config's: the last crumb `green`, the others `green-muted` and pressable. An area with one page has no page crumb. The short name in the first crumb is a placeholder until the name is decided (Open questions: Names).
+- **Front page** (`FrontPage`): where the panel opens, every time. The first breadcrumb opens it from any page. It lists what the session changed with Reset all, the last action with Run again, what was spawned with Remove spawned, and the named saves with Save and Load.
+- **Back** goes from a page to its area's first page, from there to the front page, and from the front page closes the panel.
+- **Area list** (`AreaNav`): Favorites, then the areas in the order of Features: Player, Items, Actors, World, Navigation, Inspect, Quests, Developer, Testing. Each area has pages, as Mods Config's tree has a mod's pages: selecting an area expands it and opens its first page, and the open page is the solid `green` row ending in the 10 px tip. An area with one page (Favorites, Inspect, Quests) has no arrow. A row where the mod changed something shows the amber dot and how many. An area or page whose milestone has not shipped is left out, not disabled. About ten rows fit; past that the list scrolls. The pages are listed in `AreaNav`.
+- **Search** (`SearchPage`, `SearchField`): the one search of the panel, the area list's header, as Mods Config's tree. It finds the name of every row and the entries of every list: actions, values, items, NPCs, map markers, perks, weathers. While there is a query, the area list keeps only the pages with a match, each with how many, and the open page shows only its rows that match, its crumb saying `(filtered)`. A page has no search field of its own.
+- **Favorites, Last action, Checkpoints** (`FavoritesPage`, `FrontPage`, `CheckpointsPage`): every action is one registered action with its parameters, so a favorite, the front page's last action and a row all run the same action. An action on a target keeps no target: from Favorites or Run again it acts on what is picked now. The mod keeps the last action only, not a history.
+- **Content pane**: the page's help as its first item in `green-muted`, then sections of rows, which scroll with the thumbstick behind a `scrollbar-size` position bar. A page that acts on a picked thing has the target bar pinned above its rows.
+- **Browser pages** (items, NPCs, map markers, perks), whose whole pane is the list: its filters as standard dropdown rows, From (`SourcePicker`) and Type or SPECIAL, pinned above it with a `rule` under them; how many there are is in their help line. A list that is one section of a page (the weathers) has its filter as a dropdown row at the top of that section instead. No cells or tabs: every choice from a list is a dropdown or Mods Config's choice stepper (the NPCs' disposition). The rows are the same `ActionRow`s as every page: the name, the amount slider with its button, the star in the slot. The area list's search filters them too.
+- **Text** (a search, a name, a console command) is typed on the framework keyboard, or the real one while the game window has focus. The keyboard is CommonFramework's and is not designed here.
+- **Rows**: the name `space-3` inside the row's frame, with the amber dot after it while changed, then the `control-width` control column: the control right-aligned, then the 48 px slot. The slot holds Reset where the row has something to put back (a restorable value), and the favorite star where it has not (a cheat, an action). A permanent value has an empty slot. The slot is always reserved, so controls line up.
+- **Help line** (`HelpLine`): Mods Config's help line, `footer-height`, at the foot of every page, the front page's too. "Name: help" for the row under the ray, its result first; the last result when the ray is off the rows. No buttons: Run again and Reset all are on the front page.
+- **Empty** (`EmptyStates`): a page with nothing to show keeps its rows and sections; a row that cannot act is disabled and says why in its name, and an empty section has one line in `green-muted`.
+- **Naming a save or a place**: a row named for what it does ("Save here", "Bookmark here"), a Name field, and **Save**. Left empty, the name is the place and the time.
+- **No two-line rows.** Every row is one line; what it has beyond its name and control is in the help line.
+- **Opening**: only from the mod's entry in Mods Config FO4 VR's quick launch, which closes Mods Config and opens the panel on the front page. No binding or holotape.
+- **Minimized**: the panel is hidden and keeps the open page; Restore brings it back there. The wrist keeps the Restore and Exit buttons, as Mods Config's. Close forgets the page: the next open is the front page.
+- Open dropdowns, the nearby list and the dialog inside the panel. The ray never has to leave it.
+
+## Iconography
+
+No icon font. Draw every icon at 24 px in a 48 px button, with 2.5 px strokes, in the label's color, as Mods Config does. Its icons are used as they are (Reset, Discard, minus, plus, Minimize, Close, the arrows, the warning triangles, search). This mod adds:
+
+- **Favorite**: a five-point star, an outline in `green-muted`, filled `green` when the row is a favorite.
+- **Run again**: two arcs with arrowheads, chasing round.
+- **Target**: a crosshair, a 6.5 px ring and four ticks, in `accent`, or in `green-muted` with nothing picked.
+- **Nearby**: three lines with a square before each, which opens the list of nearby references for what the ray cannot hit.
+- **Result to read**: Mods Config's info mark, a 2 px `green` circle 17 px across with an `i`, 20 px, after a row's name and before its result in the help line. A failed result has the filled `red` warning triangle, and a refused one the hollow `amber` triangle.
+- **Running**: Mods Config's turning arc, three quarters of a circle, 18 px, before "Running".
+- The changed mark: Mods Config's 10 px `amber` dot.
+
+## Words
+
+- Write plain, literal sentences. No exclamation marks, no jokes, no "please". No console words in a common operation: "Spawn", not "placeatme"; "Raider Waster", not its editor ID.
+- Name each action by its verb, on its button: **Add**, **Spawn**, **Go**, **Remove**, **Delete**, **Set stage**, **Load**, **Run**, **Refill**, **Restore**. With an amount, the button says it: "Add 25"; its slider has no value box of its own (`ActionRow`). A weather is applied with **Set**; holding it and blending in are switches on the Weather page.
+- **Run again**, never "Repeat" or "Redo". **Save first**, for the save a confirmation offers. **Release**, for giving an override back to the game. **Back** is only the panel's: from a page to the page above it. No action is named Back.
+- Every string the panel shows goes through one lookup, so translation files can be added later. Names from the game data come from the game, in its own language.
+- A result says what happened, then what follows: "Added 25 × Stimpak. 31 in the inventory." "Spawned 5 × Raider Waster beside you, as foes. Remove spawned takes them away." A failure or a refusal starts with "Not" and the verb: "Not killed: Preston Garvey is quest-critical." In the help line the row's name comes first, so the result does not repeat it: "Stimpak: Added 25. 31 in the inventory."
+- A row's help says what it does, then what it has that the row does not show, then the default in brackets, as Mods Config: "Timescale: How much faster game time runs than real time. Reset puts back the default. (Default: 20)"
+- **Reset** puts back what the mod changed. It is never "Undo": Reset does not undo a persistent or destructive action, and the words must not suggest it does.
+- The help line's last sentence says what Reset does: "Reset turns it off." "Reset puts back the default." "Reset releases it." "It stays in the save: Reset does not take it back." A read-only row has none.
+- A confirmation names its verb on its button, says what cannot be undone and what Save first does: "Reset does not bring it back. Save first makes a named save, then removes them."
+- Counts use the number and the noun: "1 in the inventory", "6 spawned".
+
+## Motion and haptics
+
+- Change state on the frame it happens. No fades, slides or easing, as Mods Config.
+- A light pulse when a control engages, a distinct one when an action succeeds, and an error pulse when it fails or is refused. None for hover or small slider steps.
+
+## Pages by milestone
+
+Every page of phase 1 has a component:
+
+| Milestone | Pages |
+| --- | --- |
+| 1 Foundation | `ToolPanel`, `AreaNav`, `SearchField`, `SearchPage`, `HelpLine`, `FrontPage`, `EmptyStates`; the mod's settings live in Mods Config FO4 VR's own design system |
+| 2 Console | `ConsolePage` |
+| 3 Item browser | `ItemBrowser`, `ItemBrowserFirstOpen`, `SourcePicker`, `BulkAddsPage`, `ConfirmDialog` with Save first |
+| 4 Player | `CheatsPage`, `CharacterPage`, `PerksPage` |
+| 5 Teleport | `MapMarkersPage`, `BookmarksPage`, `TestCellsPage` |
+| 6 NPCs | `NpcSpawnPage`, `SpawnedPage` |
+| 7 World | `TimePage`, `WeatherPage`, `DifficultyPage` |
+| 8 Workflow | `FavoritesPage`; Last action with Run again and Reset all on `FrontPage` |
+| 9–11 (phase 2) | `TargetBar`, `InspectList`, `CheckpointsPage` |
+
+## What this system does not have yet
+
+- Phase 2: the nearby list (9); the actor page: AI, factions, equipment, actor values (10); debug views and the damage readout (12); mods and legendary effects (14); the quest browser (15); the Cheat Terminal remainder: reputation, companion and vendor teleports, Survival, workshops, settlements, nudge, storage (16).
+- Backlog: the item preview card and browser filters, the weapon and armor inspectors, the form, cell and globals browsers, game and INI settings, events, sharing bookmarks, missing content.

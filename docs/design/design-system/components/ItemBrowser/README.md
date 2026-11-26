@@ -1,0 +1,8 @@
+The Items page (milestone 3): every item of the load order, from a plugin and of a type, in the same rows as every other page.
+
+- **From** (`SourcePicker`), a dropdown row pinned above the list: All plugins, All ammo, then each plugin with items in load order, and how many of the type it has. The area list's search finds an item by name: every word must start a word of the name, as Mods Config's search. With From set to All plugins it searches the whole load order.
+- **Type**, the second pinned dropdown row: All, Weapons, Armor, Ammo, Aid, Books, Misc, Keys. The help line of From and Type says how many items the source has, and of the type. Cheat Terminal's groups (bobbleheads, magazines, armor families) are entries of this list under their type.
+- **The first open** after the game starts reads the item index (`ItemBrowserFirstOpen`): From and Type wait, disabled, and one read-only row shows the progress; the help line counts the items and plugins. Items join the search when it is done.
+- **Rows** are `ActionRow`s: the name, the amount slider and its button "Add n", and the star in the slot. Each row's slider starts at the last amount added. The help line has how many are in the inventory and the plugin; a weapon comes with its ammo, which its help and its result say.
+- Spawning at the pointed spot (milestone 9) and adding and equipping, into the hand with ROCK (milestone 14), are choices on the Add button's dropdown, not more buttons per row.
+- Later (backlog): filters for non-playable items, equipment slot and legendary, and plugins sorted by name; a card of the chosen item's stats before adding it. No 3D model: the item spawned at the pointed spot is the preview.

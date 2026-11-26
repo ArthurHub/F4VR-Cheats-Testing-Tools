@@ -17,7 +17,7 @@ A reference, not a gate: a feature of Cheat Terminal comes when its milestone of
 - **As in CT**: the same effect.
 - **Improved**: the same effect through a better control, from the load order instead of a fixed list, or the VR-native way.
 - **Replaced**: the need is met another way, named in the row.
-- **Not carried**: left out, with the reason. Cheat Terminal runs in VR, so a player who wants such a feature keeps Cheat Terminal installed. This mod ignores Cheat Terminal's perks: the badge and Reset cover only this mod's own changes.
+- **Not carried**: left out, with the reason. Cheat Terminal runs in VR, so a player who wants such a feature keeps Cheat Terminal installed. This mod ignores Cheat Terminal's perks: the front page and Reset cover only this mod's own changes.
 
 ## How Cheat Terminal works
 
@@ -85,8 +85,8 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | Levels and perk points [12] | Add 1, 5, 10, 20, 50 or 100 levels, or perk points | Improved: an amount and Add |
 | Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | The containers as in CT, as [vanilla containers](features.md#items). Making quest items droppable is not carried: it rests on Cheat Terminal's quest and scripts |
 | Weather [7] | Clear, dark skies, dusty, foggy, misty, radiation storm, rain | Improved: every weather of the load order, CT's 7 first |
-| Timescale | A list of rates | Improved: a slider with presets |
-| Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: date and time pickers showing the game's date |
+| Timescale | A list of rates | Improved: a slider over round stops, which hold CT's rates |
+| Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: time of day, day, month and year as rows with sliders, the date written out in the help line |
 | Position [~150] | Move the player along X, Y or Z by a step from 1 to 1000, in units, feet or metres (a setting) | Improved: one nudge control per axis with a step and a unit. Teleport to the pointed spot is [added](features.md#navigation) |
 | Mysterious Stranger chance [18] | 10% to 100% | Improved: a slider |
 | Teleport merchants [67] | 67 named vendors in 6 groups, with settlement merchants; they come to you or you go to them (a setting) | As in CT, the list as the mod's own data. Coming or going is a choice in the action |
@@ -98,7 +98,7 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | --- | --- | --- |
 | Change appearance, change name | The looks menu; the rename menu | As in CT. The name is typed on the framework's keyboard |
 | Movement speed, animation speed, jump height | 0.25× to 10× | Improved: a slider each |
-| Height | 11 presets from Micro to Nonsense | Improved: a slider with the presets marked |
+| Height | 11 presets from Micro to Nonsense | Improved: a slider whose stops are the presets |
 | Carry weight | +0 to +5000, not with infinite carry weight | Improved: a slider |
 | Pacify chance | 20% to 100% | Improved: a slider |
 | Heal player; power armor never breaks | | As in CT |
@@ -158,7 +158,7 @@ Shown in Survival mode, as in CT.
 | --- | --- | --- |
 | Places [276] | Map markers in alphabetical groups: Commonwealth (140), Boston (100), Cambridge (17), Glowing Sea (19). DLC places in their own menus | Improved: every map marker of the load order, by worldspace and alphabetical, with search, discovered or not |
 | Custom [60] | 30 slots: set a slot to here, move to a slot | Improved: named saved places, as many as wanted, kept across saves |
-| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, unused cells; Leave Debug Rooms | As in CT; leaving goes back to where the player was. Any interior cell is [added](features.md#navigation) |
+| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, unused cells; Leave Debug Rooms | As in CT, without Leave Debug Rooms: a Go to a map marker or a bookmark leaves a cell, and keeps the progress. Any interior cell is [added](features.md#navigation) |
 
 ## Downloadable Content
 

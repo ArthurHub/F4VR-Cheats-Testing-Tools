@@ -1,0 +1,668 @@
+/* Cheats and Testing Tools VR — preview stylesheet.
+   The mc- rules are Mods Config FO4 VR's panel style, copied unchanged so the two mods look alike;
+   the ct- rules at the end are this mod's own components.
+   Mods Config FO4 VR — preview stylesheet.
+   Recreates the ImGui panel in CSS at 1 layout pixel = 1 CSS pixel. Values come from tokens.css;
+   the few literals here are geometry that ImGui computes (triangle tips, the mark) or the stand-in world. */
+
+body { margin: 0; font-family: var(--font-sans); font-weight: 500; color: var(--green); background: #3d4140; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+svg.mc-ico { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.mc-ico .fill { fill: currentColor; stroke: none; }
+svg.mc-ico.is-pending { color: var(--amber); }
+
+/* the game world behind the glass: a bright overcast sky over ground, the hard case for legibility */
+.mc-world { background: linear-gradient(#bcc6cc 0 58%, #4b4739 58% 100%); padding: 24px; min-height: 100vh; }
+.mc-sheet { background: var(--glass); border-radius: var(--radius-popup); padding: var(--space-4); }
+.mc-stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.mc-line { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.mc-label { color: var(--green-muted); }
+.mc-muted { color: var(--green-muted); }
+.mc-amber { color: var(--amber); }
+.mc-red { color: var(--red); }
+.mc-num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Full panel ---------- */
+.mc-panel { width: var(--panel-width); height: var(--panel-height); background: var(--glass); border: var(--border-panel) solid var(--green); border-radius: var(--radius-panel); padding: var(--panel-padding); display: flex; flex-direction: column; overflow: hidden; }
+.mc-titlebar { height: var(--titlebar-height); flex: none; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); border-bottom: var(--border-frame) solid var(--rule); }
+.mc-titlebar .grow { flex: 1; }
+/* the breadcrumbs: where the player is, in the title bar; each crumb but the last is pressable */
+.mc-crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-1); }
+.mc-crumb { height: var(--control-height); display: flex; align-items: center; padding: 0 var(--space-2); border-radius: var(--radius-frame); white-space: nowrap; color: var(--green-muted); }
+.mc-crumb.is-mod { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; line-height: var(--control-height); }
+.mc-crumb.is-current { color: var(--green); }
+.mc-crumb .note { margin-left: 0.25em; color: var(--disabled); }
+/* the first crumb is the menu's front page: selected while that page is open, as a tree row is */
+.mc-crumb.is-selected { background: var(--green); color: var(--on-green); }
+.mc-crumb.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); color: var(--green); }
+.mc-crumb-sep { flex: none; color: var(--green-muted); }
+/* the pages between the mod and the page, when the crumbs do not fit: not pressed */
+.mc-crumb.is-more { flex: none; padding: 0 var(--space-1); }
+.mc-body { flex: 1; min-height: 0; display: flex; gap: var(--space-4); padding: var(--space-3) 0; }
+.mc-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mc-scroll { flex: 1; min-height: 0; display: flex; gap: var(--space-2); overflow: hidden; }
+.mc-scroll .rows { flex: 1; min-width: 0; }
+.mc-scrollbar { width: var(--scrollbar-size); flex: none; background: var(--track); border-radius: var(--radius-frame); position: relative; }
+.mc-scrollbar i { position: absolute; left: 3px; right: 3px; border-radius: var(--radius-frame); background: var(--frame-border); }
+
+/* ---------- navigation tree ---------- */
+/* right padding: space-1, the scroll bar's room (always kept), space-1 */
+.mc-nav { position: relative; width: var(--nav-width); flex: none; background: var(--plate); border-radius: var(--radius-popup); padding: var(--space-2) calc(var(--space-1) + var(--scrollbar-size) + var(--space-1)) var(--space-2) var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); overflow: hidden; }
+/* the rows scroll under the fixed Mods header */
+.mc-nav-rows { flex: 1; min-height: 0; overflow: hidden; }
+.mc-nav-rows > .list { display: flex; flex-direction: column; gap: var(--space-1); }
+.mc-nav > .mc-scrollbar { position: absolute; right: var(--space-1); top: calc(var(--space-2) + 40px + var(--space-1)); bottom: var(--space-2); }
+.mc-nav-head { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2); color: var(--green-muted); }
+.mc-tree-row { position: relative; height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-frame); white-space: nowrap; }
+.mc-tree-row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+/* the name is 2px closer to the arrow than the row's gap */
+.mc-tree-row .arrow { width: 16px; flex: none; display: grid; place-items: center; margin-right: -2px; }
+.mc-tree-row .arrow svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+/* a level of the tree is set in by space-4, up to the third; the arrow's column is kept on every row */
+.mc-tree-row.d1 { padding-left: calc(var(--space-2) + var(--space-4)); }
+.mc-tree-row.d2 { padding-left: calc(var(--space-2) + 2 * var(--space-4)); }
+.mc-tree-row.d3 { padding-left: calc(var(--space-2) + 3 * var(--space-4)); }
+.mc-tree-row.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-tree-row.is-selected { background: var(--green); color: var(--on-green); border-radius: var(--radius-frame) 0 0 var(--radius-frame); }
+/* the pending dot after the name of a page with unsaved changes: the name shortens before it, and it is on-green on the bar */
+.mc-tree-row .name.has-dot { flex: 0 1 auto; }
+.mc-tree-row .mc-dot { flex: none; margin-right: auto; }
+.mc-tree-row.is-selected .mc-dot { background: var(--on-green); }
+/* the Pip-Boy tip, inside the row: the selected bar points at the content it opened, from 10 px left of its right edge */
+.mc-tree-row.is-selected { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); }
+/* an MCM mod's tag: 10 px text 1 px inside a rule outline, 8 px from the row's right edge (its padding is space-3) */
+.mc-tree-row .mc-tree-tag { flex: none; margin-right: calc(8px - var(--space-3)); padding: 1px; font-size: 10px; line-height: 10px; border: var(--border-frame) solid var(--rule); border-radius: var(--radius-frame); color: var(--green); }
+.mc-tree-row.is-selected .mc-tree-tag { border-color: var(--on-green); color: var(--on-green); }
+.mc-tree-row.is-disabled { opacity: var(--opacity-disabled); }
+/* a category groups mods when the list is long: pressed to open or close, never selected */
+.mc-cat { position: relative; height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-frame); color: var(--green-muted); white-space: nowrap; }
+.mc-cat .arrow { width: 16px; flex: none; display: grid; place-items: center; margin-right: -2px; }
+.mc-cat .arrow svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.mc-cat .line { flex: 1; min-width: var(--space-4); height: var(--border-frame); background: var(--rule); }
+.mc-cat.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); color: var(--green); }
+
+/* ---------- help: "Name: help", in the footer of the Full panel ---------- */
+.help .name { color: var(--green); }
+.help { flex: 1; min-width: 0; color: var(--green-muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.help.is-long { -webkit-line-clamp: 3; }
+.help.is-error, .help.is-error .name { color: var(--red); }
+.help .mc-warn { display: inline-block; vertical-align: -2px; margin-right: var(--space-2); }
+/* a page's texts start where a heading's text does */
+.mc-pagehelp { color: var(--green-muted); padding: var(--space-1) var(--space-2) var(--space-2) var(--space-3); }
+/* a control of the menu on the Help page, as the help line has a row's help */
+.mc-control { color: var(--green-muted); padding: 0 var(--space-2) var(--space-2) var(--space-3); }
+.mc-control .name { color: var(--green); }
+/* the Help page's marks, in a column of their own, each at the size its row draws it */
+.mc-control .name .mk { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: var(--space-2); vertical-align: -4px; }
+.mc-control .name .mk > * { margin: 0; }
+.mc-control .name .mk > .mc-ico { width: 20px; height: 20px; }
+.mc-control .name .mk > svg:not([class]) { width: 14px; height: 14px; fill: var(--green); }
+
+/* ---------- section heading (ImGui::SeparatorText) ---------- */
+/* a heading's text, and a folding heading's arrow, start space-3 into its row, as a row's name does in its frame, so
+   a heading lines up with the rows beside it; it is green-muted, folding or not, under the ray too */
+.mc-section { height: var(--control-height); display: flex; align-items: center; gap: var(--space-3); padding-left: var(--space-3); margin-top: var(--space-2); color: var(--green-muted); }
+.mc-section::after { content: ""; flex: 1; height: var(--border-frame); background: var(--rule); }
+.mc-collapse { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-3); color: var(--green-muted); border-radius: var(--radius-frame); }
+.mc-collapse svg { width: 14px; height: 14px; fill: currentColor; }
+.mc-collapse.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-collapse { position: relative; }
+/* a rule from its label to the right edge of the rows, as a heading's, or to what a folded section hides */
+.mc-collapse .line { margin-left: var(--space-1); flex: 1; min-width: var(--space-4); height: var(--border-frame); background: var(--rule); }
+/* what a folded section hides: the warning mark and its count, then the pending dot and its count */
+.mc-collapse .marks { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-3); }
+.mc-collapse .marks .mc-dot { margin-left: var(--space-2); }
+/* a section in a section is set in with its rows by IndentSpacing a level, up to the third, and ends where the rows do */
+.mc-in { margin-left: var(--space-3); }
+/* its rows: a rule line from under its heading, space-1 in, down to the bottom of its last row, turning there toward
+   the rows, and stops space-1 short of their frames, which are a level (space-3) further in */
+.mc-sub { position: relative; }
+.mc-sub::before { content: ""; position: absolute; left: var(--space-1); top: 0; bottom: var(--space-2); width: var(--space-1); border-left: var(--border-frame) solid var(--rule); border-bottom: var(--border-frame) solid var(--rule); border-bottom-left-radius: var(--radius-frame); pointer-events: none; }
+.mc-in-1 { margin-left: var(--space-3); }
+.mc-in-2 { margin-left: calc(2 * var(--space-3)); }
+.mc-in-3 { margin-left: calc(3 * var(--space-3)); }
+
+/* ---------- setting row ---------- */
+/* a row under a heading is set in a level (space-3) from it, and a row under none is at the content's left, as a
+   heading's row is, so its frame lines up with a folding heading's; its name is space-3 inside its frame; the row's
+   marks follow the name, and the name shortens before they do */
+.mc-row { position: relative; height: var(--control-height); display: grid; grid-template-columns: minmax(0, 1fr) var(--control-width); align-items: center; column-gap: var(--space-3); border-radius: var(--radius-frame); margin: 0 0 var(--space-2) 0; padding-left: var(--space-3); }
+:is(.mc-section, .mc-collapse) ~ :is(.mc-row, .mc-text, .mc-spacer), .mc-sub > :is(.mc-row, .mc-text, .mc-spacer) { margin-left: var(--space-3); }
+.mc-row .name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.mc-row .name .txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mc-row .name > svg, .mc-row .name > .mc-dot, .mc-row .name > .mc-tag { flex: none; margin: 0; vertical-align: 0; }
+.mc-row .ctl { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.mc-row .ctl .main { width: calc(var(--control-width) - var(--control-height) - var(--space-2)); display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
+.mc-row.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-row.is-focus { box-shadow: inset 0 0 0 var(--border-frame) var(--green); }
+.mc-row.is-active { background: var(--pressed); box-shadow: inset 0 0 0 var(--border-frame) var(--glow); }
+.mc-row.is-disabled { opacity: var(--opacity-disabled); }
+/* the mark of a setting that takes effect after the game is restarted */
+.mc-tag { display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2); line-height: 22px; border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); color: var(--green-muted); vertical-align: 2px; }
+.mc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+.mc-applies { width: 16px; height: 16px; flex: none; }
+.mc-applies path { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-applies .fill { fill: var(--amber); stroke: none; }
+.mc-tag.is-pending { display: inline-flex; align-items: center; gap: var(--space-1); border-color: var(--amber); color: var(--amber); }
+.mc-tag .mc-applies { width: 14px; height: 14px; }
+.help .mc-tag { margin: 0 var(--space-3) 0 0; vertical-align: 1px; }
+.mc-control .name .mc-applies, .mc-control .name .mc-dot { display: inline-block; margin-right: var(--space-2); vertical-align: -1px; }
+.mc-applies { width: 16px; height: 16px; flex: none; }
+.mc-applies path { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-applies .fill { fill: var(--amber); stroke: none; }
+.mc-tag.is-pending { display: inline-flex; align-items: center; gap: var(--space-1); border-color: var(--amber); color: var(--amber); }
+.mc-tag .mc-applies { width: 14px; height: 14px; }
+.help .mc-tag { margin: 0 var(--space-3) 0 0; vertical-align: 1px; }
+.mc-control .name .mc-applies, .mc-control .name .mc-dot { display: inline-block; margin-right: var(--space-2); vertical-align: -1px; }
+.mc-applies { width: 16px; height: 16px; flex: none; }
+.mc-applies path { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-applies .fill { fill: var(--amber); stroke: none; }
+.mc-tag.is-pending { display: inline-flex; align-items: center; gap: var(--space-1); border-color: var(--amber); color: var(--amber); }
+.mc-tag .mc-applies { width: 14px; height: 14px; }
+.help .mc-tag { margin: 0 var(--space-3) 0 0; vertical-align: 1px; }
+.mc-control .name .mc-applies, .mc-control .name .mc-dot { display: inline-block; margin-right: var(--space-2); vertical-align: -1px; }
+.mc-warn { width: 20px; height: 18px; }
+.mc-warn .tri { fill: var(--red); }
+.mc-warn .bang { fill: var(--on-red); }
+/* the pointer's mark: fMarkSize 0.45 game units at 8 layout px a game unit */
+.mc-mark { position: absolute; width: 7.2px; height: 7.2px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 0.64px var(--mark-border); pointer-events: none; }
+
+/* ---------- buttons ---------- */
+.mc-btn { height: var(--control-height); min-width: 112px; padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); background: transparent; color: var(--green); white-space: nowrap; }
+.mc-btn.is-primary { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.mc-btn.is-quiet { border-color: transparent; }
+/* a button row's style, from its config spec: important in accent, dangerous in red, the outline and the label */
+.mc-btn.is-important { border-color: var(--accent); color: var(--accent); }
+.mc-btn.is-dangerous { border-color: var(--red); color: var(--red); }
+.mc-btn.is-important.is-active { border-color: var(--accent); box-shadow: 0 0 0 var(--border-frame) var(--accent); }
+.mc-btn.is-dangerous.is-active { border-color: var(--red); box-shadow: 0 0 0 var(--border-frame) var(--red); }
+/* a button's icon, before its label, in the label's color */
+.mc-bico { width: 20px; height: 20px; flex: none; }
+.mc-bico .s { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-bico .f { fill: currentColor; stroke: none; }
+.mc-btn.is-hover { background: var(--hover); }
+.mc-btn.is-quiet.is-hover { border-color: var(--frame-border); }
+.mc-btn.is-primary.is-hover { background: var(--glow); border-color: var(--glow); }
+.mc-btn.is-active { background: var(--pressed); border-color: var(--glow); }
+.mc-btn.is-primary.is-active { background: var(--green); box-shadow: 0 0 0 var(--border-frame) var(--glow); }
+.mc-btn.is-focus { box-shadow: 0 0 0 var(--border-frame) var(--green); }
+.mc-btn.is-disabled { opacity: var(--opacity-disabled); }
+.mc-btn.is-icon { width: var(--control-height); min-width: 0; padding: 0; }
+/* the title bar's Help until it is first opened: `? Help`, in the important style */
+.mc-btn.is-help { width: auto; min-width: 0; padding: 0 var(--space-4); gap: var(--space-2); }
+.mc-btn.is-slot { visibility: hidden; }
+
+/* ---------- toggle ---------- */
+.mc-toggle { display: inline-flex; height: var(--control-height); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); overflow: hidden; background: var(--track); }
+.mc-toggle span { width: 88px; display: grid; place-items: center; color: var(--green-muted); }
+.mc-toggle span.is-on { background: var(--green); color: var(--on-green); }
+/* Off is selected with a ring, not a fill: a solid green fill always means on, selected or primary */
+.mc-toggle span.is-off { background: var(--pressed); color: var(--green); box-shadow: inset 0 0 0 var(--border-frame) var(--green); }
+.mc-toggle.is-pending span.is-off { color: var(--amber); box-shadow: inset 0 0 0 var(--border-frame) var(--amber); }
+.mc-toggle.is-pending span.is-on { background: var(--amber); color: var(--on-amber); }
+
+/* ---------- slider ---------- */
+.mc-track { position: relative; width: 280px; height: var(--control-height); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); }
+.mc-track .fill { position: absolute; left: 10px; top: 50%; height: 8px; margin-top: -4px; background: var(--green); border-radius: var(--radius-grab); }
+.mc-track .grab { position: absolute; top: 2px; width: var(--grab-width); height: 40px; margin-left: -10px; background: var(--green); border-radius: var(--radius-grab); }
+.mc-track.is-active .grab { background: var(--glow); }
+/* a slider's track between its thin step arrows: 24 + 4 + 224 + 4 + 24, as wide as the 280 px track was with its gap */
+.mc-slide { display: inline-flex; align-items: center; gap: var(--space-1); }
+.mc-track.is-stepped { width: 224px; }
+.mc-step { width: 24px; height: var(--control-height); display: inline-flex; align-items: center; justify-content: center; border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); color: var(--green); flex: none; }
+.mc-step svg { width: 10px; height: 10px; fill: currentColor; }
+.mc-step.is-hover { background: var(--hover); border-color: var(--green); }
+.mc-step.is-active { background: var(--pressed); border-color: var(--glow); }
+.mc-step.is-disabled { opacity: var(--opacity-disabled); }
+.mc-track.is-active { border-color: var(--glow); }
+.mc-track.is-pending .fill, .mc-track.is-pending .grab { background: var(--amber); }
+.mc-track.is-invalid .fill, .mc-track.is-invalid .grab { background: var(--red); }
+.mc-value { width: var(--value-width); height: var(--control-height); display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--space-3); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); font-variant-numeric: tabular-nums; }
+.mc-value.is-pending { color: var(--amber); }
+.mc-value.is-invalid { color: var(--red); border-color: var(--red); }
+
+/* ---------- stepper ---------- */
+.mc-stepper { display: inline-flex; align-items: center; gap: var(--space-2); }
+.mc-stepper .label { width: 280px; height: var(--control-height); display: grid; place-items: center; background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); }
+.mc-stepper .label.is-pending { color: var(--amber); }
+.mc-stepper svg.tri { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+
+/* ---------- dropdown ---------- */
+.mc-combo { width: calc(var(--control-width) - var(--control-height) - var(--space-2)); height: var(--control-height); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-4); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); }
+.mc-combo svg { width: 14px; height: 14px; fill: currentColor; }
+.mc-combo.is-open { border-color: var(--green); }
+.mc-combo.is-pending > span:first-child { color: var(--amber); }
+.mc-popup { background: var(--popup); border: var(--border-frame) solid var(--green); border-radius: var(--radius-popup); padding: var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); }
+.mc-option { height: var(--control-height); display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) 0 var(--space-3); border-radius: var(--radius-frame); }
+.mc-option .check { width: 20px; flex: none; }
+.mc-option.is-current { background: var(--green); color: var(--on-green); }
+.mc-option.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+/* the last entry of a list that types a new value: set apart by a rule, in muted text */
+.mc-option.is-new { color: var(--green-muted); margin-top: var(--space-1); position: relative; }
+.mc-option.is-new::before { content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * var(--space-1) - 1px); height: var(--border-frame); background: var(--rule); }
+.mc-option.is-new.is-hover { color: var(--green); }
+.mc-popup.has-scroll { position: relative; padding-right: calc(var(--space-2) + var(--scrollbar-size) + var(--space-2)); }
+.mc-popup.has-scroll .mc-scrollbar { position: absolute; top: var(--space-2); bottom: var(--space-2); right: var(--space-2); }
+
+/* ---------- footer: Save bar ---------- */
+.mc-footer { height: var(--footer-height); flex: none; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-4); border-top: var(--border-frame) solid var(--rule); }
+.mc-footer .status { flex: 1; display: flex; align-items: center; gap: var(--space-2); }
+.mc-footer .mc-btn { min-width: 160px; }
+
+/* ---------- confirmation dialog ---------- */
+.mc-scrim { background: var(--scrim); display: grid; place-items: center; }
+.mc-dialog { width: 576px; background: var(--popup); border: var(--border-frame) solid var(--green); border-radius: var(--radius-popup); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.mc-dialog .actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* ---------- wrist buttons (vrui UIButtonPanel, F4VR_BUTTON_STYLE) ---------- */
+.mc-wristcol { display: inline-flex; flex-direction: column; align-items: center; gap: 24px; }
+.mc-wristtitle { color: var(--green); font-size: 30px; line-height: 36px; text-decoration: underline; text-underline-offset: 4px; }
+.mc-wrist { display: inline-flex; gap: 24px; }
+.mc-wristbtn { width: 144px; height: 120px; background: var(--glass-widget); border: var(--border-widget) solid var(--green); border-radius: var(--radius-widget); padding: 9.6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--green); }
+.mc-wristbtn .ico { width: 48px; height: 48px; fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mc-caption { align-self: flex-start; background: var(--glass); color: var(--green-muted); padding: 2px var(--space-2); border-radius: var(--radius-frame); }
+
+/* ---------- haptic: a dropdown that draws each pattern's shape, and Play ---------- */
+.mc-combo.is-haptic { width: 336px; gap: var(--space-3); }
+.mc-combo.is-haptic > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-combo.is-invalid { border-color: var(--red); }
+.mc-combo.is-invalid > span:first-child { color: var(--red); }
+/* the shape: 96 x 24, 60 px a second, an intensity of 1 is 22 px over a 2 px base */
+svg.mc-env, .mc-combo svg.mc-env { display: block; flex: none; width: 96px; height: 24px; }
+svg.mc-env .base { fill: var(--rule); }
+svg.mc-env .wave { fill: var(--green); }
+.is-pending svg.mc-env .wave { fill: var(--amber); }
+.mc-option.is-current svg.mc-env .wave { fill: var(--on-green); }
+.mc-option.is-current svg.mc-env .base { fill: var(--on-green); opacity: 0.4; }
+.mc-option .text { flex: 1; min-width: 0; white-space: nowrap; }
+.mc-stepper .label.is-haptic { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-4); }
+.mc-stepper .label.is-haptic.is-pending svg.mc-env .wave { fill: var(--amber); }
+svg.mc-ico .dot { fill: currentColor; stroke: none; }
+
+/* ---------- color: a swatch and the numbers, and an editor with a picker and a slider for each channel ---------- */
+.mc-checker { background-color: var(--glass); background-image: repeating-conic-gradient(var(--rule) 0 25%, transparent 0 50%); background-size: 16px 16px; }
+.mc-swatch { position: relative; flex: none; width: 64px; height: 32px; display: flex; border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-grab); overflow: hidden; }
+.mc-swatch > i { flex: 1; }
+.mc-swatch > i.alpha { position: relative; }
+.mc-swatch > i.alpha::after { content: ""; position: absolute; inset: 0; background: var(--c); }
+.mc-swatch.is-big { width: 96px; height: 40px; }
+.mc-combo.is-color { width: calc(var(--control-width) - var(--control-height) - var(--space-2)); justify-content: flex-start; gap: var(--space-3); padding: 0 var(--space-4) 0 var(--space-2); }
+.mc-combo.is-color > .nums { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mc-combo.is-color.is-pending > .nums { color: var(--amber); }
+.mc-combo.is-color.is-invalid > .nums { color: var(--red); }
+.mc-coloredit { position: absolute; width: 717px; height: 414px; background: var(--popup); border: var(--border-frame) solid var(--green); border-radius: var(--radius-popup); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); z-index: 2; }
+.mc-coloredit .head { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); }
+.mc-coloredit .head .grow { flex: 1; }
+.mc-coloredit .body { display: flex; gap: var(--space-6); align-items: flex-start; }
+.mc-coloredit .foot { margin-top: auto; padding-top: var(--space-3); border-top: var(--border-frame) solid var(--rule); display: flex; justify-content: flex-end; gap: var(--space-2); }
+.mc-coloredit .foot .mc-btn { min-width: 160px; }
+/* ImGui's ColorPicker4 at width 293: a 240 px square and a 45 px hue bar */
+.mc-picker { display: flex; gap: var(--space-2); flex: none; }
+.mc-picker .sv { position: relative; width: 240px; height: 240px; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue)); }
+.mc-picker .hue { position: relative; width: 45px; height: 240px; background: linear-gradient(to bottom, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.mc-picker .cur { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #000; }
+.mc-picker .bar { position: absolute; left: -4px; right: -4px; height: 4px; margin-top: -2px; background: #fff; box-shadow: 0 0 0 1px #000; }
+.mc-channels { width: 368px; display: flex; flex-direction: column; gap: var(--space-2); }
+.mc-chan { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); }
+.mc-chan .lbl { width: 56px; flex: none; }
+.mc-chan .ctrack { position: relative; flex: 1; height: var(--control-height); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); }
+.mc-chan .ctrack .fillc { position: absolute; inset: 0; border-radius: 2px; }
+.mc-chan .ctrack .grab { position: absolute; top: 2px; width: var(--grab-width); height: 40px; margin-left: -10px; border: 2px solid var(--green); border-radius: var(--radius-grab); box-shadow: inset 0 0 0 2px var(--on-green); }
+.mc-chan .ctrack.is-active { border-color: var(--glow); }
+.mc-chan .ctrack.is-active .grab { border-color: var(--glow); }
+.mc-chan .mc-value { flex: none; }
+.mc-chan.is-hover { background: var(--hover); box-shadow: 0 0 0 var(--border-frame) var(--frame-border); border-radius: var(--radius-frame); }
+.mc-coloredit.is-rgb { height: 358px; }
+.mc-coloredit.is-presets { height: 474px; }
+.mc-coloredit .presets { position: relative; display: flex; gap: var(--space-2); }
+.mc-coloredit .foot .basics { display: flex; gap: var(--space-2); margin-right: auto; }
+.mc-swatch.is-preset { width: var(--control-height); height: var(--control-height); }
+.mc-swatch.is-preset.is-hover { border-color: var(--green); }
+
+/* ---------- input binding: the framework's icon and a sentence, and an editor of its parts ---------- */
+/* the icon: the framework's white texture, tinted with the text's color (a mask stands in for ImGui's tint) */
+.mc-bicon { display: inline-block; flex: none; background: currentColor; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.mc-bplus { flex: none; }
+.mc-combo.is-binding { width: calc(var(--control-width) - var(--control-height) - var(--space-2)); justify-content: flex-start; gap: var(--space-2); padding: 0 var(--space-4) 0 var(--space-3); }
+.mc-combo.is-binding > .sent { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: var(--space-1); }
+.mc-combo.is-binding.is-pending { color: var(--amber); }
+.mc-combo.is-binding.is-pending > svg { color: var(--green); }
+.mc-combo.is-binding.is-invalid > .sent { color: var(--red); }
+.mc-combo.is-binding.is-untaken { color: var(--red); }
+.mc-bindedit { position: absolute; width: 717px; height: 458px; background: var(--popup); border: var(--border-frame) solid var(--green); border-radius: var(--radius-popup); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); z-index: 2; }
+.mc-bindedit .head { height: var(--control-height); flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.mc-bindedit .head .grow { flex: 1; }
+.mc-bindedit .strip { height: 64px; flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--plate); border-radius: var(--radius-popup); }
+.mc-bindedit .strip .sent { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.mc-bindedit .parts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-6); }
+.mc-part { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-frame); }
+.mc-part .lbl { width: 96px; flex: none; color: var(--green-muted); }
+.mc-part .mc-combo { width: 226px; }
+.mc-part .mc-track { width: 114px; }
+.mc-part .mc-stepper .label { width: 114px; }
+.mc-part.is-disabled { opacity: var(--opacity-disabled); }
+.mc-part.is-hover { background: var(--hover); box-shadow: 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-bindedit .foot { margin-top: auto; padding-top: var(--space-3); border-top: var(--border-frame) solid var(--rule); display: flex; align-items: center; gap: var(--space-2); }
+.mc-bindedit .foot .toml { flex: 1; min-width: 0; color: var(--green-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-bindedit .foot .mc-btn { min-width: 160px; }
+
+/* ---------- list: a list of texts, an `a` key, and its editor of entries ---------- */
+.mc-combo.is-list { justify-content: flex-start; gap: var(--space-3); }
+.mc-combo.is-list > .items { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-combo.is-list > .count { flex: none; color: var(--green-muted); }
+.mc-combo.is-list.is-empty > .items { color: var(--green-muted); }
+.mc-editor { position: absolute; width: 717px; background: var(--popup); border: var(--border-frame) solid var(--green); border-radius: var(--radius-popup); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); z-index: 2; }
+.mc-editor .head { height: var(--control-height); flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.mc-editor .head .grow { flex: 1; }
+.mc-editor .foot { padding-top: var(--space-3); border-top: var(--border-frame) solid var(--rule); display: flex; align-items: center; gap: var(--space-2); }
+.mc-editor .foot .grow { flex: 1; }
+.mc-editor .foot .mc-btn { min-width: 160px; }
+.mc-entries { position: relative; display: flex; gap: var(--space-2); }
+.mc-entries .list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); overflow: hidden; }
+.mc-entry { flex: none; height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-frame); }
+.mc-entry .num { width: var(--space-6); flex: none; text-align: right; color: var(--green-muted); }
+.mc-entry .text { flex: 1; min-width: 0; height: var(--control-height); display: flex; align-items: center; padding: 0 var(--space-3); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-entry .text > span { overflow: hidden; text-overflow: ellipsis; }
+.mc-entry.is-pending .text { color: var(--amber); }
+.mc-entry.is-editing .text { border-color: var(--green); }
+.mc-entry.is-hover { background: var(--hover); box-shadow: 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-entry .mc-btn.is-disabled { opacity: var(--opacity-disabled); }
+
+/* ---------- hand pose: an `h` key, how each finger bends, and its editor of joints ---------- */
+/* the glyph: a bar a finger, thumb to pinky, as tall as the finger is straight */
+.mc-pose { flex: none; width: 104px; height: 32px; display: flex; align-items: flex-end; gap: 6px; padding: 4px 8px; background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-grab); }
+.mc-pose > i { flex: 1; min-height: 2px; background: var(--green); border-radius: 1px; }
+.mc-pose.is-big { width: 120px; height: 40px; }
+.mc-combo.is-pose { justify-content: flex-start; gap: var(--space-3); padding-left: var(--space-2); }
+.mc-combo.is-pose > .nums { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-combo.is-pose.is-pending > .nums { color: var(--amber); }
+.mc-combo.is-pose.is-pending .mc-pose > i { background: var(--amber); }
+.mc-combo.is-pose.is-invalid > .nums { color: var(--red); }
+.mc-poseedit .body { display: flex; gap: var(--space-6); align-items: flex-start; }
+.mc-fingers { width: 216px; flex: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.mc-finger { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border-radius: var(--radius-frame); }
+.mc-finger .grow { flex: 1; }
+.mc-finger .bend { width: 56px; height: 8px; background: var(--track); border-radius: var(--radius-grab); overflow: hidden; }
+.mc-finger .bend > i { display: block; height: 100%; background: currentColor; }
+.mc-finger.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-finger.is-selected { background: var(--green); color: var(--on-green); }
+.mc-finger.is-selected .bend { background: rgba(0, 0, 0, 0.25); }
+.mc-finger.is-pending .bend > i { background: var(--amber); }
+.mc-finger.is-pending:not(.is-selected) { color: var(--amber); }
+.mc-joints { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mc-joint { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-frame); }
+.mc-joint .lbl { width: 64px; flex: none; }
+.mc-joint .mc-track { flex: 1; width: auto; }
+.mc-joint .mc-track .zero { position: absolute; top: 6px; bottom: 6px; width: 2px; margin-left: -1px; background: var(--rule); }
+.mc-joint .mc-value { flex: none; }
+.mc-joint.is-hover { background: var(--hover); box-shadow: 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-joints .scale { height: 18px; padding: 0 calc(var(--value-width) + var(--space-2)) 0 calc(64px + var(--space-2)); color: var(--green-muted); }
+.mc-joints .scale .in { position: relative; height: 100%; }
+.mc-joints .scale .in > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+
+/* ---------- search: the tree's header is the field, and the results are a page ---------- */
+.mc-search { height: 40px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); color: var(--green-muted); }
+.mc-search svg.mc-ico { width: 20px; height: 20px; flex: none; }
+.mc-search .q { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-search .count { flex: none; padding-right: var(--space-2); }
+.mc-search .clear { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-frame); color: var(--green); }
+.mc-search .clear svg.mc-ico { width: 18px; height: 18px; }
+.mc-search .clear.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-search.is-hover { background: var(--hover); color: var(--green); }
+.mc-search.is-typing { border-color: var(--green); }
+.mc-search.is-typing .q, .mc-search.has-query .q { color: var(--green); }
+.mc-search.is-typing .q::after { content: ""; display: inline-block; width: 2px; height: 18px; margin-left: 1px; vertical-align: -3px; background: var(--green); }
+.mc-nav-head.is-search { height: auto; padding: 0; display: block; }
+.mc-hit { background: linear-gradient(currentColor, currentColor) left bottom / 100% 2px no-repeat; }
+.mc-tree-row .count { flex: none; color: var(--green-muted); }
+.mc-tree-row.is-selected .count { color: var(--on-green); }
+.mc-nav-empty { padding: var(--space-2); color: var(--green-muted); }
+.mc-keyboard { height: 96px; display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: var(--border-frame) dashed var(--frame-border); border-radius: var(--radius-popup); color: var(--green-muted); }
+
+/* ---------- a row's warning: a value that works and has a cost; it blocks nothing ---------- */
+.mc-caution { display: inline-block; width: 20px; height: 18px; margin-left: var(--space-2); vertical-align: -2px; }
+.mc-caution .tri { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linejoin: round; }
+.mc-caution .bang { fill: var(--amber); }
+.help .mc-caution { margin: 0 var(--space-2) 0 0; }
+.help .caution { color: var(--amber); }
+/* ---------- read-only: the value the mod writes, shown in its control, the row disabled ---------- */
+.mc-row.is-readonly > .name, .mc-row.is-readonly > .ctl { opacity: var(--opacity-disabled); }
+.mc-track.is-empty .fill, .mc-track.is-empty .grab { display: none; }
+.mc-textbox { width: calc(var(--control-width) - var(--control-height) - var(--space-2)); height: var(--control-height); display: flex; align-items: center; padding: 0 var(--space-3); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); white-space: nowrap; overflow: hidden; }
+.mc-textbox > span { overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- an MCM hotkey: its key in a box, at least 96 px wide; a control the menu does not have: its type ---------- */
+.mc-keybox { min-width: 96px; height: var(--control-height); box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 var(--space-3); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); white-space: nowrap; }
+.mc-type { color: var(--green-muted); white-space: nowrap; }
+
+/* ---------- number display: a value too wide for its box drops to t-detail ---------- */
+.mc-value.is-small { font-size: 15.36px; }
+
+/* ---------- a button row: the button in the control column; running, its result; a confirmation ---------- */
+.mc-row .ctl .mc-btn.is-run { min-width: 160px; }
+.mc-btn.is-danger { background: var(--red); border-color: var(--red); color: var(--on-red); }
+.mc-btn.is-danger.is-hover { box-shadow: 0 0 0 var(--border-frame) var(--red); }
+.mc-btn.is-running { background: var(--pressed); border-color: var(--glow); }
+.mc-btn.is-important.is-running { border-color: var(--accent); }
+.mc-btn.is-dangerous.is-running { border-color: var(--red); }
+svg.mc-ico.spin { width: 20px; height: 20px; }
+.mc-dialog.is-danger { border-color: var(--red); }
+.mc-done { width: 20px; height: 20px; }
+.mc-done .ring { fill: none; stroke: var(--green); stroke-width: 2; }
+.mc-done .i { fill: var(--green); }
+.help .mc-done { display: inline-block; vertical-align: -3px; margin-right: var(--space-2); }
+.help .done { color: var(--green); }
+
+/* ---------- restart: the notice of a saved change that needs one ---------- */
+.mc-footer .status .mc-tag { margin-left: 0; }
+.mc-notice { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-2) var(--space-3); color: var(--green); }
+.mc-notice .mc-tag { margin-left: 0; flex: none; }
+
+/* ---------- text input: a field that shows the text; a press types it on the keyboard ---------- */
+.mc-field { width: calc(var(--control-width) - var(--control-height) - var(--space-2)); height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); white-space: nowrap; }
+.mc-field .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mc-field.is-num .txt { text-align: right; font-variant-numeric: tabular-nums; }
+.mc-field .pen { flex: none; width: 18px; height: 18px; color: var(--green-muted); }
+.mc-field .len { flex: none; color: var(--green-muted); }
+.mc-field.is-empty .txt { color: var(--green-muted); }
+.mc-field.is-pending .txt { color: var(--amber); }
+.mc-field.is-invalid { border-color: var(--red); }
+.mc-field.is-invalid .txt { color: var(--red); }
+.mc-field.is-editing { border-color: var(--green); }
+.mc-field.is-editing .txt::after { content: ""; display: inline-block; width: 2px; height: 20px; margin-left: 1px; vertical-align: -4px; background: var(--green); }
+
+/* ---------- text, spacer and image rows: no value, not pressed ---------- */
+.mc-text { color: var(--green-muted); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); }
+.mc-text p { margin: 0 0 var(--space-2); }
+.mc-text p:last-child { margin-bottom: 0; }
+.mc-spacer { position: relative; }
+.mc-spacer.is-shown { outline: 1px dashed var(--frame-border); outline-offset: -1px; }
+.mc-spacer.is-shown::after { content: attr(data-l); position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); color: var(--green-muted); font-size: 15.36px; }
+.mc-image { display: flex; justify-content: center; padding: var(--space-1) 0; }
+.mc-image .missing { display: grid; place-items: center; border: var(--border-frame) dashed var(--frame-border); border-radius: var(--radius-frame); color: var(--green-muted); }
+
+/* ---------- a choice of files: the file's name, its extension muted, and the folder's list ---------- */
+.mc-combo.is-file { justify-content: flex-start; gap: var(--space-3); }
+.mc-combo.is-file > .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-combo.is-file .ext, .mc-option .ext { color: var(--green-muted); }
+.mc-combo.is-file.is-pending > .nm { color: var(--amber); }
+.mc-combo.is-file.is-invalid > .nm, .mc-combo.is-file.is-invalid .ext { color: var(--red); }
+.mc-popup .folder { display: flex; justify-content: space-between; padding: var(--space-1) var(--space-2) var(--space-2); color: var(--green-muted); border-bottom: var(--border-frame) solid var(--rule); margin-bottom: var(--space-1); }
+.mc-option.is-file { gap: var(--space-3); }
+.mc-option.is-current .ext { color: var(--on-green); opacity: 0.6; }
+
+/* ---------- transform: position, rotation and scale; an editor of sliders, and its column on the wrist ---------- */
+.mc-combo.is-xform { justify-content: flex-start; gap: var(--space-3); }
+.mc-combo.is-xform > .lines { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 18px; }
+.mc-combo.is-xform > .lines > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mc-combo.is-xform .k { display: inline-block; width: 30px; color: var(--green-muted); }
+.mc-combo.is-xform.is-pending > .lines { color: var(--amber); }
+.mc-combo.is-xform.is-invalid > .lines { color: var(--red); }
+.mc-xformedit { width: 560px; }
+.mc-xformedit .lines { display: flex; flex-direction: column; gap: var(--space-1); }
+.mc-xformedit .foot .mc-btn { min-width: 0; padding: 0 var(--space-4); }
+.mc-xline { position: relative; height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-frame); }
+.mc-xline .lbl { width: 96px; flex: none; }
+.mc-xline.is-hover { background: var(--hover); box-shadow: 0 0 0 var(--border-frame) var(--frame-border); }
+/* the wrist while a transform is adjusted in the world: vrui panels in F4VR_PANEL_STYLE, as wide as the two buttons */
+.mc-tunetitle { color: var(--green); font-size: 44px; line-height: 52px; }
+.mc-tunebox { width: max-content; box-sizing: border-box; background: var(--glass-widget); border: var(--border-widget) solid var(--green); border-radius: var(--radius-widget); padding: 8px 12px; color: var(--green); }
+.mc-tunebox.is-values { display: flex; justify-content: center; gap: var(--space-3); padding: 8px 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mc-tunebox.is-values .p { color: var(--amber); }
+.mc-tunebox.is-controls { display: flex; flex-direction: column; gap: 2px; }
+.mc-tunebox .ln { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: 40px; white-space: nowrap; }
+.mc-tunebox .half { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
+.mc-tunebox .ic { display: flex; align-items: center; gap: 2px; }
+.mc-tunebox .ic.is-pair { gap: 10px; }
+.mc-tunebox .mc-bplus { margin: 0 2px; }
+
+/* ---------- activation sphere: a section of the mod's TOML drawn as one group ---------- */
+.mc-section .sphere { width: 20px; height: 20px; flex: none; margin-right: calc(var(--space-1) - var(--space-3)); }
+.mc-section.is-sphere::after { order: 2; }
+
+/* ---------- developer tools: a config spec's row on the front page, and a problem in its report ---------- */
+.mc-counts { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.mc-counts .mc-caution, .mc-counts .mc-tag { margin: 0; vertical-align: 0; }
+.mc-counts .mc-warn, .mc-counts .mc-caution { flex: none; }
+.mc-counts > span + svg { margin-left: var(--space-2); }
+.mc-go { width: var(--control-height); height: var(--control-height); flex: none; display: grid; place-items: center; }
+.mc-go svg, .mc-diag .go svg { width: 14px; height: 14px; fill: var(--green); }
+.mc-diag { position: relative; height: var(--control-height); display: grid; grid-template-columns: minmax(0, 1fr) var(--control-height); column-gap: var(--space-3); align-items: center; border-radius: var(--radius-frame); margin: 0 0 var(--space-2) var(--space-3); padding-left: var(--space-3); }
+.mc-diag .msg { min-width: 0; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-diag .go { display: grid; place-items: center; }
+.mc-diag.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.mc-collapse .marks.mc-counts { gap: var(--space-2); }
+.mc-collapse .marks .mc-caution { margin-left: var(--space-2); }
+
+
+/* =====================================================================
+   Cheats and Testing Tools VR — this mod's components (ct-)
+   ===================================================================== */
+
+/* the panel: a narrower area list than Mods Config's tree */
+.ct-panel .mc-nav { width: var(--nav-width); }
+.mc-titlebar .ct-gsearch { width: 320px; flex: none; }
+
+/* an area's count of changes the mod made in it: the dot and the number, in amber */
+.ct-count { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--amber); font-variant-numeric: tabular-nums; }
+.mc-tree-row.is-selected .ct-count { color: var(--on-green); }
+.mc-tree-row.is-selected .ct-count .mc-dot { background: var(--on-green); }
+
+
+/* the slot's favorite star */
+svg.ct-star { width: 24px; height: 24px; fill: none; stroke: var(--green-muted); stroke-width: 2.5; stroke-linejoin: round; display: block; }
+svg.ct-star.is-on { fill: var(--green); stroke: var(--green); }
+.mc-btn.is-hover svg.ct-star { stroke: var(--green); }
+
+/* an action row: the amount stepper and the action's button share the control column */
+.ct-amount { display: inline-flex; align-items: center; gap: var(--space-2); }
+.ct-amount .mc-value { justify-content: center; }
+.mc-row .ctl .mc-btn.ct-act { min-width: 112px; }
+
+/* the help line, at the foot of every page: Mods Config's help line, with the result of an action first */
+.ct-help { height: var(--footer-height); flex: none; display: flex; align-items: center; padding: 0 var(--space-4); border-top: var(--border-frame) solid var(--rule); }
+.ct-help .help.t-detail { -webkit-line-clamp: 3; }
+.help .res.is-done { color: var(--green); }
+.help .res.is-refused { color: var(--amber); }
+.help svg.ct-info, .help .mc-warn { display: inline-block; vertical-align: -3px; margin-right: var(--space-1); }
+.help .mc-caution { display: inline-block; vertical-align: -2px; }
+/* the info mark: a result not read yet, after a row's name */
+svg.ct-info { width: 20px; height: 20px; flex: none; }
+svg.ct-info .ring { fill: none; stroke: var(--green); stroke-width: 2; }
+svg.ct-info .i { fill: var(--green); stroke: none; }
+
+/* the target bar: what the ray picked in the world */
+.ct-target { height: var(--control-height); flex: none; display: flex; align-items: center; gap: var(--space-3); padding: 0 0 0 var(--space-3); background: var(--plate); border: var(--border-frame) solid var(--accent); border-radius: var(--radius-frame); white-space: nowrap; }
+.ct-target svg.ct-cross { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.ct-target .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--green); }
+.ct-target .meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--green-muted); font-variant-numeric: tabular-nums; }
+.ct-target .mc-btn { border-radius: 0; border-width: 0 0 0 var(--border-frame); border-color: var(--accent); height: calc(var(--control-height) - 2 * var(--border-frame)); }
+.ct-target .mc-btn.is-icon { width: calc(var(--control-height) - 2 * var(--border-frame)); }
+.ct-target.is-empty { border-color: var(--frame-border); }
+.ct-target.is-empty svg.ct-cross { stroke: var(--green-muted); }
+.ct-target.is-empty .meta { color: var(--green-muted); }
+.ct-target.is-empty .mc-btn { border-color: var(--frame-border); }
+.ct-target .mc-caution { margin: 0; flex: none; }
+.ct-target .warn { color: var(--amber); flex: none; }
+
+.ct-list { flex: 1; min-height: 0; display: flex; gap: var(--space-2); overflow: hidden; }
+.ct-list .rows { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.ct-item { height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-1); border-radius: var(--radius-frame); white-space: nowrap; }
+.ct-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ct-item .have { flex: none; color: var(--green-muted); font-variant-numeric: tabular-nums; }
+.ct-item .mc-btn.ct-act { min-width: 112px; }
+.ct-item.is-hover { background: var(--hover); box-shadow: inset 0 0 0 var(--border-frame) var(--frame-border); }
+.ct-empty { color: var(--green-muted); padding: var(--space-3); }
+
+
+/* an inspection: read-only properties */
+.ct-props { display: flex; flex-direction: column; padding: 0 var(--space-3); }
+.ct-prop { min-height: var(--prop-row); display: grid; grid-template-columns: var(--prop-key-width) minmax(0, 1fr); align-items: center; column-gap: var(--space-3); border-bottom: 1px solid var(--rule); }
+.ct-prop .k { color: var(--green-muted); }
+.ct-prop .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.ct-prop .v .sub { color: var(--green-muted); margin-left: var(--space-2); }
+.ct-prop .v.is-changed { color: var(--amber); }
+
+/* the front page: what the session changed, and the actions on all of it */
+.mc-crumb.is-selected { background: var(--green); color: var(--on-green); }
+.mc-row .ctl .ct-now { color: var(--amber); font-variant-numeric: tabular-nums; padding-right: var(--space-2); }
+.mc-row .ctl .mc-btn.ct-wide { min-width: 160px; }
+.mc-row.is-wide .name { min-width: 0; }
+.mc-row.is-wide { grid-template-columns: minmax(0, 1fr) auto; }
+
+
+/* the save-as row of Checkpoints: a name field and Save */
+.mc-row .ctl .mc-field.ct-name { width: auto; flex: 1; min-width: 0; }
+
+/* ===== phase 1 pages ===== */
+
+/* a column page: a list of sources beside the rows (map markers, NPCs) */
+.ct-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+/* a browser page's filters: standard dropdown rows, pinned above the list, a rule under them */
+.ct-pinned { flex: none; display: flex; flex-direction: column; gap: var(--space-2); padding-right: calc(var(--scrollbar-size) + var(--space-2)); }
+.ct-pinned + .mc-scroll { border-top: var(--border-frame) solid var(--rule); padding-top: var(--space-2); }
+.ct-list .rows .mc-section { padding-top: var(--space-2); }
+
+/* the console */
+.ct-status { height: 40px; flex: none; display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-3); background: var(--plate); border-radius: var(--radius-frame); color: var(--green-muted); white-space: nowrap; overflow: hidden; }
+.ct-status b { font-weight: 500; color: var(--green); }
+.ct-log { flex: 1; min-height: 0; position: relative; display: flex; gap: var(--space-2); }
+.ct-log .lines { flex: 1; min-width: 0; background: var(--track); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-frame); padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.ct-log .ln { color: var(--green-muted); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 24px; }
+.ct-log .ln.cmd { color: var(--green); }
+.ct-log .ln.cmd::before { content: "> "; color: var(--green-muted); }
+.ct-log .ln.err { color: var(--red); }
+.ct-log .paused { position: absolute; left: 50%; bottom: var(--space-3); transform: translateX(-50%); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); background: var(--popup); border: var(--border-frame) solid var(--frame-border); border-radius: var(--radius-popup); color: var(--green-muted); white-space: nowrap; }
+.ct-cmd { flex: none; display: flex; align-items: center; gap: var(--space-2); }
+.ct-cmd .mc-field { flex: 1; width: auto; min-width: 0; }
+.ct-shortcuts { flex: none; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.ct-shortcuts .lbl { color: var(--green-muted); margin-right: var(--space-1); }
+
+
+/* a segmented choice in a control column (disposition) */
+
+.mc-btn svg.tri { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+
+/* the amount control: Mods Config's slider over round stops (1, 2, 5, 10, 25, 50, 100, 250, 500, 1000), and in the value box's place the action's button, which says the amount */
+.mc-btn.ct-amtbtn { width: var(--value-width); min-width: 0; padding: 0 var(--space-2); }
+
+/* browser pages: the source as a dropdown above standard rows */
+.mc-row .ctl .ct-now.is-plain { color: var(--green); }
+.mc-option .idx { flex: none; width: 24px; color: var(--green-muted); font-variant-numeric: tabular-nums; }
+.mc-option .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-option .n { flex: none; color: var(--green-muted); font-variant-numeric: tabular-nums; }
+.mc-option.is-current .idx, .mc-option.is-current .n { color: var(--on-green); }
+.mc-popup .rule { height: var(--border-frame); background: var(--rule); margin: var(--space-1) var(--space-2); flex: none; }
+
+/* search: a filtered page's crumb */
+.ct-filtered { color: var(--green-muted); opacity: var(--opacity-disabled); }
+.ct-filtered { margin-left: var(--space-2); }
+/* an amount typed on the keyboard: a field in the amount button's place */
+.mc-field.ct-amtfield { width: var(--value-width); min-width: 0; justify-content: flex-end; }
+/* the running action: the amount button pressed, the turning arc and the word */
+.mc-btn.ct-amtbtn.is-running { gap: var(--space-1); }
+.mc-btn.is-running svg.mc-ico.spin { width: 18px; height: 18px; }
+/* a page's nothing-to-show line */
+.ct-none { color: var(--green-muted); padding: var(--space-2) var(--space-3); }
+/* a read-only progress track: the fill, no grab */
+.ct-progress .mc-track { width: 270px; }

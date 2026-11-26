@@ -1,0 +1,52 @@
+<!-- @dsCard height=320 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cheats and Testing Tools VR</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--on-green); color:var(--green); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:320px; overflow:hidden; }
+  .band { position:absolute; top:0; left:0; width:960px; height:120px; }
+  .band svg { display:block; width:960px; height:120px; }
+  .sel { fill:var(--green); }
+  .slab { fill:var(--green); }
+  .on { fill:var(--amber); }
+  .tint { fill:var(--pressed); }
+  .tint2 { fill:var(--hover); }
+  .ring { fill:none; stroke:var(--accent); stroke-width:2.5; }
+  .bar { rx:var(--radius-frame); }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); max-width:900px; }
+  .name { margin:0; font-size:64px; line-height:.95; font-weight:500; color:var(--green); }
+  .tag { margin:var(--space-3) 0 0 2px; font-size:14px; line-height:20px; color:var(--green-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="band" aria-hidden="true">
+<svg viewBox="0 0 960 120" width="960" height="120">
+<!--
+  blocks      green: a selected row 320x48 with its 10px tip and a 48-wide slab bled off the right edge · amber: one On cell, toggle-cell 88 x control-height 48, the cheat that is on · accent: the target rings · pressed and hover tints for the other rows · about a third of the band
+  arrangement the top-band skeleton (the name is too wide for its zone): two rows on a row-pitch (56) rhythm from y=8, the target to their right, the slab at the edge
+  pattern     concentric rings in accent at space-4 steps (16, 32, 48), from "point at the world": the crosshair the target bar and the world outline share
+  scales      bar height control-height 48, pitch row-pitch 56, cell toggle-cell 88, ring step space-4 16, stroke 2.5 (the icon stroke), corners radius-frame
+-->
+<rect class="tint bar" x="32" y="8" width="616" height="48"/>
+<rect class="on bar" x="560" y="8" width="88" height="48"/>
+<rect class="sel bar" x="32" y="64" width="320" height="48"/>
+<polygon class="sel" points="352,64 362,88 352,112"/>
+<rect class="tint2 bar" x="368" y="64" width="280" height="48"/>
+<circle class="ring" cx="776" cy="60" r="16"/>
+<circle class="ring" cx="776" cy="60" r="32"/>
+<circle class="ring" cx="776" cy="60" r="48"/>
+<rect class="slab" x="896" y="-8" width="80" height="136" rx="4"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Cheats and Testing<br>Tools VR</h1>
+<p class="tag">One panel in the world for changing and testing the running game.</p>
+</div>
+</div>
+</body>
+</html>
