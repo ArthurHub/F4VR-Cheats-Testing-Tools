@@ -9,9 +9,20 @@ Each feature has its source and its phase in the [Mod work plan](mod-plan.md):
 - **New**: neither has it.
 - Other mods that have it, studied in November 2026 ([Other mods](#other-mods)): **FCM** Fallout 4 Cheat Menu, **F4S** F4Settings, **IDT** In-Game Dev Tools, **MX** Modex, **PR** Proteus, **GME** Give Me Everything, **SR** Sandbox Room.
 
+## Actions
+
+Every operation of the mod is an action: registered once, with an id, its parameters, its [class](#operation-classes) and a result that says what it did. A row of the panel runs an action, and so does everything else:
+
+- Favorites, Recents, Repeat and History keep actions with their parameters, and run them again.
+- Quick actions run them without the panel.
+- A [scenario](#scenarios) is a named list of them.
+- devbench and other mods' tools run them, and register their own, in the same registry.
+
+Two things save actions: a favorite, which is one action, and a scenario, which is a list. A kit is a scenario that only adds items.
+
 ## Operation classes
 
-Not every operation has the same consequences. Each feature's operations fall into a class, which decides how the panel treats them.
+Not every operation has the same consequences. Each action has a class, which decides how the panel treats it.
 
 | Class | Examples | How the mod treats it |
 | --- | --- | --- |
@@ -19,10 +30,11 @@ Not every operation has the same consequences. Each feature's operations fall in
 | Temporary | God mode, AI frozen, a debug view | Shown on the active-cheats badge while on; Reset turns it off |
 | Restorable | Movement speed, timescale, weather | The value before the mod's first change is kept; Reset puts it back |
 | Persistent | Add items, add a perk, change the level | Part of the save from then on; Reset does not undo it |
-| Destructive | Delete a reference, set a quest stage | Asks for a confirmation that says what cannot be undone |
+| Destructive | Delete a reference, set a quest stage | Asks for a confirmation that says what cannot be undone, and offers Save first, which makes a save before the action |
 
 - Restoring is scoped to what the mod changed: it records a value the first time it changes it, and nothing else. Other mods and the game may change the same value meanwhile; Reset still puts back the recorded one.
-- Cheats last for the session. Loading another save starts with none on; keeping them with a save is a setting.
+- A temporary cheat lasts for the session. Loading a save starts with none on; keeping them with a save is a setting.
+- A restorable value the game keeps in the save (the timescale, an actor value) is still changed when that save loads. Its recorded value is kept in the F4SE co-save, per save game, so the row still shows as changed and Reset still puts it back.
 - Extra care, and a refusal where it is unsafe: references the mod did not create, quest-critical actors, persistent references, unloaded objects, and edits to a base record, which change every copy.
 
 ## Player
@@ -52,6 +64,22 @@ Not every operation has the same consequences. Each feature's operations fall in
 | Status effects | Cure or give diseases, addictions and other effects | New | 2 |
 | Actor values | Every actor value, a slider each | New | 2 |
 
+### How the cheats work
+
+The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the DLL holds it on: nothing is added to the save, and a load starts with it off.
+
+| Route | Cheats |
+| --- | --- |
+| A flag or an actor value the game has | God mode, immortality, infinite AP, carry weight, no clip, movement |
+| One hook on the function that evaluates every perk entry point, `BGSEntryPoint::HandleEntryPoint`: while a cheat is on, the hook overwrites the result of its entry points ([open](open-questions.md#dll-only)) | Always critical, chem strength, easy lockpicking, no sway, no spread, perfect VATS, more stored VATS criticals, the limit on placed mines |
+| The outgoing damage multiplier | One-shot kill |
+| The detection toggle of the [world toggles](#world) | Perfect stealth |
+| The held weapon's data, changed again on each equip and load | No recoil, rapid fire, automatic |
+| Logic of the DLL's own, where Cheat Terminal runs a quest script | Infinite ammo, grenades and items; infinite power armor battery; always legendary drops; no time on fast travel; instantly unlocked terminals |
+| To find ([open](open-questions.md#dll-only)) | Pacify chance, Mysterious Stranger chance, power armor never breaks |
+
+The hook is one detour on `BGSEntryPoint::HandleEntryPoint` (address library ID 714336, VR `0x14054b7e0`, status 4), with each cheat's entry points taken from Cheat Terminal's perks. The function is variadic and called very often: the detour forwards arguments it cannot count, and must cost nothing while no cheat is on. Each entry point has its own arguments, so where its result lives is checked per cheat, in the game with devbench.
+
 ## Items
 
 | Feature | What it does | Source | Phase |
@@ -59,24 +87,24 @@ Not every operation has the same consequences. Each feature's operations fall in
 | Item browser | Every item of the load order by plugin (in load order) and type, with search; an All ammo source | PALM | 1 |
 | Browser filters | Non-playable items, equipment slot, legendary; plugins by load order or by name, either way | MX | 2 |
 | Blacklist | Items or whole plugins hidden from the browser and search, kept across saves | MX | 2 |
-| Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it; a 3D model later | FCM, MX | 2, model 4 |
+| Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it. No 3D model: the item spawned at the pointed spot or into the hand is the preview | FCM, MX | 2 |
 | Item groups | Cheat Terminal's groups (bobbleheads, magazines, armor families, ...) as filters, or as curated lists shipped as data | CT | 2 |
 | Add to inventory | Any amount, the last one remembered; a weapon with its ammo | CT, PALM | 1 |
 | Bulk adds | Every crafting component, every key, caps, every magazine or bobblehead | CT | 1 |
 | Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way | CT | 2 |
 | Remove | Every item (after a confirmation), or chosen items | CT, New | 1 |
-| Personal storage | Eight containers that open from the panel | CT | 2 |
-| Scratch containers | Two containers to open, purge and copy; making quest items droppable | CT | 2 |
+| Personal storage | Eight containers that open from the panel: vanilla containers the mod places in a cell, their references kept in the co-save ([open](open-questions.md#dll-only)) | CT | 2 |
+| Scratch containers | Two containers to open, purge and copy | CT | 2 |
 | Add and equip | Add, then equip; with ROCK, into the hand | New | 2 |
 | Spawn in the world | At the pointed spot | New | 2 |
 | Objects | Furniture, containers, movable objects and statics, spawned in the world | New | 2 |
 | Duplicate | A copy of the held or pointed item | New | 2 |
-| Kits | A named set of items (a weapon with its mods, ammo, armor, aid) added in one action | New, MX | 2 |
+| Kits | A [scenario](#scenarios) that only adds items (a weapon with its mods, ammo, armor, aid), listed with the items | New, MX | 2 |
 | Power armor, ready to wear | A frame with a full set and a fusion core, placed at the pointed spot | GME | 2 |
 | Rename | One item in the inventory | PR | 3 |
 | Condition | Repair the equipped items; set the health of each power armor piece | New | 2 |
-| Weapon inspector | The held weapon's damage, fire rate, reload speed, recoil, spread, range, projectile, ammo and mods; edited live, which changes the base weapon ([open](open-questions.md#base-record-edits-across-sessions)) | New, PR | 4 |
-| Armor inspector | The chosen armor's rating, resistances, weight and value; edited live, which changes the base armor ([open](open-questions.md#base-record-edits-across-sessions)) | PR | 4 |
+| Weapon inspector | The held weapon's damage, fire rate, reload speed, recoil, spread, range, projectile, ammo and mods; edited live, which changes the base weapon until the game quits ([open](open-questions.md#base-record-edits)) | New, PR | 4 |
+| Armor inspector | The chosen armor's rating, resistances, weight and value; edited live, which changes the base armor until the game quits ([open](open-questions.md#base-record-edits)) | PR | 4 |
 
 ## Actors
 
@@ -89,9 +117,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Spawn an NPC | Any NPC of the load order, Cheat Terminal's 47 as the first list, with a count | CT | 1 |
 | Where | Beside the player | CT | 1 |
 | Where, pointed | At the pointed spot, or beside the pointed actor | New | 2 |
-| Disposition | Temporary ally, companion, neutral, foe | CT | 1 |
-| Fighters | Allies that fight for a while (5 s to 5 min), with spawn and leave effects | CT | 2 |
-| Spawn grenade | A thrown item that spawns the NPC where it lands, if it feels right ([open](open-questions.md#a-plugin-or-dll-only)) | CT | 2 |
+| Disposition | Temporary ally, neutral, foe; companion if the game allows it without a quest of the mod ([open](open-questions.md#dll-only)) | CT | 1 |
 | Leveled actors | Through leveled lists | New | 2 |
 | State | Normal, frozen, passive, invulnerable | New | 2 |
 | Equipment | Its own, or a kit | New | 3 |
@@ -107,7 +133,6 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Equipment | Inspect, add, remove, equip | New | 2 |
 | Outfit | Change it, or copy it between the actor and the player | PR | 2 |
 | Idles and animations | Play an idle or an animation on the actor, to pose a target | PR | 3 |
-| Control | Move the actor as if it were the player, for a while ([open](open-questions.md#feasibility)) | PR | 4 |
 | Actor values and behavior | Actor values; aggression, confidence, assistance | New | 2 |
 | Scale | Size | CT, New | 2 |
 | Summon and go to | Bring the actor to the player, or the player to it | CT, New | 2 |
@@ -116,11 +141,9 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Custom companions | Add a male, female or synth companion; dismiss it | CT | 2 |
-| Teleport companions | Each vanilla companion comes to the player, or the player goes to it | CT | 2 |
+| Teleport companions | Each vanilla and DLC companion comes to the player, or the player goes to it; the list as data | CT | 2 |
 | Companion cheats | Infinite ammo, infinite carry weight, power armor never breaks, essential | CT | 2 |
 | Companion values | Affinity (the next dialogue), SPECIAL, height, speed | CT | 2 |
-| Companion fixes | Stop attacking you, change appearance, out of power armor, stuck on the floor | CT | 2 |
 | Teleport vendors | 67 named vendors, the list as data | CT | 2 |
 
 ## World
@@ -134,8 +157,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | World toggles | AI, combat AI, detection, grass and the like, with their state shown | New | 2 |
 | Clear the area | Kill, pacify or resurrect every actor near the player | New | 2 |
 | Reset a cell | Respawn its actors and items | New | 3 |
-| Game speed | Slow motion down to a freeze, while the player moves ([open](open-questions.md#physics-and-game-speed)) | New | 4 |
-| Gravity and physics | Havok parameters ([open](open-questions.md#physics-and-game-speed)) | New | 4 |
+| Game speed | Slow motion down to a freeze, while the player moves ([open](open-questions.md#game-speed)) | New | 4 |
 
 ### Survival
 
@@ -151,8 +173,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
 | Spawn settlers and workbenches | Cheat Terminal's 10 settler types, 5 workbenches and the trade caravan post, at the pointed spot | CT | 2 |
-| Workshop actions | Build size ×2 or ÷2; happiness to 100, repair, every component (current workshop or all); every unlock; delete scrap or store items | CT | 2 |
-| DLC actions | The DLC's own actions: robot and Nuka-World unlocks, the Vault-Tec experiment, Bradberton's door, the arcade, the tribute chests, skipping Home Sweet Home, ... ([parity](cheat-terminal.md#downloadable-content)) | CT | 2 |
+| Workshop actions | Build size ×2 or ÷2; happiness to 100, repair, every component (current workshop or all); every unlock | CT | 2 |
 
 ## Navigation
 
@@ -160,7 +181,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | --- | --- | --- | --- |
 | Map markers | Every map marker of the load order by worldspace, with search; show all, enable all for fast travel | CT | 1 |
 | Test cells | Cheat Terminal's debug cells; leaving goes back | CT | 1 |
-| Test range | A cell with targets at measured distances, for weapon and lighting tests ([open](open-questions.md#a-plugin-or-dll-only)) | SR | 3 |
+| Test range | Targets spawned at measured distances, in a test cell or in front of the player, for weapon and lighting tests. A scenario, not a cell of the mod's own | SR | 3 |
 | Workshops | Go to any settlement's workbench, from a list | F4S | 2 |
 | Bookmarks | Named places with their cell or worldspace, position and facing, kept across saves | CT | 1 |
 | Back | Undo the last teleport, from a history of places | New | 1 |
@@ -205,12 +226,11 @@ Setting a stage runs the quest's scripts; their side effects cannot be undone by
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Console | Everything the console prints; a command line on the framework keyboard or the real one, with history | PALM | 2 |
-| Console shortcuts | Buttons from `ConsoleCommands.ini`, each running its commands in order | PALM | 2 |
+| Console | Everything the console prints; a command line on the framework keyboard or the real one, with history | PALM | 1 |
+| Console shortcuts | Buttons from `ConsoleCommands.ini`, each running its commands in order | PALM | 1 |
 | Snapshot | A file of the state that matters for a bug report: load order (with any plugin whose masters are missing), position, the active cheats, the target | New, IDT | 3 |
 | Damage readout | Damage dealt and taken, by type, as it happens | IDT | 3 |
-| Debug views | Bounds, axes and names of nearby references; skeletons and bones; interaction zones; collision (CollisionVisualizerF4VR while installed), drawn with CommonFramework's debug draw | New | 4 |
-| Frame time | The frame time and the headset's budget | New | 4 |
+| Debug views | Bounds, axes and names of nearby references; skeletons and bones; interaction zones; collision (CollisionVisualizerF4VR while installed), drawn with CommonFramework's debug draw | New | 2 |
 | Globals | Search by editor ID or plugin; filters for switches (0 or 1) and non-zero values; steps of 1 and 10; put one back to its value at start | F4S | 2 |
 | Game settings, INI settings | Search and edit live; put one back to its value at start | New | 4 |
 | Events | Watch chosen game events as they happen | New | 4 |
@@ -222,23 +242,23 @@ The mod knows what it created and what it changed, so a test can be cleaned up a
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how | New | 1 |
-| Registry across saves | The registry kept with the save, and checked as it loads ([open](open-questions.md#state-across-saves)) | New | 3 |
+| Spawn registry | Every reference the mod spawned, with its base record, where it was placed and how. Kept with the save, in the co-save, and checked as the save loads ([open](open-questions.md#state-across-saves)) | New | 1 |
 | Remove spawned | Remove all spawned actors or objects, or one | New | 1 |
 | Reset | Every temporary change off and every restorable value back ([classes](#operation-classes)) | New | 1 |
 | Registry actions | Respawn the dead, put actors back where they started, summon them, repeat the last group of spawns | New | 3 |
-| Sessions | A named group of spawns and changes, cleaned up together | New | 3 |
-| Checkpoints | Named saves, made and loaded from the panel | New | 3 |
+| Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo | New | 1 |
+| Checkpoints | The named saves, listed and loaded from the panel | New | 3 |
 
 ## Scenarios
 
-A scenario is a named list of actions that sets up a test: location, time, weather, cheats, loadout, actor and object spawns, debug views. Running it again gives the same start. Phase 3.
+A scenario is a named list of actions that sets up a test: location, time, weather, cheats, loadout, actor and object spawns, debug views. Running it again gives the same start. It is the mod's one kind of saved list: a kit is a scenario that only adds items.
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Scenarios | Make one from the current session or by hand; run it; edit it | New | 3 |
-| Sharing | Export and import scenarios, kits and bookmarks as files | New | 3 |
-| Dependencies | A scenario, kit or favorite whose plugin or record is missing says which | New | 3 |
+| Scenarios | Make one from what the session did so far; run it | New | 2 |
+| Editing | Make one by hand; add, remove, reorder and change its actions | New | 3 |
+| Sharing | Export and import scenarios and bookmarks as files | New | 3 |
+| Dependencies | A scenario or favorite whose plugin or record is missing says which | New | 3 |
 | Provided by mods | Mods register their own scenarios ([extensibility](#integrations-and-extensibility)) | New | 4 |
 
 Examples, from the author's own mods:
@@ -250,21 +270,18 @@ Examples, from the author's own mods:
 
 ## Shared capabilities
 
-They apply across every area, as one system each.
+They apply across every area, as one system each, and each runs the [actions](#actions) of the registry.
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Favorites | A weapon, a weather, a place, an actor-value change, an action or a scenario, all favorites of one kind | New | 1 |
+| Favorites | Any action with its parameters, kept to run again: a weapon to add, a weather, a place, an actor-value change, a scenario. All favorites of one kind | New | 1 |
 | Recents | Recently spawned items, picked actors, changed values | New | 1 |
 | Repeat | Run the last action again with the same parameters | New | 1 |
 | Active-cheats badge | A small badge on the wrist listing what is on, so no test runs with a cheat forgotten | New | 1 |
 | Quick actions | Any action or switch on PALM's wheel, a controller binding or a wrist button, without opening the panel | New | 2 |
 | Global search | One field that finds items, actions, places, NPCs and quests | New | 2 |
 | History | What the mod did, with its parameters and results | New | 2 |
-| Presets | Saved parameters of one action | New | 3 |
-| Batch | One action on several picked references, or several items chosen in the browser | New, MX | 3 |
-| Localization | Every string the panel shows in data files, translated by file ([open](open-questions.md#localization)) | FCM, MX | 1, translations later |
-| Custom actions | A named sequence of actions | New | 3 |
+| Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages ([open](open-questions.md#localization)). Names from the game data come from the game, in its own language | FCM, MX | 1, the files when asked for |
 
 ## Integrations and extensibility
 
@@ -272,8 +289,8 @@ They apply across every area, as one system each.
 | --- | --- | --- | --- |
 | Mods Config FO4 VR | The mod's settings as a config spec page; a master switch that turns off the panel and quick actions but leaves on the cheats that are on | New, FCM | 1 |
 | PALM | A section on PALM's wheel for quick actions and opening the panel | PALM | 2 |
-| ROCK | Items into the hand; a spawn grenade thrown physically | New | 2 |
-| Extension API | Other mods register actions, switches, values, diagnostic properties, debug views, scenarios, snapshot sections and inspector sections. Such as FRIK's skeleton, Immersive Flashlight's lights, ROCK's grabbed objects | New | 4 |
+| ROCK | Items into the hand | New | 2 |
+| Extension API | Other mods register actions, switches, values, diagnostic properties, debug views, scenarios, snapshot sections and inspector sections, in the [registry](#actions) the mod's own features use. Such as FRIK's skeleton, Immersive Flashlight's lights, ROCK's grabbed objects | New | 4 |
 | devbench | The mod's actions as a devbench tool, so an agent or a script sets up a test in a running game | New | 4 |
 
 ## Other mods
@@ -282,11 +299,11 @@ Studied on 26 November 2026, from their Nexus pages (or search excerpts where th
 
 | Mod | Game | What it adds to this list | Not taken |
 | --- | --- | --- | --- |
-| [Fallout 4 Cheat Menu](https://www.nexusmods.com/fallout4/mods/110913) (FCM) | Fallout 4, F4SE | No radiation; no hunger, thirst or sleep; an item preview with a 3D model and stats; 11 languages; a master switch that leaves cheats on | |
+| [Fallout 4 Cheat Menu](https://www.nexusmods.com/fallout4/mods/110913) (FCM) | Fallout 4, F4SE | No radiation; no hunger, thirst or sleep; an item preview with stats; 11 languages; a master switch that leaves cheats on | The preview's 3D model |
 | [F4Settings](https://www.nexusmods.com/fallout4/mods/105617) (F4S) | Fallout 4, F4SE, PrismaUI | Globals with filters and quick steps; weather grouped by kind; teleport to workshops | |
 | [In-Game Dev Tools](https://www.nexusmods.com/fallout4/mods/105619) (IDT) | Fallout 4, F4SE, PrismaUI | The damage readout; missing masters in the snapshot | Load-order conflict scanning: previs, record overrides, leveled lists, scripts, navmesh ([not goals](README.md#not-goals)) |
-| [Modex](https://www.nexusmods.com/skyrimspecialedition/mods/137877) (MX) | Skyrim SE, SKSE | Browser filters, the blacklist, the item preview, kits as files others share, multi-select | |
-| [Proteus](https://www.nexusmods.com/skyrimspecialedition/mods/62934) (PR) | Skyrim SE | Outfits copied between actors, idles, control of an actor, armor and weapon edits that persist as files, renaming an item | Character save and switch, its death system, spell edits |
+| [Modex](https://www.nexusmods.com/skyrimspecialedition/mods/137877) (MX) | Skyrim SE, SKSE | Browser filters, the blacklist, the item preview, kits as files others share | Multi-select |
+| [Proteus](https://www.nexusmods.com/skyrimspecialedition/mods/62934) (PR) | Skyrim SE | Outfits copied between actors, idles, armor and weapon edits, renaming an item | Control of an actor; edits kept as files; character save and switch, its death system, spell edits |
 | Give Me Everything (GME) | Fallout 4 | Power armor ready to wear | |
-| Sandbox Room (SR) | Fallout 4, plugin | A test cell with a target range | |
+| Sandbox Room (SR) | Fallout 4, plugin | A target range | A cell of its own, which needs a plugin |
 | [Cheat Terminal](https://www.nexusmods.com/fallout4/mods/13285) | Fallout 4, holotape | Covered in [Cheat Terminal parity](cheat-terminal.md) | |

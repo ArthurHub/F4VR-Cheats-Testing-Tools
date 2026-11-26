@@ -9,7 +9,7 @@ A reference, not a gate: a feature of Cheat Terminal comes when its milestone of
 | SPECIALs and Perks, Cheats, Player manipulation | [Player](features.md#player) |
 | Items and Equipment, Personal Storage, Item manipulation | [Items](features.md#items) |
 | Spawn NPC, Companion manipulation, Reputation, Teleport merchants | [Actors](features.md#actors) |
-| World manipulation, Survival manipulation, Workshop manipulation, DLC actions | [World](features.md#world) |
+| World manipulation, Survival manipulation, Workshop manipulation | [World](features.md#world) |
 | Move to Location, Map markers, Position | [Navigation](features.md#navigation) |
 | Unlock nearest | [Inspection and manipulation](features.md#inspection-and-manipulation) |
 | Quests | [Quests](features.md#quests) |
@@ -17,8 +17,7 @@ A reference, not a gate: a feature of Cheat Terminal comes when its milestone of
 - **As in CT**: the same effect.
 - **Improved**: the same effect through a better control, from the load order instead of a fixed list, or the VR-native way.
 - **Replaced**: the need is met another way, named in the row.
-- **Later**: content that rarely runs on Fallout 4 VR; built after the rest.
-- **Not carried**: left out, with the reason.
+- **Not carried**: left out, with the reason. Cheat Terminal runs in VR, so a player who wants such a feature keeps Cheat Terminal installed ([coexistence](open-questions.md#coexistence)).
 
 ## How Cheat Terminal works
 
@@ -30,7 +29,7 @@ One ESP and Papyrus, no DLL: it hooks nothing, which is why it runs unchanged in
 - DLC and mod sections show when a detection global set at start says the plugin is loaded.
 - In Survival it sets `bEnableConsoleMenuDuringSurvival` and re-applies toggles on each load.
 
-This mod starts as a DLL only. A row that rests on one of Cheat Terminal's forms says how it works without it; whether the cheats later get a plugin's perks is [open](open-questions.md#a-plugin-or-dll-only).
+This mod is a DLL only. A row that rests on one of Cheat Terminal's forms says how it works without it, and the cheats' routes are in [How the cheats work](features.md#how-the-cheats-work). What Cheat Terminal does with one script per action (the quest fixes, the DLC's own actions, the companion fixes) is not carried: each would have to be written again from its decompiled script.
 
 ## SPECIALs and Perks
 
@@ -61,7 +60,7 @@ The [item browser](palm.md#spawner) is the base of this section: every item of t
 
 ## Cheats
 
-Each cheat is a switch that shows whether it is on; a cheat with a magnitude has it beside the switch.
+Each cheat is a switch that shows whether it is on; a cheat with a magnitude has it beside the switch. None is a perk: see [How the cheats work](features.md#how-the-cheats-work).
 
 | Group | Cheat Terminal | This mod |
 | --- | --- | --- |
@@ -84,7 +83,7 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
 | Levels and perk points [12] | Add 1, 5, 10, 20, 50 or 100 levels, or perk points | Improved: an amount and Add |
-| Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | As in CT. The containers are vanilla containers the mod places in a cell, their references kept in the co-save. How the quest-item mechanism carries over is [open](open-questions.md#a-plugin-or-dll-only) |
+| Item manipulation [9] | Two scratch containers: open, purge, copy 1 to 2. Making quest items droppable: "add held item to quest" potions, remove the quest status of the items in container 1, reset it for every added item | The containers as in CT: vanilla containers the mod places in a cell, their references kept in the co-save ([open](open-questions.md#dll-only)). Making quest items droppable is not carried: it rests on Cheat Terminal's quest and scripts |
 | Weather [7] | Clear, dark skies, dusty, foggy, misty, radiation storm, rain | Improved: every weather of the load order, CT's 7 first |
 | Timescale | A list of rates | Improved: a slider with presets |
 | Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: date and time pickers showing the game's date |
@@ -126,17 +125,17 @@ Shown in Survival mode, as in CT.
 | Build size | ×2, ÷2 | As in CT |
 | Happiness, repair, components | Happiness to 100, repair items, add every component to the workbench: at the current workshop or all | As in CT |
 | Unlocks | Add every material and workshop unlock | As in CT |
-| Clean up | Delete all scrap items, or store all workshop items in the workbench, at the current workshop | As in CT |
+| Clean up | Delete all scrap items, or store all workshop items in the workbench, at the current workshop | Not carried: one script per action |
 
 ### Companions
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Custom companions | Add a male, female or synth companion; dismiss it | As in CT |
+| Custom companions | Add a male, female or synth companion; dismiss it | Not carried: they are Cheat Terminal's NPCs and quest |
 | Teleport [13] | Each vanilla companion; they come or you go (a setting) | As in CT; coming or going is a choice in the action |
 | Companion cheats | Infinite ammo, infinite carry weight, power armor never breaks, essential | As in CT |
 | Affinity, SPECIAL, height, speed | Unlock the next dialogue; each stat to 1, 5 or 10, ±1; height presets; speed 0.25× to 10× | Improved: the same controls as the player's |
-| Fixes | Stop attacking you; change appearance; out of power armor; stuck on the floor | As in CT |
+| Fixes | Stop attacking you; change appearance; out of power armor; stuck on the floor | Not carried: one script per fix, as the [quest fixes](#quests) |
 | Target | The current companion | Improved: the current companion, or the actor pointed at |
 
 ### Factions, the Merchant, unlocking
@@ -144,14 +143,14 @@ Shown in Survival mode, as in CT.
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
 | Reputation [22 factions] | Major (Brotherhood, Institute, Minutemen, Railroad), minor (Atom Cats, Covenant, Gunners, Goodneighbor guards, raiders, Diamond City security, Ironsides), creature (11): neutral, enemy, ally, friend | As in CT. Any faction of the load order is [added](features.md#changing-actors) |
-| The Merchant | A vendor who comes to you: trade, reset stock, reset inventory. Settings: which goods (weapons, throwables, clothing, armor, power armor, ammo, crafting, consumables), how it teleports | Replaced: [Teleport merchants](#levels-items-and-the-world) brings a real vendor to the player. A vendor of the mod's own needs a plugin ([open](open-questions.md#a-plugin-or-dll-only)) |
+| The Merchant | A vendor who comes to you: trade, reset stock, reset inventory. Settings: which goods (weapons, throwables, clothing, armor, power armor, ammo, crafting, consumables), how it teleports | Replaced: [Teleport merchants](#levels-items-and-the-world) brings a real vendor to the player. A vendor of the mod's own would need a plugin |
 | Unlock nearest | Door, terminal or container; or potions that do it later | Improved: unlock what is pointed at, or the nearest. The potions are replaced by [quick actions](features.md#shared-capabilities) |
 
 ## Personal Storage
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Storage [8] | Containers that open from the menu: weapons, armor, ammo, aid, misc, general 1 to 3 | As in CT: vanilla containers the mod places in a cell, their references kept in the co-save ([open](open-questions.md#a-plugin-or-dll-only)) |
+| Storage [8] | Containers that open from the menu: weapons, armor, ammo, aid, misc, general 1 to 3 | As in CT: vanilla containers the mod places in a cell, their references kept in the co-save ([open](open-questions.md#dll-only)) |
 
 ## Move to Location
 
@@ -163,18 +162,18 @@ Shown in Survival mode, as in CT.
 
 ## Downloadable Content
 
-A section shows while its plugin is loaded, as in CT. Its items, perks, places and NPCs join the general features (item browser, perk chart, Move to, Spawn NPC); what is only its own stays an action of its own.
+The DLC have no sections of their own. Their items, perks, map markers and NPCs join the general features (item browser, perk chart, Move to, Spawn NPC) while the plugin is loaded, and their companions and merchants join the teleport lists. Places without a map marker (DiMA's memories, the Cappy locations) come with [Cheat Terminal's data](open-questions.md#cheat-terminals-data). The actions that are only a DLC's own are not carried: each is one of Cheat Terminal's scripts.
 
 | DLC | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Automatron [159] | Items, mods, robot repair kits; 4 places; map markers; add all robot unlocks; teleport Ada, Isabel Cruz; spawn NPCs | Improved: the general features; the unlocks and teleports as actions |
-| Wasteland Workshop [2] | A shipment of 100 or 200 concrete | Improved: an amount |
-| Far Harbor [612] | Perks; items, the Islander's Almanac, keys, quest items; map markers; craftable and workshop unlocks; teleport Old Longfellow and merchants; places with DiMA's memories; spawn NPCs; spawn a Far Harbor settler | Improved: the general features; the unlocks, teleports, memories and settler as actions |
+| Automatron [159] | Items, mods, robot repair kits; 4 places; map markers; add all robot unlocks; teleport Ada, Isabel Cruz; spawn NPCs | Improved: the general features; Ada and Isabel Cruz in the teleport lists. Not carried: add all robot unlocks |
+| Wasteland Workshop [2] | A shipment of 100 or 200 concrete | Improved: the item browser, with an amount |
+| Far Harbor [612] | Perks; items, the Islander's Almanac, keys, quest items; map markers; craftable and workshop unlocks; teleport Old Longfellow and merchants; places with DiMA's memories; spawn NPCs; spawn a Far Harbor settler | Improved: the general features; Old Longfellow and the merchants in the teleport lists; the settler with the [workshops](#workshops)' settlers. Not carried: the craftable and workshop unlocks |
 | Contraptions Workshop [191] | Armor, mods, misc items (firework shells, flares, steel balls) | Improved: the item browser |
-| Vault-Tec Workshop [28] | Apparel, misc items; the experiment to build (4); unlock every Vault-Tec workshop item; enable the Vault 88 marker; move to Vault 88; spawn a Vault-Tec settler | Improved: the general features; the rest as actions |
-| Nuka-World [907] | Perks; items; teleport Gage, Katelyn Alden; map markers; workshop; robot, Nuka soda and Project Cobalt unlocks; force open Bradberton's security door; Broadsider for every arcade game; skip Home Sweet Home; refill the gangs' tribute chests; unlock every robot part; places with Cappy locations; spawn NPCs | Improved: the general features; the rest as actions |
-| Next Gen Update [450] | Hellfire and X-02 power armor, Tesla Cannon, Heavy Incinerator, Makeshift weapons, Enclave remnants, Halloween workshop | Later |
-| Fallout London [2193] | Items, perks, game alterations, places, spawn NPCs | Later |
+| Vault-Tec Workshop [28] | Apparel, misc items; the experiment to build (4); unlock every Vault-Tec workshop item; enable the Vault 88 marker; move to Vault 88; spawn a Vault-Tec settler | Improved: the general features; the settler with the [workshops](#workshops)' settlers. Not carried: the experiment to build, the workshop unlock |
+| Nuka-World [907] | Perks; items; teleport Gage, Katelyn Alden; map markers; workshop; robot, Nuka soda and Project Cobalt unlocks; force open Bradberton's security door; Broadsider for every arcade game; skip Home Sweet Home; refill the gangs' tribute chests; unlock every robot part; places with Cappy locations; spawn NPCs | Improved: the general features; Gage and Katelyn Alden in the teleport lists. Not carried: the unlocks, Bradberton's door, the arcade, skipping Home Sweet Home, the tribute chests |
+| Next Gen Update [450] | Hellfire and X-02 power armor, Tesla Cannon, Heavy Incinerator, Makeshift weapons, Enclave remnants, Halloween workshop | Not carried as a section: what the plugin adds shows in the general features, if it loads |
+| Fallout London [2193] | Items, perks, game alterations, places, spawn NPCs | Not carried as a section: what the plugin adds shows in the general features, if it loads |
 
 ## Mods
 
@@ -187,12 +186,12 @@ A section shows while its plugin is loaded, as in CT. Its items, perks, places a
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Spawn grenade | A grenade that spawns the chosen NPC where it lands | Improved: the NPC spawns at the pointed spot. A thrown grenade, a vanilla item whose landing spot the mod watches, is kept if it feels right ([open](open-questions.md#a-plugin-or-dll-only)) |
+| Spawn grenade | A grenade that spawns the chosen NPC where it lands | Replaced: the NPC spawns at the pointed spot |
 | NPCs [47] | 10 groups: animals, synths, raiders, robots, bugs, Gunners, Brotherhood, Minutemen, ghouls, super mutants; DLC NPCs in DLC menus | Improved: any NPC of the load order, CT's 47 as the first list; a count per spawn |
-| Fighter grenades [8] | Deathclaw, Liberty Prime, Mr. Gutsy, Sentry Bot, Behemoth, Synth, La Cucaracha, Brotherhood power armor: an ally that fights for a while (5 s to 5 min) | As in CT, spawned as the spawn grenade spawns |
-| Affinity | Temporary ally, companion, foe | As in CT, a choice per spawn |
-| Spawn and leave effects [11] | Teleport, debug, mini nuke, bottlecap mine, smoke screen, plasma ball, kersploosh, bird, sandbags, goop and guts, green boom | As in CT |
-| Dismiss follower | Custom companions only | As in CT |
+| Fighter grenades [8] | Deathclaw, Liberty Prime, Mr. Gutsy, Sentry Bot, Behemoth, Synth, La Cucaracha, Brotherhood power armor: an ally that fights for a while (5 s to 5 min) | Replaced: any NPC spawned as an ally at the pointed spot, and taken away by Remove spawned. No timer |
+| Affinity | Temporary ally, companion, foe | Temporary ally, neutral or foe, a choice per spawn. Companion is [open](open-questions.md#dll-only) |
+| Spawn and leave effects [11] | Teleport, debug, mini nuke, bottlecap mine, smoke screen, plasma ball, kersploosh, bird, sandbags, goop and guts, green boom | Not carried, with the grenades |
+| Dismiss follower | Custom companions only | Not carried, with the custom companions |
 
 ## Configuration
 
@@ -207,7 +206,7 @@ A section shows while its plugin is loaded, as in CT. Its items, perks, places a
 | Position units | | In the nudge control |
 | Companion and merchant teleport method | | Replaced: a choice in the action |
 | Pip-Boy closing methods | How the terminal leaves the Pip-Boy before moving or opening storage | Not carried: the panel is not in the Pip-Boy |
-| Fighter duration, spawn and leave effects | | In Spawn NPC |
+| Fighter duration, spawn and leave effects | | Not carried, with the fighter grenades |
 | Read Me pages on or off | | Replaced: the help line |
 
 ## Getting the terminal

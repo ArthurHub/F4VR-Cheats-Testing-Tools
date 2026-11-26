@@ -4,7 +4,7 @@ What RobCo PALM gives for cheating and testing, and how this mod handles it. Sin
 
 PALM's wheel itself (favorite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it instead: see [PALM's wheel](#palms-wheel).
 
-In the [Mod work plan](mod-plan.md), the Spawner is milestone 2, the base of the item browser; the Console is milestone 8 and the wheel milestone 14. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Shared capabilities](features.md#shared-capabilities). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
+In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is milestone 3, the base of the item browser; the wheel is milestone 16. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Shared capabilities](features.md#shared-capabilities). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
 
 ## Spawner
 

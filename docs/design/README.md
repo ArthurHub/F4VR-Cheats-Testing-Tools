@@ -28,10 +28,10 @@ A proposed order, not dates or releases; when to release is decided separately. 
 
 | Phase | Goal |
 | --- | --- |
-| 1. Core | The item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset and the active-cheats badge |
-| 2. Sandbox | The Console; pointing: inspect, act on, spawn and teleport; mods and legendary effects; the combat cheats; the quest browser; the rest of Cheat Terminal; quick actions |
-| 3. Testing | Sessions, the spawn registry across saves, scenarios, sharing, presets and batch actions |
-| 4. Developer platform | The extension API, debug views, editing globals and game settings, events, devbench |
+| 1. Core | The action model and the Console; the item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset, Save first and the active-cheats badge |
+| 2. Sandbox | Pointing: inspect, act on, spawn and teleport; changing actors; scenarios; debug views; then the entry-point cheats, mods and legendary effects, the quest browser, quick actions and what is carried of the rest of Cheat Terminal |
+| 3. Testing | Editing and sharing scenarios, registry actions, checkpoints, the snapshot, the damage readout |
+| 4. Developer platform | The extension API, game and INI settings, events, devbench |
 
 ## Design principles
 
@@ -47,8 +47,9 @@ A proposed order, not dates or releases; when to release is decided separately. 
 | Reversible where it can be | The mod tracks what it spawned and changed, and cleans up; scoped to its own changes, not a rollback of the game |
 | Visible | Every action says what it did. A cheat that stays on shows outside the panel |
 | Non-intrusive | Nothing changes until the player acts. Cheats do not come back on another save unless the player asks |
+| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, Repeat, quick actions, scenarios and other mods' tools all run the same action |
 | Extensible | Other mods add their own test tools |
-| DLL only | No plugin, unless a feature proves it needs one ([open](open-questions.md#a-plugin-or-dll-only)) |
+| DLL only | No plugin. A cheat is not a perk, and a feature that rests on a plugin's forms is built another way or not carried ([open](open-questions.md#dll-only)) |
 
 ## Mods Config FO4 VR
 
@@ -67,6 +68,8 @@ The two mods share the panel's interaction and look, and stay apart in purpose. 
 - A replacement for the Creation Kit, xEdit, a debugger or a save editor.
 - Load-order conflict scanning (previs, record overrides, leveled lists): xEdit and In-Game Dev Tools do it. Inspecting a reference names the plugins that change it, which is the part a test needs.
 - A gameplay overhaul, a settlement building framework, or a scripting language.
+- A patcher: an edit to a base record lasts until the game quits.
+- Cheat Terminal's one-script-per-action features (the quest fixes, the DLC's own actions, the companion fixes, custom companions): Cheat Terminal has them, and runs in VR.
 
 Its job is finding, inspecting, changing and testing the running game.
 
