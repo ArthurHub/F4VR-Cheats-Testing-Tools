@@ -60,8 +60,8 @@ What each milestone holds:
 | 14 | Quick actions | A cheat toggles from PALM's wheel and from a binding without opening the panel | todo |
 | 15 | Changing actors | A pointed actor's AI is frozen, its faction changed, its equipment and actor values edited | todo |
 
-The other phase 2 features of [Features](features.md) (status effects, kits, duplicates, objects in the world, the form browser, the cell browser, ...) join these milestones when their commits are planned.
+The other phase 2 features of [Features](features.md) (status effects, kits, duplicates, objects in the world, the form browser, the cell browser, the globals browser, browser filters and the blacklist, ...) join these milestones when their commits are planned.
 
 ### Phases 3 and 4
 
-Planned when phase 2 ends, from [Features](features.md): sessions, the spawn registry across saves, scenarios and sharing (phase 3); the extension API, debug views, globals and game settings, events and devbench (phase 4).
+Planned when phase 2 ends, from [Features](features.md): sessions, the spawn registry across saves, scenarios and sharing (phase 3); the extension API, debug views, game and INI settings, events and devbench (phase 4).

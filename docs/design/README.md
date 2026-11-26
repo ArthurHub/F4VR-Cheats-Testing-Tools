@@ -65,6 +65,7 @@ The two mods share the panel's interaction and look, and stay apart in purpose. 
 ## Not goals
 
 - A replacement for the Creation Kit, xEdit, a debugger or a save editor.
+- Load-order conflict scanning (previs, record overrides, leveled lists): xEdit and In-Game Dev Tools do it. Inspecting a reference names the plugins that change it, which is the part a test needs.
 - A gameplay overhaul, a settlement building framework, or a scripting language.
 
 Its job is finding, inspecting, changing and testing the running game.

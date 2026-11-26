@@ -50,7 +50,7 @@ Decided: cheats last for the session; keeping them with a save is a setting. Res
 
 ## Editor IDs
 
-- Fallout 4 is believed to drop most editor IDs at load (weapons, armor), keeping them for some types (cells, quests, globals). To verify on VR. Finding by editor ID would then need them read from the plugin files at start, at a cost in load time and memory.
+- Fallout 4 is believed to drop most editor IDs at load (weapons, armor), keeping them for some types (cells, quests, globals). F4Settings searches globals by editor ID on flat Fallout 4, which agrees for globals. To verify on VR. Finding by editor ID would then need them read from the plugin files at start, at a cost in load time and memory.
 
 ## Moving references
 
@@ -64,6 +64,18 @@ Decided: cheats last for the session; keeping them with a save is a setting. Res
 
 - Inspecting Papyrus state, animation-graph variables and game events on Fallout 4 VR: what the engine exposes and at what cost.
 - A file format for scenarios, kits and bookmarks that survives load-order changes: plugin name and local form ID, as PALM's co-save does.
+- Controlling an actor as if it were the player, as Proteus does in Skyrim: what moving the player's controls to another actor takes in Fallout 4 VR, with the player's body and hands tracked.
+
+## Localization
+
+- Every string the panel shows lives in data files from phase 1, so translations need no new build. Fallout 4 Cheat Menu ships 11 languages and Modex loads translation files, so players expect it.
+- Open: the file format, and fonts. Roboto, the font the framework embeds, covers Latin, Greek and Cyrillic, not Chinese, Japanese or Korean; those would need a second font and ImGui glyph ranges, at a cost in memory.
+- Names from the game data (items, NPCs, places) come from the game in its own language.
+
+## Base-record edits across sessions
+
+- The weapon and armor inspectors change the base record, which lasts until the game quits. Proteus keeps such edits temporary unless saved, and saves them as text files the player can edit or delete, applied again at load.
+- Open: whether edits are kept, per save or for every save, in a file of plugin name, local form ID and field; and how the panel shows that a base record differs from its plugin.
 
 ## Coexistence
 
