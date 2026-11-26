@@ -66,7 +66,7 @@ What each milestone holds:
 
 - Milestones 9 to 12 are what sets the mod apart, and what the author's own mods need for their tests, so they come before the rest of Cheat Terminal.
 - Milestone 13 starts with the hook and no spread alone, tried in the headset. If the hook does not hold, the cheats that need it are not carried, and the milestone keeps the others.
-- Milestone 16 holds only what general features carry. What Cheat Terminal does with one script per action (the DLC's own actions, the quest and companion fixes, custom companions, workshop clean-up) is not built. How it does the Survival rules, affinity and the workshop actions is checked first ([open](open-questions.md#dll-only)): one that is a script of its own is dropped.
+- Milestone 16 holds only what general features carry. What Cheat Terminal does with one script per action (the DLC's own actions, the quest and companion fixes, custom companions, workshop clean-up) is not built. The Survival rules, affinity and the workshop actions run through vanilla forms and scripts ([How the cheats work](features.md#how-the-cheats-work)); how it re-enables Survival is checked first ([open](open-questions.md#dll-only)).
 
 What each of these milestones holds is the Milestone column of [Features](features.md); its "done when" is a sample of it. A feature marked backlog there is phase 3.
 

@@ -113,7 +113,7 @@ Shown in Survival mode, as in CT.
 | Survival rules | Fast travel; stimpaks heal limbs; companions heal; encumbrance effects | As in CT |
 | Damage | Incoming and outgoing damage ×0 to ×10 | Improved: a slider each |
 | Cell respawn | Hours to respawn a cell, and a cleared cell: 0 to 72 hours | Improved: a slider each |
-| Re-enable Survival mode | | As in CT |
+| Re-enable Survival mode | | As in CT, if it is not a script of CT's own ([open](open-questions.md#dll-only)) |
 | Surviving a load | Toggles applied again on each load; the console allowed in Survival | Replaced: cheats last for the session, and stay on across a checkpoint loaded from the panel ([classes](features.md#operation-classes)). Whether Survival blocks what the mod does is [open](open-questions.md#survival-mode) |
 
 ### Workshops

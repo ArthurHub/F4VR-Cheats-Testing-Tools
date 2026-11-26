@@ -79,9 +79,12 @@ The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the 
 | The detection toggle of the [world toggles](#world) | Perfect stealth |
 | The held weapon's data, changed again on each equip and load | No recoil, rapid fire, automatic |
 | Logic of the DLL's own, where Cheat Terminal runs a quest script | Infinite ammo, grenades and items; infinite power armor battery; always legendary drops; no time on fast travel; instantly unlocked terminals |
-| To find ([open](open-questions.md#dll-only)) | Pacify chance, Mysterious Stranger chance, power armor never breaks |
+| A vanilla global the game reads, set as a [restorable](#operation-classes) value | Pacify chance (`holdupPacifyChanceGlobal`, 40 by default), Mysterious Stranger chance (`VATSStrangerOdds`, 0.10) |
+| A vanilla keyword the engine checks, on the player while the cheat is on | Power armor never breaks (`PowerArmorPreventArmorDamageKeyword`; whether the save keeps a keyword added at runtime is [open](open-questions.md#dll-only)) |
 
-The hook is one detour on `BGSEntryPoint::HandleEntryPoint` (address library ID 714336, VR `0x14054b7e0`, status 4), with each cheat's entry points taken from Cheat Terminal's perks. The function is variadic and called very often: the detour forwards arguments it cannot count, and must cost nothing while no cheat is on. Each entry point has its own arguments, so where its result lives is checked per cheat, in the game with devbench.
+The hook is one detour on `BGSEntryPoint::HandleEntryPoint` (address library ID 714336, VR `0x14054b7e0`, status 4), with each cheat's entry points taken from Cheat Terminal's perks. The function is variadic and called very often: the detour forwards arguments it cannot count, and must cost nothing while no cheat is on. Checked in the game: no other mod of the test load order hooks it, and its first 15 bytes are four plain instructions (`mov rax, rsp`, then the arguments stored to the shadow space) with no RIP-relative operand, so an entry detour copies them as they are. Each entry point has its own arguments, so where its result lives is checked per cheat, in the game with devbench.
+
+Cheat Terminal's script features that this mod carries run through vanilla forms and vanilla scripts, never Cheat Terminal's own: the Survival rules are the vanilla `HC_Rule_*` globals and `HC_HoursToRespawnCellMult`; build size and happiness are actor values on the workshop reference (`WorkshopMaxTriangles`, `WorkshopMaxDraws`, `WorkshopRatingHappiness`...); repair calls the vanilla `WorkshopParentScript`; unlocks are vanilla globals (`PA_Global_Material_*`, the paint jobs) and a quest stage; affinity is the `CA_Affinity` actor value with `SendAffinityEvent` and the companion's vanilla "Loves" event. A vanilla script function is called from the DLL, as CommonLibF4VR allows on VR.
 
 ## Items
 
@@ -156,7 +159,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | World toggles | AI, combat AI, detection, grass and the like, with their state shown | New | 10 |
 | Clear the area | Kill, pacify or resurrect every actor near the player | New | 10 |
 | Reset a cell | Respawn its actors and items | New | backlog |
-| Game speed | Slow motion down to a freeze, while the player moves ([open](open-questions.md#game-speed)) | New | backlog |
+| Game speed | Slow motion down to a freeze, while the player moves. The engine's global time multiplier, the one VATS uses (`BSTimer::SetGlobalTimeMultiplier`, VR `0x141B96320`; the console's `sgtm`). At 0 the game's time stops while frames go on ([open](open-questions.md#game-speed): the player, ROCK and physics while slowed) | New | backlog |
 
 ### Survival
 
@@ -165,7 +168,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Saving | Request a save or an autosave; automatic saving on or off | CT | 16 |
 | Survival rules | Fast travel, stimpaks heal limbs, companions heal, encumbrance effects | CT | 16 |
 | Cell respawn | Hours to respawn a cell, and a cleared cell | CT | 16 |
-| Re-enable Survival mode | | CT | 16 |
+| Re-enable Survival mode | How Cheat Terminal does it is [open](open-questions.md#dll-only) | CT | 16 |
 
 ### Workshops
 
@@ -200,7 +203,7 @@ A **base record** is the definition of a thing (the Combat Rifle), used to find,
 | Inspect a reference | Name, reference and base form IDs, the plugin that defines it and those that change it, cell, position, rotation, type, keywords, flags, enabled, destroyed, locked, owner | New | 9 |
 | Inspect a base record | Form ID, plugin, name, type, key stats, keywords, model | New | 9 |
 | Inspect an actor | Actor values, factions, perks, inventory, equipment, AI package, combat target | New | 10 |
-| Form browser | Every record by type, plugin and form ID; by editor ID too, if the game keeps them ([open](open-questions.md#editor-ids)) | New | backlog |
+| Form browser | Every record by type, plugin and form ID; by editor ID too, for the types the game keeps ([Editor IDs](#editor-ids)) | New | backlog |
 | Console selection | Make it the console's selected reference | New | 9 |
 | Move, rotate, scale | Grab and move it with the hand, or nudge; its size. The mod's own controls, not ROCK's held placement | New | backlog |
 | Duplicate | Spawn another of its base record | New | 9 |
@@ -210,6 +213,10 @@ A **base record** is the definition of a thing (the Combat Rifle), used to find,
 | Freeze | Stop its movement and physics | New | backlog |
 | Physics and 3D | Collision, rigid bodies, velocity, mass; loaded 3D, model path, scene graph | New | backlog |
 | Relationships | Linked references, enable parent | New | backlog |
+
+### Editor IDs
+
+Fallout 4 VR keeps an editor ID map (VR `0x59357F0`; 211,531 entries in the test load order). Checked in the game, by editor ID through the console: weapons, armor, aid, misc items, ammo, quests, perks, actor values, factions, races, keywords, weathers, globals and cells are found; NPCs are not (`WorkshopNPCMale` and `CompanionPiper` are in `Fallout4.esm` and are "not found"). So the mod finds by editor ID only those kinds, and shows an NPC by its name, form ID and plugin. The test load order has BakaFramework, which may fill part of the map: run without it before relying on a kind that is not vanilla's own.
 
 ## Quests
 
@@ -228,7 +235,7 @@ Setting a stage runs the quest's scripts; their side effects cannot be undone by
 | Console | Everything the console prints; a command line on the framework keyboard or the real one, with history | PALM | 2 |
 | Console shortcuts | Buttons from `ConsoleCommands.ini`, each running its commands in order | PALM | 2 |
 | Snapshot | A file of the state that matters for a bug report: load order (with any plugin whose masters are missing), position, the active cheats, the target | New, IDT | backlog |
-| Damage readout | Damage dealt and taken, by type, as it happens ([open](open-questions.md#feasibility)) | IDT | 12 |
+| Damage readout | Damage dealt and taken, by type, as it happens, from the hit data the hit event carries (`TESHitEvent`: health, total, physical and resisted damage, blocked share, limb) ([open](open-questions.md#feasibility)) | IDT | 12 |
 | Debug views | Bounds, axes and names of nearby references; skeletons and bones; interaction zones; collision (CollisionVisualizerF4VR while installed), drawn with CommonFramework's debug draw | New | 12 |
 | Globals | Search by editor ID or plugin; filters for switches (0 or 1) and non-zero values; steps of 1 and 10; put one back to its value at start | F4S | backlog |
 | Game settings, INI settings | Search and edit live; put one back to its value at start | New | backlog |
