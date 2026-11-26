@@ -1,8 +1,8 @@
 # Features
 
-Every feature of the mod, by capability area. The areas work together: a weapon found in the item browser, a place, an actor pointed at and a cheat can all be favourites, parts of a scenario and things a reset puts back.
+Every feature of the mod, by capability area. The areas work together: a weapon found in the item browser, a place, an actor pointed at and a cheat can all be favorites, parts of a scenario and things a reset puts back.
 
-Each feature has its source and its [phase](README.md#phases):
+Each feature has its source and its phase in the [Mod work plan](mod-plan.md):
 
 - **CT**: Cheat Terminal has it; how this mod handles each of its menus is in [Cheat Terminal parity](cheat-terminal.md).
 - **PALM**: RobCo PALM (RPS UI Framework) has it; see [PALM parity](palm.md).
@@ -33,17 +33,17 @@ Not every operation has the same consequences. Each feature's operations fall in
 | Health, AP, radiation | Restore, damage or set | CT, New | 1 |
 | Ammo | Infinite ammo, grenades and mines; refill; no reload | CT, New | 1 |
 | Carry weight | Infinite, or more by an amount | CT | 1 |
-| Combat cheats | One-shot kill, always critical, no spread, no sway, perfect VATS, more stored VATS criticals, infinite AP, chem strength, infinite power armor battery, power armor never breaks | CT | 1 |
-| Weapon cheats | No recoil, rapid fire, automatic, on the held weapon | CT | 1 |
-| Stealth and locks | Perfect stealth, easy lockpicking, instantly unlocked terminals | CT | 1 |
-| Item cheats | Infinite items, always legendary drops | CT | 1 |
-| Travel | No time passes on fast travel | CT | 1 |
+| Combat cheats | One-shot kill, always critical, no spread, no sway, perfect VATS, more stored VATS criticals, infinite AP, chem strength, infinite power armor battery, power armor never breaks | CT | 2 |
+| Weapon cheats | No recoil, rapid fire, automatic, on the held weapon | CT | 2 |
+| Stealth and locks | Perfect stealth, easy lockpicking, instantly unlocked terminals | CT | 2 |
+| Item cheats | Infinite items, always legendary drops | CT | 2 |
+| Travel | No time passes on fast travel | CT | 2 |
 | Movement | Movement speed, animation speed, jump height, height | CT | 1 |
 | SPECIAL | A stepper per stat, to 99 or capped at 11 by a setting | CT | 1 |
 | XP and level | Add levels, perk points or XP; set the level | CT, New | 1 |
 | Perks | The perk chart from the game data with a rank stepper per perk; companion perks | CT | 1 |
-| Appearance and name | The looks menu; rename | CT | 1 |
-| Chances | Pacify chance, Mysterious Stranger chance | CT | 1 |
+| Appearance and name | The looks menu; rename | CT | 2 |
+| Chances | Pacify chance, Mysterious Stranger chance | CT | 2 |
 | No clip | Walk through everything | PALM | 1 |
 | Fly | No clip that moves where the controller points | New | 3 |
 | Status effects | Cure or give diseases, addictions and other effects | New | 2 |
@@ -54,13 +54,13 @@ Not every operation has the same consequences. Each feature's operations fall in
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
 | Item browser | Every item of the load order by plugin (in load order) and type, with search; an All ammo source | PALM | 1 |
-| Item groups | Cheat Terminal's groups (bobbleheads, magazines, armor families, ...) as filters, or as curated lists shipped as data | CT | 1 |
+| Item groups | Cheat Terminal's groups (bobbleheads, magazines, armor families, ...) as filters, or as curated lists shipped as data | CT | 2 |
 | Add to inventory | Any amount, the last one remembered; a weapon with its ammo | CT, PALM | 1 |
 | Bulk adds | Every crafting component, every key, caps, every magazine or bobblehead | CT | 1 |
-| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way | CT | 1 |
+| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way | CT | 2 |
 | Remove | Every item (after a confirmation), or chosen items | CT, New | 1 |
-| Personal storage | Eight containers that open from the panel | CT | 1 |
-| Scratch containers | Two containers to open, purge and copy; making quest items droppable | CT | 1 |
+| Personal storage | Eight containers that open from the panel | CT | 2 |
+| Scratch containers | Two containers to open, purge and copy; making quest items droppable | CT | 2 |
 | Add and equip | Add, then equip; with ROCK, into the hand | New | 2 |
 | Spawn in the world | At the pointed spot | New | 2 |
 | Objects | Furniture, containers, movable objects and statics, spawned in the world | New | 2 |
@@ -78,9 +78,10 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
 | Spawn an NPC | Any NPC of the load order, Cheat Terminal's 47 as the first list, with a count | CT | 1 |
-| Where | The pointed spot, beside the player, or beside the target | CT, New | 1 |
+| Where | Beside the player | CT | 1 |
+| Where, pointed | At the pointed spot, or beside the pointed actor | New | 2 |
 | Disposition | Temporary ally, companion, neutral, foe | CT | 1 |
-| Fighters | Allies that fight for a while (5 s to 5 min), with spawn and leave effects | CT | 1 |
+| Fighters | Allies that fight for a while (5 s to 5 min), with spawn and leave effects | CT | 2 |
 | Spawn grenade | A thrown item that spawns the NPC where it lands, if it feels right ([open](open-questions.md#a-plugin-or-dll-only)) | CT | 2 |
 | Leveled actors | Through leveled lists | New | 2 |
 | State | Normal, frozen, passive, invulnerable | New | 2 |
@@ -90,12 +91,12 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Reputation | The player's standing with Cheat Terminal's 22 factions | CT | 1 |
+| Reputation | The player's standing with Cheat Terminal's 22 factions | CT | 2 |
 | Health and mortality | Heal, damage, kill, resurrect, essential, invulnerable | New | 2 |
 | AI and combat | Enable, disable or freeze AI; start or stop combat; pacify | New | 2 |
 | Any faction | Relations and membership for any faction of the load order | New | 2 |
 | Equipment | Inspect, add, remove, equip | New | 2 |
-| Actor values and behaviour | Actor values; aggression, confidence, assistance | New | 2 |
+| Actor values and behavior | Actor values; aggression, confidence, assistance | New | 2 |
 | Scale | Size | CT, New | 2 |
 | Summon and go to | Bring the actor to the player, or the player to it | CT, New | 2 |
 
@@ -103,12 +104,12 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Custom companions | Add a male, female or synth companion; dismiss it | CT | 1 |
-| Teleport companions | Each vanilla companion comes to the player, or the player goes to it | CT | 1 |
-| Companion cheats | Infinite ammo, infinite carry weight, power armor never breaks, essential | CT | 1 |
-| Companion values | Affinity (the next dialogue), SPECIAL, height, speed | CT | 1 |
-| Companion fixes | Stop attacking you, change appearance, out of power armor, stuck on the floor | CT | 1 |
-| Teleport vendors | 67 named vendors, the list as data | CT | 1 |
+| Custom companions | Add a male, female or synth companion; dismiss it | CT | 2 |
+| Teleport companions | Each vanilla companion comes to the player, or the player goes to it | CT | 2 |
+| Companion cheats | Infinite ammo, infinite carry weight, power armor never breaks, essential | CT | 2 |
+| Companion values | Affinity (the next dialogue), SPECIAL, height, speed | CT | 2 |
+| Companion fixes | Stop attacking you, change appearance, out of power armor, stuck on the floor | CT | 2 |
+| Teleport vendors | 67 named vendors, the list as data | CT | 2 |
 
 ## World
 
@@ -128,18 +129,18 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Saving | Request a save or an autosave; automatic saving on or off | CT | 1 |
-| Survival rules | Fast travel, stimpaks heal limbs, companions heal, encumbrance effects | CT | 1 |
-| Cell respawn | Hours to respawn a cell, and a cleared cell | CT | 1 |
-| Re-enable Survival mode | | CT | 1 |
+| Saving | Request a save or an autosave; automatic saving on or off | CT | 2 |
+| Survival rules | Fast travel, stimpaks heal limbs, companions heal, encumbrance effects | CT | 2 |
+| Cell respawn | Hours to respawn a cell, and a cleared cell | CT | 2 |
+| Re-enable Survival mode | | CT | 2 |
 
 ### Workshops
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Spawn settlers and workbenches | Cheat Terminal's 10 settler types, 5 workbenches and the trade caravan post, at the pointed spot | CT | 1 |
-| Workshop actions | Build size ×2 or ÷2; happiness to 100, repair, every component (current workshop or all); every unlock; delete scrap or store items | CT | 1 |
-| DLC actions | The DLC's own actions: robot and Nuka-World unlocks, the Vault-Tec experiment, Bradberton's door, the arcade, the tribute chests, skipping Home Sweet Home, ... ([parity](cheat-terminal.md#downloadable-content)) | CT | 1 |
+| Spawn settlers and workbenches | Cheat Terminal's 10 settler types, 5 workbenches and the trade caravan post, at the pointed spot | CT | 2 |
+| Workshop actions | Build size ×2 or ÷2; happiness to 100, repair, every component (current workshop or all); every unlock; delete scrap or store items | CT | 2 |
+| DLC actions | The DLC's own actions: robot and Nuka-World unlocks, the Vault-Tec experiment, Bradberton's door, the arcade, the tribute chests, skipping Home Sweet Home, ... ([parity](cheat-terminal.md#downloadable-content)) | CT | 2 |
 
 ## Navigation
 
@@ -149,7 +150,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Test cells | Cheat Terminal's debug cells; leaving goes back | CT | 1 |
 | Bookmarks | Named places with their cell or worldspace, position and facing, kept across saves | CT | 1 |
 | Back | Undo the last teleport, from a history of places | New | 1 |
-| Nudge | Move the player along X, Y or Z by a step, in units, feet or metres | CT | 1 |
+| Nudge | Move the player along X, Y or Z by a step, in units, feet or metres | CT | 2 |
 | Teleport to the pointed spot | A blink to where the ray hits | New | 2 |
 | Cell browser | Every interior, and exteriors by worldspace and grid | New | 2 |
 | Go to an actor or reference | Move the player to it | New | 2 |
@@ -170,7 +171,7 @@ A **base record** is the definition of a thing (the Combat Rifle), used to find,
 | Move, rotate, scale | Grab and move it with the hand, or nudge; its size ([open](open-questions.md#moving-references)) | New | 2 |
 | Duplicate | Spawn another of its base record | New | 2 |
 | Enable, disable, lock, unlock, activate, owner | | CT, New | 2 |
-| Unlock | What is pointed at, or the nearest door, terminal or container | CT | 1 |
+| Unlock | What is pointed at, or the nearest door, terminal or container | CT | 2 |
 | Delete | After a confirmation; refused for quest and persistent references | New | 2 |
 | Freeze | Stop its movement and physics | New | 3 |
 | Physics and 3D | Collision, rigid bodies, velocity, mass; loaded 3D, model path, scene graph | New | 4 |
@@ -182,7 +183,7 @@ Setting a stage runs the quest's scripts; their side effects cannot be undone by
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Quest browser | Find quests by name, plugin or form ID; their stage, status and objectives; set a stage from the quest's own stages; move to its target. Replaces Cheat Terminal's quest fixes | New | 1 |
+| Quest browser | Find quests by name, plugin or form ID; their stage, status and objectives; set a stage from the quest's own stages; move to its target. Replaces Cheat Terminal's quest fixes | New | 2 |
 | Quest lifecycle | Start, stop, complete or reset a quest; complete or fail an objective | New | 2 |
 | Aliases | The references the quest's aliases hold | New | 4 |
 
@@ -205,7 +206,8 @@ The mod knows what it created and what it changed, so a test can be cleaned up a
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Spawn registry | Every reference the mod spawned, with its base record, where it was placed and how; kept across saves | New | 1 |
+| Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how | New | 1 |
+| Registry across saves | The registry kept with the save, and checked as it loads ([open](open-questions.md#state-across-saves)) | New | 3 |
 | Remove spawned | Remove all spawned actors or objects, or one | New | 1 |
 | Reset | Every temporary change off and every restorable value back ([classes](#operation-classes)) | New | 1 |
 | Registry actions | Respawn the dead, put actors back where they started, summon them, repeat the last group of spawns | New | 3 |
@@ -220,7 +222,7 @@ A scenario is a named list of actions that sets up a test: location, time, weath
 | --- | --- | --- | --- |
 | Scenarios | Make one from the current session or by hand; run it; edit it | New | 3 |
 | Sharing | Export and import scenarios, kits and bookmarks as files | New | 3 |
-| Dependencies | A scenario, kit or favourite whose plugin or record is missing says which | New | 3 |
+| Dependencies | A scenario, kit or favorite whose plugin or record is missing says which | New | 3 |
 | Provided by mods | Mods register their own scenarios ([extensibility](#integrations-and-extensibility)) | New | 4 |
 
 Examples, from the author's own mods:
@@ -236,7 +238,7 @@ They apply across every area, as one system each.
 
 | Feature | What it does | Source | Phase |
 | --- | --- | --- | --- |
-| Favourites | A weapon, a weather, a place, an actor-value change, an action or a scenario, all favourites of one kind | New | 1 |
+| Favorites | A weapon, a weather, a place, an actor-value change, an action or a scenario, all favorites of one kind | New | 1 |
 | Recents | Recently spawned items, picked actors, changed values | New | 1 |
 | Repeat | Run the last action again with the same parameters | New | 1 |
 | Active-cheats badge | A small badge on the wrist listing what is on, so no test runs with a cheat forgotten | New | 1 |

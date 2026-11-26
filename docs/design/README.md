@@ -17,20 +17,21 @@ What sets it apart from another cheat menu: pointing at the world, tracked chang
 ## Documents
 
 - [Features](features.md): every feature by capability area, with its source and phase, and the operation classes.
-- [Cheat Terminal parity](cheat-terminal.md): every menu of Cheat Terminal and how this mod handles it. Phase 1's checklist.
+- [Mod work plan](mod-plan.md): the milestones, each with its "done when".
+- [Cheat Terminal parity](cheat-terminal.md): every menu of Cheat Terminal and how this mod handles it. A reference, not a gate.
 - [PALM parity](palm.md): RobCo PALM's Spawner, Console and Developer actions, which live in RPS UI Framework, and how this mod handles them.
 - [Open questions](open-questions.md): decisions still open.
 
 ## Phases
 
-A proposed order, not dates. Each feature's phase is in [Features](features.md).
+A proposed order, not dates or releases; when to release is decided separately. The milestones are in the [Mod work plan](mod-plan.md), each feature's phase in [Features](features.md).
 
-| Phase | Goal | Done when |
-| --- | --- | --- |
-| 1. Cheat Terminal for VR | Everything Cheat Terminal has, on the Spawner's item index; the spawn registry, Reset, favourites and the active-cheats badge | Every row of [Cheat Terminal parity](cheat-terminal.md) is covered. Two are replaced: the quest fixes by the quest browser, the portable Merchant by bringing a real vendor |
-| 2. Sandbox | The rest of PALM (Console, shortcuts, the wheel); pointing: inspect, act on, move and teleport; actors changed; the form browser | Every row of [PALM parity](palm.md) is covered |
-| 3. Testing | Sessions, scenarios, sharing, presets and batch actions | |
-| 4. Developer platform | The extension API, debug views, editing globals and game settings, events, devbench | |
+| Phase | Goal |
+| --- | --- |
+| 1. Core | The item browser, the main cheats, teleporting, NPCs, time and weather; favorites, the spawn registry, Reset and the active-cheats badge |
+| 2. Sandbox | The Console; pointing: inspect, act on, spawn and teleport; mods and legendary effects; the combat cheats; the quest browser; the rest of Cheat Terminal; quick actions |
+| 3. Testing | Sessions, the spawn registry across saves, scenarios, sharing, presets and batch actions |
+| 4. Developer platform | The extension API, debug views, editing globals and game settings, events, devbench |
 
 ## Design principles
 

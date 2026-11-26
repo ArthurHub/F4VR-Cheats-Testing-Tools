@@ -2,7 +2,7 @@
 
 Every menu of Cheat Terminal and how this mod handles it, read from the menu tree of `CheatTerminal.esp` (gir489 build) in Modding-Reference: 1653 terminal pages, 13 218 menu entries. The order of the sections is the terminal's top menu. A count in brackets is the number of entries the terminal has there.
 
-This is [phase 1](README.md#phases)'s checklist: phase 1 is done when every row is covered. The features themselves, with what this mod adds, are in [Features](features.md):
+A reference, not a gate: a feature of Cheat Terminal comes when its milestone of the [Mod work plan](mod-plan.md) does. The features themselves, with what this mod adds, are in [Features](features.md):
 
 | Cheat Terminal menu | Area in Features |
 | --- | --- |

@@ -2,9 +2,9 @@
 
 What RobCo PALM gives for cheating and testing, and how this mod handles it. Since PALM 2.0 the Spawner and the Console live in RPS UI Framework's settings menu (`src/settings_menu/` in `FO4VR-RPS_UI_Framework`), which PALM's Config and RPS UI's own holotape open. Read from PALM 2.1.0 and RPS UI Framework at `b98a5a7`.
 
-PALM's wheel itself (favourite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it instead: see [PALM's wheel](#palms-wheel).
+PALM's wheel itself (favorite weapons, aid and grenades to the hand, gestures) is not a testing tool and is not copied. This mod uses it instead: see [PALM's wheel](#palms-wheel).
 
-This is [phase 2](README.md#phases)'s checklist, but for the Spawner, which phase 1 builds as the base of the item browser. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Shared capabilities](features.md#shared-capabilities). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
+In the [Mod work plan](mod-plan.md), the Spawner is milestone 2, the base of the item browser; the Console is milestone 8 and the wheel milestone 14. The features themselves are in [Features](features.md): the Spawner in [Items](features.md#items), the Console in [Developer tools](features.md#developer-tools), the wheel in [Shared capabilities](features.md#shared-capabilities). The column headings and words are those of [Cheat Terminal parity](cheat-terminal.md).
 
 ## Spawner
 
