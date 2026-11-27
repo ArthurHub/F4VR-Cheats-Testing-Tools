@@ -31,6 +31,7 @@ namespace cheat_tools_vr
         void registerQuickLaunch();
         void onGameLoaded();
         void onFrameUpdate();
+        bool show();
         void close();
 
         [[nodiscard]] bool isOpen() const

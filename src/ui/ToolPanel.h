@@ -35,6 +35,15 @@ namespace cheat_tools_vr::ui
     class ToolPanel
     {
     public:
+        /**
+         * The result of an action, under the name the panel shows it by, which the help line tells.
+         */
+        struct ShownResult
+        {
+            std::string name;
+            actions::ActionResult result;
+        };
+
         ToolPanel(actions::ActionRegistry& registry, actions::SessionTracker& tracker)
             : _registry(registry),
               _tracker(tracker)
@@ -53,6 +62,8 @@ namespace cheat_tools_vr::ui
         bool openFrontPage();
         bool openPage(std::size_t area, std::size_t page);
         void setSearchQuery(std::string query);
+        actions::ActionResult resetAll();
+        void showResult(const std::string& actionId, actions::ActionResult result);
 
         [[nodiscard]] const std::vector<Area>& areas() const
         {
@@ -69,6 +80,16 @@ namespace cheat_tools_vr::ui
             return _helpLine;
         }
 
+        [[nodiscard]] const std::string& searchQuery() const
+        {
+            return _query;
+        }
+
+        [[nodiscard]] const std::optional<ShownResult>& lastResult() const
+        {
+            return _lastResult;
+        }
+
         /**
          * Whether a press did something in the frame that was drawn last: it showed another page, ran an action, or
          * minimized or closed the panel. It is the frame the hand that points gets its pulse in.
@@ -79,15 +100,6 @@ namespace cheat_tools_vr::ui
         }
 
     private:
-        /**
-         * The result of a row's action, under the row's name, which the help line tells.
-         */
-        struct RowResult
-        {
-            std::string name;
-            actions::ActionResult result;
-        };
-
         /**
          * What the drawing of a part tells, which the panel acts on once all of it is drawn.
          */
@@ -112,6 +124,7 @@ namespace cheat_tools_vr::ui
         [[nodiscard]] const search::PageFound* shownPageFound() const;
         PointedRow pointedRow(const std::string& name, const std::string& help, const std::string& resultKey) const;
         void keepResult(const std::string& key, const std::string& name, actions::ActionResult result);
+        void rememberResult(const std::string& key, const std::string& name, actions::ActionResult result);
         std::size_t onCount(const Page& page) const;
         std::optional<std::pair<const Area*, const Page*>> pageOf(const std::string& actionId) const;
         void pageShown();
@@ -125,8 +138,8 @@ namespace cheat_tools_vr::ui
 
         // the result of each row's action by the row's key, until the row runs again or the page is left, and the last
         // result of the session, which the help line tells while the ray is off the rows
-        std::map<std::string, RowResult> _rowResults;
-        std::optional<RowResult> _lastResult;
+        std::map<std::string, ShownResult> _rowResults;
+        std::optional<ShownResult> _lastResult;
 
         // the ids of the actions that are on, as the tracker had them as the frame began
         std::vector<std::string> _onIds;

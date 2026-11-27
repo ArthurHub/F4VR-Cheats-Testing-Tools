@@ -365,20 +365,8 @@ namespace cheat_tools_vr::ui
         const auto resetName = g_strings.get(RESET_ALL_KEY);
         const auto row = buttonRow(RESET_ALL_KEY, resetName, g_strings.get("frontPage.resetButton"), { .disabled = _onIds.empty() });
         if (row.pressed) {
-            const auto entries = _tracker.resetAll();
-            std::size_t turnedOff = 0;
-            const actions::ActionResult* notDone = nullptr;
-            for (const auto& entry : entries) {
-                if (entry.result.isDone()) {
-                    ++turnedOff;
-                } else if (!notDone) {
-                    notDone = &entry.result;
-                }
-            }
-            keepResult(RESET_ALL_KEY,
-                resetName,
-                notDone ? actions::ActionResult::failed(g_strings.format("frontPage.resetFailed", entries.size() - turnedOff, notDone->message))
-                        : actions::ActionResult::done(g_strings.format("frontPage.resetDone", turnedOff)));
+            _pressActed = true;
+            resetAll();
         }
         if (ImGui::IsItemHovered()) {
             drawn.pointed =
@@ -465,13 +453,56 @@ namespace cheat_tools_vr::ui
     }
 
     /**
-     * Keeps a run's result with its row, and as the session's last result.
+     * Keeps the result of a press's run with its row, and as the session's last result.
      */
     void ToolPanel::keepResult(const std::string& key, const std::string& name, actions::ActionResult result)
     {
         _pressActed = true;
-        _lastResult = RowResult{ .name = name, .result = result };
-        _rowResults[key] = RowResult{ .name = name, .result = std::move(result) };
+        rememberResult(key, name, std::move(result));
+    }
+
+    /**
+     * Keeps a result with the row of the key, and as the session's last result, which the help line tells.
+     */
+    void ToolPanel::rememberResult(const std::string& key, const std::string& name, actions::ActionResult result)
+    {
+        _lastResult = ShownResult{ .name = name, .result = result };
+        _rowResults[key] = ShownResult{ .name = name, .result = std::move(result) };
+    }
+
+    /**
+     * Reset all, as the front page's row does it: turns off what the tracker has on, and keeps what it did as the row's
+     * result. Its data have each action's id, and whether it was turned off.
+     */
+    actions::ActionResult ToolPanel::resetAll()
+    {
+        const auto entries = _tracker.resetAll();
+        std::size_t turnedOff = 0;
+        const actions::ActionResult* notDone = nullptr;
+        for (const auto& entry : entries) {
+            if (entry.result.isDone()) {
+                ++turnedOff;
+            } else if (!notDone) {
+                notDone = &entry.result;
+            }
+        }
+        auto result = notDone ? actions::ActionResult::failed(g_strings.format("frontPage.resetFailed", entries.size() - turnedOff, notDone->message))
+                              : actions::ActionResult::done(g_strings.format("frontPage.resetDone", turnedOff));
+        for (const auto& entry : entries) {
+            result.data.emplace_back(entry.id, entry.result.isDone());
+        }
+        rememberResult(RESET_ALL_KEY, g_strings.get(RESET_ALL_KEY), result);
+        return result;
+    }
+
+    /**
+     * Shows the result of a run that was not a press, as devbench's: kept with the action's row, and as the session's
+     * last result, so the help line tells it as a press's.
+     */
+    void ToolPanel::showResult(const std::string& actionId, actions::ActionResult result)
+    {
+        const auto key = actionKey(actionId);
+        rememberResult(actionId, g_strings.has(key) ? g_strings.get(key) : actionId, std::move(result));
     }
 
     /**

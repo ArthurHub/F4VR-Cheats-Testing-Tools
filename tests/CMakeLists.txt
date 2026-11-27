@@ -43,6 +43,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/ConfigTests.cpp
   linked/areas/AreasTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
+  linked/tool/ActionJsonTests.cpp
+  linked/tool/DevBenchToolTests.cpp
   linked/ui/ToolPanelTests.cpp
   # the mod's sources under test
   ${SOURCE_DIR}/Config.cpp
@@ -54,6 +56,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
+  ${SOURCE_DIR}/tool/ActionJson.cpp
+  ${SOURCE_DIR}/tool/DevBenchTool.cpp
   ${SOURCE_DIR}/ui/HelpLine.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/ui/Rows.cpp

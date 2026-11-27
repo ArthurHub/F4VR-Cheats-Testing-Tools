@@ -1,0 +1,179 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <stdexcept>
+#include <string>
+
+#include "../ui/TestPanel.h"
+#include "strings/EmbeddedStrings.h"
+#include "strings/Strings.h"
+#include "tool/DevBenchTool.h"
+
+using namespace cheat_tools_vr;
+using json = nlohmann::json;
+using test_panel::drawFrames;
+using test_panel::targetAt;
+
+namespace
+{
+    /**
+     * A registry with a switch and an action that takes a count, the panel over them, and the tool with a host that
+     * opens while a game is "loaded".
+     */
+    struct TestSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        tool::DevBenchTool tool{ registry, tracker, panel };
+        bool switchOn = false;
+        int added = 0;
+        bool loaded = true;
+        bool open = false;
+
+        TestSetup()
+        {
+            strings::loadEmbeddedStrings();
+            registry.add({ .id = "test.switch",
+                .actionClass = actions::ActionClass::Temporary,
+                .params = { { .name = "on", .type = actions::ParamType::Bool } },
+                .run =
+                    [this](const actions::Params& params) {
+                        switchOn = params.getBool("on");
+                        return actions::ActionResult::done(switchOn ? "On." : "Off.");
+                    },
+                .isOn =
+                    [this] {
+                        return switchOn;
+                    },
+                .turnOff =
+                    [this] {
+                        switchOn = false;
+                        return actions::ActionResult::done("Off.");
+                    } });
+            registry.add({ .id = "test.add", .params = { { .name = "count", .type = actions::ParamType::Int, .defaultValue = 1 } }, .run = [this](const actions::Params& params) {
+                              added += params.getInt("count");
+                              auto result = actions::ActionResult::done("Added.");
+                              result.data = { { "added", added } };
+                              return result;
+                          } });
+            panel.setAreas({ { .id = "testing",
+                .pages = { { .id = "switches", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch } } },
+                    { .id = "actions", .rows = { { .actionId = "test.add" } } } } } });
+            tool.setHost({ .isOpen =
+                               [this] {
+                                   return open;
+                               },
+                .isMinimized =
+                    [] {
+                        return false;
+                    },
+                .show =
+                    [this] {
+                        if (loaded && !open) {
+                            open = true;
+                            panel.reset();
+                        }
+                        return loaded;
+                    },
+                .close =
+                    [this] {
+                        open = false;
+                    } });
+        }
+    };
+}
+
+TEST_CASE("DevBenchTool: actions lists every action with its class, params, page and on")
+{
+    TestSetup setup;
+    setup.switchOn = true;
+
+    const auto list = setup.tool.listActions()["actions"];
+    REQUIRE(list.size() == 2);
+    CHECK(list[0]["id"] == "test.switch");
+    CHECK(list[0]["class"] == "temporary");
+    CHECK(list[0]["page"] == "testing.switches");
+    CHECK(list[0]["on"] == true);
+    CHECK(list[1]["id"] == "test.add");
+    CHECK(list[1]["params"][0]["default"] == 1);
+    CHECK_FALSE(list[1].contains("on"));
+}
+
+TEST_CASE("DevBenchTool: run runs an action with its params, and the panel's help line tells the result")
+{
+    TestSetup setup;
+
+    const auto answer = setup.tool.run({ { "id", "test.add" }, { "params", { { "count", 3 } } } });
+    CHECK(answer["status"] == "done");
+    CHECK(answer["message"] == "Added.");
+    CHECK(answer["data"]["added"] == 3);
+    CHECK(setup.added == 3);
+
+    drawFrames(setup.panel, 2);
+    CHECK(setup.panel.helpLine().text().find("Added.") != std::string::npos);
+}
+
+TEST_CASE("DevBenchTool: a refused run is a result, and a run without an id throws")
+{
+    TestSetup setup;
+
+    CHECK(setup.tool.run({ { "id", "test.none" } })["status"] == "refused");
+    CHECK(setup.tool.run({ { "id", "test.add" }, { "params", { { "count", "three" } } } })["status"] == "refused");
+    CHECK(setup.tool.run({ { "id", "test.add" }, { "params", { { "colour", 1 } } } })["status"] == "refused");
+    CHECK_THROWS_AS(setup.tool.run({ { "params", json::object() } }), std::invalid_argument);
+    CHECK(setup.added == 0);
+}
+
+TEST_CASE("DevBenchTool: reset turns off what is on, and the state follows")
+{
+    TestSetup setup;
+    setup.tool.run({ { "id", "test.switch" }, { "params", { { "on", true } } } });
+
+    tool::ToolState state;
+    setup.tool.captureState(state);
+    CHECK(state.on == std::vector<std::string>{ "test.switch" });
+
+    const auto answer = setup.tool.reset();
+    CHECK(answer["status"] == "done");
+    CHECK(answer["data"]["test.switch"] == true);
+    CHECK_FALSE(setup.switchOn);
+
+    tool::ToolState after;
+    setup.tool.captureState(after);
+    CHECK(after.on.empty());
+    const auto stateJson = tool::DevBenchTool::stateToJson(after);
+    CHECK(stateJson["lastResult"]["name"] == strings::g_strings.get("frontPage.resetAll"));
+    CHECK(stateJson["lastResult"]["status"] == "done");
+}
+
+TEST_CASE("DevBenchTool: panel opens, shows a page and a search, and closes")
+{
+    TestSetup setup;
+
+    CHECK_THROWS_AS(setup.tool.panel({ { "page", "testing.actions" } }), std::runtime_error);
+
+    auto answer = setup.tool.panel({ { "open", true }, { "page", "testing.actions" } });
+    CHECK(answer["open"] == true);
+    CHECK(answer["page"] == "testing.actions");
+    drawFrames(setup.panel, 2);
+    CHECK(targetAt("row", "test.add"));
+
+    CHECK(setup.tool.panel({ { "page", "testing" } })["page"] == "testing.switches");
+    CHECK(setup.tool.panel({ { "page", "front" } })["page"] == "front");
+    CHECK_THROWS_AS(setup.tool.panel({ { "page", "testing.nowhere" } }), std::invalid_argument);
+
+    CHECK(setup.tool.panel({ { "search", "swi" } })["search"] == "swi");
+    CHECK(setup.panel.searchQuery() == "swi");
+
+    CHECK(setup.tool.panel({ { "open", false } })["open"] == false);
+}
+
+TEST_CASE("DevBenchTool: panel does not open before a game is loaded")
+{
+    TestSetup setup;
+    setup.loaded = false;
+
+    CHECK_THROWS_AS(setup.tool.panel({ { "open", true } }), std::runtime_error);
+    CHECK_FALSE(setup.open);
+}

@@ -2,7 +2,7 @@
 
 Cheats and Testing Tools VR (code name `CheatToolsVR`) is a C++23 F4SE plugin for Fallout 4 VR, built on the [F4VR Common Framework](external/F4VR-CommonFramework/README.md). It is one panel in the world, operated with a controller ray, for cheating, experimenting and testing mods in the running game, without leaving the headset or typing console commands. It is a DLL only, with no game plugin, and Fallout 4 VR only.
 
-The project is at the start of milestone 1 (Foundation): the plugin loads and does nothing yet.
+Milestone 1 (Foundation) is built: the panel opens from Mods Config FO4 VR's quick launch, with the area list, search, the help line and Developer » Session, and the devbench tool runs any action and drives the panel. Its commits are in [mod-plan-phase-1.md](docs/design/mod-plan-phase-1.md).
 
 ## Design
 
@@ -61,7 +61,7 @@ Behavior in the game is checked from a script through the mod's devbench tool, t
 
 [src/CheatToolsVR.cpp](src/CheatToolsVR.cpp) holds the F4SE exports, which forward to the mod class: a `ModBase` subclass (global `g_cheatToolsVR`) implementing the framework's lifecycle hooks:
 
-- `onModLoaded()`: F4SE load; register Papyrus functions and install hooks, and describe the devbench tool.
+- `onModLoaded()`: F4SE load; the texts, the actions and areas, the quick launch entry, and the devbench tool.
 - `onGameLoaded()`: once, when the game finishes loading.
 - `onGameSessionLoaded()`: on a new game and on every save load.
 - `onFrameUpdate()`: every frame while the player is loaded.
@@ -75,6 +75,7 @@ Behavior in the game is checked from a script through the mod's devbench tool, t
 | **GamePanel**    | [src/game/GamePanel.h](src/game/GamePanel.h) / [.cpp](src/game/GamePanel.cpp) | The panel in the world: the quick launch entry (`openPanel`, which closes Mods Config, API 2), the `UIImGuiPanel` in front of the player, Minimize to the wrist's Restore and Exit, Back, move and recenter. A press is acted on in `onFrameUpdate`. Closed by a loading screen, the main menu and a session load |
 | **Areas**        | [src/areas/](src/areas/)                                                 | The shipped areas: `registerActions` registers every area's actions at load, `panelAreas` lists the areas, pages and rows, built again as the config changes. An area's actions live under `src/areas/<area>/`. Developer » Session: Where am I, and the test switch while `bShowTestSwitch` in `[Debug]` is on |
 | **Search**       | [src/search/](src/search/)                                               | Plain std. Mods Config's matcher (each word starts a word of a name, case and accents ignored), and `searchAreas`: the pages and rows of the area list that a query finds, with their area's and page's names as context, and a page or area found by its name with all of it. A list of a later milestone joins it |
+| **Tool**         | [src/tool/](src/tool/)                                                   | The mod's devbench tool, its actions run on the game thread: `actions` (each action's id, class, params, page, on), `run` (an action by id with its params, through the registry as a row runs it, its result told by the help line too), `reset` (the front page's Reset all), `panel` (open, close, a page by `<area>.<page>`, a search), and `state` (the panel, what is on, the last result). `ActionJson`: values, params, actions and results as JSON. The panel's target kinds: `area`, `page`, `row` (by action id). A new action needs nothing here |
 | **UI**           | [src/ui/](src/ui/)                                                       | The panel, game-free, drawn with the framework's controls; its shell copied from Mods Config's where the framework lacks it. `ToolPanel`: title bar, area list, content pane (front page or a page), help line, Back. `Pages.h`: areas and pages, each row an action id as a switch or an action row, its texts by key (`area.<id>`, `page.<area>.<page>`, `action.<id>`, each with `.help`). `Navigation`: the selection and Back, plain std. `Theme.h`: the design tokens by hand |
 
 Add a row for each component as the mod grows.

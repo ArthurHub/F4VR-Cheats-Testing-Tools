@@ -114,11 +114,7 @@ namespace cheat_tools_vr
     void GamePanel::onFrameUpdate()
     {
         if (std::exchange(_openRequested, false)) {
-            if (!isOpen()) {
-                open();
-            } else if (_minimized) {
-                setMinimized(false);
-            }
+            show();
         }
         if (!isOpen()) {
             return;
@@ -146,6 +142,23 @@ namespace cheat_tools_vr
         if (vrcf::VRControllers.check(g_config.recenterBinding)) {
             g_uiManager->recenterWorldElement(_panel);
         }
+    }
+
+    /**
+     * Opens the panel on the front page, or shows it again while minimized, at once: for a caller on the game thread
+     * between frames, as the frame update and devbench. Refused, false, while no game is loaded.
+     */
+    bool GamePanel::show()
+    {
+        if (!isPlayerLoaded()) {
+            return false;
+        }
+        if (!isOpen()) {
+            open();
+        } else if (_minimized) {
+            setMinimized(false);
+        }
+        return true;
     }
 
     /**

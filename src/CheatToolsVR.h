@@ -5,6 +5,7 @@
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "game/GamePanel.h"
+#include "tool/DevBenchTool.h"
 #include "ui/ToolPanel.h"
 
 namespace cheat_tools_vr
@@ -42,6 +43,9 @@ namespace cheat_tools_vr
         // the panel, game-free, and the host that puts it in the world
         ui::ToolPanel _toolPanel{ _actionRegistry, _sessionTracker };
         GamePanel _gamePanel{ _toolPanel };
+
+        // the mod's devbench actions, which run the same actions and drive the same panel
+        tool::DevBenchTool _devBenchTool{ _actionRegistry, _sessionTracker, _toolPanel };
     };
 
     // The mod's one instance: constructing it sets f4cf::g_mod, which the F4SE exports call

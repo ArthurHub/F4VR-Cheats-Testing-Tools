@@ -1,7 +1,6 @@
 #include "CheatToolsVR.h"
 
 #include "areas/Areas.h"
-#include "devbench/DevBench.h"
 #include "strings/EmbeddedStrings.h"
 
 // F4SE asks for the plugin's name and version
@@ -34,7 +33,7 @@ namespace cheat_tools_vr
 
     /**
      * F4SE load, before the game's data loads: the texts, the actions and the panel's areas, the quick launch entry, and
-     * the mod's description to its devbench tool.
+     * the mod's devbench tool.
      */
     void CheatToolsVR::onModLoaded(const F4SE::LoadInterface*)
     {
@@ -47,8 +46,23 @@ namespace cheat_tools_vr
         });
         _gamePanel.registerQuickLaunch();
 
-        // an agent picks the mod's tool by this line: name the actions as they land
-        devbench::setToolDescription("CheatToolsVR (Cheats and Testing Tools VR): cheats and test tools for the running game; no actions yet");
+        _devBenchTool.setHost({ .isOpen =
+                                    [this] {
+                                        return _gamePanel.isOpen();
+                                    },
+            .isMinimized =
+                [this] {
+                    return _gamePanel.isMinimized();
+                },
+            .show =
+                [this] {
+                    return _gamePanel.show();
+                },
+            .close =
+                [this] {
+                    _gamePanel.close();
+                } });
+        _devBenchTool.registerTool();
     }
 
     /**

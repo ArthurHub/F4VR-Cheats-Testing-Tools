@@ -29,5 +29,5 @@ Done when: the panel opens from Mods Config FO4 VR's quick launch, shows the are
 | M4 | The panel, game-free: the title bar with its breadcrumbs, the area list, the content pane, the help line, the front page with what is on and Reset all, the empty states, Back; a page's rows from its actions, a switch or an action row; drawn by a linked test | done |
 | M5 | The panel in the world: the quick launch entry, the host, Minimize and Restore with the wrist buttons, the bindings, the config values and the spec page | done |
 | M6 | Search: the matcher and the search session, filtering the area list and the open page | done |
-| M7 | Developer » Session: Where am I, and the test switch behind its `[Debug]` flag, as the panel's first area | in review |
-| M8 | The devbench tool: `actions`, `run` with its parameters, `reset`, `panel` (open, close, the page and the search), its state with what is on and the last result, and the rows as targets | todo |
+| M7 | Developer » Session: Where am I, and the test switch behind its `[Debug]` flag, as the panel's first area | done |
+| M8 | The devbench tool: `actions`, `run` with its parameters, `reset`, `panel` (open, close, the page and the search), its state with what is on and the last result, and the rows as targets | in review |
