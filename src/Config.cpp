@@ -27,6 +27,8 @@ namespace cheat_tools_vr
         moveBinding = getInputBindingValue(config, PANEL_SECTION, "kMoveBinding", MOVE_BINDING);
         recenterBinding = getInputBindingValue(config, PANEL_SECTION, "kRecenterBinding", RECENTER_BINDING);
 
+        consoleInSurvival = config["Console"]["bConsoleInSurvival"].value_or(false);
+
         showTestSwitch = config["Debug"]["bShowTestSwitch"].value_or(false);
 
         // last, so the panel takes the values when all of them are read

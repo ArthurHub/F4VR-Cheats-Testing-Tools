@@ -39,6 +39,14 @@ kMoveBinding = { hand = "any", type = "hold", button = "grip", duration = 0.3 }
 kRecenterBinding = { hand = "offhand", type = "longpress", button = "thumbstick" }
 
 
+[Console]
+
+# Runs console commands from the panel in a Survival save too, where the game has no console. While on, the
+# game's own console is allowed in Survival for the session (bEnableConsoleMenuDuringSurvival), as Cheat
+# Terminal does. Off, the panel refuses commands in a Survival save.
+bConsoleInSurvival = false
+
+
 [Debug]
 
 # The level of log message to output; 2 - info (basic), 1 - debug (more logs), 0 - trace (A LOT of logs)

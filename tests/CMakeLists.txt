@@ -14,12 +14,16 @@ endif()
 add_executable(${PROJECT_NAME}_tests
   actions/ActionRegistryTests.cpp
   actions/SessionTrackerTests.cpp
+  console/CommandHistoryTests.cpp
+  console/ConsoleCommandsTests.cpp
   search/SearchTests.cpp
   strings/StringsTests.cpp
   ui/NavigationTests.cpp
   # the plain-std sources under test, as ${SOURCE_DIR}/<area>/<file>.cpp
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
+  ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
+  ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
@@ -52,6 +56,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/areas/Areas.cpp
   ${SOURCE_DIR}/areas/developer/SessionActions.cpp
+  ${SOURCE_DIR}/areas/developer/console/ConsoleActions.cpp
+  ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp

@@ -44,3 +44,9 @@ $action.developer.testSwitch	Test switch
 $action.developer.testSwitch.help	Only writes to the log, to try a switch, the front page's list and Reset. Reset turns it off.
 $developer.testSwitch.on	On. It only writes to the log.
 $developer.testSwitch.off	Off.
+$action.developer.console	Console command
+$action.developer.console.help	Gives a command to the game, as typed into its console; several lines run in order. What it prints shows in the console a moment later.
+$developer.console.ranOne	Ran {}.
+$developer.console.ran	Ran {} commands.
+$developer.console.empty	Not run: there is no command.
+$developer.console.survival	Not run: this is a Survival save. Turn on Console in Survival in the mod's settings to run commands here.

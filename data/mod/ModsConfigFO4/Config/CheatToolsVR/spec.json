@@ -120,6 +120,22 @@
       ]
     },
     {
+      "type": "section",
+      "text": "Console",
+      "content": [
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Console in Survival",
+          "help": "Runs console commands from the panel in a Survival save too, and allows the game's console there for the session. Off, the panel refuses commands in Survival.",
+          "default": false,
+          "storage": {
+            "path": ["Console", "bConsoleInSurvival"]
+          }
+        }
+      ]
+    },
+    {
       "type": "spacer"
     },
     {

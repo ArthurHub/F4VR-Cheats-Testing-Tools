@@ -31,6 +31,9 @@ namespace cheat_tools_vr
         vrcf::InputBinding moveBinding;
         vrcf::InputBinding recenterBinding;
 
+        // [Console]: the console runs in a Survival save, and the game's console is allowed there for the session
+        bool consoleInSurvival = false;
+
         // [Debug]: Developer » Session has the test switch, which only writes to the log
         bool showTestSwitch = false;
 
