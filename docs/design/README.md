@@ -82,5 +82,8 @@ Its job is finding, inspecting, changing and testing the running game.
 | --- | --- |
 | Player-facing title | **Cheats and Testing Tools VR** |
 | Repository | `F4VR-Cheats-Testing-Tools` |
+| DLL, F4SE plugin and devbench tool | `CheatToolsVR` |
+| C++ namespace | `cheat_tools_vr` |
+| Config | `Mods_Config\CheatToolsVR\CheatToolsVR.toml` |
 
-The rest is [open](open-questions.md#names).
+The short name for the panel's title bar is [open](open-questions.md#names).

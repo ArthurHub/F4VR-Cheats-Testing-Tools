@@ -4,7 +4,7 @@ The decisions the design leaves open. A recommendation, where there is one, is a
 
 ## Names
 
-- The short name for the panel's title bar, the DLL and F4SE plugin name, the C++ namespace, the config folder under `Mods_Config`.
+- The short name for the panel's title bar.
 
 ## DLL only
 

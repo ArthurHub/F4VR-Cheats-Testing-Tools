@@ -1,0 +1,86 @@
+{
+  "minSchemaVersion": 1,
+  "modName": "CheatToolsVR",
+  "displayName": "Cheats and Testing Tools VR",
+  "help": "Cheats and tools for changing and testing the running game, from a panel in the world.",
+  "category": "VR",
+  "specVersion": 1,
+  "f4sePluginRequirements": ["CheatToolsVR"],
+  "files": {
+    "config": {
+      "format": "toml",
+      "root": "myGames",
+      "path": "Mods_Config/CheatToolsVR/CheatToolsVR.toml",
+      "pathFromClientState": "configFile"
+    }
+  },
+  "defaultFile": "config",
+  "applies": "live",
+  "content": [
+    {
+      "type": "text",
+      "text": "<font color='#AAAAAA' size=13>Version: {clientState:modVersion}</font>",
+      "html": true
+    },
+    {
+      "type": "section",
+      "text": "About",
+      "content": [
+        {
+          "type": "text",
+          "text": "Change and test the running game without leaving the headset: cheats, equipment, spawning, teleporting and the game's settings, then a sandbox and a developer toolkit. The panel opens from this menu's quick launch."
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
+      "text": "Developer",
+      "isCollapsible": true,
+      "collapsed": true,
+      "content": [
+        {
+          "type": "stepper",
+          "valueType": "int",
+          "text": "Log level",
+          "help": "How much the mod writes to its log.",
+          "default": 2,
+          "valueOptions": {
+            "options": [
+              {
+                "value": 2,
+                "text": "Info",
+                "help": "The basic log."
+              },
+              {
+                "value": 1,
+                "text": "Debug",
+                "help": "More logs, to find a problem."
+              },
+              {
+                "value": 0,
+                "text": "Trace",
+                "help": "A lot of logs, every frame. Slows the game."
+              }
+            ]
+          },
+          "storage": {
+            "path": ["Debug", "iLogLevel"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Debug draw",
+          "help": "Draws the mod's debug overlay in the world.",
+          "default": true,
+          "storage": {
+            "path": ["Debug", "bDebugDrawEnabled"]
+          }
+        }
+      ]
+    }
+  ]
+}
