@@ -31,7 +31,7 @@ The milestones that build the mod, in order. When to release is decided separate
 
 | # | Milestone | Done when | Status |
 | --- | --- | --- | --- |
-| 1 | Foundation | The panel opens from Mods Config FO4 VR's quick launch, shows the area pages and a help line; an action runs from a row and from devbench, and says what it did; the mod's settings are edited in Mods Config FO4 VR | in review |
+| 1 | Foundation | The panel opens from Mods Config FO4 VR's quick launch, shows the area pages and a help line; an action runs from a row and from devbench, and says what it did; the mod's settings are edited in Mods Config FO4 VR | done |
 | 2 | Console | A command typed on the framework keyboard runs and its output shows; a shortcut button from `ConsoleCommands.ini` runs its commands | todo |
 | 3 | Item browser | An item of a mod's plugin is found by plugin, type and search, and added in any amount; a weapon comes with its ammo; Remove every item asks first and offers Save first | todo |
 | 4 | Player | God mode, immortality, infinite ammo, more carry weight, no clip, movement, SPECIAL, XP, level and perks are changed from the panel, and each shows the game's value | todo |
