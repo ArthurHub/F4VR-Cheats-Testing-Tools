@@ -163,3 +163,60 @@ TEST_CASE("ToolPanel: Minimize and Close call the host's after the frame")
     CHECK(pressTarget(setup.panel, "titleButton", "Close"));
     CHECK(setup.closed == 1);
 }
+
+TEST_CASE("ToolPanel: the search keeps the pages with a match, and the open page its rows that match")
+{
+    TestSetup setup;
+    // the strings have no names for the test's actions: a row's name is its key
+    setup.panel.setSearchQuery("ping");
+    drawFrames(setup.panel, 2);
+
+    CHECK(targetAt("page", "testing.actions"));
+    CHECK_FALSE(targetAt("page", "testing.switches"));
+    CHECK(targetAt("area", "developer"));
+
+    CHECK(pressTarget(setup.panel, "page", "testing.actions"));
+    CHECK(targetAt(ROW, "test.ping"));
+    CHECK(targetAt("crumb", "$page.testing.actions"));
+}
+
+TEST_CASE("ToolPanel: a page found by the search shows only its rows that match")
+{
+    TestSetup setup;
+    setup.panel.setAreas({ { .id = "testing",
+        .pages = { { .id = "both", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch }, { .actionId = "test.ping" } } }, { .id = "other" } } } });
+    setup.panel.openPage(0, 0);
+    setup.panel.setSearchQuery("switch");
+    drawFrames(setup.panel, 2);
+
+    CHECK(targetAt(ROW, "test.switch"));
+    CHECK_FALSE(targetAt(ROW, "test.ping"));
+}
+
+TEST_CASE("ToolPanel: Back empties the search first, and the page is whole again")
+{
+    TestSetup setup;
+    setup.panel.setAreas({ { .id = "testing",
+        .pages = { { .id = "both", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch }, { .actionId = "test.ping" } } }, { .id = "other" } } } });
+    setup.panel.openPage(0, 0);
+    setup.panel.setSearchQuery("switch");
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.panel.back());
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.panel.selection() == ui::Selection{ .area = 0, .page = 0 });
+    CHECK(targetAt(ROW, "test.ping"));
+    CHECK(targetAt("page", "testing.other"));
+}
+
+TEST_CASE("ToolPanel: a search that matches nothing leaves the area list empty")
+{
+    TestSetup setup;
+    setup.panel.setSearchQuery("nothing here");
+    drawFrames(setup.panel, 2);
+
+    CHECK_FALSE(targetAt("area", "testing"));
+    CHECK_FALSE(targetAt("area", "developer"));
+    CHECK(setup.panel.selection().isFrontPage());
+}

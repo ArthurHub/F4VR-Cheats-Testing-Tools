@@ -24,3 +24,10 @@ $quickLaunch.button	Open
 $quickLaunch.notLoaded	Load a game first: the panel acts on the running game.
 $wrist.restore	RESTORE
 $wrist.exit	EXIT
+$search.placeholder	Search
+$search.help	Finds a row by its name on every page: the start of each word, in any order.
+$search.clear	Clear
+$search.clear.help	Empties the search, and shows every area again.
+$search.nothing	Nothing matches “{}”.
+$search.filtered	 (filtered)
+$frontPage.searchFound	{} rows match “{}”. The area list has their pages.

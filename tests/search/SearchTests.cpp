@@ -1,0 +1,82 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <vector>
+
+#include "search/Search.h"
+
+using namespace cheat_tools_vr::search;
+
+namespace
+{
+    /**
+     * Player with Cheats (God mode, No clip) and Character (Carry weight), and Developer with Session (Where am I).
+     */
+    std::vector<SearchArea> areas()
+    {
+        return { { .name = "Player",
+                     .pages = { { .name = "Cheats", .rows = { { .place = 0, .name = "God mode" }, { .place = 2, .name = "No clip" } } },
+                         { .name = "Character", .rows = { { .place = 0, .name = "Carry weight" } } } } },
+            { .name = "Developer", .pages = { { .name = "Session", .rows = { { .place = 0, .name = "Where am I" } } } } } };
+    }
+}
+
+TEST_CASE("Search: a word matches the start of a word, in any case and without accents")
+{
+    CHECK(matchRanges(SearchQuery("god"), "God mode") == std::vector<TextRange>{ { 0, 3 } });
+    CHECK(matchRanges(SearchQuery("MODE"), "God mode") == std::vector<TextRange>{ { 4, 8 } });
+    CHECK(matchRanges(SearchQuery("ode"), "God mode").empty());
+    CHECK(matchRanges(SearchQuery("cafe"), "Caf\xC3\xA9 table") == std::vector<TextRange>{ { 0, 5 } });
+    CHECK(SearchQuery(" , ").empty());
+}
+
+TEST_CASE("Search: an empty query finds nothing")
+{
+    const auto found = searchAreas(areas(), SearchQuery(""));
+
+    CHECK(found.areas.empty());
+    CHECK(found.count == 0);
+}
+
+TEST_CASE("Search: finds the rows that match, with their pages and areas")
+{
+    const auto found = searchAreas(areas(), SearchQuery("clip"));
+
+    REQUIRE(found.areas.size() == 1);
+    CHECK(found.count == 1);
+    const auto page = found.page(0, 0);
+    REQUIRE(page);
+    CHECK(page->rows == std::vector<std::size_t>{ 2 });
+    CHECK_FALSE(page->byName);
+    CHECK(found.page(0, 1) == nullptr);
+    CHECK(found.area(1) == nullptr);
+}
+
+TEST_CASE("Search: a word may match the row's page or area, if another matches the row")
+{
+    CHECK(searchAreas(areas(), SearchQuery("cheats god")).count == 1);
+    CHECK(searchAreas(areas(), SearchQuery("player weight")).count == 1);
+    // no word in the row's own name
+    CHECK(searchAreas(areas(), SearchQuery("session developer")).page(1, 0)->byName);
+}
+
+TEST_CASE("Search: a page or an area found by its name shows all its rows")
+{
+    const auto byPage = searchAreas(areas(), SearchQuery("cheats"));
+    REQUIRE(byPage.page(0, 0));
+    CHECK(byPage.page(0, 0)->byName);
+    CHECK(byPage.page(0, 0)->rows == std::vector<std::size_t>{ 0, 2 });
+
+    const auto byArea = searchAreas(areas(), SearchQuery("dev"));
+    REQUIRE(byArea.area(1));
+    CHECK(byArea.area(1)->pages.size() == 1);
+    CHECK(byArea.count == 1);
+}
+
+TEST_CASE("Search: a row that matches keeps its area's other pages out")
+{
+    const auto found = searchAreas(areas(), SearchQuery("player god"));
+
+    REQUIRE(found.area(0));
+    CHECK(found.area(0)->pages.size() == 1);
+    CHECK(found.count == 1);
+}

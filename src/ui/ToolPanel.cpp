@@ -13,6 +13,7 @@
 #include "imgui/controls/Icons.h"
 #include "imgui/controls/Panes.h"
 #include "imgui/controls/Rows.h"
+#include "imgui/controls/SearchFields.h"
 #include "imgui/controls/Targets.h"
 #include "imgui/controls/Text.h"
 #include "imgui/controls/TitleBars.h"
@@ -30,12 +31,29 @@ namespace
     // the key of the front page's Reset all row, its target's too
     constexpr auto RESET_ALL_KEY = "frontPage.resetAll";
 
+    // the search field's text input, by its id in the area list's window
+    constexpr auto QUERY_ID = "##searchQuery";
+
     /**
      * The text of a key where the strings have one, and empty where they have none, as an optional help.
      */
     std::string optionalText(const std::string& key)
     {
         return g_strings.has(key) ? g_strings.get(key) : std::string();
+    }
+
+    /**
+     * Where a query matched a name, as the framework's controls underline it.
+     */
+    std::vector<f4cf::imgui::controls::TextRange> foundIn(const cheat_tools_vr::search::SearchQuery& query, const std::string_view name)
+    {
+        std::vector<f4cf::imgui::controls::TextRange> ranges;
+        if (!query.empty()) {
+            for (const auto& range : cheat_tools_vr::search::matchRanges(query, name)) {
+                ranges.push_back({ .begin = range.begin, .end = range.end });
+            }
+        }
+        return ranges;
     }
 }
 
@@ -48,6 +66,7 @@ namespace cheat_tools_vr::ui
     void ToolPanel::setAreas(std::vector<Area> areas)
     {
         _areas = std::move(areas);
+        _searchStale = true;
         const auto before = _navigation.selection();
         _navigation.fit(_areas);
         if (_navigation.selection() != before) {
@@ -66,6 +85,7 @@ namespace cheat_tools_vr::ui
         for (const auto action : _tracker.onActions()) {
             _onIds.push_back(action->id);
         }
+        updateSearch();
 
         auto title = drawTitleBar();
         // the body stands a little further from the title bar than a row from a row
@@ -124,7 +144,8 @@ namespace cheat_tools_vr::ui
         const std::array buttons{ controls::TitleButton{ .name = "Close", .icon = controls::Icon::Cross },
             controls::TitleButton{ .name = "Minimize", .icon = controls::Icon::Minimize } };
         const std::array buttonKeys{ "panel.close", "panel.minimize" };
-        const auto bar = controls::titleBar({ .crumbs = crumbs, .buttons = buttons, .height = theme::TITLEBAR_HEIGHT });
+        const auto suffix = shownPageFound() ? g_strings.get("search.filtered") : std::string();
+        const auto bar = controls::titleBar({ .crumbs = crumbs, .buttons = buttons, .suffix = suffix, .height = theme::TITLEBAR_HEIGHT });
 
         if (bar.pressedCrumb == 0u) {
             _pressActed = openFrontPage() || _pressActed;
@@ -145,70 +166,26 @@ namespace cheat_tools_vr::ui
     }
 
     /**
-     * The area list: a row for each area, and under the open one the rows of its pages, as Mods Config's tree. An area
-     * with one page has no arrow and is itself the selected row. A row whose page has something on has the amber dot
-     * and how many, as has a closed area for all its pages.
+     * The area list: the search field as its header, then a row for each area, and under the open one the rows of its
+     * pages, as Mods Config's tree. An area with one page has no arrow and is itself the selected row. A row whose page
+     * has something on has the amber dot and how many, as has a closed area for all its pages. While the search has a
+     * query, it has only the areas and pages with a match, each expanded and with how many, the matches underlined.
      */
     ToolPanel::Drawn ToolPanel::drawAreaList(const float height)
     {
         Drawn drawn;
-        const auto& selection = _navigation.selection();
         const float rowWidth = controls::navRowWidth(theme::NAV_WIDTH);
         std::optional<std::pair<std::size_t, std::size_t>> pressed;
         if (controls::beginNavPane("Areas", theme::NAV_WIDTH, height)) {
             drawn.onRows = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
+            drawSearchField(rowWidth, drawn);
             if (controls::beginNavRows("AreaRows", theme::NAV_WIDTH)) {
-                for (std::size_t areaPlace = 0; areaPlace < _areas.size(); ++areaPlace) {
-                    const auto& area = _areas[areaPlace];
-                    const bool open = selection.area == areaPlace;
-                    const bool hasPages = area.pages.size() > 1;
-                    std::size_t count = 0;
-                    if (!open || !hasPages) {
-                        for (const auto& page : area.pages) {
-                            count += onCount(page);
-                        }
+                if (!_searchQuery.empty()) {
+                    drawFoundAreas(rowWidth, drawn, pressed);
+                } else {
+                    for (std::size_t areaPlace = 0; areaPlace < _areas.size(); ++areaPlace) {
+                        drawAreaRows(areaPlace, nullptr, rowWidth, drawn, pressed);
                     }
-                    const auto name = g_strings.get(areaKey(area));
-                    ImGui::PushID(static_cast<int>(areaPlace));
-                    const auto row = controls::treeRow({ .name = name,
-                                                           .level = 0,
-                                                           .arrow = !hasPages ? controls::TreeArrow::None
-                                                                    : open    ? controls::TreeArrow::Open
-                                                                              : controls::TreeArrow::Closed,
-                                                           .selected = open && !hasPages,
-                                                           .show = _pageChanged && open && !hasPages,
-                                                           .dot = count > 0,
-                                                           .count = count },
-                        rowWidth);
-                    controls::targets().add(AREA_TARGET, area.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
-                    if (row.pressed) {
-                        pressed = { areaPlace, 0 };
-                    }
-                    if (row.pointed) {
-                        drawn.pointed = PointedRow{ .text = name, .help = optionalText(areaKey(area) + ".help") };
-                    }
-                    for (std::size_t pagePlace = 0; open && hasPages && pagePlace < area.pages.size(); ++pagePlace) {
-                        const auto& page = area.pages[pagePlace];
-                        const auto pageCount = onCount(page);
-                        const auto pageName = g_strings.get(pageKey(area, page));
-                        ImGui::PushID(static_cast<int>(pagePlace));
-                        const auto pageRow = controls::treeRow({ .name = pageName,
-                                                                   .level = 1,
-                                                                   .selected = selection.page == pagePlace,
-                                                                   .show = _pageChanged && selection.page == pagePlace,
-                                                                   .dot = pageCount > 0,
-                                                                   .count = pageCount },
-                            rowWidth);
-                        controls::targets().add(PAGE_TARGET, area.id + "." + page.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
-                        if (pageRow.pressed) {
-                            pressed = { areaPlace, pagePlace };
-                        }
-                        if (pageRow.pointed) {
-                            drawn.pointed = PointedRow{ .text = pageName, .help = optionalText(pageKey(area, page) + ".help") };
-                        }
-                        ImGui::PopID();
-                    }
-                    ImGui::PopID();
                 }
             }
             controls::endNavRows();
@@ -218,6 +195,119 @@ namespace cheat_tools_vr::ui
             _pressActed = openPage(pressed->first, pressed->second) || _pressActed;
         }
         return drawn;
+    }
+
+    /**
+     * The search field at the top of the area list: idle "Search", or the query typed live on the framework's keyboard
+     * with how many rows match and Clear.
+     */
+    void ToolPanel::drawSearchField(const float rowWidth, Drawn& drawn)
+    {
+        const auto pos = ImGui::GetCursorScreenPos();
+        _queryId = ImGui::GetID(QUERY_ID);
+        const auto placeholder = g_strings.get("search.placeholder");
+        const auto field =
+            controls::searchField(QUERY_ID, pos, rowWidth, _query, { .placeholder = placeholder, .count = _searchQuery.empty() ? std::nullopt : std::optional(_found.count) });
+        if (field.write) {
+            _query = *field.write;
+        }
+        if (field.cleared) {
+            setSearchQuery({});
+        }
+        _pressActed = _pressActed || field.pulse;
+        if (field.clearPointed) {
+            drawn.pointed = PointedRow{ .text = g_strings.get("search.clear"), .help = g_strings.get("search.clear.help") };
+        } else if (field.pointed) {
+            drawn.pointed = PointedRow{ .text = placeholder, .help = g_strings.get("search.help") };
+        }
+        ImGui::SetCursorScreenPos(pos);
+        ImGui::Dummy(ImVec2(rowWidth, controls::SEARCH_FIELD_HEIGHT));
+    }
+
+    /**
+     * The areas the search found, each with its pages, or what says nothing matches.
+     */
+    void ToolPanel::drawFoundAreas(const float rowWidth, Drawn& drawn, std::optional<std::pair<std::size_t, std::size_t>>& pressed)
+    {
+        if (_found.areas.empty()) {
+            const auto text = g_strings.format("search.nothing", _query);
+            const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
+            const auto pos = ImGui::GetCursorScreenPos();
+            const float textHeight =
+                controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), rowWidth - controls::headingTextInset());
+            ImGui::Dummy(ImVec2(rowWidth, textHeight));
+            return;
+        }
+        for (const auto& area : _found.areas) {
+            drawAreaRows(area.place, &area, rowWidth, drawn, pressed);
+        }
+    }
+
+    /**
+     * The row of an area, and the rows of its pages under it while it is open, or while the search found them. With
+     * the search, the counts are of the rows that match, and a press on an area opens its first page that matches.
+     */
+    void ToolPanel::drawAreaRows(const std::size_t areaPlace, const search::AreaFound* found, const float rowWidth, Drawn& drawn,
+        std::optional<std::pair<std::size_t, std::size_t>>& pressed)
+    {
+        const auto& selection = _navigation.selection();
+        const auto& area = _areas[areaPlace];
+        const bool open = selection.area == areaPlace;
+        const bool hasPages = area.pages.size() > 1;
+        const bool expanded = hasPages && (found || open);
+        std::size_t onInArea = 0;
+        if (!expanded) {
+            for (const auto& page : area.pages) {
+                onInArea += onCount(page);
+            }
+        }
+        const auto name = g_strings.get(areaKey(area));
+        const auto nameFound = foundIn(_searchQuery, name);
+        ImGui::PushID(static_cast<int>(areaPlace));
+        const auto row = controls::treeRow({ .name = name,
+                                               .level = 0,
+                                               .arrow = !hasPages  ? controls::TreeArrow::None
+                                                        : expanded ? controls::TreeArrow::Open
+                                                                   : controls::TreeArrow::Closed,
+                                               .selected = open && !hasPages,
+                                               .show = _pageChanged && open && !hasPages,
+                                               .dot = onInArea > 0,
+                                               .found = nameFound,
+                                               .count = found && !hasPages ? found->count : onInArea },
+            rowWidth);
+        controls::targets().add(AREA_TARGET, area.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
+        if (row.pressed) {
+            pressed = { areaPlace, found ? found->pages.front().place : 0 };
+        }
+        if (row.pointed) {
+            drawn.pointed = PointedRow{ .text = name, .help = optionalText(areaKey(area) + ".help") };
+        }
+        const std::size_t pageCount = found ? found->pages.size() : area.pages.size();
+        for (std::size_t place = 0; expanded && place < pageCount; ++place) {
+            const auto pagePlace = found ? found->pages[place].place : place;
+            const auto& page = area.pages[pagePlace];
+            const auto pageOn = onCount(page);
+            const auto pageName = g_strings.get(pageKey(area, page));
+            const auto pageFound = foundIn(_searchQuery, pageName);
+            ImGui::PushID(static_cast<int>(pagePlace));
+            const auto pageRow = controls::treeRow({ .name = pageName,
+                                                       .level = 1,
+                                                       .selected = open && selection.page == pagePlace,
+                                                       .show = _pageChanged && open && selection.page == pagePlace,
+                                                       .dot = pageOn > 0,
+                                                       .found = pageFound,
+                                                       .count = found ? found->pages[place].rows.size() : pageOn },
+                rowWidth);
+            controls::targets().add(PAGE_TARGET, area.id + "." + page.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
+            if (pageRow.pressed) {
+                pressed = { areaPlace, pagePlace };
+            }
+            if (pageRow.pointed) {
+                drawn.pointed = PointedRow{ .text = pageName, .help = optionalText(pageKey(area, page) + ".help") };
+            }
+            ImGui::PopID();
+        }
+        ImGui::PopID();
     }
 
     /**
@@ -250,9 +340,12 @@ namespace cheat_tools_vr::ui
     ToolPanel::Drawn ToolPanel::drawFrontPage()
     {
         Drawn drawn;
+        if (!_searchQuery.empty()) {
+            drawMutedText(_found.count > 0 ? g_strings.format("frontPage.searchFound", _found.count, _query) : g_strings.format("search.nothing", _query));
+        }
         controls::sectionHeading(g_strings.get("frontPage.changed"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
         if (_onIds.empty()) {
-            drawPageHelp("frontPage.nothingChanged");
+            drawMutedText(g_strings.get("frontPage.nothingChanged"));
         }
         const auto turnOffText = g_strings.get("frontPage.turnOff");
         for (const auto& id : _onIds) {
@@ -298,28 +391,32 @@ namespace cheat_tools_vr::ui
      * A page of an area: its help, then a row for each of its actions that is registered. A switch shows whether its
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
      * defaults of its parameters. Each run's result stays with its row until the row runs again or the page is left.
+     * While the search found the page, it has only the rows it found, the matches underlined.
      */
     ToolPanel::Drawn ToolPanel::drawPage(const Area& area, const Page& page)
     {
         Drawn drawn;
         drawPageHelp(pageKey(area, page) + ".help");
         const auto runText = g_strings.get("row.run");
-        for (const auto& pageRow : page.rows) {
+        const auto found = shownPageFound();
+        for (std::size_t place = 0; place < page.rows.size(); ++place) {
+            const auto& pageRow = page.rows[place];
             const auto action = _registry.find(pageRow.actionId);
-            if (!action) {
+            if (!action || (found && std::ranges::find(found->rows, place) == found->rows.end())) {
                 continue;
             }
             const auto key = actionKey(action->id);
             const auto name = g_strings.get(key);
+            const auto nameFound = foundIn(_searchQuery, name);
             if (pageRow.kind == RowKind::Switch) {
                 const bool on = action->isOn && action->isOn();
-                const auto row = switchRow(action->id, name, on, { .dot = on, .tone = on ? controls::Tone::Warning : controls::Tone::Normal });
+                const auto row = switchRow(action->id, name, on, { .dot = on, .tone = on ? controls::Tone::Warning : controls::Tone::Normal, .found = nameFound });
                 if (row.pressed) {
                     keepResult(action->id, name, _registry.run(action->id, { { "on", !on } }));
                 }
             } else {
                 const auto buttonKey = key + ".button";
-                const auto row = buttonRow(action->id, name, g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText);
+                const auto row = buttonRow(action->id, name, g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText, { .found = nameFound });
                 if (row.pressed) {
                     keepResult(action->id, name, _registry.run(action->id));
                 }
@@ -332,15 +429,20 @@ namespace cheat_tools_vr::ui
     }
 
     /**
-     * A text of the strings in the muted color, wrapped to the rows' width, as a page's help or an empty section's line.
-     * A key the strings do not have draws nothing.
+     * A page's help, from the strings: a key they do not have draws nothing.
      */
     void ToolPanel::drawPageHelp(const std::string& key)
     {
-        if (!g_strings.has(key)) {
-            return;
+        if (g_strings.has(key)) {
+            drawMutedText(g_strings.get(key));
         }
-        const auto text = g_strings.get(key);
+    }
+
+    /**
+     * A text in the muted color, wrapped to the rows' width, as a page's help or an empty section's line.
+     */
+    void ToolPanel::drawMutedText(const std::string& text)
+    {
         const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
         const auto pos = ImGui::GetCursorScreenPos();
         const float width = controls::rowWidth();
@@ -402,12 +504,17 @@ namespace cheat_tools_vr::ui
     }
 
     /**
-     * One step back, as a tap of the grip asks: an open list or a drag first, then a page to its area's first page and
-     * that to the front page. Returns false on the front page, where Back closes the panel, which is the host's to do.
+     * One step back, as a tap of the grip asks: an open list, a drag or the search field's edit first, then the search's
+     * query, which gives the whole area list and page back, then a page to its area's first page and that to the front
+     * page. Returns false on the front page, where Back closes the panel, which is the host's to do.
      */
     bool ToolPanel::back()
     {
         if (controls::get().back()) {
+            return true;
+        }
+        if (!_query.empty()) {
+            setSearchQuery({});
             return true;
         }
         if (_navigation.back()) {
@@ -418,10 +525,11 @@ namespace cheat_tools_vr::ui
     }
 
     /**
-     * Shows the front page with nothing kept of the pages before, as the panel opens after a Close.
+     * Shows the front page with nothing kept of the pages or the search before, as the panel opens after a Close.
      */
     void ToolPanel::reset()
     {
+        setSearchQuery({});
         _navigation.openFrontPage();
         pageShown();
     }
@@ -454,5 +562,56 @@ namespace cheat_tools_vr::ui
     {
         _rowResults.clear();
         _pageChanged = true;
+    }
+
+    /**
+     * Gives the search field a query, and ends its edit: as Clear does with none, and for devbench, which types no keys.
+     */
+    void ToolPanel::setSearchQuery(std::string query)
+    {
+        _query = std::move(query);
+        if (controls::get().isTextEdited(_queryId)) {
+            controls::get().endTextEdit();
+        }
+    }
+
+    /**
+     * Searches the areas again as the query changed, or the areas did: the names as the panel shows them, of the rows
+     * whose action is registered.
+     */
+    void ToolPanel::updateSearch()
+    {
+        if (_query == _searchedText && !_searchStale) {
+            return;
+        }
+        _searchedText = _query;
+        _searchStale = false;
+        _searchQuery = search::SearchQuery(_query);
+        std::vector<search::SearchArea> texts;
+        for (const auto& area : _areas) {
+            auto& areaText = texts.emplace_back(search::SearchArea{ .name = g_strings.get(areaKey(area)) });
+            for (const auto& page : area.pages) {
+                auto& pageText = areaText.pages.emplace_back(search::SearchPage{ .name = g_strings.get(pageKey(area, page)) });
+                for (std::size_t place = 0; place < page.rows.size(); ++place) {
+                    if (_registry.find(page.rows[place].actionId)) {
+                        pageText.rows.push_back({ .place = place, .name = g_strings.get(actionKey(page.rows[place].actionId)) });
+                    }
+                }
+            }
+        }
+        _found = search::searchAreas(texts, _searchQuery);
+    }
+
+    /**
+     * What the search found of the page that is shown: null on the front page, with no query, and for a page it did not
+     * find, which is shown whole.
+     */
+    const search::PageFound* ToolPanel::shownPageFound() const
+    {
+        const auto& selection = _navigation.selection();
+        if (_searchQuery.empty() || selection.isFrontPage()) {
+            return nullptr;
+        }
+        return _found.page(*selection.area, selection.page);
     }
 }

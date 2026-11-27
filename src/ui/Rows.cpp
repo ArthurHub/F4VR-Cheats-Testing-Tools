@@ -38,7 +38,11 @@ namespace cheat_tools_vr::ui
             ImGui::BeginDisabled(look.disabled);
             if (row.shown) {
                 const float controlLeft = drawControl(pos, right, row);
-                const float labelWidth = controls::drawRowLabel(pos, controlLeft - ui::look().space3 - (look.dot ? controls::DOT_WIDTH + ui::look().space2 : 0.0f), label);
+                const float labelWidth = controls::drawRowLabel(pos,
+                    controlLeft - ui::look().space3 - (look.dot ? controls::DOT_WIDTH + ui::look().space2 : 0.0f),
+                    label,
+                    controls::Mark::None,
+                    look.found);
                 if (look.dot) {
                     const float dotLeft = pos.x + controls::headingTextInset() + labelWidth + ui::look().space2;
                     controls::drawDot(ImVec2(dotLeft + controls::DOT_WIDTH * 0.5f, pos.y + ui::look().controlHeight * 0.5f), colors().warning);
