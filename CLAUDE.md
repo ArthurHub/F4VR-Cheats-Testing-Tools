@@ -71,6 +71,7 @@ Behavior in the game is checked from a script through the mod's devbench tool, t
 | **CheatToolsVR** | [src/CheatToolsVR.h](src/CheatToolsVR.h) / [.cpp](src/CheatToolsVR.cpp) | The mod class, the F4SE entry points, the devbench tool's description     |
 | **Config**       | [src/Config.h](src/Config.h) / [.cpp](src/Config.cpp)                    | The mod's TOML config through `ConfigBase` (global `g_config`), reloaded live |
 | **Actions**      | [src/actions/](src/actions/)                                             | Plain std. `ActionRegistry`: every action by id, its parameters checked and defaults filled, run on the game thread, with run listeners. `SessionTracker`: the temporary actions the mod turned on and Reset all, cleared on a session load. Both are members of the mod class |
+| **Strings**      | [src/strings/](src/strings/)                                             | Every text the panel shows, by key, through `g_strings` (`get`, `format`): Mods Config's `Translations`, filled at load from the embedded [data/strings/CheatToolsVR_en.txt](data/strings/CheatToolsVR_en.txt) (`$key<TAB>text` per line, UTF-8; a game translation file in UTF-16 LE reads the same). A new text is a line there |
 
 Add a row for each component as the mod grows.
 

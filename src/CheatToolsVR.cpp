@@ -1,6 +1,7 @@
 #include "CheatToolsVR.h"
 
 #include "devbench/DevBench.h"
+#include "strings/EmbeddedStrings.h"
 
 // F4SE asks for the plugin's name and version
 extern "C" DLLEXPORT bool F4SEAPI F4SEPlugin_Query(const F4SE::QueryInterface* a_f4se, F4SE::PluginInfo* a_info)
@@ -22,6 +23,8 @@ namespace cheat_tools_vr
      */
     void CheatToolsVR::onModLoaded(const F4SE::LoadInterface*)
     {
+        strings::loadEmbeddedStrings();
+
         // an agent picks the mod's tool by this line: name the actions as they land
         devbench::setToolDescription("CheatToolsVR (Cheats and Testing Tools VR): cheats and test tools for the running game; no actions yet");
     }

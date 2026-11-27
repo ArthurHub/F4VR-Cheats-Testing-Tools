@@ -24,8 +24,8 @@ Done when: the panel opens from Mods Config FO4 VR's quick launch, shows the are
 | # | Commit | Status |
 | --- | --- | --- |
 | M1 | This plan, and the decisions it makes in the design docs: the shell starts in the mod, the short name, the opening | done |
-| M2 | The action registry: an action's id, parameters, class and result; the session tracker, with what is on and Reset all; unit tests | in review |
-| M3 | The string lookup, Mods Config's, with the English strings embedded; tests | todo |
+| M2 | The action registry: an action's id, parameters, class and result; the session tracker, with what is on and Reset all; unit tests | done |
+| M3 | The string lookup, Mods Config's, with the English strings embedded; tests | in review |
 | M4 | The panel, game-free: the title bar with its breadcrumbs, the area list, the content pane, the help line, the front page with what is on and Reset all, the empty states, Back; drawn by a linked test | todo |
 | M5 | The panel in the world: the quick launch entry, the host, Minimize and Restore with the wrist buttons, the bindings, the config values and the spec page | todo |
 | M6 | Search: the matcher and the search session, filtering the area list and the open page | todo |
