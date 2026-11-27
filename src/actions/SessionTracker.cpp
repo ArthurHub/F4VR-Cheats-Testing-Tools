@@ -1,0 +1,81 @@
+#include "SessionTracker.h"
+
+#include <algorithm>
+#include <exception>
+#include <format>
+
+namespace cheat_tools_vr::actions
+{
+    /**
+     * Follows every run of the registry, which must not run after the tracker is gone.
+     */
+    SessionTracker::SessionTracker(ActionRegistry& registry)
+        : _registry(registry)
+    {
+        _registry.addRunListener([this](const Action& action, const Params&, const ActionResult& result) {
+            onRun(action, result);
+        });
+    }
+
+    /**
+     * The temporary actions the mod turned on that are still on, as the game has it now, in the order turned on. One
+     * turned off by other means, as the console, is no longer listed.
+     */
+    std::vector<const Action*> SessionTracker::onActions() const
+    {
+        std::vector<const Action*> list;
+        for (const auto& id : _turnedOn) {
+            const auto action = _registry.find(id);
+            if (action && action->isOn()) {
+                list.push_back(action);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Turns off every action that is on, and tells how each went. One that is still on afterwards stays listed; one
+     * already off by other means is dropped without a run.
+     */
+    std::vector<SessionTracker::ResetEntry> SessionTracker::resetAll()
+    {
+        std::vector<ResetEntry> entries;
+        for (const auto action : onActions()) {
+            ActionResult result;
+            try {
+                result = action->turnOff();
+            } catch (const std::exception& e) {
+                result = ActionResult::failed(std::format("Failed: {}", e.what()));
+            }
+            entries.push_back({ .id = action->id, .result = std::move(result) });
+        }
+        std::erase_if(_turnedOn, [this](const std::string& id) {
+            const auto action = _registry.find(id);
+            return !action || !action->isOn();
+        });
+        return entries;
+    }
+
+    /**
+     * Forgets what was tracked, as the session ends: a load starts with the mod's cheats off.
+     */
+    void SessionTracker::clear()
+    {
+        _turnedOn.clear();
+    }
+
+    /**
+     * Records a temporary action a run left on, keeping its place if it was on already, and drops one a run left off.
+     */
+    void SessionTracker::onRun(const Action& action, const ActionResult& result)
+    {
+        if (action.actionClass != ActionClass::Temporary || !result.isDone()) {
+            return;
+        }
+        if (!action.isOn()) {
+            std::erase(_turnedOn, action.id);
+        } else if (std::ranges::find(_turnedOn, action.id) == _turnedOn.end()) {
+            _turnedOn.push_back(action.id);
+        }
+    }
+}

@@ -12,8 +12,11 @@ if(NOT TARGET F4VRCommon::test_main)
 endif()
 
 add_executable(${PROJECT_NAME}_tests
-  ExampleTests.cpp
+  actions/ActionRegistryTests.cpp
+  actions/SessionTrackerTests.cpp
   # the plain-std sources under test, as ${SOURCE_DIR}/<area>/<file>.cpp
+  ${SOURCE_DIR}/actions/ActionRegistry.cpp
+  ${SOURCE_DIR}/actions/SessionTracker.cpp
 )
 
 # No link-time optimization, which the framework's test pieces are not compiled for

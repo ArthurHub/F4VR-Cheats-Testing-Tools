@@ -35,11 +35,12 @@ namespace cheat_tools_vr
     }
 
     /**
-     * On a new game and on every save load: reset the state of the session before.
+     * On a new game and on every save load: reset the state of the session before. The mod's cheats are off after a
+     * load, and what the game saved is its own, so nothing tracked carries over.
      */
     void CheatToolsVR::onGameSessionLoaded()
     {
-        // noop
+        _sessionTracker.clear();
     }
 
     /**
