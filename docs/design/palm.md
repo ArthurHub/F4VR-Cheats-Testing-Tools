@@ -23,9 +23,9 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 | Feature | PALM (RPS UI) | This mod |
 | --- | --- | --- |
 | Output | Everything the game console prints, captured at a call site in the engine; scrolling up stops following new lines | As in PALM |
-| Command line | Typed on the on-screen keyboard or on the real keyboard while the game window has focus. Enter runs, Up and Down recall earlier commands, Page Up and Page Down scroll, Escape clears | As in PALM. Commands run as if typed into the console, so `;` chains and commands that load or quit work |
+| Command line | Typed on the on-screen keyboard or on the real keyboard while the game window has focus. Enter runs, Up and Down recall earlier commands, Page Up and Page Down scroll, Escape clears | As in PALM, with Earlier and Later for history, kept across sessions; Up and Down on a physical keyboard come later. Commands run as if typed into the console, so `;` chains and commands that load or quit work |
 | Status | The console's selected reference, the keyboard, window focus, and whether output is captured | As in PALM. Pointing at a thing selects it as the console's reference ([inspection](features.md#inspection-and-manipulation)) |
-| Shortcut buttons | `ConsoleCommands.ini`: each `[Label]` is a button that runs its lines in order; Reload reads the file again; the defaults are God mode (`tgm`) and No clip (`tcl`) | As in PALM, in this mod's folder under `Mods_Config` |
+| Shortcut buttons | `ConsoleCommands.ini`: each `[Label]` is a button that runs its lines in order; Reload reads the file again; the defaults are God mode (`tgm`) and No clip (`tcl`) | `ConsoleShortcuts.toml` in this mod's folder under `Mods_Config`, each `[[shortcut]]` a `name` and its `commands`; each is a row of the console action, so the search finds it and Run again runs it; Reload and the defaults as in PALM |
 
 ## Developer actions
 

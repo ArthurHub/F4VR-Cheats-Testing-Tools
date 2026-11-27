@@ -14,7 +14,7 @@ Each is answered by the mod's own DLL in the game, at the milestone named.
 
 ## Survival mode
 
-- What Survival blocks of what the mod does, in a Survival save: console commands run by the mod and the console tab, teleporting. Save first uses `Game.RequestSave`, as Cheat Terminal's save does in Survival, and the console can be allowed through the vanilla setting `bEnableConsoleMenuDuringSurvival`, as Cheat Terminal does. Milestone 2, with the Survival save of the test setup.
+- What Survival blocks of what the mod does, in a Survival save: console commands run by the mod and the console tab, teleporting. Save first uses `Game.RequestSave`, as Cheat Terminal's save does in Survival, and the console can be allowed through the vanilla setting `bEnableConsoleMenuDuringSurvival`, as Cheat Terminal does. Milestone 2 has the console refuse in a Survival save unless `bConsoleInSurvival` is on, and then sets that setting for the session if the Survival save of the test setup shows the engine needs it.
 
 ## Game speed
 

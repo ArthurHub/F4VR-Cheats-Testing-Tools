@@ -232,7 +232,7 @@ Setting a stage runs the quest's scripts; their side effects cannot be undone by
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
 | Console | Everything the console prints; a command line on the framework keyboard or the real one, with history | PALM | 2 |
-| Console shortcuts | Buttons from `ConsoleCommands.ini`, each running its commands in order | PALM | 2 |
+| Console shortcuts | Rows from `ConsoleShortcuts.toml`, each running its commands in order | PALM | 2 |
 | Snapshot | A file of the state that matters for a bug report: load order (with any plugin whose masters are missing), position, the active cheats, the target | New, IDT | backlog |
 | Damage readout | Damage dealt and taken, by type, as it happens, from the hit data the hit event carries (`TESHitEvent`: health, total, physical and resisted damage, blocked share, limb) ([open](open-questions.md#feasibility)) | IDT | 12 |
 | Debug views | Bounds, axes and names of nearby references; skeletons and bones; interaction zones; collision (CollisionVisualizerF4VR while installed), drawn with CommonFramework's debug draw | New | 12 |
