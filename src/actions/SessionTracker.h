@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "ActionRegistry.h"
@@ -32,6 +33,7 @@ namespace cheat_tools_vr::actions
         SessionTracker& operator=(const SessionTracker&) = delete;
 
         [[nodiscard]] std::vector<const Action*> onActions() const;
+        ActionResult turnOff(std::string_view id);
         std::vector<ResetEntry> resetAll();
         void clear();
 

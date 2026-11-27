@@ -15,11 +15,13 @@ add_executable(${PROJECT_NAME}_tests
   actions/ActionRegistryTests.cpp
   actions/SessionTrackerTests.cpp
   strings/StringsTests.cpp
+  ui/NavigationTests.cpp
   # the plain-std sources under test, as ${SOURCE_DIR}/<area>/<file>.cpp
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
+  ${SOURCE_DIR}/ui/Navigation.cpp
 )
 
 # No link-time optimization, which the framework's test pieces are not compiled for
@@ -38,11 +40,18 @@ f4cf_discover_tests_by_folder(${PROJECT_NAME}_tests PREFIX ${PROJECT_NAME})
 add_executable(${PROJECT_NAME}_linked_tests
   linked/ConfigTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
+  linked/ui/ToolPanelTests.cpp
   # the mod's sources under test
   ${SOURCE_DIR}/Config.cpp
+  ${SOURCE_DIR}/actions/ActionRegistry.cpp
+  ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
+  ${SOURCE_DIR}/ui/HelpLine.cpp
+  ${SOURCE_DIR}/ui/Navigation.cpp
+  ${SOURCE_DIR}/ui/Rows.cpp
+  ${SOURCE_DIR}/ui/ToolPanel.cpp
   # the mod's embedded resources, which the tests read from the executable as the mod does from its DLL
   ${BUILD_DIR}/resources.rc
 )

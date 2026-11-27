@@ -123,6 +123,23 @@ TEST_CASE("SessionTracker: Reset all turns each off, and keeps one that stays on
     CHECK(ids(tracker.onActions()) == std::vector<std::string>{ "player.stuck" });
 }
 
+TEST_CASE("SessionTracker: turns off one action, and refuses one that is not on")
+{
+    ActionRegistry registry;
+    SessionTracker tracker(registry);
+    Switch godMode, noClip;
+    registry.add(godMode.action("player.godMode"));
+    registry.add(noClip.action("player.noClip"));
+    registry.run("player.godMode", { { "on", true } });
+    registry.run("player.noClip", { { "on", true } });
+
+    CHECK(tracker.turnOff("player.godMode").isDone());
+    CHECK_FALSE(godMode.on);
+    CHECK(ids(tracker.onActions()) == std::vector<std::string>{ "player.noClip" });
+    CHECK(tracker.turnOff("player.godMode").status == ResultStatus::Refused);
+    CHECK(tracker.turnOff("player.none").status == ResultStatus::Refused);
+}
+
 TEST_CASE("SessionTracker: the end of the session forgets what was on")
 {
     ActionRegistry registry;

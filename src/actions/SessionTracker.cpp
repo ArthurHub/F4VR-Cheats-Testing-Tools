@@ -34,6 +34,28 @@ namespace cheat_tools_vr::actions
     }
 
     /**
+     * Turns off one action the mod turned on, as its row on the front page does. One that is not listed is refused;
+     * one that is still on afterwards stays listed.
+     */
+    ActionResult SessionTracker::turnOff(const std::string_view id)
+    {
+        const auto action = _registry.find(id);
+        if (!action || std::ranges::find(_turnedOn, id) == _turnedOn.end() || !action->isOn()) {
+            return ActionResult::refused(std::format("Not turned off: {} is not on.", id));
+        }
+        ActionResult result;
+        try {
+            result = action->turnOff();
+        } catch (const std::exception& e) {
+            result = ActionResult::failed(std::format("Failed: {}", e.what()));
+        }
+        if (!action->isOn()) {
+            std::erase(_turnedOn, action->id);
+        }
+        return result;
+    }
+
+    /**
      * Turns off every action that is on, and tells how each went. One that is still on afterwards stays listed; one
      * already off by other means is dropped without a run.
      */

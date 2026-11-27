@@ -1,0 +1,64 @@
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+// Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
+
+namespace cheat_tools_vr::ui
+{
+    /**
+     * How a page's row runs its action. A switch is a temporary action that takes a bool `on` and tells `isOn`: the row
+     * shows it and a press flips it. An action row runs its action with the defaults of its parameters.
+     */
+    enum class RowKind : std::uint8_t
+    {
+        Switch,
+        Action,
+    };
+
+    /**
+     * A row of a page, by the id of the action it runs. A row whose action is not registered is left out.
+     */
+    struct PageRow
+    {
+        std::string actionId;
+        RowKind kind = RowKind::Action;
+    };
+
+    /**
+     * A page of an area: its id, unique in its area, and its rows in order.
+     */
+    struct Page
+    {
+        std::string id;
+        std::vector<PageRow> rows;
+    };
+
+    /**
+     * An area of the area list, with its pages in order. An area or page whose milestone has not shipped is not in the
+     * list at all, so every area has at least one page.
+     */
+    struct Area
+    {
+        std::string id;
+        std::vector<Page> pages;
+    };
+
+    // The keys of the panel's strings for an area, a page and an action: the name, and the help after `.help`
+    inline std::string areaKey(const Area& area)
+    {
+        return "area." + area.id;
+    }
+
+    inline std::string pageKey(const Area& area, const Page& page)
+    {
+        return "page." + area.id + "." + page.id;
+    }
+
+    inline std::string actionKey(const std::string& actionId)
+    {
+        return "action." + actionId;
+    }
+}
