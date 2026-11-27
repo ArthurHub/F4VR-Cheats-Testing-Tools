@@ -91,7 +91,7 @@ Add a row for each component as the mod grows.
 
 ## Framework
 
-The framework is the submodule `external/F4VR-CommonFramework`, pinned to the version Mods Config FO4 VR builds on, since the two mods share the panel shell. The panel shell lives in the framework: a change to it is a framework commit (`F` in the plan's numbering), kept as small as possible in each mod.
+The framework is the submodule `external/F4VR-CommonFramework`, pinned to the version Mods Config FO4 VR builds on, since the two mods share the panel's controls. The panel shell (help line, search, string lookup, area tree, the panel's host) starts in this mod, copied from Mods Config FO4 VR's where the framework lacks it, with names and structure kept close; it moves to the framework when Mods Config moves onto it. A change to the framework is a framework commit (`F` in the plan's numbering).
 
 The framework's [CLAUDE.md](external/F4VR-CommonFramework/CLAUDE.md) maps its subsystems and lists its traps: most bugs come from running code on the wrong thread (the render, config load, OpenVR and devbench threads) or from a lifetime that ends too soon. Read the matching README, under `external/F4VR-CommonFramework/`, before using a subsystem:
 

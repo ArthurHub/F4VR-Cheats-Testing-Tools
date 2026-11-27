@@ -2,10 +2,6 @@
 
 The decisions the design leaves open. A recommendation, where there is one, is a proposal to review. What is decided is in the other documents.
 
-## Names
-
-- The short name for the panel's title bar.
-
 ## DLL only
 
 Each is answered by the mod's own DLL in the game, at the milestone named.
@@ -27,5 +23,4 @@ Each is answered by the mod's own DLL in the game, at the milestone named.
 ## Feasibility
 
 - Inspecting Papyrus state, animation-graph variables and game events on Fallout 4 VR: what the engine exposes and at what cost.
-- The shared panel shell: this mod's title bar has no Help (`?`) button, while Mods Config FO4 VR's has one. The shell in CommonFramework must let a mod leave Help out. Milestone 1.
 - The damage readout: whether Fallout 4 VR fills the hit data of `TESHitEvent` (`usesHitData`) for every hit, and what a beam weapon reports (a note in the reference library says 0). Milestone 12.

@@ -54,9 +54,9 @@ A proposed order, not dates or releases; when to release is decided separately. 
 
 The two mods share the panel's interaction and look, and stay apart in purpose. This mod's own settings are edited in Mods Config, not in a menu of its own.
 
-The panel is drawn on CommonFramework, as Mods Config's: vrui and ImGui, controller-ray pointing, the framework keyboard, and no dependency on ROCK. The panel shell (title bar, breadcrumbs, tree, help line) lives in the framework, shared by both mods, with as little as possible in each mod. As in Mods Config, the panel is either open or minimized: it is not pinned in the world while the player plays.
+The panel is drawn on CommonFramework, as Mods Config's: vrui and ImGui, controller-ray pointing, the framework keyboard, and no dependency on ROCK. The panel's controls are the framework's. The panel shell (help line, search, area tree, the panel's host) starts in this mod, copied from Mods Config's where the framework lacks it, and moves to the framework when Mods Config moves onto it; that shell lets a mod leave out the title bar's Help (`?`), which this mod has none of. As in Mods Config, the panel is either open or minimized: it is not pinned in the world while the player plays.
 
-The panel opens only from Mods Config's quick launch: the mod registers one entry through Mods Config's native API, and pressing it closes Mods Config and opens the panel. No binding, holotape or other way in.
+The panel opens only from Mods Config's quick launch: the mod registers one entry through Mods Config's native API, and pressing it closes Mods Config (`closeMenu`, which asks first about unsaved changes) and opens the panel. Without Mods Config FO4 VR the panel cannot be opened: it is a requirement. No binding, holotape or other way in.
 
 | Mods Config FO4 VR | Cheats and Testing Tools VR |
 | --- | --- |
@@ -81,9 +81,8 @@ Its job is finding, inspecting, changing and testing the running game.
 | What | Name |
 | --- | --- |
 | Player-facing title | **Cheats and Testing Tools VR** |
+| Short name, the title bar's first crumb | **CHEATS AND TESTING** |
 | Repository | `F4VR-Cheats-Testing-Tools` |
 | DLL, F4SE plugin and devbench tool | `CheatToolsVR` |
 | C++ namespace | `cheat_tools_vr` |
 | Config | `Mods_Config\CheatToolsVR\CheatToolsVR.toml` |
-
-The short name for the panel's title bar is [open](open-questions.md#names).

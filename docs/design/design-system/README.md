@@ -30,7 +30,7 @@ The `mc-` classes in `components/bundle.css` are Mods Config's preview style, co
 
 ## Scale
 
-As Mods Config FO4 VR. A `UIImGuiPanel` gets 48 px per vrui unit, so the panel at 24 x 15 units is `panel-width` x `panel-height`, 1152 x 720 px. Set `setFontSizePixels` to the `t-body` size, 21, keep `setSupersample` at 1.5, and set `TouchExtraPadding` to `space-1` on each side. The panel shell (title bar, breadcrumbs, tree, help line) lives in CommonFramework, shared with Mods Config FO4 VR, so the sizes are the same.
+As Mods Config FO4 VR. A `UIImGuiPanel` gets 48 px per vrui unit, so the panel at 24 x 15 units is `panel-width` x `panel-height`, 1152 x 720 px. Set `setFontSizePixels` to the `t-body` size, 21, keep `setSupersample` at 1.5, and set `TouchExtraPadding` to `space-1` on each side. The panel's controls are CommonFramework's, and the shell copies Mods Config FO4 VR's, so the sizes are the same.
 
 ## Color
 
@@ -95,7 +95,7 @@ Mods Config's `ImGuiStyle` and `ImGuiCol_` tables apply unchanged: generate `The
 ## Layout
 
 - **Panel** (`ToolPanel`): the title bar (`titlebar-height`) with the breadcrumbs, Minimize and Close (no `?`: no Help page); then the area list (`nav-width`), with the search as its header, and the content pane side by side with a `space-4` gap; then the help line (`footer-height`).
-- **Breadcrumbs**: `CHEATS AND TESTING » <area> » <page>` in `t-title`, as Mods Config's: the last crumb `green`, the others `green-muted` and pressable. An area with one page has no page crumb. The short name in the first crumb is a placeholder until the name is decided (Open questions: Names).
+- **Breadcrumbs**: `CHEATS AND TESTING » <area> » <page>` in `t-title`, as Mods Config's: the last crumb `green`, the others `green-muted` and pressable. An area with one page has no page crumb.
 - **Front page** (`FrontPage`): where the panel opens, every time. The first breadcrumb opens it from any page. It lists what the session changed with Reset all, the last action with Run again, what was spawned with Remove spawned, and the named saves with Save and Load.
 - **Back** goes from a page to its area's first page, from there to the front page, and from the front page closes the panel.
 - **Area list** (`AreaNav`): Favorites, then the areas in the order of Features: Player, Items, Actors, World, Navigation, Inspect, Quests, Developer, Testing. Each area has pages, as Mods Config's tree has a mod's pages: selecting an area expands it and opens its first page, and the open page is the solid `green` row ending in the 10 px tip. An area with one page (Favorites, Inspect, Quests) has no arrow. A row where the mod changed something shows the amber dot and how many. An area or page whose milestone has not shipped is left out, not disabled. About ten rows fit; past that the list scrolls. The pages are listed in `AreaNav`.
