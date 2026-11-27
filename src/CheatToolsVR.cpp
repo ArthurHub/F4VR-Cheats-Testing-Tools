@@ -18,12 +18,27 @@ extern "C" DLLEXPORT bool F4SEAPI F4SEPlugin_Load(const F4SE::LoadInterface* a_f
 namespace cheat_tools_vr
 {
     /**
+     * The mod's settings for the framework. 64 bytes of trampoline: the main loop, the overlays' player-space pass and
+     * the scene depth capture take 14 each. The panel opens only from Mods Config FO4 VR's quick launch and closes the
+     * menu as it opens, which needs its API 2. Rendering is built before the game leaves the main menu, as the panel
+     * draws with it.
+     */
+    ModBase::Settings CheatToolsVR::settings()
+    {
+        Settings settings(Version::PROJECT, Version::NAME, &g_config, 64, true);
+        settings.modsConfigMinVersion = 2;
+        settings.preloadRendering = true;
+        return settings;
+    }
+
+    /**
      * F4SE load, before the game's data loads: register Papyrus functions and install hooks, and describe the mod to its
      * devbench tool.
      */
     void CheatToolsVR::onModLoaded(const F4SE::LoadInterface*)
     {
         strings::loadEmbeddedStrings();
+        _gamePanel.registerQuickLaunch();
 
         // an agent picks the mod's tool by this line: name the actions as they land
         devbench::setToolDescription("CheatToolsVR (Cheats and Testing Tools VR): cheats and test tools for the running game; no actions yet");
@@ -34,7 +49,7 @@ namespace cheat_tools_vr
      */
     void CheatToolsVR::onGameLoaded()
     {
-        // noop
+        _gamePanel.onGameLoaded();
     }
 
     /**
@@ -43,6 +58,7 @@ namespace cheat_tools_vr
      */
     void CheatToolsVR::onGameSessionLoaded()
     {
+        _gamePanel.close();
         _sessionTracker.clear();
     }
 
@@ -56,5 +72,6 @@ namespace cheat_tools_vr
             logger::sample(3000, "no player data - noop");
             return;
         }
+        _gamePanel.onFrameUpdate();
     }
 }

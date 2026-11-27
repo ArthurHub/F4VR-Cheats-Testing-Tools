@@ -1,0 +1,275 @@
+#include "GamePanel.h"
+
+#include "Config.h"
+#include "common/MatrixUtils.h"
+#include "imgui/ImGuiKeyboard.h"
+#include "imgui/ImGuiPointer.h"
+#include "imgui/UIImGuiPanel.h"
+#include "modsconfig/ModsConfigFO4Api.h"
+#include "strings/Strings.h"
+#include "ui/Drawing.h"
+#include "ui/Theme.h"
+#include "vrui/UIButtonPanel.h"
+#include "vrui/UIContainer.h"
+#include "vrui/UIManager.h"
+#include "vrui/UIPanelStyle.h"
+#include "vrui/UITextPanel.h"
+
+using namespace f4cf::vrui;
+using cheat_tools_vr::strings::g_strings;
+
+namespace
+{
+    // the panel's size in vrui units, the design system's 24 x 15, which fScale makes larger
+    constexpr float PANEL_WIDTH = cheat_tools_vr::theme::PANEL_WIDTH / 48.0f;
+    constexpr float PANEL_HEIGHT = cheat_tools_vr::theme::PANEL_HEIGHT / 48.0f;
+
+    // where it opens, Mods Config FO4 VR's: 40 game units under the eyes, tilted back 6 degrees, curved so its sides are
+    // as far from the eyes as its middle, and put in front of the player again past 350 units away
+    constexpr float PANEL_ELEVATION = -40.0f;
+    constexpr float PANEL_TILT = 6.0f;
+    constexpr float PANEL_CURVE = 1.0f;
+    constexpr float RECENTER_DISTANCE = 350.0f;
+
+    constexpr float WRIST_BUTTON_WIDTH = 3.0f;
+    constexpr float WRIST_BUTTON_HEIGHT = 2.5f;
+    constexpr float WRIST_BUTTON_TEXT_HEIGHT = 0.5f;
+    constexpr float WRIST_TITLE_TEXT_HEIGHT = 0.75f;
+    constexpr float WRIST_BUTTON_GAP = 0.5f;
+
+    // the icons of the wrist buttons, under the mod's `Data\Textures\CheatToolsVR`: Exit is the framework's
+    constexpr auto RESTORE_ICON = R"(vrui\restore.dds)";
+    constexpr auto EXIT_ICON = R"(f4cf\vrui\exit.DDS)";
+
+    // the quick launch entry's function, by its name, which a button of the config spec can run too
+    constexpr auto OPEN_PANEL_FUNCTION = "openPanel";
+
+    constexpr std::string_view MAIN_MENU = "MainMenu";
+
+    bool isPlayerLoaded()
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        return player && player->loadedData;
+    }
+}
+
+namespace cheat_tools_vr
+{
+    /**
+     * Hosts the panel's content, whose Minimize and Close are asked of the frame update.
+     */
+    GamePanel::GamePanel(ui::ToolPanel& content)
+        : _content(content)
+    {
+        _content.setActions({ .minimize =
+                                  [this] {
+                                      _minimizeRequested = true;
+                                  },
+            .close =
+                [this] {
+                    _closeRequested = true;
+                } });
+    }
+
+    /**
+     * Adds the mod's entry to Mods Config FO4 VR's quick launch, the only way to open the panel: a press closes the menu
+     * and opens the panel on the front page. Before a game is loaded it is refused. Called at load, before Mods Config's
+     * client connects, which gives it the entry; without Mods Config FO4 VR nothing is called.
+     */
+    void GamePanel::registerQuickLaunch()
+    {
+        using namespace mods_config::api;
+        ModsConfigFO4Client::get().addQuickLaunch(OPEN_PANEL_FUNCTION,
+            { .text = g_strings.get("quickLaunch.text"), .help = g_strings.get("quickLaunch.help"), .buttonText = g_strings.get("quickLaunch.button") },
+            [this](const Params&) {
+                if (!isPlayerLoaded()) {
+                    return FunctionResult{ .done = false, .message = g_strings.get("quickLaunch.notLoaded") };
+                }
+                _openRequested = true;
+                ModsConfigFO4Client::get().closeMenu();
+                return FunctionResult{ .done = true };
+            });
+    }
+
+    /**
+     * Once, when the game finished loading: a loading screen and the main menu close the panel, as the world it acts on
+     * is left. The event comes on the game thread, between frames.
+     */
+    void GamePanel::onGameLoaded()
+    {
+        _gameMenus.init([this](const std::string& menu, const bool opened) {
+            if (opened && (menu == RE::LoadingMenu::MENU_NAME || menu == MAIN_MENU) && isOpen()) {
+                logger::info("{} opened: close the panel", menu);
+                close();
+            }
+        });
+    }
+
+    /**
+     * Does what a press asked since the last frame: open, or show a minimized panel again; close; minimize; restore.
+     * Then, while the panel is shown, Back on the hand that points at it goes one step back, and closes the panel from
+     * the front page, and the recenter binding puts it in front of the player again. A change of the config is taken
+     * here too.
+     */
+    void GamePanel::onFrameUpdate()
+    {
+        if (std::exchange(_openRequested, false)) {
+            if (!isOpen()) {
+                open();
+            } else if (_minimized) {
+                setMinimized(false);
+            }
+        }
+        if (!isOpen()) {
+            return;
+        }
+        if (g_config.panelChanged.exchange(false)) {
+            applyLook();
+        }
+        if (std::exchange(_closeRequested, false)) {
+            close();
+            return;
+        }
+        if (std::exchange(_minimizeRequested, false)) {
+            setMinimized(true);
+        }
+        if (std::exchange(_restoreRequested, false)) {
+            setMinimized(false);
+        }
+        if (_minimized) {
+            return;
+        }
+        if (backPressed() && !_content.back()) {
+            close();
+            return;
+        }
+        if (vrcf::VRControllers.check(g_config.recenterBinding)) {
+            g_uiManager->recenterWorldElement(_panel);
+        }
+    }
+
+    /**
+     * Closes the panel and its wrist buttons. The next open starts on the front page.
+     */
+    void GamePanel::close()
+    {
+        if (!isOpen()) {
+            return;
+        }
+        logger::info("Close the panel");
+        g_uiManager->detachElement(_panel, true);
+        g_uiManager->detachElement(_wristButtons, true);
+        _panel.reset();
+        _wristButtons.reset();
+        _minimized = false;
+        _closeRequested = _minimizeRequested = _restoreRequested = false;
+    }
+
+    /**
+     * Makes the panel, dedicated as the mod's one ImGui panel, and puts it in front of the player on the front page, with
+     * its wrist buttons hidden.
+     */
+    void GamePanel::open()
+    {
+        logger::info("Open the panel");
+        _content.reset();
+        _panel = std::make_shared<f4cf::imgui::UIImGuiPanel>("CheatToolsVR_Panel", PANEL_WIDTH, PANEL_HEIGHT);
+        g_config.panelChanged = false;
+        applyLook();
+        // at this size it needs a texture of its own, and a list or a dialog opens inside it
+        _panel->setDedicated(true);
+        _panel->setInteractive(true);
+        _panel->setContent([this] {
+            _content.draw();
+        });
+        g_uiManager->attachPresetToWorldAtHMD(_panel, RECENTER_DISTANCE);
+        createWristButtons();
+        _minimized = false;
+    }
+
+    /**
+     * Hides the panel as it is, with the wrist buttons shown, or shows it again in front of the player.
+     */
+    void GamePanel::setMinimized(const bool minimized)
+    {
+        if (!minimized) {
+            g_uiManager->recenterWorldElement(_panel);
+        }
+        _panel->setVisibility(!minimized);
+        _wristButtons->setVisibility(minimized);
+        _minimized = minimized;
+    }
+
+    /**
+     * Gives the framework the design system's theme, and the panel its look, its size and scale, and its place from
+     * where it was put in front of the player. The curve's radius is in the panel's own units, so the curve is the same
+     * at any scale and distance. Back closes the framework's keyboard.
+     */
+    void GamePanel::applyLook()
+    {
+        controls::get().setTheme(theme::designTheme());
+        _panel->setStyle(controls::get().theme().panelStyle());
+        _panel->setSize(PANEL_WIDTH, PANEL_HEIGHT);
+        _panel->setScale(g_config.panelScale);
+        _panel->setPosition(0, g_config.panelDistance, PANEL_ELEVATION);
+        _panel->setRotation(common::MatrixUtils::getMatrixFromEulerAnglesDegrees(PANEL_TILT, 0, 0));
+        _panel->setCurveRadius(PANEL_CURVE * g_config.panelDistance / g_config.panelScale);
+        g_uiManager->setWorldMoveBinding(g_config.moveBinding);
+        f4cf::imgui::keyboard().setCloseBinding(g_config.backBinding);
+    }
+
+    /**
+     * The buttons on the offhand wrist under the panel's title, which show only while the panel is minimized: Restore
+     * shows the panel again, and Exit closes it.
+     */
+    void GamePanel::createWristButtons()
+    {
+        const auto restoreButton = std::make_shared<UIButtonPanel>("CheatToolsVR_RestoreButton", WRIST_BUTTON_WIDTH, WRIST_BUTTON_HEIGHT);
+        restoreButton->setTextHeight(WRIST_BUTTON_TEXT_HEIGHT);
+        restoreButton->setImage(RESTORE_ICON);
+        restoreButton->setBottomText(g_strings.get("wrist.restore"));
+        restoreButton->setOnPressHandler([this](UIButtonPanel*) {
+            _restoreRequested = true;
+        });
+
+        const auto exitButton = std::make_shared<UIButtonPanel>("CheatToolsVR_ExitButton", WRIST_BUTTON_WIDTH, WRIST_BUTTON_HEIGHT);
+        exitButton->setTextHeight(WRIST_BUTTON_TEXT_HEIGHT);
+        exitButton->setImage(EXIT_ICON);
+        exitButton->setBottomText(g_strings.get("wrist.exit"));
+        exitButton->setOnPressHandler([this](UIButtonPanel*) {
+            _closeRequested = true;
+        });
+
+        const auto buttons = std::make_shared<UIContainer>("CheatToolsVR_WristButtonRow", UIContainerLayout::HorizontalCenter, WRIST_BUTTON_GAP);
+        buttons->addElement(restoreButton);
+        buttons->addElement(exitButton);
+
+        const auto title = std::make_shared<UITextPanel>("CheatToolsVR_WristTitle");
+        title->setStyle(UIPanelStyle{ .color = F4VR_PANEL_STYLE.color });
+        title->setTextHeight(WRIST_TITLE_TEXT_HEIGHT);
+        title->setContent([](std::vector<TextRow>& rows) {
+            rows.emplace_back(g_strings.get("panel.title"), std::nullopt, f4cf::render::TextDecoration::Underline);
+        });
+
+        // the title over the buttons: a column stacks its rows from the bottom up
+        _wristButtons = std::make_shared<UIContainer>("CheatToolsVR_WristButtons", UIContainerLayout::VerticalUp, WRIST_BUTTON_GAP);
+        _wristButtons->addElement(buttons);
+        _wristButtons->addElement(title);
+        _wristButtons->setVisibility(false);
+        g_uiManager->attachPresetToOffhandWrist(_wristButtons, common::MatrixUtils::getTransform(0, 0, 0, 0, 0, 0));
+    }
+
+    /**
+     * Back on the hand that points at the panel, either hand: the game does not get the press, as the wand is the UI's
+     * then, and a press while the player looks away is the game's. While the framework's keyboard is open, Back is its
+     * close binding, not a step of the panel.
+     */
+    bool GamePanel::backPressed() const
+    {
+        const auto& pointer = f4cf::imgui::pointer().state();
+        if (f4cf::imgui::keyboard().isOpen() || !pointer.canvas) {
+            return false;
+        }
+        return vrcf::VRControllers.check(g_config.backBinding, pointer.primaryHand ? vrcf::Hand::Primary : vrcf::Hand::Offhand);
+    }
+}

@@ -1,8 +1,11 @@
 #pragma once
 
+#include <atomic>
+
 #include "Resources.h"
 #include "common/CommonUtils.h"
 #include "config/ConfigBase.h"
+#include "vrcf/VRControllersManager.h"
 
 namespace cheat_tools_vr
 {
@@ -18,6 +21,18 @@ namespace cheat_tools_vr
         Config()
             : ConfigBase(Version::PROJECT, CONFIG_PATH, IDR_CONFIG)
         {}
+
+        // [Panel]: how large the panel is and how far in front of the player it opens
+        float panelScale = 6.0f;
+        float panelDistance = 160.0f;
+
+        // Back on the hand that points at the panel, the hold that moves it, and the binding that puts it in front again
+        vrcf::InputBinding backBinding;
+        vrcf::InputBinding moveBinding;
+        vrcf::InputBinding recenterBinding;
+
+        // set by every load, which the panel takes on the game thread before its next frame
+        std::atomic_bool panelChanged = false;
 
     protected:
         virtual void loadConfigInternal(const toml::table& config) override;

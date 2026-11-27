@@ -14,6 +14,31 @@
 # A Windows path goes in single quotes, where a backslash is just a backslash: 'Textures\CheatToolsVR\icon.dds'.
 
 
+[Panel]
+
+# The panel: how large it is, where it opens, moving it, and putting it in front of you again.
+
+# How large the panel is, with its text and its rows. Higher is larger: 7 is a sixth larger than 6.
+# To read it better make it larger, or bring it nearer with fDistance.
+fScale = 6.0
+
+# How far in front of your eyes the panel opens, in game units, about 1.4 cm each.
+fDistance = 160.0
+
+# Back, on the hand that points at the panel: one step back, and from the front page it closes the panel.
+# The default is to tap the grip of either hand. Holding the grip moves the panel, see kMoveBinding.
+kBackBinding = { hand = "any", type = "tap", button = "grip" }
+
+# Moves the panel: point at it and work this binding on the hand that points. The panel follows that hand
+# until you let go, and stays where you leave it. The default is to hold the grip of either hand for 0.3 s,
+# longer than the tap of kBackBinding.
+kMoveBinding = { hand = "any", type = "hold", button = "grip", duration = 0.3 }
+
+# Puts the panel in front of you again, where you look now, also after you moved it. The default is to
+# press in the offhand thumbstick and hold it.
+kRecenterBinding = { hand = "offhand", type = "longpress", button = "thumbstick" }
+
+
 [Debug]
 
 # The level of log message to output; 2 - info (basic), 1 - debug (more logs), 0 - trace (A LOT of logs)

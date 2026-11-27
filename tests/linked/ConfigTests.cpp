@@ -14,4 +14,13 @@ TEST_CASE("Config: the shipped config loads with its values")
     // the shipped [Debug] section, read by the framework: a value that differs from the code's default, so it shows the
     // file was read; the mod's own values get checks here as they land
     CHECK(config.debug.drawHudPlacement == "center-top-left");
+
+    // [Panel], as the shipped file has it
+    CHECK(f4cf::common::fEqual(config.panelScale, 6.0f));
+    CHECK(f4cf::common::fEqual(config.panelDistance, 160.0f));
+    CHECK(config.backBinding.type == f4cf::vrcf::ActivationType::Tap);
+    CHECK(config.backBinding.button == vr::k_EButton_Grip);
+    CHECK(config.moveBinding.type == f4cf::vrcf::ActivationType::HoldDown);
+    CHECK(config.recenterBinding.hand == f4cf::vrcf::Hand::Offhand);
+    CHECK(config.panelChanged);
 }
