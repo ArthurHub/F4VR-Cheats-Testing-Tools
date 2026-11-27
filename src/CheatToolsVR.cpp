@@ -1,5 +1,6 @@
 #include "CheatToolsVR.h"
 
+#include "areas/Areas.h"
 #include "devbench/DevBench.h"
 #include "strings/EmbeddedStrings.h"
 
@@ -32,12 +33,18 @@ namespace cheat_tools_vr
     }
 
     /**
-     * F4SE load, before the game's data loads: register Papyrus functions and install hooks, and describe the mod to its
-     * devbench tool.
+     * F4SE load, before the game's data loads: the texts, the actions and the panel's areas, the quick launch entry, and
+     * the mod's description to its devbench tool.
      */
     void CheatToolsVR::onModLoaded(const F4SE::LoadInterface*)
     {
         strings::loadEmbeddedStrings();
+        areas::registerActions(_actionRegistry);
+        _toolPanel.setAreas(areas::panelAreas());
+        // on the game thread, before the next frame: a row the config shows comes and goes with it
+        g_config.subscribeForConfigChangedEvent("CheatToolsVR_areas", [this](const std::string&) {
+            _toolPanel.setAreas(areas::panelAreas());
+        });
         _gamePanel.registerQuickLaunch();
 
         // an agent picks the mod's tool by this line: name the actions as they land

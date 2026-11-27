@@ -31,6 +31,9 @@ namespace cheat_tools_vr
         vrcf::InputBinding moveBinding;
         vrcf::InputBinding recenterBinding;
 
+        // [Debug]: Developer » Session has the test switch, which only writes to the log
+        bool showTestSwitch = false;
+
         // set by every load, which the panel takes on the game thread before its next frame
         std::atomic_bool panelChanged = false;
 

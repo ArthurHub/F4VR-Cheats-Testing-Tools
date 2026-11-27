@@ -23,4 +23,7 @@ TEST_CASE("Config: the shipped config loads with its values")
     CHECK(config.moveBinding.type == f4cf::vrcf::ActivationType::HoldDown);
     CHECK(config.recenterBinding.hand == f4cf::vrcf::Hand::Offhand);
     CHECK(config.panelChanged);
+
+    // [Debug]: the test switch is hidden
+    CHECK_FALSE(config.showTestSwitch);
 }

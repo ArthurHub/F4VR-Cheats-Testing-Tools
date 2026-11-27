@@ -41,12 +41,15 @@ f4cf_discover_tests_by_folder(${PROJECT_NAME}_tests PREFIX ${PROJECT_NAME})
 # that calls the game fails with an access violation.
 add_executable(${PROJECT_NAME}_linked_tests
   linked/ConfigTests.cpp
+  linked/areas/AreasTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/ui/ToolPanelTests.cpp
   # the mod's sources under test
   ${SOURCE_DIR}/Config.cpp
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
+  ${SOURCE_DIR}/areas/Areas.cpp
+  ${SOURCE_DIR}/areas/developer/SessionActions.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp

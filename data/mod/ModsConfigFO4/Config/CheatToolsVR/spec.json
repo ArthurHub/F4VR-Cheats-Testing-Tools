@@ -166,6 +166,16 @@
           "storage": {
             "path": ["Debug", "bDebugDrawEnabled"]
           }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Test switch",
+          "help": "Shows a switch on Developer » Session that only writes to the log, to try the panel's switches, the front page and Reset.",
+          "default": false,
+          "storage": {
+            "path": ["Debug", "bShowTestSwitch"]
+          }
         }
       ]
     }

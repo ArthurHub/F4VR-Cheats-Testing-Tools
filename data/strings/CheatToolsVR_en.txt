@@ -31,3 +31,16 @@ $search.clear.help	Empties the search, and shows every area again.
 $search.nothing	Nothing matches “{}”.
 $search.filtered	 (filtered)
 $frontPage.searchFound	{} rows match “{}”. The area list has their pages.
+$area.developer	Developer
+$page.developer.session	Session
+$page.developer.session.help	The running game as it is now, and a switch to try the panel with.
+$action.developer.whereAmI	Where am I
+$action.developer.whereAmI.button	Show
+$action.developer.whereAmI.help	Tells the cell, worldspace and position you are at, and the game's time. Nothing changes.
+$developer.whereAmI.exterior	{}, in {}, at {:.0f}, {:.0f}, {:.0f}. {}, {:.2f} days passed.
+$developer.whereAmI.interior	{}, an interior, at {:.0f}, {:.0f}, {:.0f}. {}, {:.2f} days passed.
+$developer.whereAmI.noCell	Not shown: you are in no cell.
+$action.developer.testSwitch	Test switch
+$action.developer.testSwitch.help	Only writes to the log, to try a switch, the front page's list and Reset. Reset turns it off.
+$developer.testSwitch.on	On. It only writes to the log.
+$developer.testSwitch.off	Off.
