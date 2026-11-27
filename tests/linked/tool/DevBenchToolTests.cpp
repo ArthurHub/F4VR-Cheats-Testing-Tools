@@ -30,6 +30,9 @@ namespace
         int added = 0;
         bool loaded = true;
         bool open = false;
+        f4cf::f4vr::ConsoleLines consoleLines;
+        bool capturing = false;
+        std::string selected;
 
         TestSetup()
         {
@@ -80,6 +83,20 @@ namespace
                     [this] {
                         open = false;
                     } });
+            tool.setConsole({ .startCapture =
+                                  [this] {
+                                      capturing = true;
+                                      return true;
+                                  },
+                .isCapturing =
+                    [this] {
+                        return capturing;
+                    },
+                .selectedReference =
+                    [this] {
+                        return selected;
+                    },
+                .lines = &consoleLines });
         }
     };
 }
@@ -176,4 +193,36 @@ TEST_CASE("DevBenchTool: panel does not open before a game is loaded")
 
     CHECK_THROWS_AS(setup.tool.panel({ { "open", true } }), std::runtime_error);
     CHECK_FALSE(setup.open);
+}
+
+TEST_CASE("DevBenchTool: console starts the capture and gives the lines after a number")
+{
+    TestSetup setup;
+    setup.consoleLines.add("GetPos: X >> 2048.00\nGetPos: Y >> 512.00\n");
+
+    const auto all = setup.tool.console(json::object());
+    CHECK(setup.capturing);
+    CHECK(all["capturing"] == true);
+    REQUIRE(all["lines"].size() == 2);
+    CHECK(all["lines"][0] == json{ { "n", 1 }, { "text", "GetPos: X >> 2048.00" } });
+    CHECK(all["last"] == 2);
+
+    setup.consoleLines.add("third\n");
+    const auto after = setup.tool.console({ { "since", all["last"] } });
+    REQUIRE(after["lines"].size() == 1);
+    CHECK(after["lines"][0]["text"] == "third");
+    CHECK_THROWS_AS(setup.tool.console({ { "since", -1 } }), std::invalid_argument);
+}
+
+TEST_CASE("DevBenchTool: the state has the console: capturing, its last line and the selected reference")
+{
+    TestSetup setup;
+    setup.consoleLines.add("a\nb\n");
+    setup.capturing = true;
+    setup.selected = "Piper (0x0002F1F4)";
+
+    tool::ToolState state;
+    setup.tool.captureState(state);
+    const auto console = tool::DevBenchTool::stateToJson(state)["console"];
+    CHECK(console == json{ { "capturing", true }, { "lastLine", 2 }, { "selected", "Piper (0x0002F1F4)" } });
 }

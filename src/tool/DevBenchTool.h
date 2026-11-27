@@ -9,6 +9,7 @@
 
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
+#include "f4vr/ConsoleLines.h"
 #include "ui/ToolPanel.h"
 
 namespace cheat_tools_vr::tool
@@ -26,6 +27,19 @@ namespace cheat_tools_vr::tool
     };
 
     /**
+     * What the tool asks of the game console, which the tests give without a game.
+     */
+    struct ConsoleHost
+    {
+        // starts copying the console's output, once; false where it could not
+        std::function<bool()> startCapture;
+        std::function<bool()> isCapturing;
+        // the console's selected reference as shown, empty for none
+        std::function<std::string()> selectedReference;
+        const f4cf::f4vr::ConsoleLines* lines = nullptr;
+    };
+
+    /**
      * The mod's state as the tool's `state` answers it, captured each frame: plain values only.
      */
     struct ToolState
@@ -38,13 +52,17 @@ namespace cheat_tools_vr::tool
         std::optional<std::string> lastName;
         std::string lastStatus;
         std::string lastMessage;
+        bool consoleCapturing = false;
+        std::uint64_t consoleLastLine = 0;
+        std::string selectedReference;
     };
 
     /**
      * The mod's devbench actions: `actions` lists the registry's actions, `run` runs one by id with its parameters,
      * `reset` is the front page's Reset all, and `panel` opens and closes the panel and shows a page or a search. Each
      * runs on the game thread, where devbench queues it to the next frame, and goes through the registry, the tracker
-     * and the panel as a press does, so the panel's help line tells its result too.
+     * and the panel as a press does, so the panel's help line tells its result too. `console` reads what the game
+     * console printed.
      */
     class DevBenchTool
     {
@@ -60,12 +78,18 @@ namespace cheat_tools_vr::tool
             _host = std::move(host);
         }
 
+        void setConsole(ConsoleHost console)
+        {
+            _console = std::move(console);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
         nlohmann::json run(const nlohmann::json& args);
         nlohmann::json reset();
         nlohmann::json panel(const nlohmann::json& args);
+        nlohmann::json console(const nlohmann::json& args);
 
         void captureState(ToolState& state) const;
         static nlohmann::json stateToJson(const ToolState& state);
@@ -79,5 +103,6 @@ namespace cheat_tools_vr::tool
         actions::SessionTracker& _tracker;
         ui::ToolPanel& _panel;
         PanelHost _host;
+        ConsoleHost _console;
     };
 }

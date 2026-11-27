@@ -1,6 +1,8 @@
 #include "CheatToolsVR.h"
 
 #include "areas/Areas.h"
+#include "areas/developer/console/GameConsole.h"
+#include "f4vr/Console.h"
 #include "strings/EmbeddedStrings.h"
 
 // F4SE asks for the plugin's name and version
@@ -18,8 +20,8 @@ extern "C" DLLEXPORT bool F4SEAPI F4SEPlugin_Load(const F4SE::LoadInterface* a_f
 namespace cheat_tools_vr
 {
     /**
-     * The mod's settings for the framework. 64 bytes of trampoline: the main loop, the overlays' player-space pass and
-     * the scene depth capture take 14 each. The panel opens only from Mods Config FO4 VR's quick launch and closes the
+     * The mod's settings for the framework. 64 bytes of trampoline: the main loop, the overlays' player-space pass, the
+     * scene depth capture and the console capture take 14 each. The panel opens only from Mods Config FO4 VR's quick launch and closes the
      * menu as it opens, which needs its API 2. Rendering is built before the game leaves the main menu, as the panel
      * draws with it.
      */
@@ -62,6 +64,19 @@ namespace cheat_tools_vr
                 [this] {
                     _gamePanel.close();
                 } });
+        _devBenchTool.setConsole({ .startCapture =
+                                       [] {
+                                           return f4vr::console::startCapture();
+                                       },
+            .isCapturing =
+                [] {
+                    return f4vr::console::isCapturing();
+                },
+            .selectedReference =
+                [] {
+                    return areas::developer::console::selectedReference();
+                },
+            .lines = &f4vr::console::lines() });
         _devBenchTool.registerTool();
     }
 

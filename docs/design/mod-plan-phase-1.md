@@ -38,7 +38,7 @@ Done when: a command typed on the framework keyboard runs and its output shows; 
 
 ### How it is built
 
-- **Capture is the framework's.** The console's lines are copied at the call to `ConsoleLog::AddString` in the console's print function, its only caller (`0x12E3EDF`, the site RPS UI Framework hooks). The call site and the `ConsoleLog` layout go in CommonLibF4VR, tagged after `VRAddressCheck` and devbench run against the game. The hook is a service of the framework's `f4vr/`: installed on first use, it chains onto another plugin's hook of the same call, fills itself from the `ConsoleLog` buffer of what was printed before, and keeps a ring of 4000 lines numbered in order, behind a mutex, as a print can come from any thread. `runCommand` runs a command with `RE::Console::ExecuteCommand` and returns the lines it printed. The mod's trampoline grows to 128 bytes, reserved at load; the call is written only when Developer » Console first opens, or devbench first asks for the console.
+- **Capture is the framework's.** The console's lines are copied at the call to `ConsoleLog::AddString` in the console's print function, its only caller (`0x12E3EDF`, the site RPS UI Framework hooks). The call site and the `ConsoleLog` layout go in CommonLibF4VR, tagged after `VRAddressCheck` and devbench run against the game. The hook is a service of the framework's `f4vr/`: installed on first use, it chains onto another plugin's hook of the same call, fills itself from the `ConsoleLog` buffer of what was printed before, and keeps a ring of 4000 lines numbered in order, behind a mutex, as a print can come from any thread. `runCommand` runs a command with `RE::Console::ExecuteCommand` and returns the lines it printed. The mod's 64 bytes of trampoline, reserved at load, hold it beside the framework's three other hooks, 14 bytes each; the call is written only when Developer » Console first opens, or devbench first asks for the console.
 - **The framework moves ahead of Mods Config.** Milestone 2 has framework commits: the submodule is at or ahead of the version Mods Config FO4 VR builds on, which catches up on its own schedule.
 - **A command is an action.** `developer.console` takes `command`, one or more lines run in order, each echoed. Its class is persistent: nothing tracked, no Reset, no confirmation. A press queues it to the frame update after the panel's frame, as a command that loads a save, changes cell or quits closes the panel; devbench's run is already outside the frame. Its result is "Ran …", with the lines it printed in its data.
 - **History:** the last 100 commands, a repeat folded into its latest, in `ConsoleHistory.txt` in the mod's folder under `Mods_Config`, so it outlives the session. Earlier and Later recall them; the keyboard's Enter or Run runs one. Up and Down on a physical keyboard need a history callback in the framework's text input, and are left for later.
@@ -53,10 +53,10 @@ Done when: a command typed on the framework keyboard runs and its output shows; 
 
 | # | Commit | Status |
 | --- | --- | --- |
-| M9 | This plan, and its decisions in the design docs and CLAUDE.md | in review |
-| F1 | CommonLibF4VR: the `ConsoleLog::AddString` call site and the `ConsoleLog` layout, tested on VR | todo |
-| F2 | Framework: the console service, installed on demand and chaining, its ring of lines and `runCommand`; tests, README, CHANGELOG, version | todo |
-| M10 | The submodule at F2; capture started on demand; devbench's `console` action and the console part of `state` | todo |
+| M9 | This plan, and its decisions in the design docs and CLAUDE.md | done |
+| F1 | CommonLibF4VR: the `ConsoleLog::AddString` call site and the `ConsoleLog` layout, tested on VR | done |
+| F2 | Framework: the console service, installed on demand and chaining, its ring of lines and `runCommand`; tests, README, CHANGELOG, version | done |
+| M10 | The submodule at F2; capture started on demand; devbench's `console` action and the console part of `state` | in review |
 | M11 | `developer.console`: queued after the frame, a line at a time, its lines in the result; history and its file; the Survival rule and flag | todo |
 | M12 | Pages with a view; the Console page: the status line, the output with Follow, the command line with Earlier, Later and Run | todo |
 | M13 | Shortcuts: `ConsoleShortcuts.toml` with its embedded defaults, rows with fixed parameters, the shortcut rows and Reload | todo |

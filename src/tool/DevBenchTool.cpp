@@ -67,9 +67,18 @@ namespace cheat_tools_vr::tool
             .handler = [this](const json& args) {
                 return panel(args);
             } });
+        devbench::addAction({ .name = "console",
+            .description = "what the game console printed, from when the capture started (the first call starts it, with what the console's buffer still "
+                           "held): lines, each its number n and text, after since, and last, the latest line's number to pass as since next time",
+            .arguments = { { "since",
+                { { "type", "integer" }, { "description", "console: the lines after this line number, as last answered; 0 or none for every line kept" } } } },
+            .handler = [this](const json& args) {
+                return console(args);
+            } });
         devbench::setStateProvider<ToolState>(
             "panel: open, minimized, page (<area>.<page> or front), query; on: the ids of the temporary actions that are on; lastResult: the name, "
-            "status and message of the result the help line tells last, null before any",
+            "status and message of the result the help line tells last, null before any; console: capturing, lastLine (the latest line's number), "
+            "selected (the console's selected reference, empty for none)",
             [this](ToolState& state) {
                 captureState(state);
             },
@@ -168,6 +177,24 @@ namespace cheat_tools_vr::tool
     }
 
     /**
+     * The lines the game console printed after a number, starting the capture on the first call. Answers whether it
+     * captures, the lines, and the latest line's number for the next call.
+     */
+    json DevBenchTool::console(const json& args)
+    {
+        const auto& since = args.contains("since") ? args["since"] : json();
+        if (!since.is_null() && !since.is_number_unsigned() && !(since.is_number_integer() && since.get<std::int64_t>() >= 0)) {
+            throw std::invalid_argument("since must be a line number, 0 or more");
+        }
+        const bool capturing = _console.startCapture();
+        auto lines = json::array();
+        for (const auto& line : _console.lines->since(since.is_null() ? 0 : since.get<std::uint64_t>())) {
+            lines.push_back({ { "n", line.number }, { "text", line.text } });
+        }
+        return { { "capturing", capturing }, { "lines", std::move(lines) }, { "last", _console.lines->lastNumber() } };
+    }
+
+    /**
      * The page the panel shows, `<area>.<page>`, or front.
      */
     std::string DevBenchTool::shownPage() const
@@ -217,7 +244,8 @@ namespace cheat_tools_vr::tool
     }
 
     /**
-     * Game thread, each frame while the tool is armed: the panel, what is on and the last result, as plain values.
+     * Game thread, each frame while the tool is armed: the panel, what is on, the last result and the console, as plain
+     * values.
      */
     void DevBenchTool::captureState(ToolState& state) const
     {
@@ -233,6 +261,9 @@ namespace cheat_tools_vr::tool
             state.lastStatus = statusName(last->result.status);
             state.lastMessage = last->result.message;
         }
+        state.consoleCapturing = _console.isCapturing();
+        state.consoleLastLine = _console.lines->lastNumber();
+        state.selectedReference = _console.selectedReference();
     }
 
     /**
@@ -246,6 +277,7 @@ namespace cheat_tools_vr::tool
         }
         return { { "panel", { { "open", state.open }, { "minimized", state.minimized }, { "page", state.page }, { "query", state.query } } },
             { "on", state.on },
-            { "lastResult", std::move(last) } };
+            { "lastResult", std::move(last) },
+            { "console", { { "capturing", state.consoleCapturing }, { "lastLine", state.consoleLastLine }, { "selected", state.selectedReference } } } };
     }
 }
