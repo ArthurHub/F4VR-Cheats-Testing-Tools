@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -8,6 +9,8 @@
 
 namespace cheat_tools_vr::ui
 {
+    class PageView;
+
     /**
      * How a page's row runs its action. A switch is a temporary action that takes a bool `on` and tells `isOn`: the row
      * shows it and a press flips it. An action row runs its action with the defaults of its parameters.
@@ -28,12 +31,13 @@ namespace cheat_tools_vr::ui
     };
 
     /**
-     * A page of an area: its id, unique in its area, and its rows in order.
+     * A page of an area: its id, unique in its area, its own view where it has one, and its rows in order under it.
      */
     struct Page
     {
         std::string id;
         std::vector<PageRow> rows;
+        std::shared_ptr<PageView> view;
     };
 
     /**

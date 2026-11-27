@@ -1,6 +1,7 @@
 #include "CheatToolsVR.h"
 
 #include "areas/Areas.h"
+#include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/GameConsole.h"
 #include "f4vr/Console.h"
 #include "strings/EmbeddedStrings.h"
@@ -41,10 +42,26 @@ namespace cheat_tools_vr
     {
         strings::loadEmbeddedStrings();
         areas::registerActions(_actionRegistry);
-        _toolPanel.setAreas(areas::panelAreas());
+        _consoleView = std::make_shared<areas::developer::console::ConsoleView>(areas::developer::console::ConsoleViewHost{ .startCapture =
+                                                                                                                                [] {
+                                                                                                                                    return f4vr::console::startCapture();
+                                                                                                                                },
+            .selectedReference =
+                [] {
+                    return areas::developer::console::selectedReference();
+                },
+            .run =
+                [this](const std::string& command) {
+                    auto result = _actionRegistry.run(areas::developer::console::RUN_COMMAND, { { "command", command } });
+                    _toolPanel.showResult(areas::developer::console::RUN_COMMAND, result);
+                    return result;
+                },
+            .lines = &f4vr::console::lines(),
+            .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt" });
+        _toolPanel.setAreas(areas::panelAreas(_consoleView));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatToolsVR_areas", [this](const std::string&) {
-            _toolPanel.setAreas(areas::panelAreas());
+            _toolPanel.setAreas(areas::panelAreas(_consoleView));
         });
         _gamePanel.registerQuickLaunch();
 

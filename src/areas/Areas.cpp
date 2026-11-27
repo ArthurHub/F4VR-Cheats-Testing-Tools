@@ -18,14 +18,18 @@ namespace cheat_tools_vr::areas
     /**
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
-     * as the test switch, comes and goes.
+     * as the test switch, comes and goes. Developer » Console is the console's view, left out without one.
      */
-    std::vector<ui::Area> panelAreas()
+    std::vector<ui::Area> panelAreas(const std::shared_ptr<ui::PageView>& consoleView)
     {
         std::vector<ui::PageRow> sessionRows{ { .actionId = developer::WHERE_AM_I } };
         if (g_config.showTestSwitch) {
             sessionRows.push_back({ .actionId = developer::TEST_SWITCH, .kind = ui::RowKind::Switch });
         }
-        return { { .id = "developer", .pages = { { .id = "session", .rows = std::move(sessionRows) } } } };
+        std::vector<ui::Page> developerPages{ { .id = "session", .rows = std::move(sessionRows) } };
+        if (consoleView) {
+            developerPages.push_back({ .id = "console", .view = consoleView });
+        }
+        return { { .id = "developer", .pages = std::move(developerPages) } };
     }
 }

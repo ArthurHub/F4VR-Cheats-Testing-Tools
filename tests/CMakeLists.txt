@@ -46,6 +46,7 @@ f4cf_discover_tests_by_folder(${PROJECT_NAME}_tests PREFIX ${PROJECT_NAME})
 add_executable(${PROJECT_NAME}_linked_tests
   linked/ConfigTests.cpp
   linked/areas/AreasTests.cpp
+  linked/areas/ConsoleViewTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
@@ -56,8 +57,10 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/areas/Areas.cpp
   ${SOURCE_DIR}/areas/developer/SessionActions.cpp
+  ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleActions.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
+  ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp

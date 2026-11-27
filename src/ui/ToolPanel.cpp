@@ -7,6 +7,7 @@
 #include <imgui_internal.h>
 
 #include "Drawing.h"
+#include "PageView.h"
 #include "Rows.h"
 #include "Theme.h"
 #include "imgui/controls/Footers.h"
@@ -379,12 +380,20 @@ namespace cheat_tools_vr::ui
      * A page of an area: its help, then a row for each of its actions that is registered. A switch shows whether its
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
      * defaults of its parameters. Each run's result stays with its row until the row runs again or the page is left.
-     * While the search found the page, it has only the rows it found, the matches underlined.
+     * While the search found the page, it has only the rows it found, the matches underlined. A page's view comes before
+     * its rows, in the height they leave.
      */
     ToolPanel::Drawn ToolPanel::drawPage(const Area& area, const Page& page)
     {
         Drawn drawn;
         drawPageHelp(pageKey(area, page) + ".help");
+        if (page.view) {
+            const float rowsHeight = static_cast<float>(page.rows.size()) * (look().controlHeight + look().space1);
+            const float height = ImGui::GetContentRegionAvail().y - rowsHeight;
+            if (auto pointed = page.view->draw(controls::rowWidth(), height)) {
+                drawn.pointed = std::move(pointed);
+            }
+        }
         const auto runText = g_strings.get("row.run");
         const auto found = shownPageFound();
         for (std::size_t place = 0; place < page.rows.size(); ++place) {

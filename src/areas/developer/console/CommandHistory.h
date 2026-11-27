@@ -28,6 +28,16 @@ namespace cheat_tools_vr::areas::developer::console
         std::optional<std::string> earlier();
         std::optional<std::string> later();
 
+        [[nodiscard]] bool hasEarlier() const
+        {
+            return _back < _commands.size();
+        }
+
+        [[nodiscard]] bool hasLater() const
+        {
+            return _back > 0;
+        }
+
         [[nodiscard]] const std::vector<std::string>& commands() const
         {
             return _commands;

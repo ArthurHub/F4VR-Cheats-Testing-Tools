@@ -50,3 +50,23 @@ $developer.console.ranOne	Ran {}.
 $developer.console.ran	Ran {} commands.
 $developer.console.empty	Not run: there is no command.
 $developer.console.survival	Not run: this is a Survival save. Turn on Console in Survival in the mod's settings to run commands here.
+$page.developer.console	Console
+$console.output.name	Output
+$console.output.help	Everything the console prints. Your commands show after >. Scroll up to stop following new lines.
+$console.latest	Latest
+$console.latest.new	{} new lines
+$console.latest.newOne	{} new line
+$console.latest.help	Goes down to the latest lines, and keeps to them as more come.
+$console.commandLine	Command
+$console.commandLine.placeholder	Type a console command
+$console.commandLine.help	Type a console command, as in the game's console. Enter or Run runs it.
+$console.earlier	Earlier
+$console.earlier.help	Puts the command before this one back on the line, from the newest.
+$console.later	Later
+$console.later.help	Puts the command after this one back on the line; past the newest, the line is empty.
+$console.run	Run
+$console.run.help	Runs the command. What it prints shows above a moment later.
+$console.noSelection	No selection
+$console.selected	Selected reference
+$console.selected.help	The console's selected reference, which a command without a reference acts on, as kill or unlock. Select one with prid and its form ID.
+$console.notCaptured	Output not captured: the console's capture could not be set up, and the log says why. Commands still run.

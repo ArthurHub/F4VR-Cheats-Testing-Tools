@@ -31,8 +31,11 @@ TEST_CASE("CommandHistory: Earlier goes back from the newest, and Later comes fo
     history.add("first");
     history.add("second");
 
+    CHECK(history.hasEarlier());
+    CHECK_FALSE(history.hasLater());
     CHECK(history.earlier() == "second");
     CHECK(history.earlier() == "first");
+    CHECK_FALSE(history.hasEarlier());
     CHECK_FALSE(history.earlier());
     CHECK(history.later() == "second");
     CHECK(history.later() == "");
