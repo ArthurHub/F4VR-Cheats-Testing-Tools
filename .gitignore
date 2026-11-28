@@ -24,3 +24,6 @@ __pycache__/
 # Release archives
 *.7z
 *.zip
+
+# Files the Claude desktop app saves from a chat
+/Claude outputs/

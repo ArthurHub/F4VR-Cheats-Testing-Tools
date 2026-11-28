@@ -17,9 +17,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-11-28T15:47:00Z",
+    "at": "2026-11-28T19:20:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "Numbers are plain digits, no separator for thousands (9812, not 9 812)."
+    "note": "Previews that stack several panels (Console, Item browser) show every panel: each world only as tall as its panel."
   }
 }
