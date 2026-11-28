@@ -105,7 +105,6 @@ $items.group.weapons.explosives	Explosives
 $items.group.weapons.heavy	Heavy
 $items.group.weapons.melee	Melee
 $items.group.weapons.unarmed	Unarmed
-$items.group.weapons.legendary	Legendary
 $items.group.armor.apparel	Apparel
 $items.group.armor.combat	Combat
 $items.group.armor.leather	Leather
@@ -118,7 +117,6 @@ $items.group.armor.disciples	Disciples
 $items.group.armor.operators	Operators
 $items.group.armor.pack	Pack
 $items.group.armor.power	Power armor
-$items.group.armor.legendary	Legendary
 $items.group.aid.chems	Chems
 $items.group.aid.food	Food
 $items.group.aid.drinks	Drinks
