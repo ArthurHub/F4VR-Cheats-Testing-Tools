@@ -59,4 +59,4 @@ Done when: a command typed on the framework keyboard runs and its output shows; 
 | M10 | The submodule at F2; capture started on demand; devbench's `console` action and the console part of `state` | done |
 | M11 | `developer.console`: a line at a time, the line its output comes after in the result; history and its file; the Survival rule and flag | done |
 | M12 | Pages with a view; the Console page: the output with Latest, the command line with Earlier, Later and Run | done |
-| M13 | Shortcuts: `ConsoleShortcuts.toml` with its embedded defaults, the list at the top of the Console page that runs one as it is picked | in review |
+| M13 | Shortcuts: `ConsoleShortcuts.toml` with its embedded defaults, the list at the top of the Console page that runs one as it is picked | done |
