@@ -62,6 +62,7 @@ $console.latest.help	Goes down to the latest lines, and keeps to them as more co
 $console.commandLine	Command
 $console.commandLine.placeholder	Type a console command
 $console.commandLine.help	Type a console command, as in the game's console. Enter or Run runs it.
+$console.commandLine.helpSelected	Type a console command, as in the game's console. Enter or Run runs it. A command with no reference acts on the selected one, {}.
 $console.earlier	Earlier
 $console.earlier.help	Puts the command before this one back on the line, from the newest.
 $console.later	Later
@@ -70,13 +71,16 @@ $console.run	Run
 $console.run.help	Runs the command. What it prints shows above a moment later.
 $console.noSelection	No selection
 $console.selected	Selected reference
-$console.selected.help	The console's selected reference, which a command without a reference acts on, as kill or unlock. Select one with prid and its form ID.
+$console.selected.help	{}: the console's selected reference, which a command without a reference acts on, as kill or unlock. Select another with prid and its form ID.
+$console.selected.helpNone	The console's selected reference, which a command without a reference acts on, as kill or unlock. Select one with prid and its form ID.
 $console.notCaptured	Output not captured: the console's capture could not be set up, and the log says why. Commands still run.
 $console.shortcuts	Shortcuts
-$console.shortcuts.placeholder	Run a shortcut
-$console.shortcuts.help	Common commands, from ConsoleShortcuts.toml in the mod's folder under Mods_Config. Picking one runs it.
-$console.shortcut.help	Runs {} in the console.
-$console.shortcuts.notRead	Shortcuts not read, the list is as it was: {}
+$console.shortcuts.help	Common commands, from ConsoleShortcuts.toml in the mod's folder under Mods_Config, each run with one press. A press here folds them away.
+$console.shortcuts.helpFolded	Common commands, from ConsoleShortcuts.toml in the mod's folder under Mods_Config, each run with one press. A press here shows them.
+$console.shortcuts.none	No shortcuts in ConsoleShortcuts.toml.
+$console.shortcut.help	Runs {} in the console. From ConsoleShortcuts.toml.
+$console.shortcut.helpSelected	Runs {} in the console; a command with no reference acts on the selected one, {}. From ConsoleShortcuts.toml.
+$console.shortcuts.notRead	Shortcuts not read, they are as they were: {}
 $action.items.add	Add
 $action.items.add.help	Adds the item to your inventory, as many as the amount. A weapon comes with its ammo.
 $items.add.done	Added {} {}. You have {}.

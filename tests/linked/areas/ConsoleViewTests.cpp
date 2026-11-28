@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -111,7 +112,7 @@ TEST_CASE("ConsoleView: a refused command is not run, and is still kept in the h
     CHECK(setup.view->following());
 }
 
-TEST_CASE("ConsoleView: a shortcut picked from the list runs its commands, and the list shows none picked")
+TEST_CASE("ConsoleView: the shortcuts start folded with their count, and a press on a row of theirs runs its commands")
 {
     TestSetup setup;
     const auto file = std::filesystem::temp_directory_path() / "CheatToolsVR_ConsoleViewTests_shortcuts.toml";
@@ -135,9 +136,26 @@ TEST_CASE("ConsoleView: a shortcut picked from the list runs its commands, and t
     setup.panel.setAreas({ { .id = "developer", .pages = { { .id = "console", .view = setup.view } } } });
     drawFrames(setup.panel, 2);
 
+    CHECK(setup.view->shortcutsFolded());
+    CHECK_FALSE(targetAt("row", "shortcut:Setup"));
+
     pressTarget(setup.panel, "row", "console.shortcuts");
-    pressTarget(setup.panel, "option", "Setup");
+    drawFrames(setup.panel, 1);
+    CHECK_FALSE(setup.view->shortcutsFolded());
+    pressTarget(setup.panel, "row", "shortcut:Setup");
     CHECK(setup.ran == std::vector<std::string>{ "tgm\ntcl" });
     CHECK(setup.view->history().commands().empty());
+
+    // a press on the row's favorite star, in the slot at its right, runs nothing
+    setup.ran.clear();
+    const auto row = std::ranges::find_if(controls::targets().targets(), [](const auto& target) {
+        return target.kind == "row" && target.key == "shortcut:Setup";
+    });
+    REQUIRE(row != controls::targets().targets().end());
+    const ImVec2 star(row->rect.Max.x - ui::look().controlHeight * 0.5f, row->rect.GetCenter().y);
+    for (const bool pressed : { false, false, true, false, false }) {
+        test_panel::drawFrame(setup.panel, star, pressed);
+    }
+    CHECK(setup.ran.empty());
     std::filesystem::remove(file);
 }

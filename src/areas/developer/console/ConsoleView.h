@@ -35,9 +35,11 @@ namespace cheat_tools_vr::areas::developer::console
     };
 
     /**
-     * Developer » Console, as the design system's ConsolePage: the shortcuts' list, everything the console prints, and
-     * the command line with the console's selected reference, Earlier, Later and Run. The output follows new lines until it is scrolled up,
-     * then counts them on a button at its foot that goes down to the latest. A command run from here is echoed after `>`, and a refusal is a line in the error color.
+     * Developer » Console, as the design system's ConsolePage, top to bottom: everything the console prints, the
+     * shortcuts folding under a heading, each a row with Run and the favorite star, and the command line with the
+     * console's selected reference inside it, Earlier, Later and Run. The output follows new lines until it is scrolled
+     * up, then counts them on a button at its foot that goes down to the latest. A command run from here is echoed after
+     * `>`, and a refusal is a line in the error color.
      */
     class ConsoleView : public ui::PageView
     {
@@ -64,6 +66,11 @@ namespace cheat_tools_vr::areas::developer::console
             return _follow;
         }
 
+        [[nodiscard]] bool shortcutsFolded() const
+        {
+            return _shortcutsFolded;
+        }
+
     private:
         /**
          * A line of the output: one the console printed, by its number, or the view's own note of a refusal.
@@ -78,8 +85,12 @@ namespace cheat_tools_vr::areas::developer::console
 
         void runCommand(const std::string& command);
         void takeNewLines();
+        void readShortcutsFile();
+        [[nodiscard]] float shortcutRowsHeight() const;
+        std::optional<ui::PointedRow> drawShortcutsHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawShortcuts(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawOutput(const ImVec2& pos, float width, float height);
+        std::optional<ui::PointedRow> drawLatest(const ImVec2& corner);
         std::optional<ui::PointedRow> drawCommandLine(const ImVec2& pos, float width);
 
         ConsoleViewHost _host;
@@ -92,10 +103,12 @@ namespace cheat_tools_vr::areas::developer::console
         bool _wasEdited = false;
         bool _captureFailedShown = false;
 
-        // the shortcuts as their list last opened, and their names and commands as the list shows them
+        // the shortcuts as their file was last read, as the page is first drawn and as they open, and the commands each
+        // runs as the help line tells them; whether they are folded, as they start, kept while the game runs
         std::vector<Shortcut> _shortcuts;
-        std::vector<std::string> _shortcutNames;
         std::vector<std::string> _shortcutCommands;
+        bool _shortcutsRead = false;
+        bool _shortcutsFolded = true;
         // the command line's text input, as the last frame drew it
         ImGuiID _commandId = 0;
     };

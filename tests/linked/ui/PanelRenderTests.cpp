@@ -1,10 +1,13 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 
 #include "TestPanel.h"
 #include "TestRender.h"
+#include "areas/developer/console/ConsoleView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "strings/EmbeddedStrings.h"
 
@@ -101,4 +104,88 @@ TEST_CASE("Panel render: Items » Browser by group, one section folded, the ray 
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("items-browser-folded"));
+}
+
+namespace
+{
+    /**
+     * Developer » Console as the design's preview has it: a few commands and their output, a selected reference, and
+     * three shortcuts in a file of the test's own.
+     */
+    struct ConsoleSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        f4cf::f4vr::ConsoleLines lines;
+        std::filesystem::path file = std::filesystem::temp_directory_path() / "CheatToolsVR_PanelRenderTests_shortcuts.toml";
+        std::shared_ptr<areas::developer::console::ConsoleView> view;
+
+        ConsoleSetup()
+        {
+            strings::loadEmbeddedStrings();
+            std::ofstream(file) << "[[shortcut]]\nname = \"Combat AI on/off\"\ncommands = [\"tcai\"]\n"
+                                   "[[shortcut]]\nname = \"Add 1000 caps\"\ncommands = [\"player.additem f 1000\"]\n"
+                                   "[[shortcut]]\nname = \"Kill selected\"\ncommands = [\"kill\"]\n"
+                                   "[[shortcut]]\nname = \"God mode\"\ncommands = [\"tgm\"]\n";
+            for (const auto* line : { "Fallout 4 VR console",
+                     "God Mode ON",
+                     "Caps added to player (1000)",
+                     "Loading area...",
+                     "Raider Waster (FF001B2F) selected",
+                     "Raider Waster killed",
+                     "Script command \"setav\" failed: unknown actor value \"healht\"",
+                     "Collision -> Off" }) {
+                lines.add(std::string(line) + "\n");
+            }
+            view = std::make_shared<areas::developer::console::ConsoleView>(areas::developer::console::ConsoleViewHost{ .startCapture =
+                                                                                                                            [] {
+                                                                                                                                return true;
+                                                                                                                            },
+                .selectedReference =
+                    [] {
+                        return std::string("Raider Waster (0xFF001B2F)");
+                    },
+                .run =
+                    [](const std::string&) {
+                        return actions::ActionResult::done("Ran.");
+                    },
+                .lines = &lines,
+                .shortcutsFile = file });
+            panel.setAreas({ { .id = "developer", .pages = { { .id = "console", .view = view } } } });
+            panel.openPage(0, 0);
+            view->setCommandLine("player.placeatme 1a2b3 5");
+            test_panel::drawFrames(panel, 3);
+        }
+
+        ~ConsoleSetup()
+        {
+            std::filesystem::remove(file);
+        }
+    };
+}
+
+TEST_CASE("Panel render: Developer » Console, the shortcuts folded, the ray on the command line", "[.render]")
+{
+    ConsoleSetup setup;
+    const auto at = test_panel::targetAt("row", "console.commandLine");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("console"));
+}
+
+TEST_CASE("Panel render: Developer » Console, the shortcuts open, the ray on one", "[.render]")
+{
+    ConsoleSetup setup;
+    test_panel::pressTarget(setup.panel, "row", "console.shortcuts");
+    test_panel::drawFrames(setup.panel, 2);
+    const auto at = test_panel::targetAt("row", "shortcut:Kill selected");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("console-shortcuts"));
 }

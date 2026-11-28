@@ -4,14 +4,17 @@
 
 #include "ConsoleCommands.h"
 #include "imgui/controls/Buttons.h"
-#include "imgui/controls/Choices.h"
 #include "imgui/controls/Frames.h"
+#include "imgui/controls/Icons.h"
+#include "imgui/controls/Labelled.h"
 #include "imgui/controls/Marks.h"
+#include "imgui/controls/Rows.h"
 #include "imgui/controls/Targets.h"
 #include "imgui/controls/Text.h"
 #include "imgui/controls/TextInputs.h"
 #include "strings/Strings.h"
 #include "ui/Drawing.h"
+#include "ui/Rows.h"
 
 using cheat_tools_vr::strings::g_strings;
 
@@ -29,6 +32,16 @@ namespace
 
     // the most characters a command takes
     constexpr int COMMAND_MAX_LENGTH = 256;
+
+    // the shortcuts' rows in sight while they are open; more scroll
+    constexpr std::size_t SHORTCUT_ROWS = 3;
+
+    // the selected reference's crosshair, and the height of the rule before it, inside the command field
+    constexpr float CROSSHAIR_SIZE = 18.0f;
+    constexpr float SELECTED_RULE_HEIGHT = 28.0f;
+
+    // the most of the command field the selected reference takes, so a long name leaves room to type
+    constexpr float SELECTED_MAX_SHARE = 0.45f;
 
     /**
      * A button's box at the left given, as wide as its label needs, on a control's line.
@@ -88,8 +101,10 @@ namespace cheat_tools_vr::areas::developer::console
     }
 
     /**
-     * The shortcuts, the output and the command line, top to bottom in the height given. Starts the console's capture
-     * as it is first drawn, and says once, in the output, when it could not.
+     * The output, the shortcuts' folding heading with their rows under it while open, and the command line at the foot,
+     * top to bottom in the height given: opening the shortcuts takes their height from the output, and the command line
+     * keeps its place. Starts the console's capture as it is first drawn, and says once, in the output, when it could
+     * not; reads the shortcuts then too, for their count.
      */
     std::optional<ui::PointedRow> ConsoleView::draw(const float width, const float height)
     {
@@ -97,80 +112,152 @@ namespace cheat_tools_vr::areas::developer::console
             _captureFailedShown = true;
             _lines.push_back({ .text = g_strings.get("console.notCaptured"), .error = true });
         }
+        if (!_shortcutsRead) {
+            readShortcutsFile();
+        }
         takeNewLines();
 
         const auto pos = ImGui::GetCursorScreenPos();
         const float gap = look().space2;
         const float rowHeight = look().controlHeight;
-        const float outputTop = pos.y + rowHeight + gap;
-        const float outputHeight = std::max(rowHeight, height - rowHeight * 2.0f - gap * 2.0f);
+        const float shortcutsHeight = _shortcutsFolded ? 0.0f : shortcutRowsHeight() + gap;
+        const float outputHeight = std::max(rowHeight, height - gap - rowHeight - gap - shortcutsHeight - rowHeight);
+        const float headingTop = pos.y + outputHeight + gap;
+        const float commandTop = headingTop + rowHeight + gap + shortcutsHeight;
 
-        // the output first, so the shortcuts' list opens over it
-        std::optional<ui::PointedRow> pointed = drawOutput(ImVec2(pos.x, outputTop), width, outputHeight);
-        if (auto command = drawCommandLine(ImVec2(pos.x, outputTop + outputHeight + gap), width)) {
+        std::optional<ui::PointedRow> pointed = drawOutput(pos, width, outputHeight);
+        if (auto heading = drawShortcutsHeading(ImVec2(pos.x, headingTop), width)) {
+            pointed = std::move(heading);
+        }
+        if (!_shortcutsFolded) {
+            if (auto shortcuts = drawShortcuts(ImVec2(pos.x, headingTop + rowHeight + gap), width)) {
+                pointed = std::move(shortcuts);
+            }
+        }
+        if (auto command = drawCommandLine(ImVec2(pos.x, commandTop), width)) {
             pointed = std::move(command);
         }
-        if (auto shortcuts = drawShortcuts(pos, width)) {
-            pointed = std::move(shortcuts);
-        }
         ImGui::SetCursorScreenPos(pos);
-        ImGui::Dummy(ImVec2(width, rowHeight + gap + outputHeight + gap + rowHeight));
+        ImGui::Dummy(ImVec2(width, commandTop + rowHeight - pos.y));
         return pointed;
     }
 
     /**
-     * The shortcuts' list at the top: a press reads the shortcut file again and opens the list of their names; the help
-     * line tells the commands of the one the ray is on. Picking one runs it at once, and the box shows "Run a shortcut" again. A file
-     * that cannot be read is a line in the error color, and the list keeps the shortcuts read before.
+     * Reads the shortcut file again, and the commands each runs as the help line tells them. A file that cannot be read
+     * is a line in the error color, and the shortcuts read before stay.
+     */
+    void ConsoleView::readShortcutsFile()
+    {
+        _shortcutsRead = true;
+        if (_host.shortcutsFile.empty()) {
+            return;
+        }
+        auto read = readShortcuts(_host.shortcutsFile);
+        if (!read.error.empty()) {
+            _lines.push_back({ .text = g_strings.format("console.shortcuts.notRead", read.error), .error = true });
+            return;
+        }
+        _shortcuts = std::move(read.shortcuts);
+        _shortcutCommands.clear();
+        for (const auto& shortcut : _shortcuts) {
+            std::string commands;
+            for (const auto& command : shortcut.commands) {
+                commands += commands.empty() ? command : "; " + command;
+            }
+            _shortcutCommands.push_back(std::move(commands));
+        }
+    }
+
+    /**
+     * The height of the shortcuts' rows while open: as many as there are, up to SHORTCUT_ROWS, a gap apart, or one
+     * row's for the line that says there are none.
+     */
+    float ConsoleView::shortcutRowsHeight() const
+    {
+        const auto rows = static_cast<float>(std::clamp<std::size_t>(_shortcuts.size(), 1, SHORTCUT_ROWS));
+        return rows * look().controlHeight + (rows - 1.0f) * look().space2;
+    }
+
+    /**
+     * The shortcuts' folding heading, with how many there are. A press opens them, reading their file again, or folds
+     * them away; they start folded, and stay as left while the game runs.
+     */
+    std::optional<ui::PointedRow> ConsoleView::drawShortcutsHeading(const ImVec2& pos, const float width)
+    {
+        std::optional<ui::PointedRow> pointed;
+        ImGui::SetCursorScreenPos(pos);
+        const auto row = controls::addFoldingRow("##shortcuts", _shortcutsFolded);
+        if (row.pressed) {
+            controls::get().pulse();
+            if (!_shortcutsFolded) {
+                readShortcutsFile();
+            }
+        }
+        const auto title = g_strings.get("console.shortcuts");
+        if (row.shown) {
+            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(_shortcuts.size()), .color = colors().muted } };
+            controls::drawFoldingHeading(title, pos, width, _shortcutsFolded, counts);
+            controls::targets().add(controls::target::ROW, "console.shortcuts", ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
+        }
+        if (row.pointed) {
+            pointed = ui::PointedRow{ .text = title, .help = g_strings.get(_shortcutsFolded ? "console.shortcuts.helpFolded" : "console.shortcuts.help") };
+        }
+        return pointed;
+    }
+
+    /**
+     * The shortcuts' rows, in a pane of their own that scrolls with its own position bar: each its name, Run and the
+     * favorite star, in the file's order. A press on the row runs the shortcut's commands at once; the help line tells
+     * them, and the selected reference where one is. With none, a muted line says where they come from.
      */
     std::optional<ui::PointedRow> ConsoleView::drawShortcuts(const ImVec2& pos, const float width)
     {
         std::optional<ui::PointedRow> pointed;
-        const ImRect box(pos, ImVec2(pos.x + width, pos.y + look().controlHeight));
-        const auto listId = ImGui::GetID("##shortcuts");
-
-        ImGui::SetCursorScreenPos(box.Min);
-        const bool pressed = ImGui::InvisibleButton("##shortcutsBox", box.GetSize());
-        if (ImGui::IsItemHovered()) {
-            pointed = ui::PointedRow{ .text = g_strings.get("console.shortcuts"), .help = g_strings.get("console.shortcuts.help") };
-        }
-        controls::targets().add(controls::target::ROW, "console.shortcuts", box);
-        if (pressed) {
-            controls::get().pulse();
-            if (!_host.shortcutsFile.empty()) {
-                auto read = readShortcuts(_host.shortcutsFile);
-                if (read.error.empty()) {
-                    _shortcuts = std::move(read.shortcuts);
-                } else {
-                    _lines.push_back({ .text = g_strings.format("console.shortcuts.notRead", read.error), .error = true });
+        ImGui::SetCursorScreenPos(pos);
+        if (ImGui::BeginChild("ConsoleShortcuts", ImVec2(width, shortcutRowsHeight()), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
+            if (_shortcuts.empty()) {
+                const auto at = ImGui::GetCursorScreenPos();
+                controls::drawText(at.x + controls::headingTextInset(), at.x + width, at.y, look().controlHeight, colors().muted, g_strings.get("console.shortcuts.none"));
+                ImGui::Dummy(ImVec2(width, look().controlHeight));
+            }
+            const auto runText = g_strings.get("console.run");
+            const auto selected = _host.selectedReference();
+            const auto& io = ImGui::GetIO();
+            for (std::size_t i = 0; i < _shortcuts.size(); ++i) {
+                ImGui::PushID(static_cast<int>(i));
+                const auto rowPos = ImGui::GetCursorScreenPos();
+                const float rowRight = rowPos.x + controls::rowWidth();
+                const auto row = controls::addRow(true);
+                const auto star = ui::slotBox(rowRight, rowPos.y);
+                const bool onStar = row.pointed && star.Contains(io.MousePos);
+                const float runWidth = std::ceil(controls::textWidth(runText) + look().space4 * 2.0f);
+                const auto runBox = controls::controlBox(rowRight - ui::slotWidth() - runWidth, rowPos.y, runWidth);
+                if (row.pressed && !onStar) {
+                    controls::get().pulse();
+                    std::string lines;
+                    for (const auto& command : _shortcuts[i].commands) {
+                        lines += lines.empty() ? command : "\n" + command;
+                    }
+                    runCommand(lines);
                 }
-            }
-            _shortcutNames.clear();
-            _shortcutCommands.clear();
-            for (const auto& shortcut : _shortcuts) {
-                _shortcutNames.push_back(shortcut.name);
-                std::string commands;
-                for (const auto& command : shortcut.commands) {
-                    commands += commands.empty() ? command : "; " + command;
+                if (row.shown) {
+                    controls::drawButtonFrame(runBox, row.pointed && !onStar, row.held && !onStar);
+                    controls::drawText(runBox.Min.x + look().space4, runBox.Max.x - look().space4, runBox.Min.y, runBox.GetHeight(), colors().accent, runText);
+                    controls::drawRowLabel(rowPos, runBox.Min.x - look().space3, _shortcuts[i].name);
+                    ui::drawFavoriteStar(star, onStar);
+                    controls::targets().add(controls::target::ROW, "shortcut:" + _shortcuts[i].name, ImRect(rowPos, ImVec2(rowRight, rowPos.y + look().controlHeight)));
                 }
-                _shortcutCommands.push_back(std::move(commands));
+                if (onStar) {
+                    pointed = ui::favoritePointed();
+                } else if (row.pointed) {
+                    const auto& commands = _shortcutCommands[i];
+                    pointed = ui::PointedRow{ .text = _shortcuts[i].name,
+                        .help = selected.empty() ? g_strings.format("console.shortcut.help", commands) : g_strings.format("console.shortcut.helpSelected", commands, selected) };
+                }
+                ImGui::PopID();
             }
-            ImGui::OpenPopupEx(listId);
         }
-
-        controls::drawDropdown(box, g_strings.get("console.shortcuts.placeholder"), {}, controls::Tone::Normal, controls::get().isListOpen());
-        std::vector<std::string_view> names(_shortcutNames.begin(), _shortcutNames.end());
-        const auto drawn = controls::drawList(listId, box, names, std::nullopt);
-        if (drawn.pointed && *drawn.pointed < _shortcuts.size()) {
-            pointed = ui::PointedRow{ .text = _shortcuts[*drawn.pointed].name, .help = g_strings.format("console.shortcut.help", _shortcutCommands[*drawn.pointed]) };
-        }
-        if (drawn.picked && *drawn.picked < _shortcuts.size()) {
-            std::string lines;
-            for (const auto& command : _shortcuts[*drawn.picked].commands) {
-                lines += lines.empty() ? command : "\n" + command;
-            }
-            runCommand(lines);
-        }
+        ImGui::EndChild();
         return pointed;
     }
 
@@ -240,8 +327,9 @@ namespace cheat_tools_vr::areas::developer::console
     }
 
     /**
-     * Everything the console printed, on the track: a command echoed after `>`, its output muted, a refusal in the
-     * error color. It follows new lines, and stops as it is scrolled up, then Latest at its foot says how many came.
+     * Everything the console printed, on the track with its position bar: a command echoed after `>`, its output muted,
+     * a refusal in the error color. It follows new lines, and stops as it is scrolled up, then a secondary button at its
+     * foot, beside the position bar, says how many came and goes down to them.
      */
     std::optional<ui::PointedRow> ConsoleView::drawOutput(const ImVec2& pos, const float width, const float height)
     {
@@ -257,10 +345,12 @@ namespace cheat_tools_vr::areas::developer::console
         // the lines touch, as the clipper takes each to be the line height and no more: a gap between them would make
         // the scroll it keeps differ from the lines drawn, and the output shake as it follows
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-        if (ImGui::BeginChild("ConsoleOutput", ImVec2(width, height), ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoScrollbar)) {
+        if (ImGui::BeginChild("ConsoleOutput", ImVec2(width, height), ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_None)) {
             ImGui::PushFont(nullptr, fontSize);
             const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
-            const float textRight = ImGui::GetWindowPos().x + width - inset;
+            // the lines end before the position bar, where it shows
+            const float linesWidth = ImGui::GetContentRegionAvail().x;
+            const float textRight = ImGui::GetCursorScreenPos().x + linesWidth;
             ImGuiListClipper clipper;
             clipper.Begin(static_cast<int>(_lines.size()), lineHeight);
             while (clipper.Step()) {
@@ -269,7 +359,7 @@ namespace cheat_tools_vr::areas::developer::console
                     const auto at = ImGui::GetCursorScreenPos();
                     const auto color = line.error ? colors().error : line.echo ? textColor : colors().muted;
                     controls::drawText(at.x, textRight, at.y, lineHeight, color, line.echo ? "> " + line.text : line.text);
-                    ImGui::Dummy(ImVec2(width - inset * 2.0f, lineHeight));
+                    ImGui::Dummy(ImVec2(linesWidth, lineHeight));
                 }
             }
             ImGui::PopFont();
@@ -284,32 +374,8 @@ namespace cheat_tools_vr::areas::developer::console
             }
             if (_follow) {
                 ImGui::SetScrollY(maxScroll);
-            } else {
-                // to the latest lines, at the foot of the output, over its lines: a down arrow, then how many came
-                const auto label = _unseen > 0 ? g_strings.format(_unseen == 1 ? "console.latest.newOne" : "console.latest.new", _unseen) : g_strings.get("console.latest");
-                const auto windowPos = ImGui::GetWindowPos();
-                const float arrowWidth = look().controlHeight * 0.5f;
-                const float buttonWidth = controls::textWidth(label) + arrowWidth + look().space3 * 2.0f + look().space1;
-                const ImRect box(ImVec2(windowPos.x + width - inset - buttonWidth, windowPos.y + height - inset - look().controlHeight),
-                    ImVec2(windowPos.x + width - inset, windowPos.y + height - inset));
-                ImGui::SetCursorScreenPos(box.Min);
-                if (ImGui::InvisibleButton("##latest", box.GetSize())) {
-                    controls::get().pulse();
-                    _follow = true;
-                    _unseen = 0;
-                }
-                const bool hovered = ImGui::IsItemHovered();
-                auto* drawList = ImGui::GetWindowDrawList();
-                drawList->AddRectFilled(box.Min, box.Max, hovered ? colors().hover : colors().accent, look().frameRounding);
-                const auto labelColor = hovered ? colors().accent : colors().onAccent;
-                // the controls' down arrow, in the label's color: theirs is always the accent, the button's fill
-                const ImVec2 arrow(box.Min.x + look().space3 + arrowWidth * 0.5f - controls::ARROW_SIZE * 0.5f, box.GetCenter().y - controls::ARROW_SIZE * 0.5f);
-                drawList->AddTriangleFilled(ImVec2(arrow.x + 2.0f, arrow.y + 4.0f), ImVec2(arrow.x + 12.0f, arrow.y + 4.0f), ImVec2(arrow.x + 7.0f, arrow.y + 11.0f), labelColor);
-                controls::drawText(box.Min.x + look().space3 + arrowWidth + look().space1, box.Max.x, box.Min.y, box.GetHeight(), labelColor, label);
-                controls::targets().add(controls::target::BUTTON, g_strings.get("console.latest"), box);
-                if (hovered) {
-                    pointed = ui::PointedRow{ .text = g_strings.get("console.latest"), .help = g_strings.get("console.latest.help") };
-                }
+            } else if (auto latest = drawLatest(ImVec2(textRight, ImGui::GetWindowPos().y + height - inset))) {
+                pointed = std::move(latest);
             }
             if (!pointed && ImGui::IsWindowHovered()) {
                 pointed = ui::PointedRow{ .text = g_strings.get("console.output.name"), .help = g_strings.get("console.output.help") };
@@ -322,8 +388,38 @@ namespace cheat_tools_vr::areas::developer::console
     }
 
     /**
-     * The console's selected reference, the command line on the framework's keyboard, then Earlier and Later, up and
-     * down, which recall the history, and Run. The keyboard's Enter runs it too.
+     * The button to the latest lines, its bottom right corner at the point given, over the output's lines: a secondary
+     * button, the outline on the output's glass so Run stays the one filled button, with a down arrow and how many lines
+     * came, or Latest while none has. A press goes down to them and follows again.
+     */
+    std::optional<ui::PointedRow> ConsoleView::drawLatest(const ImVec2& corner)
+    {
+        const auto label = _unseen > 0 ? g_strings.format(_unseen == 1 ? "console.latest.newOne" : "console.latest.new", _unseen) : g_strings.get("console.latest");
+        const float arrowWidth = look().controlHeight * 0.5f;
+        const float buttonWidth = controls::textWidth(label) + arrowWidth + look().space3 * 2.0f + look().space1;
+        const ImRect box(ImVec2(corner.x - buttonWidth, corner.y - look().controlHeight), corner);
+        ImGui::SetCursorScreenPos(box.Min);
+        if (ImGui::InvisibleButton("##latest", box.GetSize())) {
+            controls::get().pulse();
+            _follow = true;
+            _unseen = 0;
+        }
+        const bool hovered = ImGui::IsItemHovered();
+        ImGui::GetWindowDrawList()->AddRectFilled(box.Min, box.Max, colors().glass, look().frameRounding);
+        controls::drawButtonFrame(box, hovered, ImGui::IsItemActive());
+        drawVerticalArrow(ImVec2(box.Min.x + look().space3 + arrowWidth * 0.5f, box.GetCenter().y), false, colors().accent);
+        controls::drawText(box.Min.x + look().space3 + arrowWidth + look().space1, box.Max.x, box.Min.y, box.GetHeight(), colors().accent, label);
+        controls::targets().add(controls::target::BUTTON, g_strings.get("console.latest"), box);
+        if (!hovered) {
+            return std::nullopt;
+        }
+        return ui::PointedRow{ .text = g_strings.get("console.latest"), .help = g_strings.get("console.latest.help") };
+    }
+
+    /**
+     * The command line on the framework's keyboard, with the console's selected reference inside its field at the right,
+     * after a rule, which stays in view while typing; then Earlier and Later, up and down, which recall the history, and
+     * Run. The keyboard's Enter runs it too.
      */
     std::optional<ui::PointedRow> ConsoleView::drawCommandLine(const ImVec2& pos, const float width)
     {
@@ -339,34 +435,38 @@ namespace cheat_tools_vr::areas::developer::console
         const float arrowSize = look().controlHeight;
         const ImRect laterBox(ImVec2(runBox.Min.x - gap - arrowSize, pos.y), ImVec2(runBox.Min.x - gap, pos.y + arrowSize));
         const ImRect earlierBox(ImVec2(laterBox.Min.x - gap - arrowSize, pos.y), ImVec2(laterBox.Min.x - gap, pos.y + arrowSize));
+        const ImRect fieldBox(pos, ImVec2(earlierBox.Min.x - gap, pos.y + look().controlHeight));
 
-        // the console's selected reference at the left, muted, which a command without a reference acts on
+        // the selected reference at the field's right, which a command without a reference acts on: the text is what
+        // the field has left of it
         const auto selected = _host.selectedReference();
         const auto selectedText = selected.empty() ? g_strings.get("console.noSelection") : selected;
+        const float padding = controls::textInputPadding();
         ImGui::PushFont(nullptr, look().detailFontSize);
-        const float selectedWidth = std::min(controls::textWidth(selectedText), width * 0.3f);
-        const ImRect selectedBox(pos, ImVec2(pos.x + selectedWidth, pos.y + look().controlHeight));
-        controls::drawText(selectedBox.Min.x, selectedBox.Max.x, selectedBox.Min.y, selectedBox.GetHeight(), colors().muted, selectedText);
+        const float selectedWidth =
+            std::min(look().space3 + CROSSHAIR_SIZE + look().space1 + controls::textWidth(selectedText) + padding, fieldBox.GetWidth() * SELECTED_MAX_SHARE);
         ImGui::PopFont();
-        if (ImGui::IsMouseHoveringRect(selectedBox.Min, selectedBox.Max) && ImGui::IsWindowHovered()) {
-            pointed = ui::PointedRow{ .text = g_strings.get("console.selected"), .help = g_strings.get("console.selected.help") };
-        }
-
-        const ImRect fieldBox(ImVec2(selectedBox.Max.x + gap, pos.y), ImVec2(earlierBox.Min.x - gap, pos.y + look().controlHeight));
+        const ImRect selectedBox(ImVec2(fieldBox.Max.x - selectedWidth, fieldBox.Min.y), fieldBox.Max);
+        const ImRect textBox(fieldBox.Min, ImVec2(selectedBox.Min.x, fieldBox.Max.y));
 
         const auto id = ImGui::GetID(COMMAND_ID);
         _commandId = id;
         const bool edited = controls::get().isTextEdited(id);
+        controls::drawFrame(fieldBox);
+        if (edited) {
+            controls::drawOutline(fieldBox.Min, fieldBox.Max, colors().accent);
+        }
         bool pressed = false;
         if (!edited) {
             ImGui::SetCursorScreenPos(fieldBox.Min);
             pressed = ImGui::InvisibleButton(COMMAND_ID, fieldBox.GetSize());
             if (ImGui::IsItemHovered()) {
-                pointed = ui::PointedRow{ .text = g_strings.get("console.commandLine"), .help = g_strings.get("console.commandLine.help") };
+                pointed = ui::PointedRow{ .text = g_strings.get("console.commandLine"),
+                    .help = selected.empty() ? g_strings.get("console.commandLine.help") : g_strings.format("console.commandLine.helpSelected", selected) };
             }
             controls::targets().add(controls::target::ROW, "console.commandLine", fieldBox);
         }
-        const auto edit = controls::textEdit(id, fieldBox, pressed, _commandLine, { .maxLength = COMMAND_MAX_LENGTH });
+        const auto edit = controls::textEdit(id, textBox, pressed, _commandLine, { .maxLength = COMMAND_MAX_LENGTH }, { .framed = false });
         if (edit.write) {
             _commandLine = *edit.write;
         }
@@ -375,19 +475,30 @@ namespace cheat_tools_vr::areas::developer::console
         }
         if (!controls::get().isTextEdited(id)) {
             if (_commandLine.empty()) {
-                controls::drawFrame(fieldBox);
                 ImGui::PushFont(nullptr, look().detailFontSize);
-                controls::drawText(fieldBox.Min.x + controls::textInputPadding(),
-                    fieldBox.Max.x,
-                    fieldBox.Min.y,
-                    fieldBox.GetHeight(),
-                    colors().muted,
-                    g_strings.get("console.commandLine.placeholder"));
+                controls::drawText(textBox.Min.x + padding, textBox.Max.x, textBox.Min.y, textBox.GetHeight(), colors().muted, g_strings.get("console.commandLine.placeholder"));
                 ImGui::PopFont();
             } else {
-                controls::drawTextInput(fieldBox, _commandLine, controls::Tone::Normal);
+                controls::drawText(textBox.Min.x + padding, textBox.Max.x, textBox.Min.y, textBox.GetHeight(), controls::get().tone(controls::Tone::Normal).color, _commandLine);
             }
         }
+
+        // the rule, the crosshair and the reference's name, muted, a long one ending in an ellipsis
+        const float middle = selectedBox.GetCenter().y;
+        ImGui::GetWindowDrawList()->AddLine(ImVec2(selectedBox.Min.x, middle - SELECTED_RULE_HEIGHT * 0.5f),
+            ImVec2(selectedBox.Min.x, middle + SELECTED_RULE_HEIGHT * 0.5f),
+            colors().rule,
+            look().frameBorderSize);
+        const float crosshairLeft = selectedBox.Min.x + look().space3;
+        controls::drawIcon(controls::Icon::Target, ImVec2(crosshairLeft + CROSSHAIR_SIZE * 0.5f, middle), colors().muted, CROSSHAIR_SIZE);
+        ImGui::PushFont(nullptr, look().detailFontSize);
+        controls::drawText(crosshairLeft + CROSSHAIR_SIZE + look().space1, selectedBox.Max.x - padding, selectedBox.Min.y, selectedBox.GetHeight(), colors().muted, selectedText);
+        ImGui::PopFont();
+        if (ImGui::IsMouseHoveringRect(selectedBox.Min, selectedBox.Max) && ImGui::IsWindowHovered()) {
+            pointed = ui::PointedRow{ .text = g_strings.get("console.selected"),
+                .help = selected.empty() ? g_strings.get("console.selected.helpNone") : g_strings.format("console.selected.help", selected) };
+        }
+
         // the keyboard's Enter ends the edit and runs the line
         const bool enter = _wasEdited && !controls::get().isTextEdited(id) && (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter));
         _wasEdited = controls::get().isTextEdited(id);
