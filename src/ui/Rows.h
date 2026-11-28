@@ -3,7 +3,10 @@
 #include <span>
 #include <string_view>
 
+#include <imgui_internal.h>
+
 #include "Drawing.h"
+#include "HelpLine.h"
 #include "imgui/controls/Rows.h"
 #include "imgui/controls/TextRange.h"
 
@@ -25,4 +28,9 @@ namespace cheat_tools_vr::ui
 
     controls::Row buttonRow(std::string_view id, std::string_view label, std::string_view buttonText, const RowLook& look = {});
     controls::Row switchRow(std::string_view id, std::string_view label, bool on, const RowLook& look = {});
+
+    float slotWidth();
+    ImRect slotBox(float rowRight, float top);
+    void drawFavoriteStar(const ImRect& box, bool pointed);
+    PointedRow favoritePointed();
 }

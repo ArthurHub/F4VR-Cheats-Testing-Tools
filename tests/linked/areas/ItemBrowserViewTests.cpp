@@ -91,6 +91,20 @@ namespace
         FAIL("no row " << key);
         return {};
     }
+
+    /**
+     * The middle of the favorite star of a row the last frame drew, in the slot at the row's right.
+     */
+    ImVec2 starOf(const std::string_view key)
+    {
+        for (const auto& target : controls::targets().targets()) {
+            if (target.kind == ROW && target.key == key) {
+                return ImVec2(target.rect.Max.x - ui::look().controlHeight * 0.5f, target.rect.GetCenter().y);
+            }
+        }
+        FAIL("no row " << key);
+        return {};
+    }
 }
 
 TEST_CASE("ItemBrowserView: lists the items of All plugins in name order, with From and Type above them")
@@ -198,6 +212,38 @@ TEST_CASE("ItemBrowserView: Each of the n listed adds the amount of every listed
     }
 
     CHECK(setup.addedEach == std::vector<std::string>{ "all|weapons|rifle|1" });
+}
+
+TEST_CASE("ItemBrowserView: a search opens the folded sections it finds items in, and the folds come back as it is cleared")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+    test_panel::pressTarget(setup.panel, ROW, "section:weapons");
+    drawFrames(setup.panel, 2);
+    REQUIRE_FALSE(test_panel::targetAt(ROW, "Fallout4.esm:0x4F46A"));
+
+    setup.panel.setSearchQuery("rifle");
+    drawFrames(setup.panel, 2);
+    CHECK(test_panel::targetAt(ROW, "Fallout4.esm:0x4F46A"));
+
+    setup.panel.setSearchQuery("");
+    drawFrames(setup.panel, 2);
+    CHECK_FALSE(test_panel::targetAt(ROW, "Fallout4.esm:0x4F46A"));
+}
+
+TEST_CASE("ItemBrowserView: a press on a row's favorite star adds nothing")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+
+    const auto star = starOf("MyMod.esp:0x800");
+    for (const bool pressed : { false, false, true, false, false }) {
+        drawFrame(setup.panel, star, pressed);
+    }
+
+    CHECK(setup.added.empty());
 }
 
 TEST_CASE("ItemBrowserView: the Type list leaves out the types the source has no items of")

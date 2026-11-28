@@ -7,6 +7,8 @@ $panel.close.help	Closes the panel. It opens again on the front page.
 $row.off	Off
 $row.on	On
 $row.run	Run
+$row.favorite	Favorite
+$row.favorite.help	Will keep this in Favorites, which come in a later version.
 $frontPage.changed	Changed by this mod
 $frontPage.nothingChanged	Nothing is on or changed.
 $frontPage.turnOff	Turn off

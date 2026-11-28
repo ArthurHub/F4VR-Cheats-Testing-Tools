@@ -91,6 +91,7 @@ namespace cheat_tools_vr::areas::items
 
         void refresh(const cheat_tools_vr::items::ItemIndex& index);
         void buildSections(const cheat_tools_vr::items::ItemIndex& index);
+        std::set<std::string>& folds();
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);
         std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, float width, std::size_t& chosen, const std::vector<std::size_t>& places,
@@ -130,9 +131,11 @@ namespace cheat_tools_vr::areas::items
         std::optional<std::size_t> _pressedItem;
         bool _longPressed = false;
 
-        // the list's sections, the keys of the folded ones, and whether the filters are folded, kept for the session
+        // the list's sections, the keys of the folded ones, and whether the filters are folded, kept for the session;
+        // and the sections folded while the query is typed, which start open
         std::vector<Section> _sections;
         std::set<std::string> _folded;
+        std::set<std::string> _searchFolded;
         bool _filtersFolded = false;
 
         // the row whose exact amount is typed, by its section and item, and its text input

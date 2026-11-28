@@ -22,6 +22,7 @@
 #include "perf/Perf.h"
 #include "strings/Strings.h"
 #include "ui/Drawing.h"
+#include "ui/Rows.h"
 
 using cheat_tools_vr::items::ItemIndex;
 using cheat_tools_vr::items::ItemSource;
@@ -32,6 +33,7 @@ namespace
     namespace controls = f4cf::imgui::controls;
     using cheat_tools_vr::ui::colors;
     using cheat_tools_vr::ui::look;
+    using cheat_tools_vr::ui::slotWidth;
 
     // the keys of the pinned rows: their texts, and their targets
     constexpr auto FROM_KEY = "items.from";
@@ -47,15 +49,6 @@ namespace
 
     // the groups of weapons that come with no ammo
     constexpr std::array NO_AMMO_GROUPS{ "weapons.melee", "weapons.unarmed", "weapons.explosives" };
-
-    /**
-     * The room at the right of a row for its slot, as the design's control column has it: a control's height and the
-     * gap before it. It holds the favorite star, and is kept empty on From and Type so their controls line up.
-     */
-    float slotWidth()
-    {
-        return look().controlHeight + look().space2;
-    }
 
     /**
      * Where a query matched a name, as the framework's controls underline it.
@@ -172,6 +165,7 @@ namespace cheat_tools_vr::areas::items
     {
         F4CF_PERF_SCOPE("ItemBrowserView::search");
         _query = query;
+        _searchFolded.clear();
         _stale = true;
         if (query.empty()) {
             return 0;
@@ -346,6 +340,8 @@ namespace cheat_tools_vr::areas::items
         const controls::SliderLayout layout;
         const auto button = controls::controlBox(right - layout.valueWidth, pos.y, layout.valueWidth);
         const bool onButton = row.pointed && button.Contains(io.MousePos);
+        const auto star = ui::slotBox(rowRight, pos.y);
+        const bool onStar = hovered && star.Contains(io.MousePos);
         const controls::SliderRow sliderRow{ .pointed = row.pointed, .started = row.started && !onButton, .held = row.held && !button.Contains(io.MouseClickedPos[0]) };
         const auto amountId = ImGui::GetID("amount");
         const controls::SliderRange range{ .min = 0.0f, .max = static_cast<float>(EACH_STOPS.size() - 1), .step = 1.0f };
@@ -384,10 +380,13 @@ namespace cheat_tools_vr::areas::items
             ImGui::PopFont();
             const auto mark = _eachResult ? resultMark(_eachResult->status, _eachRead) : controls::Mark::None;
             controls::drawRowLabel(pos, sliderLeft - look().space3, label, mark);
+            ui::drawFavoriteStar(star, onStar);
             controls::targets().add(controls::target::ROW, EACH_KEY, ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
         }
         ImGui::EndDisabled();
-        if (hovered) {
+        if (onStar) {
+            pointed = ui::favoritePointed();
+        } else if (hovered) {
             std::string help;
             if (listed == 0) {
                 help = g_strings.get("items.each.helpNone");
@@ -462,6 +461,15 @@ namespace cheat_tools_vr::areas::items
     }
 
     /**
+     * The keys of the folded sections: those left folded, or while there is a query, those folded since it was typed,
+     * so a search opens every section with a match and the folds left without one come back as it is cleared.
+     */
+    std::set<std::string>& ItemBrowserView::folds()
+    {
+        return _query.empty() ? _folded : _searchFolded;
+    }
+
+    /**
      * The filters' folding heading, at the top: what they choose, "Fallout4.esm · Weapons", and how many items the
      * list holds. A press folds From, Type and Each of the n listed away, so more of the list fits, or opens them.
      */
@@ -500,16 +508,17 @@ namespace cheat_tools_vr::areas::items
             controls::sectionHeading(at.name, pos.x + width, {}, look().controlHeight);
             return pointed;
         }
-        bool folded = _folded.contains(at.key);
+        auto& foldedKeys = folds();
+        bool folded = foldedKeys.contains(at.key);
         ImGui::PushID(at.key.c_str());
         const auto row = controls::addFoldingRow("##section", folded);
         ImGui::PopID();
         if (row.pressed) {
             controls::get().pulse();
             if (folded) {
-                _folded.insert(at.key);
+                foldedKeys.insert(at.key);
             } else {
-                _folded.erase(at.key);
+                foldedKeys.erase(at.key);
             }
         }
         if (row.shown) {
@@ -558,7 +567,7 @@ namespace cheat_tools_vr::areas::items
                         }
                     }
                     y += look().controlHeight;
-                    if (folding && _folded.contains(_sections[section].key)) {
+                    if (folding && folds().contains(_sections[section].key)) {
                         continue;
                     }
                     for (const auto item : _sections[section].items) {
@@ -600,6 +609,8 @@ namespace cheat_tools_vr::areas::items
         const controls::SliderLayout layout;
         const auto button = controls::controlBox(right - layout.valueWidth, pos.y, layout.valueWidth);
         const bool onButton = row.pointed && button.Contains(io.MousePos);
+        const auto star = ui::slotBox(rowRight, pos.y);
+        const bool onStar = row.pointed && star.Contains(io.MousePos);
         if (row.started) {
             _pressedItem = onButton ? std::optional(item) : std::nullopt;
             _longPressed = false;
@@ -676,9 +687,12 @@ namespace cheat_tools_vr::areas::items
             const auto mark = _resultItem == item ? resultMark(_result.status, _resultRead) : controls::Mark::None;
             const auto found = foundIn(_query, entry.name);
             controls::drawRowLabel(pos, sliderLeft - look().space3, entry.name, mark, found);
+            ui::drawFavoriteStar(star, onStar);
             controls::targets().add(controls::target::ROW, itemKey(index, entry), ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
         }
-        if (row.pointed) {
+        if (onStar) {
+            pointed = ui::favoritePointed();
+        } else if (row.pointed) {
             const int have = _host.inventoryCount(entry.formId);
             const auto haveText = have > 0 ? g_strings.format("items.row.have", have) : g_strings.get("items.row.none");
             bool withAmmo = entry.type == cheat_tools_vr::items::ItemType::Weapon;
