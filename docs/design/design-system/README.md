@@ -85,7 +85,6 @@ Mods Config's states: idle, hover, focused, active, selected and disabled, drawn
 | Refused | The action would be unsafe on the target | The row disabled; the target bar's hollow amber triangle and the reason. Run from Favorites or the front page: the hollow triangle after the name, and the reason in the help line in `amber` |
 | Failed | The game refused or the record is missing | The filled `red` triangle after the name until the row runs again; the help line in `red` with the reason |
 | Running | An action has not returned yet | Its button pressed with the `glow` outline, the turning arc and "Running"; a press does nothing |
-| Reading | The item index is read, the first time the item browser opens | Its filters disabled, one row with a progress track and the percent (`ItemBrowserFirstOpen`) |
 | Result to read | An action gave a result the player has not seen | The info mark after the name, a 2 px `green` circle with an `i`, until the ray has been on the row; the result first in the help line |
 
 ## ImGui style
@@ -151,7 +150,7 @@ Every page of phase 1 has a component:
 | --- | --- |
 | 1 Foundation | `ToolPanel`, `AreaNav`, `SearchField`, `SearchPage`, `HelpLine`, `FrontPage`, `EmptyStates`; the mod's settings live in Mods Config FO4 VR's own design system |
 | 2 Console | `ConsolePage` |
-| 3 Item browser | `ItemBrowser`, `ItemBrowserFirstOpen`, `SourcePicker`, `BulkAddsPage`, `ConfirmDialog` with Save first |
+| 3 Item browser | `ItemBrowser`, `SourcePicker`, `BulkAddsPage`, `ConfirmDialog` with Save first |
 | 4 Player | `CheatsPage`, `CharacterPage`, `PerksPage` |
 | 5 Teleport | `MapMarkersPage`, `BookmarksPage`, `TestCellsPage` |
 | 6 NPCs | `NpcSpawnPage`, `SpawnedPage` |

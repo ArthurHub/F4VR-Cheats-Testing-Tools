@@ -10,11 +10,12 @@ Each is answered by the mod's own DLL in the game, at the milestone named.
 - **One-shot kill and perfect stealth without the hook.** Whether the outgoing damage multiplier covers explosions, and whether the detection toggle is close enough: it stops every actor detecting anyone, not only the player. If not, the cheat joins the hook. Milestone 13.
 - **A keyword added at runtime.** Whether the save keeps a keyword the DLL adds to the player, as power armor never breaks does with `PowerArmorPreventArmorDamageKeyword`. If it does, the cheat removes it before a save. Milestone 13.
 - **Re-enabling Survival.** How Cheat Terminal does it: its script sets a global of its own and a quest stage, and the rest is not clear without decompiling it. Checked when milestone 16 starts; a script of Cheat Terminal's own is not carried.
+- **The item browser's checks.** The non-playable record flags (weapon `0x100000`, armor `0x4`, ammo `0x2`); the keywords of each group; how a bobblehead is found, and whether adding one gives its effect; the plugin of a form in a light plugin loaded by Daytripper; the function that removes a stack, and whether `RemoveAllItems` (VR `0x1403E69D0`, signature unverified) is of use. Milestone 3, with devbench.
 - **A spawned NPC as a companion.** `Actor::SetPlayerTeammate` (VR `0x140DF7E60`) makes any actor a teammate; a full companion goes through the vanilla Followers quest script. Which of them takes any actor without a quest of the mod's own, and what the teammate does (follows, takes commands). Milestone 6.
 
 ## Survival mode
 
-- What Survival blocks of what the mod does, in a Survival save: console commands run by the mod and the console tab, teleporting. Save first uses `Game.RequestSave`, as Cheat Terminal's save does in Survival, and the console can be allowed through the vanilla setting `bEnableConsoleMenuDuringSurvival`, as Cheat Terminal does. Milestone 2 has the console refuse in a Survival save unless `bConsoleInSurvival` is on, and then sets that setting for the session if the Survival save of the test setup shows the engine needs it.
+- What Survival blocks of what the mod does, in a Survival save: console commands run by the mod and the console tab, teleporting. Save first is a console `save` with a name, disabled in a Survival save, where `Game.RequestSave` (no name) is what Cheat Terminal's save uses; the console can be allowed through the vanilla setting `bEnableConsoleMenuDuringSurvival`, as Cheat Terminal does. Milestone 2 has the console refuse in a Survival save unless `bConsoleInSurvival` is on, and then sets that setting for the session if the Survival save of the test setup shows the engine needs it.
 
 ## Game speed
 
@@ -23,4 +24,5 @@ Each is answered by the mod's own DLL in the game, at the milestone named.
 ## Feasibility
 
 - Inspecting Papyrus state, animation-graph variables and game events on Fallout 4 VR: what the engine exposes and at what cost.
+- CommonLibF4VR's `TESDataHandler::GetRuntimeData()` returns offset `0xFF0` on VR too, inside `loadedMods`, where the VR struct has its runtime data (`blockSave`, `saveLoadGame`) at `0x17C0`. Not used by the mod yet; checked before anything reads it.
 - The damage readout: whether Fallout 4 VR fills the hit data of `TESHitEvent` (`usesHitData`) for every hit, and what a beam weapon reports (a note in the reference library says 0). Milestone 12.

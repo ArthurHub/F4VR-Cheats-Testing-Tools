@@ -93,11 +93,11 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 | Item browser | Every item of the load order by plugin (in load order) and type, with search; an All ammo source | PALM | 3 |
 | Browser filters | Non-playable items, equipment slot, legendary; plugins by load order or by name, either way | MX | backlog |
 | Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it. No 3D model: the item spawned at the pointed spot or into the hand is the preview | FCM, MX | backlog |
-| Item groups | Groups such as Cheat Terminal's (bobbleheads, magazines, armor families, ...) as filters, or as curated lists the mod ships as its own data | CT | 16 |
-| Add to inventory | Any amount, the last one remembered; a weapon with its ammo | CT, PALM | 3 |
-| Bulk adds | Every crafting component, every key, caps, every magazine or bobblehead | CT | 3 |
+| Item groups | Groups under a type, from the game's keywords so a mod's items join: weapon kinds, apparel, armor families, power armor, chems, food, drinks, components, magazines (books that teach a perk), bobbleheads. A curated list the mod ships as its own data only where no keyword marks a group. Cheat Terminal's curated misc groups (toys, vases, ...) are not carried | CT | 3 |
+| Add to inventory | Any amount, on round stops or typed exactly; a weapon with its ammo | CT, PALM | 3 |
+| Bulk adds | Every crafting component, every key, caps, every magazine, every bobblehead with its effect | CT | 3 |
 | Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way | CT | 14 |
-| Remove | Every item (after a confirmation), or chosen items | CT, New | 3 |
+| Remove | Every item but the Pip-Boy and quest items (after a confirmation), or chosen items | CT, New | 3 |
 | Personal storage | Eight containers that open from the panel | CT | 16 |
 | Scratch containers | Two containers to open, purge and copy | CT | 16 |
 | Vanilla containers | Personal storage and the scratch containers are containers that already exist in a vanilla cell the player never visits, known by their form IDs, so nothing of the mod's own is in the save. Which ones is picked when milestone 16 starts | New | 16 |
@@ -250,7 +250,7 @@ The mod knows what it created and what it changed in this session, so a test can
 | Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how | New | 6 |
 | Remove spawned | Remove all spawned actors or objects, or one | New | 6 |
 | Reset | Every temporary change off and every restorable value back ([classes](#operation-classes)) | New | 8 |
-| Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo | New | 3 |
+| Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo. Named after the action and the time, so one does not overwrite another; disabled in Survival | New | 3 |
 | Checkpoints | The named saves, listed and loaded from the panel. A test is set up by hand once and saved; loading the save starts it again, and is its cleanup | New | 11 |
 
 Examples of a test set up once and kept as a checkpoint, from the author's own mods:

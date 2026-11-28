@@ -49,14 +49,14 @@ The [item browser](palm.md#spawner) is the base of this section: every item of t
 | Weapons [160] | Guns (pistols, rifles, shotguns, pipe), energy (laser, plasma, other), explosives (thrown, placed, launched), heavy, melee (bladed, blunt, unarmed). Named variants: Automatic, Scoped and Short Assault Rifle, the Handmade's configurations, uniques | Improved: the Weapons type with the same groups. A variant is a weapon with its mods, made with the mod browser of the next row |
 | Mods [2010] | Loose mods for each weapon (guns, energy, bladed, blunt, other) and each armor family; legendary effects (weapon and armor); Cheat Terminal's own No Recoil, Rapid Fire and Automatic mods and their combinations, and Remove All Custom Mods | Improved: a mod browser for the held, equipped or chosen item: the mods that fit its attach points, from the load order, attached at once or added loose. Legendary effects the same way. The custom mods are replaced by [weapon cheats](#cheats) |
 | Ammo [35] | Guns, explosives, energy, other. The amount is a setting | Improved: the Ammo type with an amount beside Add |
-| Apparel [301] | Factions, pre-war, wasteland, super mutant, dog, gloves | Improved: Armor type, apparel only, with these groups as data |
+| Apparel [301] | Factions, pre-war, wasteland, super mutant, dog, gloves | Improved: the Armor type's Apparel group, from the game's keywords. Cheat Terminal's subgroups are not carried |
 | Armor [96] | Raider, leather, metal, combat, synth, DC Guard, Vault-Tec security, power, unique | Improved: Armor type grouped by armor family |
-| Aid [180] | Drugs, health, radiation, Stealth Boy, meat, soups, pre-war, drinks, ingredients, other | Improved: Aid type with these groups as data |
-| Misc [717] | 24 groups: pre-war money, bobby pins, magazines, bobbleheads, quest, bulk craftables, paint, military, garageware, science, chemistry, bottles, flesh and bone, bot models, toys, sports, vases, smokeables, readables, cookware, houseware, tableware, holotags, other | Improved: Misc type with these groups as data. Magazines and bobbleheads also get "Add all" |
+| Aid [180] | Drugs, health, radiation, Stealth Boy, meat, soups, pre-war, drinks, ingredients, other | Improved: the Aid type's chems, food and drinks groups, from the game's keywords. The finer groups are not carried |
+| Misc [717] | 24 groups: pre-war money, bobby pins, magazines, bobbleheads, quest, bulk craftables, paint, military, garageware, science, chemistry, bottles, flesh and bone, bot models, toys, sports, vases, smokeables, readables, cookware, houseware, tableware, holotags, other | Improved: the Misc type with components and bobbleheads as groups, magazines a group of Books, each with "Add all". The other groups are not carried: the game has no keywords for them |
 | Crafting [33] | Each component; Add Every Component, at the top or bottom by a setting | As in CT, with an amount beside Add. Add Every Component has a fixed place |
 | Caps [6] | 100 to 6 928 128 | Improved: one amount and Add |
 | Keys | Every key | As in CT, with DLC keys while loaded |
-| Remove All Items From Player | Empties the inventory | As in CT, after a confirmation |
+| Remove All Items From Player | Empties the inventory | Improved: keeps the Pip-Boy and quest items, after a confirmation that offers Save first |
 
 ## Cheats
 
