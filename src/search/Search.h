@@ -40,8 +40,15 @@ namespace cheat_tools_vr::search
             return _words;
         }
 
+        // the text as it was typed
+        [[nodiscard]] const std::string& text() const
+        {
+            return _text;
+        }
+
     private:
         std::vector<std::u32string> _words;
+        std::string _text;
     };
 
     /**
@@ -76,6 +83,9 @@ namespace cheat_tools_vr::search
     {
         std::string name;
         std::vector<SearchRow> rows;
+
+        // how many entries of the page's view match the query, as the item browser's items
+        std::size_t viewCount = 0;
     };
 
     struct SearchArea
@@ -86,13 +96,19 @@ namespace cheat_tools_vr::search
 
     /**
      * A page the search shows, by its place in its area, with the places of the rows it shows: the ones that match, or
-     * every one for a page found by its name or its area's.
+     * every one for a page found by its name or its area's; and how many entries of its view match.
      */
     struct PageFound
     {
         std::size_t place = 0;
         std::vector<std::size_t> rows;
         bool byName = false;
+        std::size_t viewCount = 0;
+
+        [[nodiscard]] std::size_t count() const
+        {
+            return rows.size() + viewCount;
+        }
     };
 
     /**

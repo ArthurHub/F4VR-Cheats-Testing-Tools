@@ -83,3 +83,71 @@ $items.add.badCount	Not added: the amount is 1 to {}.
 $items.add.notFound	Not added: there is no item {} of {}.
 $items.add.noForm	Not added: the game has no form {}.
 $items.notRead	Not added: load a game first.
+$area.items	Items
+$area.items.help	Every item of the load order, to add to your inventory.
+$page.items.browser	Browser
+$items.from	From
+$items.from.help	Where the items come from: every plugin, every ammo, or one plugin. This one has {} items.
+$items.type	Type
+$items.type.help	The type of the items, or a group of a type. {} items here.
+$items.source.all	All plugins
+$items.type.all	All
+$items.type.weapons	Weapons
+$items.type.armor	Armor
+$items.type.ammo	Ammo
+$items.type.aid	Aid
+$items.type.books	Books
+$items.type.misc	Misc
+$items.type.keys	Keys
+$items.group.weapons.ballistic	Ballistic
+$items.group.weapons.energy	Energy
+$items.group.weapons.explosives	Explosives
+$items.group.weapons.heavy	Heavy
+$items.group.weapons.melee	Melee
+$items.group.weapons.unarmed	Unarmed
+$items.group.weapons.legendary	Legendary
+$items.group.armor.apparel	Apparel
+$items.group.armor.combat	Combat
+$items.group.armor.leather	Leather
+$items.group.armor.metal	Metal
+$items.group.armor.raider	Raider
+$items.group.armor.synth	Synth
+$items.group.armor.marine	Marine
+$items.group.armor.trapper	Trapper
+$items.group.armor.disciples	Disciples
+$items.group.armor.operators	Operators
+$items.group.armor.pack	Pack
+$items.group.armor.power	Power armor
+$items.group.armor.legendary	Legendary
+$items.group.aid.chems	Chems
+$items.group.aid.food	Food
+$items.group.aid.drinks	Drinks
+$items.group.books.magazines	Magazines
+$items.group.misc.components	Components
+$items.group.misc.bobbleheads	Bobbleheads
+$items.add.button	Add {}
+$items.row.help	{}. From {}. Hold Add to type an amount.
+$items.row.helpAmmo	{}. From {}. Each add comes with its ammo. Hold Add to type an amount.
+$items.row.none	None in the inventory
+$items.row.have	{} in the inventory
+$items.notReadYet	The items are read once a game is loaded.
+$items.nothingHere	This plugin has no items of this type.
+$items.nothingMatches	Nothing here matches the search. From All plugins searches every plugin.
+$action.items.addEach	Add each
+$action.items.addEach.help	Adds an amount of every item the item browser lists for a source, a type and a search.
+$items.each.name	Each of the {} listed
+$items.each.button	Add {} each
+$items.each.items	items
+$items.each.help	Adds the amount of every item the list holds, here {}'s {}, folded sections included, with the search's query if there is one. Up to {} at once.
+$items.each.helpAll	Adds the amount of every item the list holds, here all plugins' {}, folded sections included, with the search's query if there is one. Up to {} at once.
+$items.each.helpNone	Nothing is listed: choose a source and a type that have items.
+$items.each.helpTooMany	{} are listed, more than {} at once: narrow the list with From, Type or the search.
+$items.each.done	Added {} each of {} items.
+$items.each.none	Not added: nothing is listed.
+$items.each.tooMany	Not added: {} items are listed, more than {} at once.
+$items.each.unknown	Not added: there is no source {} or no type {}.
+$items.filters.help	From, Type and Each of the listed. A press folds them, so more of the list fits.
+$items.filters.helpFolded	From, Type and Each of the listed, folded. A press opens them.
+$items.section.help	{} items. A press folds the section.
+$items.section.helpFolded	{} items, folded. A press opens the section.
+$items.section.other	Other

@@ -61,16 +61,15 @@ namespace
     }
 }
 
-TEST_CASE("Items: the sources are All plugins, All ammo, then each plugin with items in load order")
+TEST_CASE("Items: the sources are All plugins, then each plugin with items in load order")
 {
     const ItemIndex index(plugins(), groups(), entries());
 
-    REQUIRE(index.sources().size() == 4);
+    REQUIRE(index.sources().size() == 3);
     CHECK(index.sources()[0].kind == ItemSource::Kind::AllPlugins);
-    CHECK(index.sources()[1].kind == ItemSource::Kind::AllAmmo);
-    CHECK(index.sources()[2].kind == ItemSource::Kind::Plugin);
-    CHECK(index.sources()[2].plugin == 0);
-    CHECK(index.sources()[3].plugin == 2);
+    CHECK(index.sources()[1].kind == ItemSource::Kind::Plugin);
+    CHECK(index.sources()[1].plugin == 0);
+    CHECK(index.sources()[2].plugin == 2);
 }
 
 TEST_CASE("Items: the Type list is All, then each type followed by its groups")
@@ -94,7 +93,7 @@ TEST_CASE("Items: items are in name order, with no regard to case or accent")
     const ItemIndex index(plugins(), groups(), entries());
 
     CHECK(names(index, index.find(0, 0, SearchQuery())) == std::vector<std::string>{ "10mm Round", "Bottlecap", "\xC3\x89nergie Rifle", "Fusion Cell", "Laser Gun", "Stimpak" });
-    CHECK(names(index, index.find(2, 0, SearchQuery())) == std::vector<std::string>{ "10mm Round", "Bottlecap", "Laser Gun", "Stimpak" });
+    CHECK(names(index, index.find(1, 0, SearchQuery())) == std::vector<std::string>{ "10mm Round", "Bottlecap", "Laser Gun", "Stimpak" });
 }
 
 TEST_CASE("Items: a source and a filter keep their items, and count them")
@@ -103,12 +102,12 @@ TEST_CASE("Items: a source and a filter keep their items, and count them")
     const auto energy = filterOf(index, ItemType::Weapon, 0);
 
     CHECK(names(index, index.find(0, energy, SearchQuery())) == std::vector<std::string>{ "\xC3\x89nergie Rifle", "Laser Gun" });
-    CHECK(names(index, index.find(3, filterOf(index, ItemType::Weapon), SearchQuery())) == std::vector<std::string>{ "\xC3\x89nergie Rifle" });
+    CHECK(names(index, index.find(2, filterOf(index, ItemType::Weapon), SearchQuery())) == std::vector<std::string>{ "\xC3\x89nergie Rifle" });
     CHECK(index.count(0, 0) == 6);
     CHECK(index.count(0, energy) == 2);
-    CHECK(index.count(2, energy) == 1);
-    CHECK(index.count(3, filterOf(index, ItemType::Aid, 1)) == 0);
-    CHECK(index.count(1, 0) == 2);
+    CHECK(index.count(1, energy) == 1);
+    CHECK(index.count(2, filterOf(index, ItemType::Aid, 1)) == 0);
+    CHECK(index.count(0, filterOf(index, ItemType::Ammo)) == 2);
     CHECK(index.count(99, 0) == 0);
     CHECK(index.find(0, 99, SearchQuery()).empty());
 }
@@ -121,20 +120,7 @@ TEST_CASE("Items: a query keeps the items each of its words starts a word of")
     CHECK(names(index, index.find(0, 0, SearchQuery("energie"))) == std::vector<std::string>{ "\xC3\x89nergie Rifle" });
     CHECK(names(index, index.find(0, 0, SearchQuery("gun las"))) == std::vector<std::string>{ "Laser Gun" });
     CHECK(index.find(0, 0, SearchQuery("aser")).empty());
-    CHECK(index.find(3, 0, SearchQuery("stim")).empty());
-}
-
-TEST_CASE("Items: All ammo is every ammo, or only Flying BRICKS' rounds while there are any")
-{
-    const ItemIndex plain(plugins(), groups(), entries());
-    CHECK(names(plain, plain.find(1, 0, SearchQuery())) == std::vector<std::string>{ "10mm Round", "Fusion Cell" });
-
-    auto withBricks = entries();
-    withBricks[5].flyingBricks = true;
-    const ItemIndex bricks(plugins(), groups(), withBricks);
-    CHECK(names(bricks, bricks.find(1, 0, SearchQuery())) == std::vector<std::string>{ "Fusion Cell" });
-    CHECK(bricks.count(1, 0) == 1);
-    CHECK(bricks.count(2, filterOf(bricks, ItemType::Ammo)) == 1);
+    CHECK(index.find(2, 0, SearchQuery("stim")).empty());
 }
 
 TEST_CASE("Items: an item is found by its plugin, in any case, and its form ID within it")
@@ -181,8 +167,8 @@ TEST_CASE("Items: a source and a filter are found by their ids")
     const ItemIndex index(plugins(), groups(), entries());
 
     CHECK(index.sourceById("all") == 0u);
-    CHECK(index.sourceById("ammo") == 1u);
-    CHECK(index.sourceById("myMOD.esl") == 3u);
+    CHECK(index.sourceById("myMOD.esl") == 2u);
+    CHECK(!index.sourceById("ammo"));
     CHECK(!index.sourceById("DLCEmpty.esm"));
     CHECK(index.filterById("all") == 0u);
     CHECK(index.filterById("weapons") == filterOf(index, ItemType::Weapon));

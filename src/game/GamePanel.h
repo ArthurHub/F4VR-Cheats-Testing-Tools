@@ -34,6 +34,12 @@ namespace cheat_tools_vr
         bool show();
         void close();
 
+        // told each time the panel opens, on the game thread
+        void setOpenListener(std::function<void()> listener)
+        {
+            _openListener = std::move(listener);
+        }
+
         [[nodiscard]] bool isOpen() const
         {
             return _panel != nullptr;
@@ -63,5 +69,7 @@ namespace cheat_tools_vr
         bool _closeRequested = false;
         bool _minimizeRequested = false;
         bool _restoreRequested = false;
+
+        std::function<void()> _openListener;
     };
 }

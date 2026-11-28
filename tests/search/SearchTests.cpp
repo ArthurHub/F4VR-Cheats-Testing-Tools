@@ -90,3 +90,16 @@ TEST_CASE("Search: a folded name matches when every word of the query starts a w
     CHECK(!matchesName(SearchQuery("able"), name));
     CHECK(!matchesName(SearchQuery(""), name));
 }
+
+TEST_CASE("Search: a page shows with the entries of its view that match, which its counts add")
+{
+    std::vector<SearchArea> withView{ { .name = "Items", .pages = { { .name = "Browser", .viewCount = 14 } } } };
+    const auto found = searchAreas(withView, SearchQuery("rifle"));
+
+    REQUIRE(found.page(0, 0));
+    CHECK(found.page(0, 0)->count() == 14);
+    CHECK_FALSE(found.page(0, 0)->byName);
+    CHECK(found.count == 14);
+    withView[0].pages[0].viewCount = 0;
+    CHECK(searchAreas(withView, SearchQuery("rifle")).areas.empty());
+}

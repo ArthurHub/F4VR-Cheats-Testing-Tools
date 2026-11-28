@@ -61,12 +61,37 @@ namespace cheat_tools_vr
             .lines = &f4vr::console::lines(),
             .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt",
             .shortcutsFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleShortcuts.toml" });
-        _toolPanel.setAreas(areas::panelAreas(_consoleView));
+        _itemBrowserView = std::make_shared<areas::items::ItemBrowserView>(areas::items::ItemBrowserHost{ .index =
+                                                                                                              [] {
+                                                                                                                  return areas::items::itemIndex();
+                                                                                                              },
+            .inventoryCount =
+                [](const std::uint32_t formId) {
+                    return areas::items::inventoryCount(formId);
+                },
+            .add =
+                [this](const actions::FormRef& item, const int count) {
+                    auto result = _actionRegistry.run(areas::items::ADD, { { "item", item }, { "count", count } });
+                    _toolPanel.showResult(areas::items::ADD, result);
+                    return result;
+                },
+            .addEach =
+                [this](const std::string& source, const std::string& type, const std::string& query, const int count) {
+                    auto result = _actionRegistry.run(areas::items::ADD_EACH, { { "source", source }, { "type", type }, { "query", query }, { "count", count } });
+                    _toolPanel.showResult(areas::items::ADD_EACH, result);
+                    return result;
+                } });
+        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .console = _consoleView };
+        _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
-        g_config.subscribeForConfigChangedEvent("CheatToolsVR_areas", [this](const std::string&) {
-            _toolPanel.setAreas(areas::panelAreas(_consoleView));
+        g_config.subscribeForConfigChangedEvent("CheatToolsVR_areas", [this, views](const std::string&) {
+            _toolPanel.setAreas(areas::panelAreas(views));
         });
         _gamePanel.registerQuickLaunch();
+        // the items are read as the panel first opens, so its search finds them from then on
+        _gamePanel.setOpenListener([] {
+            areas::items::itemIndex();
+        });
 
         _devBenchTool.setHost({ .isOpen =
                                     [this] {

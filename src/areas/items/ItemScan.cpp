@@ -28,7 +28,11 @@ namespace
     // the keyword of armor only creatures wear, as a super mutant's harness
     constexpr std::string_view PLAYER_CANNOT_EQUIP = "playerCannotEquip";
 
-    constexpr auto FLYING_BRICKS = "Flying_BRICKS.esp";
+    // the attach point of a legendary effect's mod
+    constexpr std::string_view LEGENDARY_ATTACH_POINT = "ap_Legendary";
+
+    // no typed keyword's index
+    constexpr std::uint16_t NO_KEYWORD_INDEX = 0xFFFF;
 
     /**
      * The groups under each type, in the order the Type list shows them. A group is found by its keywords' editor IDs
@@ -61,6 +65,7 @@ namespace
             { .id = "weapons.heavy", .type = ItemType::Weapon, .keywords = { "WeaponTypeHeavyGun" } },
             { .id = "weapons.melee", .type = ItemType::Weapon },
             { .id = "weapons.unarmed", .type = ItemType::Weapon, .keywords = { "WeaponTypeUnarmed" } },
+            { .id = "weapons.legendary", .type = ItemType::Weapon },
             { .id = "armor.apparel", .type = ItemType::Armor },
             { .id = "armor.combat", .type = ItemType::Armor, .prefixes = { "ma_armor_Combat" } },
             { .id = "armor.leather", .type = ItemType::Armor, .prefixes = { "ma_armor_Leather" } },
@@ -73,6 +78,7 @@ namespace
             { .id = "armor.operators", .type = ItemType::Armor, .prefixes = { "DLC04_ma_armor_Operators" } },
             { .id = "armor.pack", .type = ItemType::Armor, .prefixes = { "DLC04_ma_armor_Pack" } },
             { .id = "armor.power", .type = ItemType::Armor, .keywords = { "ArmorTypePower" } },
+            { .id = "armor.legendary", .type = ItemType::Armor },
             { .id = "aid.chems", .type = ItemType::Aid, .keywords = { "ObjectTypeChem", "ObjectTypeStimpak" } },
             { .id = "aid.food", .type = ItemType::Aid, .keywords = { "ObjectTypeFood" } },
             { .id = "aid.drinks", .type = ItemType::Aid, .keywords = { "ObjectTypeDrink", "ObjectTypeWater", "ObjectTypeAlcohol", "ObjectTypeNukaCola", "ObjectTypeCaffeinated" } },
@@ -153,12 +159,48 @@ namespace
     }
 
     /**
-     * The groups of the rules that are not keywords alone: a melee weapon and an explosive by its animation type (a
-     * keyword misses mods' dummies), apparel as armor with no rating that is in no armor family, a medicine with the
-     * chems, a magazine as a book that adds a perk, a component as the scrap item of a component record.
+     * Whether an item comes with a legendary effect: a mod of its default template, the one it is added with, on the
+     * legendary attach point, as a unique's (Kellogg's Pistol). The template's mods are its data buffer's block 0, as
+     * an instance's are (CommonLibF4VR's BGSObjectInstanceExtra::GetIndexData), and TESBoundObject::objectTemplate at
+     * 0x30 is checked against f4sevr.
      */
-    std::uint64_t groupsByRule(const RE::TESForm& form, const std::uint64_t byKeyword, const std::unordered_set<const RE::TESForm*>& scrapItems)
+    bool hasLegendaryMod(const RE::TESForm& form, const std::uint16_t legendaryIndex)
     {
+        const auto object = form.As<RE::TESBoundObject>();
+        if (!object || legendaryIndex == NO_KEYWORD_INDEX) {
+            return false;
+        }
+        const RE::BGSMod::Template::Item* chosen = nullptr;
+        for (const auto item : object->objectTemplate.items) {
+            if (item && (item->isDefault || !chosen)) {
+                chosen = item;
+                if (item->isDefault) {
+                    break;
+                }
+            }
+        }
+        if (!chosen) {
+            return false;
+        }
+        for (const auto& index : chosen->GetBuffer<RE::BGSMod::ObjectIndexData>(0)) {
+            const auto mod = RE::TESForm::GetFormByID<RE::BGSMod::Attachment::Mod>(index.objectID);
+            if (mod && mod->attachPoint.keywordIndex == legendaryIndex) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The groups of the rules that are not keywords alone: a melee weapon and an explosive by its animation type (a
+     * keyword misses mods' dummies), a legendary weapon or armor by its default mods, apparel as armor with no rating
+     * that is in no armor family, a medicine with the chems, a magazine as a book that adds a perk, a component as the
+     * scrap item of a component record.
+     */
+    std::uint64_t groupsByRule(const RE::TESForm& form, const std::uint64_t byKeyword, const std::unordered_set<const RE::TESForm*>& scrapItems, const std::uint16_t legendaryIndex)
+    {
+        static const auto weaponsLegendary = groupBit("weapons.legendary");
+        static const auto armorLegendary = groupBit("armor.legendary");
         static const auto explosives = groupBit("weapons.explosives");
         static const auto melee = groupBit("weapons.melee");
         static const auto apparel = groupBit("armor.apparel");
@@ -170,14 +212,17 @@ namespace
         using WeaponType = RE::WEAPON_TYPE;
         switch (form.GetFormType()) {
         case RE::ENUM_FORM_ID::kWEAP: {
+            const auto legendary = hasLegendaryMod(form, legendaryIndex) ? weaponsLegendary : 0;
             const auto type = static_cast<const RE::TESObjectWEAP&>(form).weaponData.type.get();
             if (type == WeaponType::kGrenade || type == WeaponType::kMine) {
-                return explosives;
+                return explosives | legendary;
             }
-            return type >= WeaponType::kOneHandSword && type <= WeaponType::kTwoHandAxe ? melee : 0;
+            return (type >= WeaponType::kOneHandSword && type <= WeaponType::kTwoHandAxe ? melee : 0) | legendary;
         }
-        case RE::ENUM_FORM_ID::kARMO:
-            return (byKeyword & families) == 0 && static_cast<const RE::TESObjectARMO&>(form).armorData.rating == 0 ? apparel : 0;
+        case RE::ENUM_FORM_ID::kARMO: {
+            const auto legendary = hasLegendaryMod(form, legendaryIndex) ? armorLegendary : 0;
+            return ((byKeyword & families) == 0 && static_cast<const RE::TESObjectARMO&>(form).armorData.rating == 0 ? apparel : 0) | legendary;
+        }
         case RE::ENUM_FORM_ID::kALCH:
             return (static_cast<const RE::AlchemyItem&>(form).data.flags & AID_MEDICINE) != 0 ? chems : 0;
         case RE::ENUM_FORM_ID::kBOOK: {
@@ -228,21 +273,6 @@ namespace
         });
     }
 
-    /**
-     * Whether a form is defined or changed by a plugin: its own file or one that overrides it. TESForm::GetFile is no
-     * help here, as on VR it gives the last file for an index past the end (RPS UI Framework's Spawner).
-     */
-    bool changedBy(const RE::TESForm& form, const std::string_view plugin)
-    {
-        const auto files = form.sourceFiles.array;
-        if (!files) {
-            return false;
-        }
-        return std::ranges::any_of(*files, [&](const RE::TESFile* file) {
-            return file && sameText(file->GetFilename(), plugin);
-        });
-    }
-
     struct ScannedType
     {
         RE::ENUM_FORM_ID formType;
@@ -290,12 +320,18 @@ namespace cheat_tools_vr::areas::items
 
         const auto byKeyword = keywordGroups(*dataHandler);
         const RE::BGSKeyword* playerCannotEquip = nullptr;
+        const RE::BGSKeyword* legendaryAttachPoint = nullptr;
         for (const auto keyword : dataHandler->GetFormArray<RE::BGSKeyword>()) {
             if (keyword && sameText(keyword->formEditorID.c_str(), PLAYER_CANNOT_EQUIP)) {
                 playerCannotEquip = keyword;
-                break;
+            } else if (keyword && sameText(keyword->formEditorID.c_str(), LEGENDARY_ATTACH_POINT)) {
+                legendaryAttachPoint = keyword;
             }
         }
+        // the legendary attach point's place among the attach points, in the game's table of typed keywords (VR address
+        // library 1095775)
+        const std::uint16_t legendaryIndex = legendaryAttachPoint ? RE::BGSKeyword::GetIndexForTypedKeyword(legendaryAttachPoint, RE::KeywordType::kAttachPoint) : NO_KEYWORD_INDEX;
+        logger::info("Items: the legendary attach point is {} at {:04X}", legendaryAttachPoint ? "found" : "not found", legendaryIndex);
         std::unordered_set<const RE::TESForm*> scrapItems;
         for (const auto component : dataHandler->GetFormArray<RE::BGSComponent>()) {
             if (component && component->scrapItem) {
@@ -344,14 +380,9 @@ namespace cheat_tools_vr::areas::items
                         return RE::BSContainer::ForEachResult::kContinue;
                     });
                 }
-                groups |= groupsByRule(*form, groups, scrapItems);
+                groups |= groupsByRule(*form, groups, scrapItems, legendaryIndex);
                 groups &= groupsOfType(scanned.type);
-                entries.push_back({ .formId = form->formID,
-                    .plugin = slot->second,
-                    .type = scanned.type,
-                    .groups = groups,
-                    .name = gameTextToUtf8(name),
-                    .flyingBricks = scanned.type == ItemType::Ammo && changedBy(*form, FLYING_BRICKS) });
+                entries.push_back({ .formId = form->formID, .plugin = slot->second, .type = scanned.type, .groups = groups, .name = gameTextToUtf8(name) });
             }
         }
 

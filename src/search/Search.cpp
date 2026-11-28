@@ -213,13 +213,14 @@ namespace
     }
 
     /**
-     * Searches the rows of a page, with its area's and its own name as their context: the rows that match, or with none
-     * of them, every row of a page whose name matches. None for a page that shows nothing.
+     * Searches the rows of a page, with its area's and its own name as their context: the rows that match, and the
+     * entries of its view that match, or with none of them, every row of a page whose name matches. None for a page that
+     * shows nothing.
      */
     std::optional<PageFound> searchPage(const SearchPage& page, const std::size_t place, const SearchQuery& query, const Folded& areaName, const bool all)
     {
         const auto name = fold(page.name);
-        PageFound found{ .place = place };
+        PageFound found{ .place = place, .viewCount = page.viewCount };
         if (!all) {
             const std::vector context{ areaName, name };
             for (const auto& row : page.rows) {
@@ -228,13 +229,13 @@ namespace
                 }
             }
         }
-        if (found.rows.empty() && (all || matches(query, name, { areaName }))) {
+        if (found.rows.empty() && found.viewCount == 0 && (all || matches(query, name, { areaName }))) {
             found.byName = true;
             for (const auto& row : page.rows) {
                 found.rows.push_back(row.place);
             }
         }
-        if (found.rows.empty() && !found.byName) {
+        if (found.rows.empty() && found.viewCount == 0 && !found.byName) {
             return std::nullopt;
         }
         return found;
@@ -254,7 +255,7 @@ namespace
             }
             for (std::size_t pagePlace = 0; pagePlace < area.pages.size(); ++pagePlace) {
                 if (auto page = searchPage(area.pages[pagePlace], pagePlace, query, name, all)) {
-                    found.count += page->rows.size();
+                    found.count += page->count();
                     found.pages.push_back(std::move(*page));
                 }
             }
@@ -272,6 +273,7 @@ namespace cheat_tools_vr::search
      * The words of a query, folded as a name is, split at its spaces and its punctuation.
      */
     SearchQuery::SearchQuery(const std::string_view text)
+        : _text(text)
     {
         const auto folded = fold(text);
         std::u32string word;

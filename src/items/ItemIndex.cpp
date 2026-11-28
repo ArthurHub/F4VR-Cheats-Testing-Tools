@@ -27,7 +27,7 @@ namespace cheat_tools_vr::items
     /**
      * Builds the index from the game's scan: the plugins in load order, the groups in the order the Type list shows
      * them under their types, and the items in any order. An item of a plugin the list does not have is left out, and a
-     * bit of a group the list does not have is cleared. The sources are All plugins, All ammo, then each plugin with
+     * bit of a group the list does not have is cleared. The sources are All plugins, then each plugin with
      * items; the Type list is All, then each type followed by its groups.
      */
     ItemIndex::ItemIndex(std::vector<ItemPlugin> plugins, std::vector<ItemGroupDef> groups, std::vector<ItemEntry> entries)
@@ -61,11 +61,7 @@ namespace cheat_tools_vr::items
             _entries.push_back(std::move(entries[place]));
             _names.push_back(std::move(names[place]));
         }
-        _flyingBricks = std::ranges::any_of(_entries, [](const ItemEntry& entry) {
-            return entry.type == ItemType::Ammo && entry.flyingBricks;
-        });
-
-        _sources = { { .kind = ItemSource::Kind::AllPlugins }, { .kind = ItemSource::Kind::AllAmmo } };
+        _sources = { { .kind = ItemSource::Kind::AllPlugins } };
         std::vector<bool> hasItems(_plugins.size());
         for (const auto& entry : _entries) {
             hasItems[entry.plugin] = true;
@@ -102,14 +98,9 @@ namespace cheat_tools_vr::items
                     itsFilters.push_back(groupFilter[group]);
                 }
             }
-            std::array<std::size_t, 3> itsSources{ 0, pluginSource[entry.plugin], 0 };
-            std::size_t sourceCount = 2;
-            if (entry.type == ItemType::Ammo && (!_flyingBricks || entry.flyingBricks)) {
-                itsSources[sourceCount++] = 1;
-            }
-            for (std::size_t s = 0; s < sourceCount; ++s) {
+            for (const auto source : { std::size_t{ 0 }, pluginSource[entry.plugin] }) {
                 for (const auto filter : itsFilters) {
-                    ++_counts[itsSources[s] * _filters.size() + filter];
+                    ++_counts[source * _filters.size() + filter];
                 }
             }
         }
@@ -124,8 +115,7 @@ namespace cheat_tools_vr::items
     }
 
     /**
-     * Whether an item is in a source and a filter. All ammo is every ammo, or only Flying BRICKS' rounds while there
-     * are any. A source or a filter out of range has nothing.
+     * Whether an item is in a source and a filter. A source or a filter out of range has nothing.
      */
     bool ItemIndex::isIn(const ItemEntry& entry, const std::size_t source, const std::size_t filter) const
     {
@@ -135,11 +125,6 @@ namespace cheat_tools_vr::items
         const auto& from = _sources[source];
         switch (from.kind) {
         case ItemSource::Kind::AllPlugins:
-            break;
-        case ItemSource::Kind::AllAmmo:
-            if (entry.type != ItemType::Ammo || (_flyingBricks && !entry.flyingBricks)) {
-                return false;
-            }
             break;
         case ItemSource::Kind::Plugin:
             if (entry.plugin != from.plugin) {
@@ -196,15 +181,13 @@ namespace cheat_tools_vr::items
     }
 
     /**
-     * The place of a source by its id: `all`, `ammo`, or a plugin's file name in any case. None for a plugin with no
-     * items.
+     * The place of a source by its id: `all`, or a plugin's file name in any case. None for a plugin with no items.
      */
     std::optional<std::size_t> ItemIndex::sourceById(const std::string_view id) const
     {
         for (std::size_t place = 0; place < _sources.size(); ++place) {
             const auto& source = _sources[place];
-            if ((source.kind == ItemSource::Kind::AllPlugins && id == "all") || (source.kind == ItemSource::Kind::AllAmmo && id == "ammo") ||
-                (source.kind == ItemSource::Kind::Plugin && samePlugin(_plugins[source.plugin].name, id))) {
+            if ((source.kind == ItemSource::Kind::AllPlugins && id == "all") || (source.kind == ItemSource::Kind::Plugin && samePlugin(_plugins[source.plugin].name, id))) {
                 return place;
             }
         }

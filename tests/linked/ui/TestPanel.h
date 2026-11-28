@@ -96,6 +96,7 @@ namespace test_panel
                                       ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBackground |
                                       ImGuiWindowFlags_NoScrollbar;
         constexpr float HALF_BORDER = PANEL_BORDER * 0.5f;
+        constexpr float FRINGE_SCALE = 1.0f / SUPERSAMPLE;
 
         auto& io = ImGui::GetIO();
         io.DeltaTime = 1.0f / 90.0f;
@@ -105,7 +106,9 @@ namespace test_panel
         controls::get().beginFrame(io.DeltaTime);
         controls::targets().beginFrame();
 
-        ImGui::SetNextWindowPos(ImVec2(HALF_BORDER, HALF_BORDER));
+        const ImVec2 windowMin(HALF_BORDER, HALF_BORDER);
+        const ImVec2 windowMax(PANEL_WIDTH - HALF_BORDER, PANEL_HEIGHT - HALF_BORDER);
+        ImGui::SetNextWindowPos(windowMin);
         ImGui::SetNextWindowSize(ImVec2(PANEL_WIDTH - PANEL_BORDER, PANEL_HEIGHT - PANEL_BORDER));
         ImGui::PushStyleColor(ImGuiCol_Text, theme::color::GREEN);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
@@ -113,9 +116,16 @@ namespace test_panel
         ImGui::Begin("Panel", nullptr, WINDOW_FLAGS);
         ImGui::PopStyleVar(2);
 
+        // the panel's glass and its border, which the framework's panel draws behind its canvas
+        auto* drawList = ImGui::GetWindowDrawList();
+        drawList->_FringeScale = FRINGE_SCALE;
+        drawList->AddRectFilled(windowMin, windowMax, theme::color::GLASS, PANEL_RADIUS - HALF_BORDER);
+        drawList->AddRect(windowMin, windowMax, theme::color::GREEN, PANEL_RADIUS - HALF_BORDER, PANEL_BORDER);
+
         ImGui::SetCursorPos(ImVec2(PANEL_PADDING + HALF_BORDER, PANEL_PADDING + HALF_BORDER));
         const ImVec2 contentSize(PANEL_WIDTH - (PANEL_PADDING + PANEL_BORDER) * 2.0f, PANEL_HEIGHT - (PANEL_PADDING + PANEL_BORDER) * 2.0f);
         if (ImGui::BeginChild("content", contentSize, ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground)) {
+            ImGui::GetWindowDrawList()->_FringeScale = FRINGE_SCALE;
             ImGui::BeginGroup();
             controls::targets().beginCanvas(ImVec2(0.0f, 0.0f));
             panel.draw();

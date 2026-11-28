@@ -297,7 +297,7 @@ namespace cheat_tools_vr::ui
                                                        .show = _pageChanged && open && selection.page == pagePlace,
                                                        .dot = pageOn > 0,
                                                        .found = pageFound,
-                                                       .count = found ? found->pages[place].rows.size() : pageOn },
+                                                       .count = found ? found->pages[place].count() : pageOn },
                 rowWidth);
             controls::targets().add(PAGE_TARGET, area.id + "." + page.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
             if (pageRow.pressed) {
@@ -602,6 +602,12 @@ namespace cheat_tools_vr::ui
     {
         _rowResults.clear();
         _pageChanged = true;
+        const auto& selection = _navigation.selection();
+        if (!selection.isFrontPage() && *selection.area < _areas.size() && selection.page < _areas[*selection.area].pages.size()) {
+            if (const auto& view = _areas[*selection.area].pages[selection.page].view) {
+                view->shown(!search::SearchQuery(_query).empty());
+            }
+        }
     }
 
     /**
@@ -617,7 +623,7 @@ namespace cheat_tools_vr::ui
 
     /**
      * Searches the areas again as the query changed, or the areas did: the names as the panel shows them, of the rows
-     * whose action is registered.
+     * whose action is registered, and the entries of each page's view, which keeps the query to show what matches.
      */
     void ToolPanel::updateSearch()
     {
@@ -632,6 +638,9 @@ namespace cheat_tools_vr::ui
             auto& areaText = texts.emplace_back(search::SearchArea{ .name = g_strings.get(areaKey(area)) });
             for (const auto& page : area.pages) {
                 auto& pageText = areaText.pages.emplace_back(search::SearchPage{ .name = g_strings.get(pageKey(area, page)) });
+                if (page.view) {
+                    pageText.viewCount = page.view->search(_searchQuery);
+                }
                 for (std::size_t place = 0; place < page.rows.size(); ++place) {
                     if (_registry.find(page.rows[place].actionId)) {
                         pageText.rows.push_back({ .place = place, .name = g_strings.get(actionKey(page.rows[place].actionId)) });

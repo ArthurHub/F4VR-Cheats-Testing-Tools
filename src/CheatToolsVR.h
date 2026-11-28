@@ -5,6 +5,7 @@
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "areas/developer/console/ConsoleView.h"
+#include "areas/items/ItemBrowserView.h"
 #include "game/GamePanel.h"
 #include "tool/DevBenchTool.h"
 #include "ui/ToolPanel.h"
@@ -47,6 +48,9 @@ namespace cheat_tools_vr
 
         // Developer » Console's view, which keeps its output and history while the panel is closed
         std::shared_ptr<areas::developer::console::ConsoleView> _consoleView;
+
+        // Items » Browser's view, which keeps its From, Type and amounts while the panel is closed
+        std::shared_ptr<areas::items::ItemBrowserView> _itemBrowserView;
 
         // the mod's devbench actions, which run the same actions and drive the same panel
         tool::DevBenchTool _devBenchTool{ _actionRegistry, _sessionTracker, _toolPanel };

@@ -8,6 +8,15 @@
 
 namespace cheat_tools_vr::areas
 {
+    /**
+     * The views of the pages that have one, each left out with its page where it is null.
+     */
+    struct PanelViews
+    {
+        std::shared_ptr<ui::PageView> itemBrowser;
+        std::shared_ptr<ui::PageView> console;
+    };
+
     void registerActions(actions::ActionRegistry& registry);
-    std::vector<ui::Area> panelAreas(const std::shared_ptr<ui::PageView>& consoleView);
+    std::vector<ui::Area> panelAreas(const PanelViews& views);
 }

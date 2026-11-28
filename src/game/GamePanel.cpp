@@ -198,6 +198,9 @@ namespace cheat_tools_vr
         g_uiManager->attachPresetToWorldAtHMD(_panel, RECENTER_DISTANCE);
         createWristButtons();
         _minimized = false;
+        if (_openListener) {
+            _openListener();
+        }
     }
 
     /**

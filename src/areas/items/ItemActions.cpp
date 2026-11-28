@@ -8,6 +8,7 @@
 #include "Config.h"
 #include "ItemScan.h"
 #include "items/GameText.h"
+#include "search/Search.h"
 #include "strings/Strings.h"
 
 using cheat_tools_vr::strings::g_strings;
@@ -92,10 +93,43 @@ namespace
     }
 
     /**
-     * Adds an item of the index, by its plugin and local form ID, in an amount. A weapon brings iMagazinesWithWeapon
-     * magazines of its ammo, once whatever the amount, at most MAX_AMMO_WITH_WEAPON rounds: the caliber and magazine
-     * of the weapon as the game built it (addedWeaponAmmo). Ammo that holds charges (its health, as a fusion core's) is
-     * a magazine each: a gatling laser's capacity counts its shots.
+     * What an add gave: how many of the item the player has then, and the ammo that came with a weapon.
+     */
+    struct Added
+    {
+        std::uint32_t have = 0;
+        std::string ammoName;
+        int ammoCount = 0;
+        int magazine = 0;
+    };
+
+    /**
+     * Adds an amount of an item to the player. A weapon brings iMagazinesWithWeapon magazines of its ammo, once whatever
+     * the amount, at most MAX_AMMO_WITH_WEAPON rounds: the caliber and magazine of the weapon as the game built it
+     * (addedWeaponAmmo). Ammo that holds charges (its health, as a fusion core's) is a magazine each: a gatling laser's
+     * capacity counts its shots.
+     */
+    Added addItem(RE::PlayerCharacter& player, RE::TESBoundObject& object, const std::uint32_t count)
+    {
+        const auto weapon = object.As<RE::TESObjectWEAP>();
+        const auto before = weapon ? stackCounts(player, object) : StackCounts();
+        Added added{ .have = addToPlayer(player, object, count) };
+        const int magazines = cheat_tools_vr::g_config.magazinesWithWeapon;
+        if (weapon && magazines > 0) {
+            if (const auto [ammo, magazine] = addedWeaponAmmo(player, *weapon, before); ammo) {
+                const int capacity = ammo->data.health > 0 ? 1 : (std::max)(magazine, 1);
+                added.ammoCount = (std::min)(capacity * magazines, MAX_AMMO_WITH_WEAPON);
+                added.ammoName = cheat_tools_vr::items::gameTextToUtf8(RE::TESFullName::GetFullName(*ammo, false));
+                added.magazine = magazine;
+                addToPlayer(player, *ammo, static_cast<std::uint32_t>(added.ammoCount));
+                logger::info("Items: with {} x {} ({:08X})", added.ammoCount, added.ammoName, ammo->GetFormID());
+            }
+        }
+        return added;
+    }
+
+    /**
+     * Adds an item of the index, by its plugin and local form ID, in an amount, a weapon with its ammo (addItem).
      */
     ActionResult add(const Params& params)
     {
@@ -119,27 +153,57 @@ namespace
             return ActionResult::failed(g_strings.format("items.add.noForm", std::format("{:08X}", entry.formId)));
         }
 
-        const auto weapon = object->As<RE::TESObjectWEAP>();
-        const auto before = weapon ? stackCounts(*player, *object) : StackCounts();
-        const auto have = addToPlayer(*player, *object, static_cast<std::uint32_t>(count));
-        logger::info("Items: added {} x {} ({:08X}), the player has {}", count, entry.name, entry.formId, have);
-        auto result = ActionResult::done(g_strings.format("items.add.done", count, entry.name, have));
-        result.data = { { "name", entry.name }, { "count", count }, { "have", static_cast<int>(have) } };
+        const auto added = addItem(*player, *object, static_cast<std::uint32_t>(count));
+        logger::info("Items: added {} x {} ({:08X}), the player has {}", count, entry.name, entry.formId, added.have);
+        auto result = ActionResult::done(added.ammoCount > 0 ? g_strings.format("items.add.doneWithAmmo", count, entry.name, added.ammoCount, added.ammoName, added.have)
+                                                             : g_strings.format("items.add.done", count, entry.name, added.have));
+        result.data = { { "name", entry.name }, { "count", count }, { "have", static_cast<int>(added.have) } };
+        if (added.ammoCount > 0) {
+            result.data.emplace_back("ammo", added.ammoName);
+            result.data.emplace_back("ammoCount", added.ammoCount);
+            result.data.emplace_back("magazine", added.magazine);
+        }
+        return result;
+    }
 
-        const int magazines = cheat_tools_vr::g_config.magazinesWithWeapon;
-        if (weapon && magazines > 0) {
-            if (const auto [ammo, magazine] = addedWeaponAmmo(*player, *weapon, before); ammo) {
-                const int capacity = ammo->data.health > 0 ? 1 : (std::max)(magazine, 1);
-                const int ammoCount = (std::min)(capacity * magazines, MAX_AMMO_WITH_WEAPON);
-                const auto ammoName = cheat_tools_vr::items::gameTextToUtf8(RE::TESFullName::GetFullName(*ammo, false));
-                addToPlayer(*player, *ammo, static_cast<std::uint32_t>(ammoCount));
-                logger::info("Items: with {} x {} ({:08X})", ammoCount, ammoName, ammo->GetFormID());
-                result.message = g_strings.format("items.add.doneWithAmmo", count, entry.name, ammoCount, ammoName, have);
-                result.data.emplace_back("ammo", ammoName);
-                result.data.emplace_back("ammoCount", ammoCount);
-                result.data.emplace_back("magazine", magazine);
+    /**
+     * Adds an amount of every item the item browser lists for a source, a type and a query, as its Each of the n listed
+     * row does, a weapon with its ammo as Add gives it. Refused for nothing listed and for more than MAX_ADD_EACH.
+     */
+    ActionResult addEach(const Params& params)
+    {
+        using cheat_tools_vr::areas::items::MAX_ADD_EACH;
+        const int count = params.getInt("count");
+        if (count < 1 || count > MAX_COUNT) {
+            return ActionResult::refused(g_strings.format("items.add.badCount", MAX_COUNT));
+        }
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        const auto index = cheat_tools_vr::areas::items::itemIndex();
+        if (!player || !player->loadedData || !index) {
+            return ActionResult::refused(g_strings.get("items.notRead"));
+        }
+        const auto source = index->sourceById(params.getString("source"));
+        const auto filter = index->filterById(params.getString("type"));
+        if (!source || !filter) {
+            return ActionResult::refused(g_strings.format("items.each.unknown", params.getString("source"), params.getString("type")));
+        }
+        const auto listed = index->find(*source, *filter, cheat_tools_vr::search::SearchQuery(params.getString("query")));
+        if (listed.empty()) {
+            return ActionResult::refused(g_strings.get("items.each.none"));
+        }
+        if (listed.size() > MAX_ADD_EACH) {
+            return ActionResult::refused(g_strings.format("items.each.tooMany", listed.size(), MAX_ADD_EACH));
+        }
+        int added = 0;
+        for (const auto place : listed) {
+            if (const auto object = RE::TESForm::GetFormByID<RE::TESBoundObject>(index->entries()[place].formId)) {
+                addItem(*player, *object, static_cast<std::uint32_t>(count));
+                ++added;
             }
         }
+        logger::info("Items: added {} each of {} items", count, added);
+        auto result = ActionResult::done(g_strings.format("items.each.done", count, added));
+        result.data = { { "count", count }, { "items", added } };
         return result;
     }
 }
@@ -147,7 +211,7 @@ namespace
 namespace cheat_tools_vr::areas::items
 {
     /**
-     * Registers the Items area's actions: Add, persistent, as what it adds is the save's.
+     * Registers the Items area's actions: Add and Add each, persistent, as what they add is the save's.
      */
     void registerItemActions(ActionRegistry& registry)
     {
@@ -155,6 +219,13 @@ namespace cheat_tools_vr::areas::items
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "item", .type = ParamType::Form }, { .name = "count", .type = ParamType::Int, .defaultValue = 1 } },
             .run = add });
+        registry.add({ .id = ADD_EACH,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "source", .type = ParamType::String, .defaultValue = std::string("all") },
+                { .name = "type", .type = ParamType::String, .defaultValue = std::string("all") },
+                { .name = "query", .type = ParamType::String, .defaultValue = std::string() },
+                { .name = "count", .type = ParamType::Int, .defaultValue = 1 } },
+            .run = addEach });
     }
 
     /**

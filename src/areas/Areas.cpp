@@ -20,18 +20,24 @@ namespace cheat_tools_vr::areas
     /**
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
-     * as the test switch, comes and goes. Developer » Console is the console's view, left out without one.
+     * as the test switch, comes and goes. Items » Browser and Developer » Console are views, each left out without one.
      */
-    std::vector<ui::Area> panelAreas(const std::shared_ptr<ui::PageView>& consoleView)
+    std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
+        std::vector<ui::Area> areas;
+        if (views.itemBrowser) {
+            areas.push_back({ .id = "items", .pages = { { .id = "browser", .view = views.itemBrowser } } });
+        }
+
         std::vector<ui::PageRow> sessionRows{ { .actionId = developer::WHERE_AM_I } };
         if (g_config.showTestSwitch) {
             sessionRows.push_back({ .actionId = developer::TEST_SWITCH, .kind = ui::RowKind::Switch });
         }
         std::vector<ui::Page> developerPages{ { .id = "session", .rows = std::move(sessionRows) } };
-        if (consoleView) {
-            developerPages.push_back({ .id = "console", .view = consoleView });
+        if (views.console) {
+            developerPages.push_back({ .id = "console", .view = views.console });
         }
-        return { { .id = "developer", .pages = std::move(developerPages) } };
+        areas.push_back({ .id = "developer", .pages = std::move(developerPages) });
+        return areas;
     }
 }

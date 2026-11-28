@@ -12,7 +12,7 @@ TEST_CASE("Areas: every row of the shipped areas runs a registered action")
     areas::registerActions(registry);
     g_config.showTestSwitch = true;
 
-    for (const auto& area : areas::panelAreas(nullptr)) {
+    for (const auto& area : areas::panelAreas({})) {
         CHECK_FALSE(area.pages.empty());
         for (const auto& page : area.pages) {
             for (const auto& row : page.rows) {
@@ -26,12 +26,12 @@ TEST_CASE("Areas: every row of the shipped areas runs a registered action")
 TEST_CASE("Areas: the Session page has the test switch only while the config shows it")
 {
     g_config.showTestSwitch = false;
-    auto shown = areas::panelAreas(nullptr);
+    auto shown = areas::panelAreas({});
     REQUIRE(shown.size() == 1);
     CHECK(shown[0].pages[0].rows.size() == 1);
 
     g_config.showTestSwitch = true;
-    shown = areas::panelAreas(nullptr);
+    shown = areas::panelAreas({});
     REQUIRE(shown[0].pages[0].rows.size() == 2);
     CHECK(shown[0].pages[0].rows[1].actionId == areas::developer::TEST_SWITCH);
     CHECK(shown[0].pages[0].rows[1].kind == ui::RowKind::Switch);

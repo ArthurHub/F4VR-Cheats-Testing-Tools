@@ -52,9 +52,11 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/AreasTests.cpp
   linked/areas/ConsoleShortcutsTests.cpp
   linked/areas/ConsoleViewTests.cpp
+  linked/areas/ItemBrowserViewTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
+  linked/ui/PanelRenderTests.cpp
   linked/ui/ToolPanelTests.cpp
   # the mod's sources under test
   ${SOURCE_DIR}/Config.cpp
@@ -68,6 +70,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
   ${SOURCE_DIR}/areas/items/ItemActions.cpp
+  ${SOURCE_DIR}/areas/items/ItemBrowserView.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
@@ -86,7 +89,11 @@ add_executable(${PROJECT_NAME}_linked_tests
 )
 
 set_target_properties(${PROJECT_NAME}_linked_tests PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
-target_compile_definitions(${PROJECT_NAME}_linked_tests PRIVATE _UNICODE)
+target_compile_definitions(${PROJECT_NAME}_linked_tests PRIVATE
+  _UNICODE
+  # where the render tests save their images (ui/TestRender.h)
+  CHEAT_TOOLS_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/render"
+)
 target_include_directories(${PROJECT_NAME}_linked_tests PRIVATE ${BUILD_DIR}/include ${SOURCE_DIR})
 target_precompile_headers(${PROJECT_NAME}_linked_tests PRIVATE ${SOURCE_DIR}/PCH.h)
 target_compile_options(${PROJECT_NAME}_linked_tests PRIVATE /utf-8 /permissive- /W4 /external:anglebrackets /external:W0)

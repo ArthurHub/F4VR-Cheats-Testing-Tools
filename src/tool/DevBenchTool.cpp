@@ -97,7 +97,7 @@ namespace cheat_tools_vr::tool
                            "match a query, in name order. Answers total (how many match) and items, each its name, plugin and localId (the form "
                            "items.add takes), type, groups, and have (how many the player has)",
             .arguments = { { "query", { { "type", "string" }, { "description", "items: words that each start a word of the name; none lists every item" } } },
-                { "source", { { "type", "string" }, { "description", "items: all (the default), ammo (All ammo), or a plugin's file name" } } },
+                { "source", { { "type", "string" }, { "description", "items: all (the default), or a plugin's file name" } } },
                 { "type",
                     { { "type", "string" },
                         { "description", "items: all (the default), a type (weapons, armor, ammo, aid, books, misc, keys) or a group (weapons.energy, aid.chems, ...)" } } },
@@ -238,7 +238,7 @@ namespace cheat_tools_vr::tool
         const auto sourceId = textArg(args, "source", "all");
         const auto source = index->sourceById(sourceId);
         if (!source) {
-            throw std::invalid_argument(std::format("no source {}: all, ammo, or the file name of a plugin with items", sourceId));
+            throw std::invalid_argument(std::format("no source {}: all, or the file name of a plugin with items", sourceId));
         }
         const auto typeId = textArg(args, "type", "all");
         const auto filter = index->filterById(typeId);

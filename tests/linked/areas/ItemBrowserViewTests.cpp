@@ -1,0 +1,215 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "../ui/TestPanel.h"
+#include "areas/items/ItemBrowserView.h"
+#include "imgui/controls/Sliders.h"
+#include "strings/EmbeddedStrings.h"
+#include "strings/Strings.h"
+
+using namespace cheat_tools_vr;
+using areas::items::ItemBrowserView;
+using test_panel::drawFrame;
+using test_panel::drawFrames;
+
+namespace
+{
+    constexpr std::string_view ROW = "row";
+
+    /**
+     * The panel with Items » Browser only, over an index of three items of two plugins, whose Add records what it adds.
+     */
+    struct TestSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        items::ItemIndex index{ { { .name = "Fallout4.esm", .index = 0 }, { .name = "MyMod.esp", .index = 1 } },
+            { { .id = "aid.chems", .type = items::ItemType::Aid } },
+            { { .formId = 0x00023736, .plugin = 0, .type = items::ItemType::Aid, .groups = 1, .name = "Stimpak" },
+                { .formId = 0x0004F46A, .plugin = 0, .type = items::ItemType::Weapon, .name = "Hunting Rifle" },
+                { .formId = 0x01000800, .plugin = 1, .type = items::ItemType::Weapon, .name = "Laser Rifle" } } };
+        bool loaded = true;
+        std::vector<std::pair<actions::FormRef, int>> added;
+        std::vector<std::string> addedEach;
+        std::shared_ptr<ItemBrowserView> view;
+
+        TestSetup()
+        {
+            strings::loadEmbeddedStrings();
+            view = std::make_shared<ItemBrowserView>(areas::items::ItemBrowserHost{ .index =
+                                                                                        [this] {
+                                                                                            return loaded ? &index : nullptr;
+                                                                                        },
+                .inventoryCount =
+                    [](std::uint32_t) {
+                        return 2;
+                    },
+                .add =
+                    [this](const actions::FormRef& item, const int count) {
+                        added.emplace_back(item, count);
+                        return actions::ActionResult::done("Added.");
+                    },
+                .addEach =
+                    [this](const std::string& source, const std::string& type, const std::string& query, const int count) {
+                        addedEach.push_back(source + "|" + type + "|" + query + "|" + std::to_string(count));
+                        return actions::ActionResult::done("Added each.");
+                    } });
+            panel.setAreas({ { .id = "items", .pages = { { .id = "browser", .view = view } } }, { .id = "developer", .pages = { { .id = "session" }, { .id = "console" } } } });
+        }
+
+        /**
+         * The names of the items the list shows.
+         */
+        std::vector<std::string> shownNames() const
+        {
+            std::vector<std::string> names;
+            for (const auto place : view->shownItems()) {
+                names.push_back(index.entries()[place].name);
+            }
+            return names;
+        }
+    };
+
+    /**
+     * The middle of the Add button of a row the last frame drew: in the slider's value's place, before the slot at the
+     * row's right.
+     */
+    ImVec2 addButtonOf(const std::string_view key)
+    {
+        for (const auto& target : controls::targets().targets()) {
+            if (target.kind == ROW && target.key == key) {
+                const controls::SliderLayout layout;
+                const float slot = ui::look().controlHeight + ui::look().space2;
+                return ImVec2(target.rect.Max.x - slot - layout.valueWidth * 0.5f, target.rect.GetCenter().y);
+            }
+        }
+        FAIL("no row " << key);
+        return {};
+    }
+}
+
+TEST_CASE("ItemBrowserView: lists the items of All plugins in name order, with From and Type above them")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.shownNames() == std::vector<std::string>{ "Hunting Rifle", "Laser Rifle", "Stimpak" });
+    CHECK(test_panel::targetAt(ROW, "items.from"));
+    CHECK(test_panel::targetAt(ROW, "items.type"));
+    CHECK(test_panel::targetAt(ROW, "Fallout4.esm:0x23736"));
+}
+
+TEST_CASE("ItemBrowserView: a source and a type narrow the list")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setSource(*setup.index.sourceById("MyMod.esp"));
+    drawFrames(setup.panel, 2);
+    CHECK(setup.shownNames() == std::vector<std::string>{ "Laser Rifle" });
+
+    setup.view->setSource(0);
+    setup.view->setFilter(*setup.index.filterById("aid.chems"));
+    drawFrames(setup.panel, 2);
+    CHECK(setup.shownNames() == std::vector<std::string>{ "Stimpak" });
+}
+
+TEST_CASE("ItemBrowserView: the panel's search counts the items it finds, and opening the page shows them from every plugin")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setSource(*setup.index.sourceById("MyMod.esp"));
+    drawFrames(setup.panel, 2);
+
+    setup.panel.setSearchQuery("rifle");
+    setup.panel.openFrontPage();
+    drawFrames(setup.panel, 1);
+    REQUIRE(test_panel::pressTarget(setup.panel, "area", "items"));
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.view->source() == 0);
+    CHECK(setup.shownNames() == std::vector<std::string>{ "Hunting Rifle", "Laser Rifle" });
+}
+
+TEST_CASE("ItemBrowserView: a press on Add adds the slider's amount of the item")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+
+    const auto at = addButtonOf("MyMod.esp:0x800");
+    for (const bool pressed : { false, false, true, false, false }) {
+        drawFrame(setup.panel, at, pressed);
+    }
+
+    REQUIRE(setup.added.size() == 1);
+    CHECK(setup.added[0].first == actions::FormRef{ .plugin = "MyMod.esp", .localId = 0x800 });
+    CHECK(setup.added[0].second == 1);
+}
+
+TEST_CASE("ItemBrowserView: a long press on Add types an exact amount, and adds nothing as it is let go")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+
+    const auto at = addButtonOf("Fallout4.esm:0x23736");
+    drawFrame(setup.panel, at, false);
+    drawFrame(setup.panel, at, false);
+    // held past the long press, at 90 frames a second
+    for (int frame = 0; frame < 60; ++frame) {
+        drawFrame(setup.panel, at, true);
+    }
+    drawFrame(setup.panel, at, false);
+    drawFrame(setup.panel, at, false);
+
+    CHECK(setup.added.empty());
+    // the exact amount's field is edited, on the framework's keyboard
+    CHECK(controls::get().endTextEdit());
+}
+
+TEST_CASE("ItemBrowserView: before the game's data is loaded, it lists nothing")
+{
+    TestSetup setup;
+    setup.loaded = false;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.view->shownItems().empty());
+    CHECK_FALSE(test_panel::targetAt(ROW, "items.from"));
+}
+
+TEST_CASE("ItemBrowserView: Each of the n listed adds the amount of every listed item, by the list's source, type and query")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setFilter(*setup.index.filterById("weapons"));
+    setup.panel.setSearchQuery("rifle");
+    drawFrames(setup.panel, 3);
+
+    const auto at = addButtonOf("items.each");
+    for (const bool pressed : { false, false, true, false, false }) {
+        drawFrame(setup.panel, at, pressed);
+    }
+
+    CHECK(setup.addedEach == std::vector<std::string>{ "all|weapons|rifle|1" });
+}
+
+TEST_CASE("ItemBrowserView: the Type list leaves out the types the source has no items of")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setSource(*setup.index.sourceById("MyMod.esp"));
+    drawFrames(setup.panel, 2);
+    test_panel::pressTarget(setup.panel, ROW, "items.type");
+    drawFrames(setup.panel, 2);
+
+    CHECK(test_panel::targetAt("option", "All"));
+    CHECK(test_panel::targetAt("option", "Weapons"));
+    CHECK_FALSE(test_panel::targetAt("option", "Aid"));
+}

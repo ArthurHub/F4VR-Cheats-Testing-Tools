@@ -61,8 +61,7 @@ namespace cheat_tools_vr::items
 
     /**
      * An item as the game's scan gives it: its form ID in this game, its plugin (by its place in the index's plugins),
-     * its type, the groups it is in (a bit for each place in the index's groups), its name in UTF-8, and whether it is
-     * a round of Flying BRICKS, which All ammo then lists alone.
+     * its type, the groups it is in (a bit for each place in the index's groups), and its name in UTF-8.
      */
     struct ItemEntry
     {
@@ -71,18 +70,16 @@ namespace cheat_tools_vr::items
         ItemType type = ItemType::Misc;
         std::uint64_t groups = 0;
         std::string name;
-        bool flyingBricks = false;
     };
 
     /**
-     * Where the browser's rows come from, its From list: every plugin, every ammo, or one plugin.
+     * Where the browser's rows come from, its From list: every plugin, or one plugin.
      */
     struct ItemSource
     {
         enum class Kind : std::uint8_t
         {
             AllPlugins,
-            AllAmmo,
             Plugin,
         };
 
@@ -158,6 +155,5 @@ namespace cheat_tools_vr::items
         std::vector<ItemFilter> _filters;
         // how many items each source has of each filter, a row of filters per source
         std::vector<std::size_t> _counts;
-        bool _flyingBricks = false;
     };
 }
