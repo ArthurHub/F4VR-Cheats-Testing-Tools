@@ -10,7 +10,7 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 
 | Feature | PALM (RPS UI) | This mod |
 | --- | --- | --- |
-| Sources | Every plugin with items, in the engine's load order, plus an "All ammo" source; with Flying BRICKS loaded, All ammo lists its rounds | As in PALM |
+| Sources | Every plugin with items, in the engine's load order, plus an "All ammo" source; with Flying BRICKS loaded, All ammo lists its rounds | Changed: no All ammo source. All plugins with the Ammo type lists every round, Flying BRICKS' included if they are ammo records |
 | Types | ALL, WEAPONS, ARMOR, AMMO, AID, BOOKS (books and notes), MISC, KEYS | As in PALM, as a Type dropdown beside the source, with the groups of [Items and Equipment](cheat-terminal.md#items-and-equipment) as entries under a type |
 | Search | Of the sources, and of the items of the current source and type: every word must be in the name, ignoring case | Improved: the panel's one search, in the area list, finds items with everything else; the item browser shows its matches in the current source and type, and From set to All plugins searches every source |
 | Adding | An item's menu: Add ×1, ×5, ×25, ammo ×1, ×25, ×100, ×1000; a weapon also offers ×100 of its ammo | Improved: any amount, on round stops or typed exactly; Add to the inventory, to the hand (with ROCK), to a container or follower pointed at, or into the world at the pointed spot |

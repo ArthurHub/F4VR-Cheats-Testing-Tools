@@ -17,9 +17,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-11-26T21:55:00Z",
+    "at": "2026-11-28T15:47:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "Review decisions: no ? button; World » Difficulty for milestone 7 (DifficultyPage), Toggles with milestone 10; one pattern for naming a save or place (Save here / Bookmark here, Name, Save; empty name = place and time); Running state on action buttons; the item index read on the first open (ItemBrowserFirstOpen); tables noted as the exception. Drawn: empty states (EmptyStates), typing an exact amount, a focused row."
+    "note": "Numbers are plain digits, no separator for thousands (9812, not 9 812)."
   }
 }

@@ -90,7 +90,7 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Item browser | Every item of the load order by plugin (in load order) and type, with search; an All ammo source | PALM | 3 |
+| Item browser | Every item of the load order by plugin (in load order) and type, with search; All plugins with the Ammo type is every round | PALM | 3 |
 | Browser filters | Non-playable items, equipment slot, legendary; plugins by load order or by name, either way | MX | backlog |
 | Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it. No 3D model: the item spawned at the pointed spot or into the hand is the preview | FCM, MX | backlog |
 | Item groups | Groups under a type, from the game's keywords so a mod's items join: weapon kinds, apparel, armor families, power armor, chems, food, drinks, components, magazines (books that teach a perk), bobbleheads. A curated list the mod ships as its own data only where no keyword marks a group. Cheat Terminal's curated misc groups (toys, vases, ...) are not carried | CT | 3 |

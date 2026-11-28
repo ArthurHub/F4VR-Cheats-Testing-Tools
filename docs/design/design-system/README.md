@@ -136,6 +136,7 @@ No icon font. Draw every icon at 24 px in a 48 px button, with 2.5 px strokes, i
 - The help line's last sentence says what Reset does: "Reset turns it off." "Reset puts back the default." "Reset releases it." "It stays in the save: Reset does not take it back." A read-only row has none.
 - A confirmation names its verb on its button, says what cannot be undone and what Save first does: "Reset does not bring it back. Save first makes a named save, then removes them."
 - Counts use the number and the noun: "1 in the inventory", "6 spawned".
+- Numbers are plain digits, with no separator for thousands: "9812", "18204", "Add 10000". The same in every language.
 
 ## Motion and haptics
 
