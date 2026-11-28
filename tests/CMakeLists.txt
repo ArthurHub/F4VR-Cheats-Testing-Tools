@@ -16,6 +16,7 @@ add_executable(${PROJECT_NAME}_tests
   actions/SessionTrackerTests.cpp
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
+  items/ItemIndexTests.cpp
   search/SearchTests.cpp
   strings/StringsTests.cpp
   ui/NavigationTests.cpp
@@ -24,6 +25,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
+  ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp

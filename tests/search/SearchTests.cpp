@@ -80,3 +80,13 @@ TEST_CASE("Search: a row that matches keeps its area's other pages out")
     CHECK(found.area(0)->pages.size() == 1);
     CHECK(found.count == 1);
 }
+
+TEST_CASE("Search: a folded name matches when every word of the query starts a word of it")
+{
+    const FoldedName name("Caf\xC3\xA9 Table");
+
+    CHECK(matchesName(SearchQuery("tab cafe"), name));
+    CHECK(!matchesName(SearchQuery("cafe chair"), name));
+    CHECK(!matchesName(SearchQuery("able"), name));
+    CHECK(!matchesName(SearchQuery(""), name));
+}

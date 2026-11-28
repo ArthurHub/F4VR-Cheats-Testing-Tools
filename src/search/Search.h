@@ -45,6 +45,24 @@ namespace cheat_tools_vr::search
     };
 
     /**
+     * A name as the search matches it, folded once, so a long list (the items) is not folded again for each query.
+     */
+    class FoldedName
+    {
+    public:
+        FoldedName() = default;
+        explicit FoldedName(std::string_view name);
+
+        [[nodiscard]] const std::u32string& text() const
+        {
+            return _text;
+        }
+
+    private:
+        std::u32string _text;
+    };
+
+    /**
      * The names the search matches, as the panel shows them: each area with its pages, each page with the rows it
      * shows, by their places among the page's rows.
      */
@@ -101,6 +119,7 @@ namespace cheat_tools_vr::search
         [[nodiscard]] const PageFound* page(std::size_t area, std::size_t page) const;
     };
 
+    bool matchesName(const SearchQuery& query, const FoldedName& name);
     std::vector<TextRange> matchRanges(const SearchQuery& query, std::string_view name);
     PanelFound searchAreas(const std::vector<SearchArea>& areas, const SearchQuery& query);
 }

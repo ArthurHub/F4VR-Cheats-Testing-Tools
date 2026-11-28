@@ -84,8 +84,8 @@ Done when: an item of a mod's plugin is found by plugin, type and search, and ad
 
 | # | Commit | Status |
 | --- | --- | --- |
-| M14 | This plan, and its decisions in the design docs | in review |
-| M15 | The item index, plain std: sources in load order, All ammo, types, groups, the query; unit tests | todo |
+| M14 | This plan, and its decisions in the design docs | done |
+| M15 | The item index, plain std: sources in load order, All ammo, types, groups, the query; unit tests | in review |
 | M16 | The game side: the scan, the plugin of a form, the playable flags, the groups' keywords; `items.add` with its ammo; devbench's `items`. Checked from devbench before any page | todo |
 | M17 | Items » Browser: From and Type, the item rows, the amount control with its long press, the inventory count in the help line; items in the search | todo |
 | M18 | Items » Bulk adds: components, keys, caps, magazines, bobbleheads | todo |

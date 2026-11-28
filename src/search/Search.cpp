@@ -174,18 +174,23 @@ namespace
      * Where a word of the query matches a name: at the start of a word of the name that it starts, or, for a word of
      * a script with no spaces, anywhere in the name. None where it does not.
      */
-    std::optional<std::size_t> find(const Folded& name, const std::u32string& word)
+    std::optional<std::size_t> find(const std::u32string& text, const std::u32string& word)
     {
         if (std::ranges::any_of(word, isCjk)) {
-            const auto at = name.text.find(word);
+            const auto at = text.find(word);
             return at == std::u32string::npos ? std::nullopt : std::optional(at);
         }
-        for (std::size_t at = 0; at + word.size() <= name.text.size(); ++at) {
-            if ((at == 0 || name.text[at - 1] == U' ') && name.text.compare(at, word.size(), word) == 0) {
+        for (std::size_t at = 0; at + word.size() <= text.size(); ++at) {
+            if ((at == 0 || text[at - 1] == U' ') && text.compare(at, word.size(), word) == 0) {
                 return at;
             }
         }
         return std::nullopt;
+    }
+
+    std::optional<std::size_t> find(const Folded& name, const std::u32string& word)
+    {
+        return find(name.text, word);
     }
 
     /**
@@ -281,6 +286,23 @@ namespace cheat_tools_vr::search
         if (!word.empty()) {
             _words.push_back(std::move(word));
         }
+    }
+
+    /**
+     * A name folded once, as the search matches it, for a list searched again and again.
+     */
+    FoldedName::FoldedName(const std::string_view name)
+        : _text(fold(name).text)
+    {}
+
+    /**
+     * Whether every word of a query matches a folded name, each at the start of a word of it. False for an empty query.
+     */
+    bool matchesName(const SearchQuery& query, const FoldedName& name)
+    {
+        return !query.empty() && std::ranges::all_of(query.words(), [&name](const std::u32string& word) {
+            return find(name.text(), word).has_value();
+        });
     }
 
     /**
