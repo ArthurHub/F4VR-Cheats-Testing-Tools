@@ -1,0 +1,48 @@
+# Console shortcuts: the list at the top of Developer » Console. Picking one runs its commands in order, as
+# typed into the game's console. The file is read again each time the list opens.
+#
+# name     - the shortcut's name, as the list shows it
+# commands - the commands, each a text, run one after another
+#
+# The list is in the order of this file. A shortcut without a name or a command is left out.
+# "Selected" is the console's selected reference: select one with prid and its form ID.
+
+[[shortcut]]
+name = "God mode on/off"
+commands = ["tgm"]
+
+[[shortcut]]
+name = "Immortal mode on/off"
+commands = ["tim"]
+
+[[shortcut]]
+name = "No clip on/off"
+commands = ["tcl"]
+
+[[shortcut]]
+name = "AI on/off"
+commands = ["tai"]
+
+[[shortcut]]
+name = "Combat AI on/off"
+commands = ["tcai"]
+
+[[shortcut]]
+name = "Add 1000 caps"
+commands = ["player.additem f 1000"]
+
+[[shortcut]]
+name = "Kill selected"
+commands = ["kill"]
+
+[[shortcut]]
+name = "Resurrect selected"
+commands = ["resurrect"]
+
+[[shortcut]]
+name = "Unlock selected"
+commands = ["unlock"]
+
+[[shortcut]]
+name = "Go to the test cell"
+commands = ["coc qasmoke"]

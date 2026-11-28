@@ -86,6 +86,7 @@ source_group(TREE ${ROOT_DIR} FILES ${headers} ${sources} ${inls})
 list(APPEND resource_files
   "${ROOT_DIR}/data/config/${NAME}.toml"
   "${ROOT_DIR}/data/strings/${NAME}_en.txt"
+  "${ROOT_DIR}/data/config/ConsoleShortcuts.toml"
 )
 # NOTE: Additional resources added here
 

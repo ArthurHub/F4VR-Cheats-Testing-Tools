@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -107,4 +109,35 @@ TEST_CASE("ConsoleView: a refused command is not run, and is still kept in the h
     CHECK(setup.ran.empty());
     CHECK(setup.view->history().commands() == std::vector<std::string>{ "bad" });
     CHECK(setup.view->following());
+}
+
+TEST_CASE("ConsoleView: a shortcut picked from the list runs its commands, and the list shows none picked")
+{
+    TestSetup setup;
+    const auto file = std::filesystem::temp_directory_path() / "CheatToolsVR_ConsoleViewTests_shortcuts.toml";
+    std::ofstream(file) << "[[shortcut]]\nname = \"Setup\"\ncommands = [\"tgm\", \"tcl\"]\n";
+    auto host = areas::developer::console::ConsoleViewHost{ .startCapture =
+                                                                [] {
+                                                                    return true;
+                                                                },
+        .selectedReference =
+            [] {
+                return std::string();
+            },
+        .run =
+            [&setup](const std::string& command) {
+                setup.ran.push_back(command);
+                return actions::ActionResult::done("Ran.");
+            },
+        .lines = &setup.lines,
+        .shortcutsFile = file };
+    setup.view = std::make_shared<ConsoleView>(std::move(host));
+    setup.panel.setAreas({ { .id = "developer", .pages = { { .id = "console", .view = setup.view } } } });
+    drawFrames(setup.panel, 2);
+
+    pressTarget(setup.panel, "row", "console.shortcuts");
+    pressTarget(setup.panel, "option", "Setup");
+    CHECK(setup.ran == std::vector<std::string>{ "tgm\ntcl" });
+    CHECK(setup.view->history().commands().empty());
+    std::filesystem::remove(file);
 }

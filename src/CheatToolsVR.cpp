@@ -57,7 +57,8 @@ namespace cheat_tools_vr
                     return result;
                 },
             .lines = &f4vr::console::lines(),
-            .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt" });
+            .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt",
+            .shortcutsFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleShortcuts.toml" });
         _toolPanel.setAreas(areas::panelAreas(_consoleView));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatToolsVR_areas", [this](const std::string&) {

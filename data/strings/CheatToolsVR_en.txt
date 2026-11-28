@@ -70,3 +70,8 @@ $console.noSelection	No selection
 $console.selected	Selected reference
 $console.selected.help	The console's selected reference, which a command without a reference acts on, as kill or unlock. Select one with prid and its form ID.
 $console.notCaptured	Output not captured: the console's capture could not be set up, and the log says why. Commands still run.
+$console.shortcuts	Shortcuts
+$console.shortcuts.placeholder	Run a shortcut
+$console.shortcuts.help	Common commands, from ConsoleShortcuts.toml in the mod's folder under Mods_Config. Picking one runs it.
+$console.shortcut.help	Runs {} in the console.
+$console.shortcuts.notRead	Shortcuts not read, the list is as it was: {}

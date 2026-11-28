@@ -2,7 +2,9 @@
 
 #include <imgui_internal.h>
 
+#include "ConsoleCommands.h"
 #include "imgui/controls/Buttons.h"
+#include "imgui/controls/Choices.h"
 #include "imgui/controls/Frames.h"
 #include "imgui/controls/Marks.h"
 #include "imgui/controls/Targets.h"
@@ -86,8 +88,8 @@ namespace cheat_tools_vr::areas::developer::console
     }
 
     /**
-     * The output and the command line, top to bottom in the height given. Starts the console's capture as it is first
-     * drawn, and says once, in the output, when it could not.
+     * The shortcuts, the output and the command line, top to bottom in the height given. Starts the console's capture
+     * as it is first drawn, and says once, in the output, when it could not.
      */
     std::optional<ui::PointedRow> ConsoleView::draw(const float width, const float height)
     {
@@ -99,14 +101,76 @@ namespace cheat_tools_vr::areas::developer::console
 
         const auto pos = ImGui::GetCursorScreenPos();
         const float gap = look().space2;
-        const float outputHeight = std::max(look().controlHeight, height - look().controlHeight - gap);
+        const float rowHeight = look().controlHeight;
+        const float outputTop = pos.y + rowHeight + gap;
+        const float outputHeight = std::max(rowHeight, height - rowHeight * 2.0f - gap * 2.0f);
 
-        std::optional<ui::PointedRow> pointed = drawOutput(pos, width, outputHeight);
-        if (auto command = drawCommandLine(ImVec2(pos.x, pos.y + outputHeight + gap), width)) {
+        // the output first, so the shortcuts' list opens over it
+        std::optional<ui::PointedRow> pointed = drawOutput(ImVec2(pos.x, outputTop), width, outputHeight);
+        if (auto command = drawCommandLine(ImVec2(pos.x, outputTop + outputHeight + gap), width)) {
             pointed = std::move(command);
         }
+        if (auto shortcuts = drawShortcuts(pos, width)) {
+            pointed = std::move(shortcuts);
+        }
         ImGui::SetCursorScreenPos(pos);
-        ImGui::Dummy(ImVec2(width, outputHeight + gap + look().controlHeight));
+        ImGui::Dummy(ImVec2(width, rowHeight + gap + outputHeight + gap + rowHeight));
+        return pointed;
+    }
+
+    /**
+     * The shortcuts' list at the top: a press reads the shortcut file again and opens the list of their names; the help
+     * line tells the commands of the one the ray is on. Picking one runs it at once, and the box shows "Run a shortcut" again. A file
+     * that cannot be read is a line in the error color, and the list keeps the shortcuts read before.
+     */
+    std::optional<ui::PointedRow> ConsoleView::drawShortcuts(const ImVec2& pos, const float width)
+    {
+        std::optional<ui::PointedRow> pointed;
+        const ImRect box(pos, ImVec2(pos.x + width, pos.y + look().controlHeight));
+        const auto listId = ImGui::GetID("##shortcuts");
+
+        ImGui::SetCursorScreenPos(box.Min);
+        const bool pressed = ImGui::InvisibleButton("##shortcutsBox", box.GetSize());
+        if (ImGui::IsItemHovered()) {
+            pointed = ui::PointedRow{ .text = g_strings.get("console.shortcuts"), .help = g_strings.get("console.shortcuts.help") };
+        }
+        controls::targets().add(controls::target::ROW, "console.shortcuts", box);
+        if (pressed) {
+            controls::get().pulse();
+            if (!_host.shortcutsFile.empty()) {
+                auto read = readShortcuts(_host.shortcutsFile);
+                if (read.error.empty()) {
+                    _shortcuts = std::move(read.shortcuts);
+                } else {
+                    _lines.push_back({ .text = g_strings.format("console.shortcuts.notRead", read.error), .error = true });
+                }
+            }
+            _shortcutNames.clear();
+            _shortcutCommands.clear();
+            for (const auto& shortcut : _shortcuts) {
+                _shortcutNames.push_back(shortcut.name);
+                std::string commands;
+                for (const auto& command : shortcut.commands) {
+                    commands += commands.empty() ? command : "; " + command;
+                }
+                _shortcutCommands.push_back(std::move(commands));
+            }
+            ImGui::OpenPopupEx(listId);
+        }
+
+        controls::drawDropdown(box, g_strings.get("console.shortcuts.placeholder"), {}, controls::Tone::Normal, controls::get().isListOpen());
+        std::vector<std::string_view> names(_shortcutNames.begin(), _shortcutNames.end());
+        const auto drawn = controls::drawList(listId, box, names, std::nullopt);
+        if (drawn.pointed && *drawn.pointed < _shortcuts.size()) {
+            pointed = ui::PointedRow{ .text = _shortcuts[*drawn.pointed].name, .help = g_strings.format("console.shortcut.help", _shortcutCommands[*drawn.pointed]) };
+        }
+        if (drawn.picked && *drawn.picked < _shortcuts.size()) {
+            std::string lines;
+            for (const auto& command : _shortcuts[*drawn.picked].commands) {
+                lines += lines.empty() ? command : "\n" + command;
+            }
+            runCommand(lines);
+        }
         return pointed;
     }
 
@@ -122,29 +186,37 @@ namespace cheat_tools_vr::areas::developer::console
     }
 
     /**
-     * Runs the command line through the console action, keeps it in the history and its file, and empties the line.
-     * The lines the game echoed of it as it was given are marked, and a refusal is a line of its own, in the error
-     * color. The output follows again.
+     * Runs the command line, keeps it in the history and its file, and empties the line.
      */
     void ConsoleView::runCommandLine()
     {
         const auto command = _commandLine;
+        runCommand(command);
+        _history.add(command);
+        if (!_host.historyFile.empty()) {
+            _history.save(_host.historyFile);
+        }
+        _commandLine.clear();
+    }
+
+    /**
+     * Runs a command, a line or several, through the console action. The lines the game echoed of it as it was given
+     * are marked, and a refusal is a line of its own, in the error color. The output follows again.
+     */
+    void ConsoleView::runCommand(const std::string& command)
+    {
         const auto before = _host.lines->lastNumber();
         const auto result = _host.run(command);
         takeNewLines();
+        const auto commands = commandLines(command);
         for (auto& line : _lines) {
-            if (line.number > before && line.text == command) {
+            if (line.number > before && std::ranges::find(commands, line.text) != commands.end()) {
                 line.echo = true;
             }
         }
         if (result.status != actions::ResultStatus::Done) {
             _lines.push_back({ .text = result.message, .error = true });
         }
-        _history.add(command);
-        if (!_host.historyFile.empty()) {
-            _history.save(_host.historyFile);
-        }
-        _commandLine.clear();
         _follow = true;
         _unseen = 0;
     }
@@ -182,6 +254,9 @@ namespace cheat_tools_vr::areas::developer::console
         ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::ColorConvertU32ToFloat4(colors().track));
         ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, look().frameRounding);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(inset, inset));
+        // the lines touch, as the clipper takes each to be the line height and no more: a gap between them would make
+        // the scroll it keeps differ from the lines drawn, and the output shake as it follows
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
         if (ImGui::BeginChild("ConsoleOutput", ImVec2(width, height), ImGuiChildFlags_AlwaysUseWindowPadding, ImGuiWindowFlags_NoScrollbar)) {
             ImGui::PushFont(nullptr, fontSize);
             const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
@@ -241,7 +316,7 @@ namespace cheat_tools_vr::areas::developer::console
             }
         }
         ImGui::EndChild();
-        ImGui::PopStyleVar(2);
+        ImGui::PopStyleVar(3);
         ImGui::PopStyleColor();
         return pointed;
     }
