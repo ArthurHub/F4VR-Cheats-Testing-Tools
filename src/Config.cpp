@@ -29,6 +29,8 @@ namespace cheat_tools_vr
 
         consoleInSurvival = config["Console"]["bConsoleInSurvival"].value_or(false);
 
+        magazinesWithWeapon = (std::max)(config["Items"]["iMagazinesWithWeapon"].value_or(5), 0);
+
         showTestSwitch = config["Debug"]["bShowTestSwitch"].value_or(false);
 
         // last, so the panel takes the values when all of them are read

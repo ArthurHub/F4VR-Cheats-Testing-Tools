@@ -33,6 +33,11 @@ namespace
         f4cf::f4vr::ConsoleLines consoleLines;
         bool capturing = false;
         std::string selected;
+        // two items of Fallout4.esm, read only once a game is "loaded"
+        items::ItemIndex itemIndex{ { { .name = "Fallout4.esm" } },
+            { { .id = "aid.chems", .type = items::ItemType::Aid } },
+            { { .formId = 0x00023736, .plugin = 0, .type = items::ItemType::Aid, .groups = 1, .name = "Stimpak" },
+                { .formId = 0x0004F46A, .plugin = 0, .type = items::ItemType::Weapon, .name = "Laser Gun" } } };
 
         TestSetup()
         {
@@ -97,6 +102,18 @@ namespace
                         return selected;
                     },
                 .lines = &consoleLines });
+            tool.setItems({ .index =
+                                [this] {
+                                    return loaded ? &itemIndex : nullptr;
+                                },
+                .inventoryCount =
+                    [](const std::uint32_t formId) {
+                        return formId == 0x00023736 ? 3 : 0;
+                    },
+                .keywords =
+                    [](std::uint32_t) {
+                        return std::vector<std::string>{ "ObjectTypeStimpak" };
+                    } });
         }
     };
 }
@@ -225,4 +242,34 @@ TEST_CASE("DevBenchTool: the state has the console: capturing, its last line and
     setup.tool.captureState(state);
     const auto console = tool::DevBenchTool::stateToJson(state)["console"];
     CHECK(console == json{ { "capturing", true }, { "lastLine", 2 }, { "selected", "Piper (0x0002F1F4)" } });
+}
+
+TEST_CASE("DevBenchTool: items lists the items of a source and a type that match a query")
+{
+    TestSetup setup;
+
+    const auto all = setup.tool.items({});
+    CHECK(all["total"] == 2);
+    REQUIRE(all["items"].size() == 2);
+    CHECK(all["items"][0]["name"] == "Laser Gun");
+    CHECK(
+        all["items"][1] == json{ { "name", "Stimpak" }, { "plugin", "Fallout4.esm" }, { "localId", "0x23736" }, { "type", "aid" }, { "groups", { "aid.chems" } }, { "have", 3 } });
+
+    const auto chems = setup.tool.items({ { "type", "aid.chems" }, { "source", "fallout4.esm" }, { "keywords", true } });
+    REQUIRE(chems["items"].size() == 1);
+    CHECK(chems["items"][0]["keywords"] == json{ "ObjectTypeStimpak" });
+    CHECK(setup.tool.items({ { "query", "las" } })["items"][0]["name"] == "Laser Gun");
+    CHECK(setup.tool.items({ { "limit", 1 } })["items"].size() == 1);
+    CHECK(setup.tool.items({ { "limit", 1 } })["total"] == 2);
+}
+
+TEST_CASE("DevBenchTool: items refuses an unknown source, type or limit, and items before a game is loaded")
+{
+    TestSetup setup;
+
+    CHECK_THROWS_AS(setup.tool.items({ { "source", "Other.esp" } }), std::invalid_argument);
+    CHECK_THROWS_AS(setup.tool.items({ { "type", "weapons.energy" } }), std::invalid_argument);
+    CHECK_THROWS_AS(setup.tool.items({ { "limit", 0 } }), std::invalid_argument);
+    setup.loaded = false;
+    CHECK_THROWS_AS(setup.tool.items({}), std::runtime_error);
 }

@@ -30,6 +30,14 @@ namespace cheat_tools_vr::items
 
     inline constexpr std::array ITEM_TYPES{ ItemType::Weapon, ItemType::Armor, ItemType::Ammo, ItemType::Aid, ItemType::Book, ItemType::Misc, ItemType::Key };
 
+    // a type's id, which the panel's texts (`items.type.<id>`) and devbench find it by, in the order of ITEM_TYPES
+    inline constexpr std::array<std::string_view, ITEM_TYPES.size()> ITEM_TYPE_IDS{ "weapons", "armor", "ammo", "aid", "books", "misc", "keys" };
+
+    inline constexpr std::string_view itemTypeId(const ItemType type)
+    {
+        return ITEM_TYPE_IDS[static_cast<std::size_t>(type)];
+    }
+
     /**
      * A plugin of the load order: its file name, whether it is a light plugin, and its index in the load order, the
      * high byte of its forms' IDs, or the light plugin's own index for one.
@@ -42,7 +50,8 @@ namespace cheat_tools_vr::items
     };
 
     /**
-     * A group of items under a type, as weapons' Energy, by its id, which the panel's texts are found by.
+     * A group of items under a type, as weapons' Energy, by its id (`weapons.energy`), which the panel's texts
+     * (`items.group.<id>`) and devbench find it by.
      */
     struct ItemGroupDef
     {
@@ -136,6 +145,9 @@ namespace cheat_tools_vr::items
         [[nodiscard]] std::size_t count(std::size_t source, std::size_t filter) const;
         [[nodiscard]] std::vector<std::size_t> find(std::size_t source, std::size_t filter, const search::SearchQuery& query) const;
         [[nodiscard]] std::optional<std::size_t> findForm(std::string_view plugin, std::uint32_t localId) const;
+        [[nodiscard]] std::optional<std::size_t> sourceById(std::string_view id) const;
+        [[nodiscard]] std::optional<std::size_t> filterById(std::string_view id) const;
+        [[nodiscard]] std::string filterId(std::size_t filter) const;
 
     private:
         std::vector<ItemPlugin> _plugins;

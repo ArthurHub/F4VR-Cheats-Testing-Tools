@@ -47,6 +47,13 @@ kRecenterBinding = { hand = "offhand", type = "longpress", button = "thumbstick"
 bConsoleInSurvival = false
 
 
+[Items]
+
+# How many magazines of its ammo come with a weapon you add from the panel, once per Add: 5 magazines of
+# a 12-round pistol are 60 rounds. At most 500 rounds. 0 adds none.
+iMagazinesWithWeapon = 5
+
+
 [Debug]
 
 # The level of log message to output; 2 - info (basic), 1 - debug (more logs), 0 - trace (A LOT of logs)

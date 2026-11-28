@@ -175,3 +175,19 @@ TEST_CASE("Items: an index of a game not read yet has nothing")
     CHECK(index.count(0, 0) == 0);
     CHECK(index.find(0, 0, SearchQuery()).empty());
 }
+
+TEST_CASE("Items: a source and a filter are found by their ids")
+{
+    const ItemIndex index(plugins(), groups(), entries());
+
+    CHECK(index.sourceById("all") == 0u);
+    CHECK(index.sourceById("ammo") == 1u);
+    CHECK(index.sourceById("myMOD.esl") == 3u);
+    CHECK(!index.sourceById("DLCEmpty.esm"));
+    CHECK(index.filterById("all") == 0u);
+    CHECK(index.filterById("weapons") == filterOf(index, ItemType::Weapon));
+    CHECK(index.filterById("energy") == filterOf(index, ItemType::Weapon, 0));
+    CHECK(index.filterId(filterOf(index, ItemType::Aid, 1)) == "chems");
+    CHECK(index.filterId(filterOf(index, ItemType::Key)) == "keys");
+    CHECK(!index.filterById("nothing"));
+}

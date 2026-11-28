@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "developer/SessionActions.h"
 #include "developer/console/ConsoleActions.h"
+#include "items/ItemActions.h"
 
 namespace cheat_tools_vr::areas
 {
@@ -13,6 +14,7 @@ namespace cheat_tools_vr::areas
     {
         developer::registerSessionActions(registry);
         developer::console::registerConsoleActions(registry);
+        items::registerItemActions(registry);
     }
 
     /**

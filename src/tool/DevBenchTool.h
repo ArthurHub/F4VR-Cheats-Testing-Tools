@@ -10,6 +10,7 @@
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "f4vr/ConsoleLines.h"
+#include "items/ItemIndex.h"
 #include "ui/ToolPanel.h"
 
 namespace cheat_tools_vr::tool
@@ -37,6 +38,19 @@ namespace cheat_tools_vr::tool
         // the console's selected reference as shown, empty for none
         std::function<std::string()> selectedReference;
         const f4cf::f4vr::ConsoleLines* lines = nullptr;
+    };
+
+    /**
+     * What the tool asks of the game's items, which the tests give without a game.
+     */
+    struct ItemsHost
+    {
+        // the items of the load order, read on the first call; null before the game's data is loaded
+        std::function<const items::ItemIndex*()> index;
+        // how many of an item, by its form ID, the player has
+        std::function<int(std::uint32_t)> inventoryCount;
+        // the editor IDs of an item's keywords, by its form ID
+        std::function<std::vector<std::string>(std::uint32_t)> keywords;
     };
 
     /**
@@ -83,6 +97,11 @@ namespace cheat_tools_vr::tool
             _console = std::move(console);
         }
 
+        void setItems(ItemsHost items)
+        {
+            _items = std::move(items);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -90,6 +109,7 @@ namespace cheat_tools_vr::tool
         nlohmann::json reset();
         nlohmann::json panel(const nlohmann::json& args);
         nlohmann::json console(const nlohmann::json& args);
+        nlohmann::json items(const nlohmann::json& args) const;
 
         void captureState(ToolState& state) const;
         static nlohmann::json stateToJson(const ToolState& state);
@@ -104,5 +124,6 @@ namespace cheat_tools_vr::tool
         ui::ToolPanel& _panel;
         PanelHost _host;
         ConsoleHost _console;
+        ItemsHost _items;
     };
 }

@@ -34,6 +34,9 @@ namespace cheat_tools_vr
         // [Console]: the console runs in a Survival save, and the game's console is allowed there for the session
         bool consoleInSurvival = false;
 
+        // [Items]: how many magazines of its ammo a weapon added from the panel comes with, 0 for none
+        int magazinesWithWeapon = 5;
+
         // [Debug]: Developer » Session has the test switch, which only writes to the log
         bool showTestSwitch = false;
 

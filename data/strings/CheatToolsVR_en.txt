@@ -75,3 +75,11 @@ $console.shortcuts.placeholder	Run a shortcut
 $console.shortcuts.help	Common commands, from ConsoleShortcuts.toml in the mod's folder under Mods_Config. Picking one runs it.
 $console.shortcut.help	Runs {} in the console.
 $console.shortcuts.notRead	Shortcuts not read, the list is as it was: {}
+$action.items.add	Add
+$action.items.add.help	Adds the item to your inventory, as many as the amount. A weapon comes with its ammo.
+$items.add.done	Added {} {}. You have {}.
+$items.add.doneWithAmmo	Added {} {}, with {} {}. You have {}.
+$items.add.badCount	Not added: the amount is 1 to {}.
+$items.add.notFound	Not added: there is no item {} of {}.
+$items.add.noForm	Not added: the game has no form {}.
+$items.notRead	Not added: load a game first.

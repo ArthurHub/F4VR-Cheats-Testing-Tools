@@ -15,6 +15,23 @@ using json = nlohmann::json;
 namespace
 {
     constexpr auto FRONT_PAGE = "front";
+
+    // the most items one items call lists
+    constexpr std::int64_t MAX_ITEMS = 500;
+
+    /**
+     * A text argument by name, its default where it is not given; another type throws.
+     */
+    std::string textArg(const json& args, const char* name, const char* fallback)
+    {
+        if (!args.contains(name)) {
+            return fallback;
+        }
+        if (!args[name].is_string()) {
+            throw std::invalid_argument(std::format("{} must be a text", name));
+        }
+        return args[name].get<std::string>();
+    }
 }
 
 namespace cheat_tools_vr::tool
@@ -29,7 +46,7 @@ namespace cheat_tools_vr::tool
         devbench::setToolDescription(
             "CheatToolsVR (Cheats and Testing Tools VR): a panel in the world of cheats and test tools for the running game. Every operation "
             "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
-            "through its targets");
+            "through its targets. items finds the load order's items, to add one with run items.add");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, restorable, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, and on for a temporary one",
@@ -74,6 +91,20 @@ namespace cheat_tools_vr::tool
                 { { "type", "integer" }, { "description", "console: the lines after this line number, as last answered; 0 or none for every line kept" } } } },
             .handler = [this](const json& args) {
                 return console(args);
+            } });
+        devbench::addAction({ .name = "items",
+            .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "
+                           "match a query, in name order. Answers total (how many match) and items, each its name, plugin and localId (the form "
+                           "items.add takes), type, groups, and have (how many the player has)",
+            .arguments = { { "query", { { "type", "string" }, { "description", "items: words that each start a word of the name; none lists every item" } } },
+                { "source", { { "type", "string" }, { "description", "items: all (the default), ammo (All ammo), or a plugin's file name" } } },
+                { "type",
+                    { { "type", "string" },
+                        { "description", "items: all (the default), a type (weapons, armor, ammo, aid, books, misc, keys) or a group (weapons.energy, aid.chems, ...)" } } },
+                { "limit", { { "type", "integer" }, { "description", "items: the most to list, 50 by default, up to 500" } } },
+                { "keywords", { { "type", "boolean" }, { "description", "items: true adds each item's keywords' editor IDs" } } } },
+            .handler = [this](const json& args) {
+                return items(args);
             } });
         devbench::setStateProvider<ToolState>(
             "panel: open, minimized, page (<area>.<page> or front), query; on: the ids of the temporary actions that are on; lastResult: the name, "
@@ -192,6 +223,63 @@ namespace cheat_tools_vr::tool
             lines.push_back({ { "n", line.number }, { "text", line.text } });
         }
         return { { "capturing", capturing }, { "lines", std::move(lines) }, { "last", _console.lines->lastNumber() } };
+    }
+
+    /**
+     * The items of a source and a type whose names match a query, in name order, up to a limit. A source or a type the
+     * index does not have throws, and so do items asked for before the game's data is loaded.
+     */
+    json DevBenchTool::items(const json& args) const
+    {
+        const auto index = _items.index();
+        if (!index) {
+            throw std::runtime_error("the items are not read: load a game first");
+        }
+        const auto sourceId = textArg(args, "source", "all");
+        const auto source = index->sourceById(sourceId);
+        if (!source) {
+            throw std::invalid_argument(std::format("no source {}: all, ammo, or the file name of a plugin with items", sourceId));
+        }
+        const auto typeId = textArg(args, "type", "all");
+        const auto filter = index->filterById(typeId);
+        if (!filter) {
+            std::string known;
+            for (std::size_t place = 0; place < index->filters().size(); ++place) {
+                known += (place ? ", " : "") + index->filterId(place);
+            }
+            throw std::invalid_argument(std::format("no type {}: {}", typeId, known));
+        }
+        if (args.contains("limit") && !args["limit"].is_number_integer()) {
+            throw std::invalid_argument("limit must be a whole number");
+        }
+        const auto limit = args.contains("limit") ? args["limit"].get<std::int64_t>() : 50;
+        if (limit < 1 || limit > MAX_ITEMS) {
+            throw std::invalid_argument(std::format("limit must be 1 to {}", MAX_ITEMS));
+        }
+        const bool withKeywords = args.contains("keywords") && args["keywords"].is_boolean() && args["keywords"].get<bool>();
+
+        const auto found = index->find(*source, *filter, search::SearchQuery(textArg(args, "query", "")));
+        auto list = json::array();
+        for (std::size_t i = 0; i < found.size() && std::cmp_less(i, limit); ++i) {
+            const auto& entry = index->entries()[found[i]];
+            auto groups = json::array();
+            for (std::size_t group = 0; group < index->groups().size(); ++group) {
+                if ((entry.groups >> group & 1) != 0) {
+                    groups.push_back(index->groups()[group].id);
+                }
+            }
+            json item{ { "name", entry.name },
+                { "plugin", index->plugins()[entry.plugin].name },
+                { "localId", std::format("0x{:X}", index->localId(entry)) },
+                { "type", items::itemTypeId(entry.type) },
+                { "groups", std::move(groups) },
+                { "have", _items.inventoryCount(entry.formId) } };
+            if (withKeywords) {
+                item["keywords"] = _items.keywords(entry.formId);
+            }
+            list.push_back(std::move(item));
+        }
+        return { { "total", found.size() }, { "items", std::move(list) } };
     }
 
     /**

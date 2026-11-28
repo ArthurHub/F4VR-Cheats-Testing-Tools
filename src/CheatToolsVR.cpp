@@ -3,6 +3,8 @@
 #include "areas/Areas.h"
 #include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/GameConsole.h"
+#include "areas/items/ItemActions.h"
+#include "areas/items/ItemScan.h"
 #include "f4vr/Console.h"
 #include "strings/EmbeddedStrings.h"
 
@@ -95,6 +97,19 @@ namespace cheat_tools_vr
                     return areas::developer::console::selectedReference();
                 },
             .lines = &f4vr::console::lines() });
+        _devBenchTool.setItems({ .index =
+                                     [] {
+                                         return areas::items::itemIndex();
+                                     },
+            .inventoryCount =
+                [](const std::uint32_t formId) {
+                    return areas::items::inventoryCount(formId);
+                },
+            .keywords =
+                [](const std::uint32_t formId) {
+                    const auto form = RE::TESForm::GetFormByID(formId);
+                    return form ? areas::items::keywordIds(*form) : std::vector<std::string>();
+                } });
         _devBenchTool.registerTool();
     }
 
@@ -103,6 +118,7 @@ namespace cheat_tools_vr
      */
     void CheatToolsVR::onGameLoaded()
     {
+        areas::items::setGameDataLoaded();
         _gamePanel.onGameLoaded();
     }
 

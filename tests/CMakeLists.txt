@@ -16,6 +16,7 @@ add_executable(${PROJECT_NAME}_tests
   actions/SessionTrackerTests.cpp
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
+  items/GameTextTests.cpp
   items/ItemIndexTests.cpp
   search/SearchTests.cpp
   strings/StringsTests.cpp
@@ -25,6 +26,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
+  ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
@@ -65,6 +67,10 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
+  ${SOURCE_DIR}/areas/items/ItemActions.cpp
+  ${SOURCE_DIR}/areas/items/ItemScan.cpp
+  ${SOURCE_DIR}/items/GameText.cpp
+  ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp

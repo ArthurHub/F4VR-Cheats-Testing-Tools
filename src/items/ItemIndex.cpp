@@ -194,4 +194,45 @@ namespace cheat_tools_vr::items
         }
         return std::nullopt;
     }
+
+    /**
+     * The place of a source by its id: `all`, `ammo`, or a plugin's file name in any case. None for a plugin with no
+     * items.
+     */
+    std::optional<std::size_t> ItemIndex::sourceById(const std::string_view id) const
+    {
+        for (std::size_t place = 0; place < _sources.size(); ++place) {
+            const auto& source = _sources[place];
+            if ((source.kind == ItemSource::Kind::AllPlugins && id == "all") || (source.kind == ItemSource::Kind::AllAmmo && id == "ammo") ||
+                (source.kind == ItemSource::Kind::Plugin && samePlugin(_plugins[source.plugin].name, id))) {
+                return place;
+            }
+        }
+        return std::nullopt;
+    }
+
+    /**
+     * A filter's id: `all`, a type's (`weapons`), or a group's (`weapons.energy`).
+     */
+    std::string ItemIndex::filterId(const std::size_t filter) const
+    {
+        if (filter >= _filters.size() || !_filters[filter].type) {
+            return "all";
+        }
+        const auto& by = _filters[filter];
+        return by.group ? _groups[*by.group].id : std::string(itemTypeId(*by.type));
+    }
+
+    /**
+     * The place of a filter by its id, as filterId gives it. None for an id the Type list does not have.
+     */
+    std::optional<std::size_t> ItemIndex::filterById(const std::string_view id) const
+    {
+        for (std::size_t place = 0; place < _filters.size(); ++place) {
+            if (filterId(place) == id) {
+                return place;
+            }
+        }
+        return std::nullopt;
+    }
 }
