@@ -8,6 +8,7 @@
 
 #include <imgui.h>
 
+#include "ActionRows.h"
 #include "HelpLine.h"
 #include "Navigation.h"
 #include "Pages.h"
@@ -119,7 +120,6 @@ namespace cheats_tools::ui
         Drawn drawFrontPage();
         Drawn drawPage(const Area& area, const Page& page);
         void drawPageHelp(const std::string& key);
-        void drawMutedText(const std::string& text);
         void updateSearch();
         [[nodiscard]] const search::PageFound* shownPageFound() const;
         PointedRow pointedRow(const std::string& name, const std::string& help, const std::string& resultKey) const;
@@ -138,7 +138,7 @@ namespace cheats_tools::ui
 
         // the result of each row's action by the row's key, until the row runs again or the page is left, and the last
         // result of the session, which the help line tells while the ray is off the rows
-        std::map<std::string, ShownResult> _rowResults;
+        std::map<std::string, RowResult> _rowResults;
         std::optional<ShownResult> _lastResult;
 
         // the ids of the actions that are on, as the tracker had them as the frame began

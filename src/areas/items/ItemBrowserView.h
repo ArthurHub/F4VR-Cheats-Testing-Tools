@@ -39,14 +39,11 @@ namespace cheats_tools::areas::items
     // the stops of Each of the n listed's amount slider
     inline constexpr std::array<int, 7> EACH_STOPS{ 1, 2, 5, 10, 25, 50, 100 };
 
-    // the seconds a press is held on Add before it opens the keyboard for an exact amount
-    inline constexpr float LONG_PRESS_SECONDS = 0.5f;
-
     /**
      * Items » Browser, as the design system's ItemBrowser: From, Type and Each of the n listed pinned above the list of
-     * the items of that source and type, which the panel's search narrows. Each row is an item with its amount control,
-     * a slider over round stops and its Add button; a long press on Add types an exact amount on the framework's
-     * keyboard. Each of the n listed adds an amount of every item the list shows.
+     * the items of that source and type, which the panel's search narrows. Each row is an item with its amount control
+     * (ui::drawActionRow), a slider over round stops and its Add button; a long press on Add types an exact amount on
+     * the framework's keyboard. Each of the n listed adds an amount of every item the list shows.
      */
     class ItemBrowserView : public ui::PageView
     {
@@ -102,7 +99,6 @@ namespace cheats_tools::areas::items
         std::optional<ui::PointedRow> drawItems(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width, float height);
         std::optional<ui::PointedRow> drawItem(const cheats_tools::items::ItemIndex& index, std::size_t section, std::size_t item);
         void add(const cheats_tools::items::ItemIndex& index, std::size_t item, int count);
-        void drawMuted(const std::string& text, float width) const;
 
         ItemBrowserHost _host;
         std::size_t _source = 0;
@@ -129,10 +125,6 @@ namespace cheats_tools::areas::items
         // each row's amount, by its place among the stops, kept for the session; a row not moved is at the first
         std::map<std::size_t, std::size_t> _amounts;
 
-        // the press held on a row's Add, and whether its long press opened the keyboard, so letting go adds nothing
-        std::optional<std::size_t> _pressedItem;
-        bool _longPressed = false;
-
         // the list's sections, the keys of the folded ones, and whether the filters are folded, kept for the session;
         // and the sections folded while the query is typed, which start open
         std::vector<Section> _sections;
@@ -140,19 +132,16 @@ namespace cheats_tools::areas::items
         std::set<std::string> _searchFolded;
         bool _filtersFolded = false;
 
-        // the row whose exact amount is typed, by its section and item, and its text input
+        // the row whose exact amount is typed, by its section and item, drawn wherever it is
         std::optional<std::size_t> _typedSection;
         std::optional<std::size_t> _typedItem;
-        ImGuiID _typedId = 0;
 
         // Each of the n listed's amount, by its place among its stops, and its last result, with its mark until read
         std::size_t _eachStop = 0;
         ui::RowResult _eachResult;
 
-        // the last Add's row and result, its mark on the row until it is read: the ray was on the row, then left it
+        // the last Add's row and result, its mark on the row until it is read
         std::optional<std::size_t> _resultItem;
-        actions::ActionResult _result;
-        bool _resultPointed = false;
-        bool _resultRead = false;
+        ui::RowResult _result;
     };
 }

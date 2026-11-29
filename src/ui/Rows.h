@@ -26,7 +26,6 @@ namespace cheats_tools::ui
         std::span<const controls::TextRange> found = {};
     };
 
-    controls::Row buttonRow(std::string_view id, std::string_view label, std::string_view buttonText, const RowLook& look = {});
     controls::Row switchRow(std::string_view id, std::string_view label, bool on, const RowLook& look = {});
 
     float slotWidth();

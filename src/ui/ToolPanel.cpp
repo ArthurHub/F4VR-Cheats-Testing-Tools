@@ -6,6 +6,7 @@
 
 #include <imgui_internal.h>
 
+#include "ActionRows.h"
 #include "Drawing.h"
 #include "PageView.h"
 #include "Rows.h"
@@ -41,20 +42,6 @@ namespace
     std::string optionalText(const std::string& key)
     {
         return g_strings.has(key) ? g_strings.get(key) : std::string();
-    }
-
-    /**
-     * Where a query matched a name, as the framework's controls underline it.
-     */
-    std::vector<f4cf::imgui::controls::TextRange> foundIn(const cheats_tools::search::SearchQuery& query, const std::string_view name)
-    {
-        std::vector<f4cf::imgui::controls::TextRange> ranges;
-        if (!query.empty()) {
-            for (const auto& range : cheats_tools::search::matchRanges(query, name)) {
-                ranges.push_back({ .begin = range.begin, .end = range.end });
-            }
-        }
-        return ranges;
     }
 }
 
@@ -231,12 +218,7 @@ namespace cheats_tools::ui
     void ToolPanel::drawFoundAreas(const float rowWidth, Drawn& drawn, std::optional<std::pair<std::size_t, std::size_t>>& pressed)
     {
         if (_found.areas.empty()) {
-            const auto text = g_strings.format("search.nothing", _query);
-            const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
-            const auto pos = ImGui::GetCursorScreenPos();
-            const float textHeight =
-                controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), rowWidth - controls::headingTextInset());
-            ImGui::Dummy(ImVec2(rowWidth, textHeight));
+            ui::drawMutedText(g_strings.format("search.nothing", _query), rowWidth);
             return;
         }
         for (const auto& area : _found.areas) {
@@ -342,20 +324,35 @@ namespace cheats_tools::ui
     {
         Drawn drawn;
         if (!_searchQuery.empty()) {
-            drawMutedText(_found.count > 0 ? g_strings.format("frontPage.searchFound", _found.count, _query) : g_strings.format("search.nothing", _query));
+            ui::drawMutedText(_found.count > 0 ? g_strings.format("frontPage.searchFound", _found.count, _query) : g_strings.format("search.nothing", _query),
+                controls::rowWidth());
         }
         controls::sectionHeading(g_strings.get("frontPage.changed"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
         if (_onIds.empty()) {
-            drawMutedText(g_strings.get("frontPage.nothingChanged"));
+            ui::drawMutedText(g_strings.get("frontPage.nothingChanged"), controls::rowWidth());
         }
         const auto turnOffText = g_strings.get("frontPage.turnOff");
+        std::size_t noStop = 0;
         for (const auto& id : _onIds) {
             const auto name = g_strings.get(actionKey(id));
-            const auto row = buttonRow(id, name, turnOffText, { .dot = true, .tone = controls::Tone::Warning });
+            const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
+                controls::rowWidth(),
+                { .key = id,
+                    .label = name,
+                    .buttonText =
+                        [&turnOffText](int) {
+                            return turnOffText;
+                        },
+                    .tone = controls::Tone::Warning,
+                    .dot = true,
+                    .mark = _rowResults[id].mark(),
+                    .star = false },
+                noStop);
+            _rowResults[id].follow(row.hovered);
             if (row.pressed) {
                 keepResult(id, name, _tracker.turnOff(id));
             }
-            if (ImGui::IsItemHovered()) {
+            if (row.hovered) {
                 const auto where = pageOf(id);
                 const auto help = where ? g_strings.format("frontPage.onHelp", g_strings.get(areaKey(*where->first)), g_strings.get(pageKey(*where->first, *where->second)))
                                         : g_strings.get("frontPage.turnOffHelp");
@@ -364,12 +361,25 @@ namespace cheats_tools::ui
         }
 
         const auto resetName = g_strings.get(RESET_ALL_KEY);
-        const auto row = buttonRow(RESET_ALL_KEY, resetName, g_strings.get("frontPage.resetButton"), { .disabled = _onIds.empty() });
+        const auto resetText = g_strings.get("frontPage.resetButton");
+        const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
+            controls::rowWidth(),
+            { .key = RESET_ALL_KEY,
+                .label = resetName,
+                .buttonText =
+                    [&resetText](int) {
+                        return resetText;
+                    },
+                .enabled = !_onIds.empty(),
+                .mark = _rowResults[RESET_ALL_KEY].mark(),
+                .star = false },
+            noStop);
+        _rowResults[RESET_ALL_KEY].follow(row.hovered);
         if (row.pressed) {
             _pressActed = true;
             resetAll();
         }
-        if (ImGui::IsItemHovered()) {
+        if (row.hovered) {
             drawn.pointed =
                 pointedRow(resetName, _onIds.empty() ? g_strings.get("frontPage.resetAllNone") : g_strings.format("frontPage.resetAllHelp", _onIds.size()), RESET_ALL_KEY);
         }
@@ -413,7 +423,24 @@ namespace cheats_tools::ui
                 }
             } else {
                 const auto buttonKey = key + ".button";
-                const auto row = buttonRow(action->id, name, g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText, { .found = nameFound });
+                const auto buttonText = g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText;
+                std::size_t noStop = 0;
+                const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
+                    controls::rowWidth(),
+                    { .key = action->id,
+                        .label = name,
+                        .buttonText =
+                            [&buttonText](int) {
+                                return buttonText;
+                            },
+                        .mark = _rowResults[action->id].mark(),
+                        .found = nameFound },
+                    noStop);
+                _rowResults[action->id].follow(row.hovered);
+                if (row.onStar) {
+                    drawn.pointed = favoritePointed();
+                    continue;
+                }
                 if (row.pressed) {
                     keepResult(action->id, name, _registry.run(action->id));
                 }
@@ -431,21 +458,8 @@ namespace cheats_tools::ui
     void ToolPanel::drawPageHelp(const std::string& key)
     {
         if (g_strings.has(key)) {
-            drawMutedText(g_strings.get(key));
+            ui::drawMutedText(g_strings.get(key), controls::rowWidth());
         }
-    }
-
-    /**
-     * A text in the muted color, wrapped to the rows' width, as a page's help or an empty section's line.
-     */
-    void ToolPanel::drawMutedText(const std::string& text)
-    {
-        const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
-        const auto pos = ImGui::GetCursorScreenPos();
-        const float width = controls::rowWidth();
-        const float height =
-            controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), width - controls::headingTextInset());
-        ImGui::Dummy(ImVec2(width, height));
     }
 
     /**
@@ -455,8 +469,7 @@ namespace cheats_tools::ui
     {
         PointedRow row{ .text = name, .help = help };
         if (const auto found = _rowResults.find(resultKey); found != _rowResults.end()) {
-            row.result = found->second.result.message;
-            row.status = found->second.result.status;
+            found->second.tell(row);
         }
         return row;
     }
@@ -476,7 +489,7 @@ namespace cheats_tools::ui
     void ToolPanel::rememberResult(const std::string& key, const std::string& name, actions::ActionResult result)
     {
         _lastResult = ShownResult{ .name = name, .result = result };
-        _rowResults[key] = ShownResult{ .name = name, .result = std::move(result) };
+        _rowResults[key].set(std::move(result));
     }
 
     /**

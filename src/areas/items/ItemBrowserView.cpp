@@ -42,25 +42,8 @@ namespace
     constexpr auto EACH_KEY = "items.each";
     constexpr auto FILTERS_KEY = "items.filters";
 
-    // the most digits of an exact amount
-    constexpr int EXACT_MAX_LENGTH = 7;
-
     // a group's name in the Type list stands in from its type's
     constexpr auto GROUP_INDENT = "    ";
-
-    /**
-     * Where a query matched a name, as the framework's controls underline it.
-     */
-    std::vector<controls::TextRange> foundIn(const cheats_tools::search::SearchQuery& query, const std::string_view name)
-    {
-        std::vector<controls::TextRange> ranges;
-        if (!query.empty()) {
-            for (const auto& range : cheats_tools::search::matchRanges(query, name)) {
-                ranges.push_back({ .begin = range.begin, .end = range.end });
-            }
-        }
-        return ranges;
-    }
 
     /**
      * An item's target key: its plugin and its form ID within it, as Add takes it.
@@ -95,7 +78,7 @@ namespace cheats_tools::areas::items
         const auto pos = ImGui::GetCursorScreenPos();
         const auto index = _host.index();
         if (!index) {
-            drawMuted(g_strings.get("items.notReadYet"), width);
+            ui::drawMutedText(g_strings.get("items.notReadYet"), width);
             return std::nullopt;
         }
         if (_stale || _shownIndex != index || _shownRevision != index->revision()) {
@@ -448,7 +431,7 @@ namespace cheats_tools::areas::items
                 ImGui::SetScrollY(0.0f);
             }
             if (_shown.empty()) {
-                drawMuted(_query.empty() ? g_strings.get("items.nothingHere") : g_strings.get("items.nothingMatches"), controls::rowWidth());
+                ui::drawMutedText(_query.empty() ? g_strings.get("items.nothingHere") : g_strings.get("items.nothingMatches"), controls::rowWidth());
             } else {
                 const float rowWidth = controls::rowWidth();
                 const float base = ImGui::GetCursorPosY();
@@ -491,108 +474,47 @@ namespace cheats_tools::areas::items
 
     /**
      * An item's row: its name, and the amount control, a slider over the stops with Add in its value's place. A press on
-     * Add adds the amount; a long press on it types an exact amount instead, the button a field until Done, which adds
-     * it, or Back, which gives the button back. The help line has the plugin and how many the player has.
+     * Add adds the amount; a long press on it types an exact amount, which Done adds. The help line has the plugin and
+     * how many the player has.
      */
     std::optional<ui::PointedRow> ItemBrowserView::drawItem(const ItemIndex& index, const std::size_t section, const std::size_t item)
     {
         std::optional<ui::PointedRow> pointed;
         const auto& entry = index.entries()[item];
+        const auto key = itemKey(index, entry);
+        const auto found = ui::foundIn(_query, index.name(item));
         // an item in two sections is two rows
         ImGui::PushID(static_cast<int>(section));
-        ImGui::PushID(static_cast<int>(item));
-        const auto pos = ImGui::GetCursorScreenPos();
-        const float rowRight = pos.x + controls::rowWidth();
-        const float right = rowRight - slotWidth();
-        const auto& io = ImGui::GetIO();
-        const auto row = controls::addRow(true);
-        const controls::SliderLayout layout;
-        const auto button = controls::controlBox(right - layout.valueWidth, pos.y, layout.valueWidth);
-        const bool onButton = row.pointed && button.Contains(io.MousePos);
-        const auto star = ui::slotBox(rowRight, pos.y);
-        const bool onStar = row.pointed && star.Contains(io.MousePos);
-        if (row.started) {
-            _pressedItem = onButton ? std::optional(item) : std::nullopt;
-            _longPressed = false;
-        }
-        const bool pressingAdd = row.held && _pressedItem == item;
-
-        // the slider, which a press on Add is not for
-        const controls::SliderRow sliderRow{ .pointed = row.pointed, .started = row.started && !onButton, .held = row.held && _pressedItem != item };
-        const auto amountId = ImGui::GetID("amount");
-        const auto kept = _amounts.find(item);
-        const auto stop = kept == _amounts.end() ? std::size_t{ 0 } : kept->second;
-        const controls::SliderRange range{ .min = 0.0f, .max = static_cast<float>(AMOUNT_STOPS.size() - 1), .step = 1.0f };
-        const auto edit = controls::sliderEdit(amountId, right, pos.y, sliderRow, static_cast<float>(stop), range, layout);
-        const auto shownStop = std::clamp<std::size_t>(static_cast<std::size_t>(std::lround(edit.value)), 0, AMOUNT_STOPS.size() - 1);
-        if (edit.write) {
-            _amounts[item] = shownStop;
-        }
-        if (edit.pulse) {
-            controls::get().pulse();
-        }
-        const int amount = AMOUNT_STOPS[shownStop];
-
-        // a long press on Add types an exact amount; letting go of a short one adds the slider's
-        const auto typedId = ImGui::GetID("exact");
-        bool startTyping = false;
-        if (pressingAdd && onButton && !_longPressed && io.MouseDownDuration[ImGuiMouseButton_Left] >= LONG_PRESS_SECONDS) {
-            _longPressed = true;
-            startTyping = true;
+        const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
+            controls::rowWidth(),
+            { .key = key,
+                .label = index.name(item),
+                .stops = AMOUNT_STOPS,
+                .buttonText =
+                    [](const int amount) {
+                        return g_strings.format("items.add.button", amount);
+                    },
+                .exactAmount = true,
+                .mark = _resultItem == item ? _result.mark() : controls::Mark::None,
+                .found = found },
+            _amounts[item]);
+        ImGui::PopID();
+        if (drawn.typing) {
             _typedSection = section;
             _typedItem = item;
-            _typedId = typedId;
-            controls::get().pulse();
+        } else if (_typedItem == item && _typedSection == section) {
+            _typedSection.reset();
+            _typedItem.reset();
         }
-        if (row.pressed && _pressedItem == item && onButton && !_longPressed) {
-            add(index, item, amount);
-        }
-        bool typing = false;
-        if (_typedItem == item && _typedSection == section) {
-            const auto typed = controls::textEdit(typedId, button, startTyping, "", { .chars = controls::TextChars::Integer, .maxLength = EXACT_MAX_LENGTH });
-            typing = startTyping || controls::get().isTextEdited(typedId);
-            if (typed.write) {
-                _typedItem.reset();
-                _typedSection.reset();
-                int exact = 0;
-                const auto& text = *typed.write;
-                if (std::from_chars(text.data(), text.data() + text.size(), exact).ec == std::errc() && exact > 0) {
-                    add(index, item, exact);
-                }
-            } else if (!typing) {
-                _typedItem.reset();
-                _typedSection.reset();
-            }
-        }
-
         if (_resultItem == item) {
-            if (row.pointed) {
-                _resultPointed = true;
-            } else if (_resultPointed) {
-                _resultRead = true;
-            }
+            _result.follow(drawn.hovered);
         }
-        if (row.shown) {
-            const float sliderLeft = controls::drawSlider(amountId, right, pos.y, sliderRow, edit.value, range, controls::Tone::Normal, {}, layout);
-            if (!typing) {
-                controls::drawButtonFrame(button, onButton, pressingAdd);
-                const auto text = g_strings.format("items.add.button", amount);
-                const float fontSize = controls::textWidth(text) + look().space2 * 2.0f > button.GetWidth() ? look().detailFontSize : look().bodyFontSize;
-                ImGui::PushFont(nullptr, fontSize);
-                const float textWidth = controls::textWidth(text);
-                const float textLeft = button.Min.x + std::max(0.0f, (button.GetWidth() - textWidth) * 0.5f);
-                controls::drawText(textLeft, button.Max.x, button.Min.y, button.GetHeight(), controls::get().tone(controls::Tone::Normal).color, text);
-                ImGui::PopFont();
-            }
-            const auto mark = _resultItem == item ? ui::resultMark(_result.status, _resultRead) : controls::Mark::None;
-            const auto found = foundIn(_query, index.name(item));
-            controls::drawRowLabel(pos, sliderLeft - look().space3, index.name(item), mark, found);
-            ui::drawFavoriteStar(star, onStar);
-            controls::targets().add(controls::target::ROW, itemKey(index, entry), ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
+        if (drawn.pressed) {
+            add(index, item, *drawn.pressed);
         }
-        if (onStar) {
+        if (drawn.onStar) {
             pointed = ui::favoritePointed();
-        } else if (row.pointed) {
+        } else if (drawn.hovered) {
             const int have = _host.inventoryCount(entry.formId);
             const auto haveText = have > 0 ? g_strings.format("items.row.have", have) : g_strings.get("items.row.none");
             auto help = g_strings.format("items.row.help", haveText, index.plugins()[entry.plugin].name);
@@ -603,13 +525,10 @@ namespace cheats_tools::areas::items
             }
             ui::PointedRow pointedRow{ .text = std::string(index.name(item)), .help = std::move(help) };
             if (_resultItem == item) {
-                pointedRow.result = _result.message;
-                pointedRow.status = _result.status;
+                _result.tell(pointedRow);
             }
             pointed = std::move(pointedRow);
         }
-        ImGui::PopID();
-        ImGui::PopID();
         return pointed;
     }
 
@@ -619,21 +538,7 @@ namespace cheats_tools::areas::items
     void ItemBrowserView::add(const ItemIndex& index, const std::size_t item, const int count)
     {
         const auto& entry = index.entries()[item];
-        _result = _host.add({ .plugin = index.plugins()[entry.plugin].name, .localId = index.localId(entry) }, count);
+        _result.set(_host.add({ .plugin = index.plugins()[entry.plugin].name, .localId = index.localId(entry) }, count));
         _resultItem = item;
-        _resultPointed = false;
-        _resultRead = false;
-    }
-
-    /**
-     * A text in the muted color, wrapped to the width, as an empty list's line.
-     */
-    void ItemBrowserView::drawMuted(const std::string& text, const float width) const
-    {
-        const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
-        const auto pos = ImGui::GetCursorScreenPos();
-        const float height =
-            controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), width - controls::headingTextInset());
-        ImGui::Dummy(ImVec2(width, height));
     }
 }

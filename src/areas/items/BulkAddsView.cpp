@@ -107,9 +107,9 @@ namespace cheats_tools::areas::items
             })) {
             drawSection(g_strings.get("items.bulk.section.kits"), kitList, width, pointed);
             if (_query.empty() && !read.error.empty()) {
-                drawMuted(g_strings.format("items.bulk.kitsError", read.error), width);
+                ui::drawMutedText(g_strings.format("items.bulk.kitsError", read.error), width);
             } else if (_query.empty() && kitList.empty()) {
-                drawMuted(g_strings.get("items.bulk.noKits"), width);
+                ui::drawMutedText(g_strings.get("items.bulk.noKits"), width);
             }
         }
         return pointed;
@@ -184,15 +184,7 @@ namespace cheats_tools::areas::items
     std::optional<ui::PointedRow> BulkAddsView::drawRow(const Row& row, const float width)
     {
         auto& result = _results[row.key];
-        const auto found = [&] {
-            std::vector<controls::TextRange> ranges;
-            if (!_query.empty()) {
-                for (const auto& range : search::matchRanges(_query, row.label)) {
-                    ranges.push_back({ .begin = range.begin, .end = range.end });
-                }
-            }
-            return ranges;
-        }();
+        const auto found = ui::foundIn(_query, row.label);
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             width,
             { .key = row.key,
@@ -248,17 +240,5 @@ namespace cheats_tools::areas::items
             _kits = _host.kits ? _host.kits() : KitsRead{};
         }
         return *_kits;
-    }
-
-    /**
-     * A text in the muted color, wrapped to the width, as an empty section's line.
-     */
-    void BulkAddsView::drawMuted(const std::string& text, const float width) const
-    {
-        const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
-        const auto pos = ImGui::GetCursorScreenPos();
-        const float height =
-            controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), width - controls::headingTextInset());
-        ImGui::Dummy(ImVec2(width, height));
     }
 }

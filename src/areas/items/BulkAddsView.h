@@ -72,7 +72,6 @@ namespace cheats_tools::areas::items
         std::optional<ui::PointedRow> drawRow(const Row& row, float width);
         std::vector<Row> kitRows();
         const KitsRead& kits();
-        void drawMuted(const std::string& text, float width) const;
 
         BulkAddsHost _host;
         search::SearchQuery _query;

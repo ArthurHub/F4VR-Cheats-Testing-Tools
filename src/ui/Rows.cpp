@@ -58,21 +58,6 @@ namespace cheats_tools::ui
     }
 
     /**
-     * A row that runs an action: its label, and a button at its right named by the action's verb. A press anywhere on
-     * the row presses the button.
-     */
-    controls::Row buttonRow(const std::string_view id, const std::string_view label, const std::string_view buttonText, const RowLook& look)
-    {
-        return panelRow(id, label, look, [&](const ImVec2& pos, const float right, const controls::Row& row) {
-            const float width = std::ceil(controls::textWidth(buttonText) + ui::look().space4 * 2.0f);
-            const auto box = controls::controlBox(right - width, pos.y, width);
-            controls::drawButtonFrame(box, row.pointed, row.held);
-            controls::drawText(box.Min.x + ui::look().space4, box.Max.x - ui::look().space4, box.Min.y, box.GetHeight(), controls::get().tone(look.tone).color, buttonText);
-            return box.Min.x;
-        });
-    }
-
-    /**
      * A row of a switch: its label, and the off and on switcher at its right showing `on`. A press anywhere on the row
      * is the caller's to flip it.
      */

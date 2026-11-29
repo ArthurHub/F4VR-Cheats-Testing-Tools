@@ -1,6 +1,8 @@
 #include "ActionRows.h"
 
 #include <algorithm>
+#include <array>
+#include <charconv>
 #include <cmath>
 
 #include <imgui_internal.h>
@@ -14,9 +16,45 @@
 #include "imgui/controls/Sliders.h"
 #include "imgui/controls/Targets.h"
 #include "imgui/controls/Text.h"
+#include "imgui/controls/TextInputs.h"
+
+namespace
+{
+    // the row whose button a press started on, and whether its long press opened the keyboard, so letting go runs
+    // nothing; one press is held at a time
+    ImGuiID g_pressedButton = 0;
+    bool g_longPressed = false;
+}
 
 namespace cheats_tools::ui
 {
+    /**
+     * Where a query matched a name, as the framework's controls underline it. None without a query.
+     */
+    std::vector<controls::TextRange> foundIn(const search::SearchQuery& query, const std::string_view name)
+    {
+        std::vector<controls::TextRange> ranges;
+        if (!query.empty()) {
+            for (const auto& range : search::matchRanges(query, name)) {
+                ranges.push_back({ .begin = range.begin, .end = range.end });
+            }
+        }
+        return ranges;
+    }
+
+    /**
+     * A text in the muted color at the cursor, wrapped to the width and set in as a row's text is, as a page's help
+     * or an empty list's line.
+     */
+    void drawMutedText(const std::string& text, const float width)
+    {
+        const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
+        const auto pos = ImGui::GetCursorScreenPos();
+        const float height =
+            controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), width - controls::headingTextInset());
+        ImGui::Dummy(ImVec2(width, height));
+    }
+
     /**
      * The mark after a row's name for its last result: the info mark until it is read, the hollow triangle for a
      * refusal and the filled one for a failure, which stay.
@@ -75,11 +113,14 @@ namespace cheats_tools::ui
     }
 
     /**
-     * An action row at a place, as the design system's ActionRow: its name, and at its right before the favorite
-     * star's slot either the amount control, a slider over the stops with the button in its value's place, or with no
-     * stops the button alone in the value box's place. The button's text says the amount, too wide for its box in the
-     * detail size. A press on the button gives the amount to run with; the star only draws. `stop` is the slider's place
-     * among the stops, which a move writes. Disabled, it draws dimmed and runs nothing.
+     * An action row at a place, as the design system's ActionRow: its name with the amber dot after it while changed,
+     * and at its right before its slot either the amount control, a slider over the stops with the button in its
+     * value's place, or with no stops the button alone in the value box's place, a press anywhere on the row pressing
+     * it. The button's text says the amount, too wide for its box in the detail size, in the row's tone. A press on the
+     * button gives the amount to run with; with `exactAmount`, a long press on it types an exact amount instead, the
+     * button a field until Done, which gives the typed amount, or Back. The slot holds the favorite star, which only
+     * draws, or stays empty so the controls line up. `stop` is the slider's place among the stops, which a move writes.
+     * Disabled, it draws dimmed and runs nothing.
      */
     ActionRowDrawn drawActionRow(const ImVec2& pos, const float width, const ActionRowSpec& spec, std::size_t& stop)
     {
@@ -91,17 +132,25 @@ namespace cheats_tools::ui
         const auto& io = ImGui::GetIO();
         ImGui::BeginDisabled(!spec.enabled);
         const auto row = controls::addRow(spec.enabled);
+        const auto item = ImGui::GetCurrentContext()->LastItemData;
         drawn.hovered = ImGui::IsMouseHoveringRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
         const controls::SliderLayout layout;
         const auto button = controls::controlBox(right - layout.valueWidth, pos.y, layout.valueWidth);
-        const bool onButton = row.pointed && button.Contains(io.MousePos);
-        const bool heldOnButton = row.held && button.Contains(io.MouseClickedPos[0]);
         const auto star = slotBox(rowRight, pos.y);
-        drawn.onStar = drawn.hovered && star.Contains(io.MousePos);
-
+        drawn.onStar = spec.star && drawn.hovered && star.Contains(io.MousePos);
         const bool hasSlider = spec.stops.size() > 1;
+        // a row with a slider is pressed on its button; a plain one anywhere but on its star
+        const bool onButton = row.pointed && (hasSlider ? button.Contains(io.MousePos) : !drawn.onStar);
+        const bool startedOnButton = hasSlider ? button.Contains(io.MouseClickedPos[0]) : !(spec.star && star.Contains(io.MouseClickedPos[0]));
+        const auto id = ImGui::GetID("row");
+        if (row.started) {
+            g_pressedButton = startedOnButton ? id : 0;
+            g_longPressed = false;
+        }
+        const bool pressingButton = row.held && g_pressedButton == id;
+
         int amount = spec.stops.empty() ? 1 : spec.stops[std::min(stop, spec.stops.size() - 1)];
-        const controls::SliderRow sliderRow{ .pointed = row.pointed, .started = row.started && !onButton, .held = row.held && !button.Contains(io.MouseClickedPos[0]) };
+        const controls::SliderRow sliderRow{ .pointed = row.pointed, .started = row.started && !startedOnButton, .held = row.held && g_pressedButton != id };
         const auto amountId = ImGui::GetID("amount");
         const controls::SliderRange range{ .min = 0.0f, .max = static_cast<float>(hasSlider ? spec.stops.size() - 1 : 0), .step = 1.0f };
         float sliderValue = static_cast<float>(stop);
@@ -117,25 +166,57 @@ namespace cheats_tools::ui
             }
             amount = spec.stops[shownStop];
         }
-        if (row.pressed && onButton && button.Contains(io.MouseClickedPos[0]) && spec.enabled) {
+
+        // a long press on the button types an exact amount; letting go of a short one runs the shown amount
+        const auto typedId = ImGui::GetID("exact");
+        bool startTyping = false;
+        if (spec.exactAmount && pressingButton && onButton && !g_longPressed && io.MouseDownDuration[ImGuiMouseButton_Left] >= LONG_PRESS_SECONDS) {
+            g_longPressed = true;
+            startTyping = true;
+            controls::get().pulse();
+        }
+        if (row.pressed && g_pressedButton == id && onButton && !g_longPressed && spec.enabled) {
+            if (!hasSlider) {
+                controls::get().pulse();
+            }
             drawn.pressed = amount;
+        }
+        if (startTyping || controls::get().isTextEdited(typedId)) {
+            const auto typed = controls::textEdit(typedId, button, startTyping, "", { .chars = controls::TextChars::Integer, .maxLength = EXACT_MAX_LENGTH });
+            drawn.typing = startTyping || controls::get().isTextEdited(typedId);
+            int exact = 0;
+            if (typed.write && std::from_chars(typed.write->data(), typed.write->data() + typed.write->size(), exact).ec == std::errc() && exact > 0) {
+                drawn.pressed = exact;
+                drawn.typing = false;
+            }
         }
 
         if (row.shown) {
             const float controlLeft = hasSlider ? controls::drawSlider(amountId, right, pos.y, sliderRow, sliderValue, range, controls::Tone::Normal, {}, layout) : button.Min.x;
-            controls::drawButtonFrame(button, onButton, heldOnButton);
-            const auto text = spec.buttonText(amount);
-            const float fontSize = controls::textWidth(text) + look().space2 * 2.0f > button.GetWidth() ? look().detailFontSize : look().bodyFontSize;
-            ImGui::PushFont(nullptr, fontSize);
-            const float textWidth = controls::textWidth(text);
-            const float textLeft = button.Min.x + std::max(0.0f, (button.GetWidth() - textWidth) * 0.5f);
-            controls::drawText(textLeft, button.Max.x, button.Min.y, button.GetHeight(), controls::get().tone(controls::Tone::Normal).color, text);
-            ImGui::PopFont();
-            controls::drawRowLabel(pos, controlLeft - look().space3, spec.label, spec.mark, spec.found);
-            drawFavoriteStar(star, drawn.onStar);
+            if (!drawn.typing) {
+                controls::drawButtonFrame(button, onButton, pressingButton && onButton);
+                const auto text = spec.buttonText(amount);
+                const float fontSize = controls::textWidth(text) + look().space2 * 2.0f > button.GetWidth() ? look().detailFontSize : look().bodyFontSize;
+                ImGui::PushFont(nullptr, fontSize);
+                const float textWidth = controls::textWidth(text);
+                const float textLeft = button.Min.x + std::max(0.0f, (button.GetWidth() - textWidth) * 0.5f);
+                controls::drawText(textLeft, button.Max.x, button.Min.y, button.GetHeight(), controls::get().tone(spec.tone).color, text);
+                ImGui::PopFont();
+            }
+            const float labelRight = controlLeft - look().space3 - (spec.dot ? controls::DOT_WIDTH + look().space2 : 0.0f);
+            const float labelWidth = controls::drawRowLabel(pos, labelRight, spec.label, spec.mark, spec.found);
+            if (spec.dot) {
+                const float dotLeft = pos.x + controls::headingTextInset() + labelWidth + look().space2;
+                controls::drawDot(ImVec2(dotLeft + controls::DOT_WIDTH * 0.5f, pos.y + look().controlHeight * 0.5f), colors().warning);
+            }
+            if (spec.star) {
+                drawFavoriteStar(star, drawn.onStar);
+            }
             controls::targets().add(controls::target::ROW, spec.key, ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
         }
         ImGui::EndDisabled();
+        // the row stays the last item, so ImGui::IsItemHovered() tells the ray is on it
+        ImGui::GetCurrentContext()->LastItemData = item;
         ImGui::PopID();
         return drawn;
     }

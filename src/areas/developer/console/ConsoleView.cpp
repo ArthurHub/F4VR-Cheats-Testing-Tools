@@ -13,6 +13,7 @@
 #include "imgui/controls/Text.h"
 #include "imgui/controls/TextInputs.h"
 #include "strings/Strings.h"
+#include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
 
@@ -222,39 +223,32 @@ namespace cheats_tools::areas::developer::console
             }
             const auto runText = g_strings.get("console.run");
             const auto selected = _host.selectedReference();
-            const auto& io = ImGui::GetIO();
             for (std::size_t i = 0; i < _shortcuts.size(); ++i) {
-                ImGui::PushID(static_cast<int>(i));
-                const auto rowPos = ImGui::GetCursorScreenPos();
-                const float rowRight = rowPos.x + controls::rowWidth();
-                const auto row = controls::addRow(true);
-                const auto star = ui::slotBox(rowRight, rowPos.y);
-                const bool onStar = row.pointed && star.Contains(io.MousePos);
-                const float runWidth = std::ceil(controls::textWidth(runText) + look().space4 * 2.0f);
-                const auto runBox = controls::controlBox(rowRight - ui::slotWidth() - runWidth, rowPos.y, runWidth);
-                if (row.pressed && !onStar) {
-                    controls::get().pulse();
+                std::size_t noStop = 0;
+                const auto key = "shortcut:" + _shortcuts[i].name;
+                const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
+                    controls::rowWidth(),
+                    { .key = key,
+                        .label = _shortcuts[i].name,
+                        .buttonText =
+                            [&runText](int) {
+                                return runText;
+                            } },
+                    noStop);
+                if (drawn.pressed) {
                     std::string lines;
                     for (const auto& command : _shortcuts[i].commands) {
                         lines += lines.empty() ? command : "\n" + command;
                     }
                     runCommand(lines);
                 }
-                if (row.shown) {
-                    controls::drawButtonFrame(runBox, row.pointed && !onStar, row.held && !onStar);
-                    controls::drawText(runBox.Min.x + look().space4, runBox.Max.x - look().space4, runBox.Min.y, runBox.GetHeight(), colors().accent, runText);
-                    controls::drawRowLabel(rowPos, runBox.Min.x - look().space3, _shortcuts[i].name);
-                    ui::drawFavoriteStar(star, onStar);
-                    controls::targets().add(controls::target::ROW, "shortcut:" + _shortcuts[i].name, ImRect(rowPos, ImVec2(rowRight, rowPos.y + look().controlHeight)));
-                }
-                if (onStar) {
+                if (drawn.onStar) {
                     pointed = ui::favoritePointed();
-                } else if (row.pointed) {
+                } else if (drawn.hovered) {
                     const auto& commands = _shortcutCommands[i];
                     pointed = ui::PointedRow{ .text = _shortcuts[i].name,
                         .help = selected.empty() ? g_strings.format("console.shortcut.help", commands) : g_strings.format("console.shortcut.helpSelected", commands, selected) };
                 }
-                ImGui::PopID();
             }
         }
         ImGui::EndChild();
