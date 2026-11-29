@@ -5,6 +5,7 @@
 #include "developer/console/ConsoleActions.h"
 #include "items/BulkActions.h"
 #include "items/ItemActions.h"
+#include "items/RemoveAll.h"
 
 namespace cheats_tools::areas
 {
@@ -17,6 +18,7 @@ namespace cheats_tools::areas
         developer::console::registerConsoleActions(registry);
         items::registerItemActions(registry);
         items::registerBulkActions(registry, std::filesystem::path(BASE_MOD_PATH) / items::KITS_FILE);
+        items::registerRemoveAction(registry);
     }
 
     /**

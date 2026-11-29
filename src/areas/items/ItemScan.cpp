@@ -222,27 +222,24 @@ namespace
      */
     bool isPlayable(const RE::TESForm& form, const std::string_view name, const RE::BGSKeyword* playerCannotEquip)
     {
+        if (cheats_tools::areas::items::flaggedNotPlayable(form)) {
+            return false;
+        }
         switch (form.GetFormType()) {
         case RE::ENUM_FORM_ID::kWEAP: {
             // a mod's data record, as Sim Settlements 2's building plans, skins and leader cards, is a weapon that cannot
             // be dropped, is not used in combat and is not hostile, which no weapon is together
             using enum RE::WEAPON_FLAGS;
-            const auto& flags = static_cast<const RE::TESObjectWEAP&>(form).weaponData.flags;
-            if (flags.any(kNotPlayable) || flags.all(kCantDrop, kNotUsedInNormalCombat, kNonHostile)) {
+            if (static_cast<const RE::TESObjectWEAP&>(form).weaponData.flags.all(kCantDrop, kNotUsedInNormalCombat, kNonHostile)) {
                 return false;
             }
             break;
         }
         case RE::ENUM_FORM_ID::kARMO:
-            if ((form.formFlags & ARMOR_NON_PLAYABLE) != 0 || static_cast<const RE::TESObjectARMO&>(form).modelArray.empty()) {
+            if (static_cast<const RE::TESObjectARMO&>(form).modelArray.empty()) {
                 return false;
             }
             if (const auto keywords = form.As<RE::BGSKeywordForm>(); playerCannotEquip && keywords && keywords->HasKeyword(playerCannotEquip)) {
-                return false;
-            }
-            break;
-        case RE::ENUM_FORM_ID::kAMMO:
-            if ((static_cast<const RE::TESAmmo&>(form).data.flags & AMMO_NON_PLAYABLE) != 0) {
                 return false;
             }
             break;
@@ -282,6 +279,24 @@ namespace cheats_tools::areas::items
      * light plugin's index), named by the file that defines it and ranked by the data handler's own file list, as
      * CommonLibF4VR's compiled collection does not read Daytripper's.
      */
+    /**
+     * Whether a form's record flags it non-playable: an armor's record flag, a weapon's data flag or an ammo's data flag.
+     * Forms of other types have no such flag.
+     */
+    bool flaggedNotPlayable(const RE::TESForm& form)
+    {
+        switch (form.GetFormType()) {
+        case RE::ENUM_FORM_ID::kWEAP:
+            return static_cast<const RE::TESObjectWEAP&>(form).weaponData.flags.any(RE::WEAPON_FLAGS::kNotPlayable);
+        case RE::ENUM_FORM_ID::kARMO:
+            return (form.formFlags & ARMOR_NON_PLAYABLE) != 0;
+        case RE::ENUM_FORM_ID::kAMMO:
+            return (static_cast<const RE::TESAmmo&>(form).data.flags & AMMO_NON_PLAYABLE) != 0;
+        default:
+            return false;
+        }
+    }
+
     ItemIndex scanItems()
     {
         const auto dataHandler = RE::TESDataHandler::GetSingleton();

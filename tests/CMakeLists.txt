@@ -19,6 +19,7 @@ add_executable(${PROJECT_NAME}_tests
   developer/SaveNamesTests.cpp
   items/GameTextTests.cpp
   items/ItemIndexTests.cpp
+  items/KeepRuleTests.cpp
   search/SearchTests.cpp
   strings/StringsTests.cpp
   ui/NavigationTests.cpp
@@ -30,6 +31,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
+  ${SOURCE_DIR}/items/KeepRule.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
@@ -81,8 +83,10 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemBrowserView.cpp
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
+  ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
+  ${SOURCE_DIR}/items/KeepRule.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp
   ${SOURCE_DIR}/strings/Strings.cpp

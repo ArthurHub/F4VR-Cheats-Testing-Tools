@@ -209,3 +209,17 @@ $items.kit.done	Added {}: {} items.
 $items.kit.doneMissing	Added {}: {} items. {} are not in the load order.
 $items.kit.unknown	Not added: there is no kit {}.
 $items.kit.badFile	Not added: ItemKits.toml has an error, {}
+$action.items.removeAll	Remove every item
+$action.items.removeAll.button	Remove
+$action.items.removeAll.help	Removes everything you carry but the Pip-Boy, quest items and holotapes, worn items too. Reset does not bring them back.
+$items.removeAll.done	Removed {} items in {} stacks.
+$items.removeAll.nothing	Nothing to remove.
+$items.removeAll.kept	Kept {}.
+$items.removeAll.keptPipBoy	the Pip-Boy
+$items.removeAll.keptQuest	{} quest items
+$items.removeAll.keptHolotapes	{} holotapes
+$items.removeAll.keptPowerArmor	{} worn power armor pieces
+$items.removeAll.keptOthers	{} others
+$items.removeAll.keptLast	and
+$items.removeAll.left	{} stacks could not be removed.
+$items.removeAll.noPlayer	Not removed: there is no player loaded.

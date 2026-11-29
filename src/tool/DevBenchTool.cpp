@@ -46,7 +46,8 @@ namespace cheats_tools::tool
         devbench::setToolDescription(
             "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every operation "
             "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
-            "through its targets. items finds the load order's items, to add one with run items.add");
+            "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
+            "Remove every item keeps");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, restorable, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, and on for a temporary one",
@@ -93,6 +94,13 @@ namespace cheats_tools::tool
                 { { "type", "integer" }, { "description", "console: the lines after this line number, as last answered; 0 or none for every line kept" } } } },
             .handler = [this](const json& args) {
                 return console(args);
+            } });
+        devbench::addAction({ .name = "inventory",
+            .description = "every stack of the player's inventory, in its order: name, plugin and localId (the form items.add takes), type (the record's), "
+                           "count, worn, and keep: why Remove every item (items.removeAll) keeps it (pipBoy, quest, notPlayable, holotape, powerArmor), null where it "
+                           "removes it; with the stacks and items it would remove and keep",
+            .handler = [this](const json&) {
+                return inventory();
             } });
         devbench::addAction({ .name = "items",
             .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "
@@ -226,6 +234,34 @@ namespace cheats_tools::tool
             lines.push_back({ { "n", line.number }, { "text", line.text } });
         }
         return { { "capturing", capturing }, { "lines", std::move(lines) }, { "last", _console.lines->lastNumber() } };
+    }
+
+    /**
+     * Every stack of the player's inventory with why Remove every item keeps it, and what it would remove and keep, so
+     * the keep rule is checked in the game before anything is removed.
+     */
+    json DevBenchTool::inventory() const
+    {
+        auto list = json::array();
+        std::uint32_t removeStacks = 0;
+        std::uint32_t removeItems = 0;
+        std::uint32_t keepStacks = 0;
+        std::uint32_t keepItems = 0;
+        for (const auto& stack : _items.inventory()) {
+            const bool kept = stack.keep != items::KeepReason::None;
+            (kept ? keepStacks : removeStacks) += 1;
+            (kept ? keepItems : removeItems) += stack.count;
+            list.push_back({ { "name", stack.name },
+                { "plugin", stack.plugin },
+                { "localId", std::format("0x{:X}", stack.localId) },
+                { "type", stack.type },
+                { "count", stack.count },
+                { "worn", stack.worn },
+                { "keep", kept ? json(items::keepReasonId(stack.keep)) : json(nullptr) } });
+        }
+        return { { "stacks", std::move(list) },
+            { "remove", { { "stacks", removeStacks }, { "items", removeItems } } },
+            { "keep", { { "stacks", keepStacks }, { "items", keepItems } } } };
     }
 
     /**

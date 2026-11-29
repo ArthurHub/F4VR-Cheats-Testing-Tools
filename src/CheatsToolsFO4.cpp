@@ -7,6 +7,7 @@
 #include "areas/items/ItemActions.h"
 #include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
+#include "areas/items/RemoveAll.h"
 #include "f4vr/Console.h"
 #include "strings/EmbeddedStrings.h"
 
@@ -147,6 +148,10 @@ namespace cheats_tools
                 [](const std::uint32_t formId) {
                     const auto form = RE::TESForm::GetFormByID(formId);
                     return form ? areas::items::keywordIds(*form) : std::vector<std::string>();
+                },
+            .inventory =
+                [] {
+                    return areas::items::playerStacks();
                 } });
         _devBenchTool.registerTool();
     }

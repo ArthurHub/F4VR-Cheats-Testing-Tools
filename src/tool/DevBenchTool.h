@@ -11,6 +11,7 @@
 #include "actions/SessionTracker.h"
 #include "f4vr/ConsoleLines.h"
 #include "items/ItemIndex.h"
+#include "items/KeepRule.h"
 #include "ui/ToolPanel.h"
 
 namespace cheats_tools::tool
@@ -51,6 +52,8 @@ namespace cheats_tools::tool
         std::function<int(std::uint32_t)> inventoryCount;
         // the editor IDs of an item's keywords, by its form ID
         std::function<std::vector<std::string>(std::uint32_t)> keywords;
+        // every stack of the player's inventory, with why Remove every item keeps it
+        std::function<std::vector<items::ListedStack>()> inventory;
     };
 
     /**
@@ -113,6 +116,7 @@ namespace cheats_tools::tool
         nlohmann::json panel(const nlohmann::json& args);
         nlohmann::json console(const nlohmann::json& args);
         nlohmann::json items(const nlohmann::json& args) const;
+        nlohmann::json inventory() const;
 
         void captureState(ToolState& state) const;
         static nlohmann::json stateToJson(const ToolState& state);
