@@ -2,7 +2,7 @@
 
 #include <format>
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * The console's selected reference, as the status line and devbench show it: its base object's name and its own

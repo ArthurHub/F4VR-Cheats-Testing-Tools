@@ -9,7 +9,7 @@
 #include "strings/Strings.h"
 #include "ui/Pages.h"
 
-using cheat_tools_vr::strings::g_strings;
+using cheats_tools::strings::g_strings;
 using json = nlohmann::json;
 
 namespace
@@ -34,7 +34,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::tool
+namespace cheats_tools::tool
 {
     /**
      * Adds the mod's actions, description and state to its devbench tool, at load, before the tool registers as the
@@ -44,7 +44,7 @@ namespace cheat_tools_vr::tool
     {
         // an agent picks the mod's tool by this line: name what it does as features land
         devbench::setToolDescription(
-            "CheatToolsVR (Cheats and Testing Tools VR): a panel in the world of cheats and test tools for the running game. Every operation "
+            "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every operation "
             "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
             "through its targets. items finds the load order's items, to add one with run items.add");
         devbench::addAction({ .name = "actions",

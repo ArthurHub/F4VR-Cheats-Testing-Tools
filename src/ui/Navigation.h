@@ -8,7 +8,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * Where the panel is: the front page (no area), or a page of an area by their places in the area list.

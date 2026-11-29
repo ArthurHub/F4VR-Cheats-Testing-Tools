@@ -5,11 +5,11 @@
 
 #include "strings/Strings.h"
 
-using cheat_tools_vr::strings::g_strings;
+using cheats_tools::strings::g_strings;
 
 namespace
 {
-    using namespace cheat_tools_vr::actions;
+    using namespace cheats_tools::actions;
 
     // the test switch's state: the DLL holds it, as a cheat it holds on, and nothing of the game changes
     bool g_testSwitchOn = false;
@@ -69,7 +69,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::areas::developer
+namespace cheats_tools::areas::developer
 {
     /**
      * Registers Developer » Session's actions: Where am I, read-only, and the test switch, a temporary action that only

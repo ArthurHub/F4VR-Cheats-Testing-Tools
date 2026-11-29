@@ -13,7 +13,7 @@
 #include "items/ItemIndex.h"
 #include "ui/ToolPanel.h"
 
-namespace cheat_tools_vr::tool
+namespace cheats_tools::tool
 {
     /**
      * What the tool asks of the panel's host in the world, which the tests give without a game.

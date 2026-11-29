@@ -4,7 +4,7 @@
 
 #include "tool/ActionJson.h"
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 using json = nlohmann::json;
 
 TEST_CASE("ActionJson: values come from JSON by their JSON type")

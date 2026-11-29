@@ -15,7 +15,7 @@
 #include "actions/SessionTracker.h"
 #include "search/Search.h"
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * What the title bar's Minimize and Close do, which the host does: the panel does not know the game.

@@ -11,7 +11,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::actions
+namespace cheats_tools::actions
 {
     /**
      * How the panel treats an action (design: features.md, Operation classes): what the front page lists, what Reset

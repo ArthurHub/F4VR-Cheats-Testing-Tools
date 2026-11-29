@@ -16,13 +16,13 @@
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
 
-using cheat_tools_vr::strings::g_strings;
+using cheats_tools::strings::g_strings;
 
 namespace
 {
     namespace controls = f4cf::imgui::controls;
-    using cheat_tools_vr::ui::colors;
-    using cheat_tools_vr::ui::look;
+    using cheats_tools::ui::colors;
+    using cheats_tools::ui::look;
 
     // the lines the output keeps, as many as the console's ring
     constexpr std::size_t KEPT_LINES = f4cf::f4vr::ConsoleLines::DEFAULT_CAPACITY;
@@ -87,7 +87,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * The view of the game, and its history read from its file.

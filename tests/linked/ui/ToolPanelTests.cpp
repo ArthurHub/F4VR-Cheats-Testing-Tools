@@ -7,7 +7,7 @@
 #include "strings/Strings.h"
 #include "ui/ToolPanel.h"
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 using test_panel::drawFrames;
 using test_panel::pointAt;
 using test_panel::pressTarget;
@@ -79,7 +79,7 @@ TEST_CASE("ToolPanel: opens on the front page, which says nothing is on")
 
     CHECK(setup.panel.selection().isFrontPage());
     CHECK(setup.panel.helpLine().text() == strings::g_strings.get("panel.idle"));
-    CHECK(targetAt("crumb", "CHEATS AND TESTING"));
+    CHECK(targetAt("crumb", "CHEATS & TOOLS"));
     CHECK(targetAt(ROW, "frontPage.resetAll"));
     CHECK_FALSE(targetAt(ROW, "test.switch"));
 }
@@ -121,7 +121,7 @@ TEST_CASE("ToolPanel: a switch turned on is listed on the front page, and Turn o
     CHECK(pressTarget(setup.panel, ROW, "test.switch"));
     CHECK(setup.switchOn);
 
-    CHECK(pressTarget(setup.panel, "crumb", "CHEATS AND TESTING"));
+    CHECK(pressTarget(setup.panel, "crumb", "CHEATS & TOOLS"));
     CHECK(setup.panel.selection().isFrontPage());
     REQUIRE(targetAt(ROW, "test.switch"));
 

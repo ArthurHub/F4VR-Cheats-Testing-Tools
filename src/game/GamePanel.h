@@ -15,7 +15,7 @@ namespace f4cf::vrui
     class UIContainer;
 }
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
     /**
      * The panel in the world: opened only from the mod's quick launch entry in Mods Config FO4 VR, which closes the menu,

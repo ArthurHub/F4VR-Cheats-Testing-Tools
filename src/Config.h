@@ -7,13 +7,13 @@
 #include "config/ConfigBase.h"
 #include "vrcf/VRControllersManager.h"
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
     static const auto BASE_MOD_PATH = BASE_PATH + "\\" + std::string(Version::PROJECT);
     static const auto CONFIG_PATH = BASE_MOD_PATH + "\\" + std::string(Version::PROJECT) + ".toml";
 
     /**
-     * The mod's config: data/config/CheatToolsVR.toml, embedded as the default and reloaded live from the user's copy.
+     * The mod's config: data/config/CheatsToolsFO4VR.toml, embedded as the default and reloaded live from the user's copy.
      */
     class Config : public ConfigBase
     {

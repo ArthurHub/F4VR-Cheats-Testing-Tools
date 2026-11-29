@@ -11,7 +11,7 @@ namespace
     constexpr vrcf::InputBinding RECENTER_BINDING{ .hand = vrcf::Hand::Offhand, .type = vrcf::ActivationType::LongPress, .button = vr::k_EButton_SteamVR_Touchpad };
 }
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
     /**
      * Reads the mod's own values; the framework reads [Debug] itself. Runs on the file watcher's thread, so it only reads

@@ -1,6 +1,6 @@
 #include "Navigation.h"
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     bool Navigation::openFrontPage()
     {

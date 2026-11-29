@@ -6,7 +6,7 @@
 #include "actions/ActionRegistry.h"
 #include "ui/Pages.h"
 
-namespace cheat_tools_vr::areas
+namespace cheats_tools::areas
 {
     /**
      * The views of the pages that have one, each left out with its page where it is null.

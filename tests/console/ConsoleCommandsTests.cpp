@@ -2,7 +2,7 @@
 
 #include "areas/developer/console/ConsoleCommands.h"
 
-using namespace cheat_tools_vr::areas::developer::console;
+using namespace cheats_tools::areas::developer::console;
 
 TEST_CASE("ConsoleCommands: a command is its lines, trimmed, the blank ones left out")
 {

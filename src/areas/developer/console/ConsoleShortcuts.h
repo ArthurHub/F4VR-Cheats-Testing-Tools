@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * A console shortcut: an entry of the Console page's list that runs its commands in order.

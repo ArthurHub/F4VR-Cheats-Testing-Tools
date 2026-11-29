@@ -10,7 +10,7 @@
 #include "imgui/controls/Rows.h"
 #include "imgui/controls/TextRange.h"
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * How a row of the panel looks: the amber dot after its name while the mod has it changed, the tone of its control,

@@ -4,7 +4,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace cheat_tools_vr::tool
+namespace cheats_tools::tool
 {
     using namespace actions;
 

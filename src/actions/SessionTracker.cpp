@@ -4,7 +4,7 @@
 #include <exception>
 #include <format>
 
-namespace cheat_tools_vr::actions
+namespace cheats_tools::actions
 {
     /**
      * Follows every run of the registry, which must not run after the tracker is gone.

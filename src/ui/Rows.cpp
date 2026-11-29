@@ -15,7 +15,7 @@
 #include "imgui/controls/Text.h"
 #include "strings/Strings.h"
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     namespace
     {

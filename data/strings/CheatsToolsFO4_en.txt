@@ -1,4 +1,4 @@
-$panel.title	CHEATS AND TESTING
+$panel.title	CHEATS & TOOLS
 $panel.idle	Point at a row to see what it does. What an action did shows here.
 $panel.minimize	Minimize
 $panel.minimize.help	Hides the panel as you left it. Restore on your offhand wrist shows it again.
@@ -20,7 +20,7 @@ $frontPage.resetAllHelp	Turns off all {} listed above. What is in the save stays
 $frontPage.resetAllNone	Nothing is on, so there is nothing to reset.
 $frontPage.resetDone	Turned off {}.
 $frontPage.resetFailed	{} not turned off: {}
-$quickLaunch.text	Cheats and Testing Tools
+$quickLaunch.text	Cheats & Tools
 $quickLaunch.help	Opens the panel for cheats and testing in the running game. This menu closes.
 $quickLaunch.button	Open
 $quickLaunch.notLoaded	Load a game first: the panel acts on the running game.

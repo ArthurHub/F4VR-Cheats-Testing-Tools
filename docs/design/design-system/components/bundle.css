@@ -1,4 +1,4 @@
-/* Cheats and Testing Tools VR — preview stylesheet.
+/* Cheats and Tools FO4 VR — preview stylesheet.
    The mc- rules are Mods Config FO4 VR's panel style, copied unchanged so the two mods look alike;
    the ct- rules at the end are this mod's own components.
    Mods Config FO4 VR — preview stylesheet.
@@ -536,7 +536,7 @@ svg.mc-ico.spin { width: 20px; height: 20px; }
 
 
 /* =====================================================================
-   Cheats and Testing Tools VR — this mod's components (ct-)
+   Cheats and Tools FO4 VR — this mod's components (ct-)
    ===================================================================== */
 
 /* the panel: a narrower area list than Mods Config's tree */

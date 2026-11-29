@@ -10,7 +10,7 @@
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 using areas::items::ItemBrowserView;
 using test_panel::drawFrame;
 using test_panel::drawFrames;

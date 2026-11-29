@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 4.2)
 
 
 # >>> Project
-set(NAME "CheatToolsVR")
-set(FRIENDLY_NAME "Cheats and Testing Tools VR")
+set(NAME "CheatsToolsFO4VR")
+set(FRIENDLY_NAME "Cheats and Tools FO4 VR")
 set(VERSION 0.1.0)
 
 message(">>> Start build for '${NAME}' v${VERSION}")
@@ -85,7 +85,7 @@ source_group(TREE ${ROOT_DIR} FILES ${headers} ${sources} ${inls})
 # >>> Resource files
 list(APPEND resource_files
   "${ROOT_DIR}/data/config/${NAME}.toml"
-  "${ROOT_DIR}/data/strings/${NAME}_en.txt"
+  "${ROOT_DIR}/data/strings/CheatsToolsFO4_en.txt"
   "${ROOT_DIR}/data/config/ConsoleShortcuts.toml"
 )
 # NOTE: Additional resources added here

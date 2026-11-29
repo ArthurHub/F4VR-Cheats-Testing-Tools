@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     std::string selectedReference();
 }

@@ -4,7 +4,7 @@
 
 #include "ui/Navigation.h"
 
-using namespace cheat_tools_vr::ui;
+using namespace cheats_tools::ui;
 
 namespace
 {

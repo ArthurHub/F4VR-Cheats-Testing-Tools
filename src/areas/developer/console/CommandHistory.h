@@ -8,7 +8,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * The commands typed on the Console page, oldest first, a repeat moved to the newest, the oldest dropped past the

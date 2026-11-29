@@ -2,7 +2,7 @@
 
 #include "actions/ActionRegistry.h"
 
-namespace cheat_tools_vr::areas::developer
+namespace cheats_tools::areas::developer
 {
     // the ids of Developer » Session's actions
     inline constexpr auto WHERE_AM_I = "developer.whereAmI";

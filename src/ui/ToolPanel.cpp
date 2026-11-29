@@ -23,7 +23,7 @@
 
 namespace
 {
-    using cheat_tools_vr::strings::g_strings;
+    using cheats_tools::strings::g_strings;
 
     // the kinds of the area list's targets, for devbench: an area by its id, a page by `<area>.<page>`
     constexpr std::string_view AREA_TARGET = "area";
@@ -46,11 +46,11 @@ namespace
     /**
      * Where a query matched a name, as the framework's controls underline it.
      */
-    std::vector<f4cf::imgui::controls::TextRange> foundIn(const cheat_tools_vr::search::SearchQuery& query, const std::string_view name)
+    std::vector<f4cf::imgui::controls::TextRange> foundIn(const cheats_tools::search::SearchQuery& query, const std::string_view name)
     {
         std::vector<f4cf::imgui::controls::TextRange> ranges;
         if (!query.empty()) {
-            for (const auto& range : cheat_tools_vr::search::matchRanges(query, name)) {
+            for (const auto& range : cheats_tools::search::matchRanges(query, name)) {
                 ranges.push_back({ .begin = range.begin, .end = range.end });
             }
         }
@@ -58,7 +58,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * Sets the areas of the area list, as the shipped milestones have them. A selection whose page is gone shows the
@@ -118,7 +118,7 @@ namespace cheat_tools_vr::ui
     }
 
     /**
-     * The breadcrumbs, `CHEATS AND TESTING » <area> » <page>`, and Minimize and Close. The first crumb opens the front
+     * The breadcrumbs, `CHEATS & TOOLS » <area> » <page>`, and Minimize and Close. The first crumb opens the front
      * page and is the selected one while it is open; an area's crumb opens its first page, and an area with one page has
      * no page crumb. A press on Minimize or Close calls the host's.
      */

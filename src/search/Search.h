@@ -7,7 +7,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::search
+namespace cheats_tools::search
 {
     /**
      * A range of the bytes of a name: where a word of a query matched it, which the panel underlines.

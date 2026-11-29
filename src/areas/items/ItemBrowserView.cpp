@@ -24,16 +24,16 @@
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
 
-using cheat_tools_vr::items::ItemIndex;
-using cheat_tools_vr::items::ItemSource;
-using cheat_tools_vr::strings::g_strings;
+using cheats_tools::items::ItemIndex;
+using cheats_tools::items::ItemSource;
+using cheats_tools::strings::g_strings;
 
 namespace
 {
     namespace controls = f4cf::imgui::controls;
-    using cheat_tools_vr::ui::colors;
-    using cheat_tools_vr::ui::look;
-    using cheat_tools_vr::ui::slotWidth;
+    using cheats_tools::ui::colors;
+    using cheats_tools::ui::look;
+    using cheats_tools::ui::slotWidth;
 
     // the keys of the pinned rows: their texts, and their targets
     constexpr auto FROM_KEY = "items.from";
@@ -50,11 +50,11 @@ namespace
     /**
      * Where a query matched a name, as the framework's controls underline it.
      */
-    std::vector<controls::TextRange> foundIn(const cheat_tools_vr::search::SearchQuery& query, const std::string_view name)
+    std::vector<controls::TextRange> foundIn(const cheats_tools::search::SearchQuery& query, const std::string_view name)
     {
         std::vector<controls::TextRange> ranges;
         if (!query.empty()) {
-            for (const auto& range : cheat_tools_vr::search::matchRanges(query, name)) {
+            for (const auto& range : cheats_tools::search::matchRanges(query, name)) {
                 ranges.push_back({ .begin = range.begin, .end = range.end });
             }
         }
@@ -64,7 +64,7 @@ namespace
     /**
      * An item's target key: its plugin and its form ID within it, as Add takes it.
      */
-    std::string itemKey(const ItemIndex& index, const cheat_tools_vr::items::ItemEntry& entry)
+    std::string itemKey(const ItemIndex& index, const cheats_tools::items::ItemEntry& entry)
     {
         return std::format("{}:0x{:X}", index.plugins()[entry.plugin].name, index.localId(entry));
     }
@@ -84,12 +84,12 @@ namespace
      * The mark after a row's name for the last Add's result: the info mark until it is read, the hollow triangle for a
      * refusal and the filled one for a failure, which stay.
      */
-    controls::Mark resultMark(const cheat_tools_vr::actions::ResultStatus status, const bool read)
+    controls::Mark resultMark(const cheats_tools::actions::ResultStatus status, const bool read)
     {
         switch (status) {
-        case cheat_tools_vr::actions::ResultStatus::Done:
+        case cheats_tools::actions::ResultStatus::Done:
             return read ? controls::Mark::None : controls::Mark::Info;
-        case cheat_tools_vr::actions::ResultStatus::Refused:
+        case cheats_tools::actions::ResultStatus::Refused:
             return controls::Mark::Warning;
         default:
             return controls::Mark::Error;
@@ -97,7 +97,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::areas::items
+namespace cheats_tools::areas::items
 {
     /**
      * The filters' folding heading, under it From, Type and Each of the n listed while it is open, then the list of
@@ -246,7 +246,7 @@ namespace cheat_tools_vr::areas::items
             } else if (filter.group) {
                 _filterNames.push_back(GROUP_INDENT + g_strings.get("items.group." + index.groups()[*filter.group].id));
             } else {
-                _filterNames.push_back(g_strings.get("items.type." + std::string(cheat_tools_vr::items::itemTypeId(*filter.type))));
+                _filterNames.push_back(g_strings.get("items.type." + std::string(cheats_tools::items::itemTypeId(*filter.type))));
             }
             _filterCounts.push_back(std::to_string(index.count(_source, place)));
             if (place == 0 || place == _filter || index.count(_source, place) > 0) {
@@ -433,8 +433,8 @@ namespace cheat_tools_vr::areas::items
             return g_strings.get("items.group." + index.groups()[group].id);
         };
         if (!by.type) {
-            for (const auto type : cheat_tools_vr::items::ITEM_TYPES) {
-                const std::string id(cheat_tools_vr::items::itemTypeId(type));
+            for (const auto type : cheats_tools::items::ITEM_TYPES) {
+                const std::string id(cheats_tools::items::itemTypeId(type));
                 add(id, g_strings.get("items.type." + id), [&](const std::size_t item) {
                     return index.entries()[item].type == type;
                 });

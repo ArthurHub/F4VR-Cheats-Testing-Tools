@@ -10,7 +10,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::actions
+namespace cheats_tools::actions
 {
     /**
      * Every action of the mod, by id, in the order registered, and the one way to run them.

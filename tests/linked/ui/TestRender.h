@@ -223,7 +223,7 @@ namespace test_render
      */
     inline std::string saveRender(const std::string& name)
     {
-        const std::filesystem::path folder = CHEAT_TOOLS_TEST_OUTPUT_DIR;
+        const std::filesystem::path folder = CHEATS_TOOLS_TEST_OUTPUT_DIR;
         std::filesystem::create_directories(folder);
         const auto file = folder / (name + ".bmp");
         saveBmp(file, rasterize(*ImGui::GetDrawData()));

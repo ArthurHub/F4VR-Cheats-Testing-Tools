@@ -8,7 +8,7 @@
 
 namespace
 {
-    using namespace cheat_tools_vr::items;
+    using namespace cheats_tools::items;
 
     /**
      * Whether two plugin file names are the same, as Windows compares file names: with no regard to the case of ASCII.
@@ -22,7 +22,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::items
+namespace cheats_tools::items
 {
     /**
      * A name without the sorting tags an item-sorting mod puts before it, "[Ammo] Mini Nuke" as "Mini Nuke": each

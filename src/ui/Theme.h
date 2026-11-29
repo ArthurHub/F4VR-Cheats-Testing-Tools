@@ -8,7 +8,7 @@
 #include "imgui/ImGuiTheme.h"
 
 // clang-format off
-namespace cheat_tools_vr::theme
+namespace cheats_tools::theme
 {
     // Colors, as ImU32 for ImDrawList. ImGui::ColorConvertU32ToFloat4 makes the ImVec4 an ImGuiStyle takes.
     namespace color

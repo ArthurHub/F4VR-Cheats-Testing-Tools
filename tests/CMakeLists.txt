@@ -4,7 +4,7 @@
 #   PCH, F4SE or CommonLibF4. Keep pure logic in such files, so it is tested this way.
 # - The files of linked/ test code that needs the framework and CommonLibF4, and not the game to run.
 # Test files sit in a folder per src/ area, and the mod's name and the folder start each test's CTest name
-# ("CheatToolsVR: linked: Config: ..."), so they are a tree of their own beside the framework's, if those are built too.
+# ("CheatsToolsFO4VR: linked: Config: ..."), so they are a tree of their own beside the framework's, if those are built too.
 # A test file is named *Tests.cpp, and its name is unique across the folders.
 
 if(NOT TARGET F4VRCommon::test_main)
@@ -92,7 +92,7 @@ set_target_properties(${PROJECT_NAME}_linked_tests PROPERTIES INTERPROCEDURAL_OP
 target_compile_definitions(${PROJECT_NAME}_linked_tests PRIVATE
   _UNICODE
   # where the render tests save their images (ui/TestRender.h)
-  CHEAT_TOOLS_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/render"
+  CHEATS_TOOLS_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/render"
 )
 target_include_directories(${PROJECT_NAME}_linked_tests PRIVATE ${BUILD_DIR}/include ${SOURCE_DIR})
 target_precompile_headers(${PROJECT_NAME}_linked_tests PRIVATE ${SOURCE_DIR}/PCH.h)

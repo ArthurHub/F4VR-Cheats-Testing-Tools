@@ -4,7 +4,7 @@
 
 #include "search/Search.h"
 
-using namespace cheat_tools_vr::search;
+using namespace cheats_tools::search;
 
 namespace
 {

@@ -10,12 +10,12 @@
 #include "tool/DevBenchTool.h"
 #include "ui/ToolPanel.h"
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
-    class CheatToolsVR : public ModBase
+    class CheatsToolsFO4 : public ModBase
     {
     public:
-        CheatToolsVR()
+        CheatsToolsFO4()
             : ModBase(settings())
         {}
 
@@ -57,5 +57,5 @@ namespace cheat_tools_vr
     };
 
     // The mod's one instance: constructing it sets f4cf::g_mod, which the F4SE exports call
-    inline CheatToolsVR g_cheatToolsVR;
+    inline CheatsToolsFO4 g_cheatsToolsFO4;
 }

@@ -5,7 +5,7 @@
 #include "developer/console/ConsoleActions.h"
 #include "items/ItemActions.h"
 
-namespace cheat_tools_vr::areas
+namespace cheats_tools::areas
 {
     /**
      * Registers the actions of every area that has shipped, once, at load.

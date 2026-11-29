@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace cheat_tools_vr::strings
+namespace cheats_tools::strings
 {
     namespace
     {

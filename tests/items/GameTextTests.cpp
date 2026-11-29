@@ -2,7 +2,7 @@
 
 #include "items/GameText.h"
 
-using cheat_tools_vr::items::gameTextToUtf8;
+using cheats_tools::items::gameTextToUtf8;
 
 TEST_CASE("GameText: UTF-8 stays as it is")
 {

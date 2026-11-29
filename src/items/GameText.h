@@ -5,7 +5,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::items
+namespace cheats_tools::items
 {
     std::string gameTextToUtf8(std::string_view text);
 }

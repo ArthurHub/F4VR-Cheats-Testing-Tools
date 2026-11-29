@@ -14,10 +14,10 @@
 // The panel drawn without the game and saved as an image, to look at a change of the UI against the design system's
 // previews before it is tried in the headset. They check nothing, so they are not run with the other tests. Run them
 // by their tag:
-//     CheatToolsVR_linked_tests "[.render]"
+//     CheatsToolsFO4VR_linked_tests "[.render]"
 // Each says where its image is, a .bmp file in the build folder.
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 
 namespace
 {
@@ -119,7 +119,7 @@ namespace
         actions::SessionTracker tracker{ registry };
         ui::ToolPanel panel{ registry, tracker };
         f4cf::f4vr::ConsoleLines lines;
-        std::filesystem::path file = std::filesystem::temp_directory_path() / "CheatToolsVR_PanelRenderTests_shortcuts.toml";
+        std::filesystem::path file = std::filesystem::temp_directory_path() / "CheatsToolsFO4VR_PanelRenderTests_shortcuts.toml";
         std::shared_ptr<areas::developer::console::ConsoleView> view;
 
         ConsoleSetup()

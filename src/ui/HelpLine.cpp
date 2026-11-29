@@ -15,7 +15,7 @@ namespace
     constexpr int DETAIL_LINES = 3;
 }
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * Shows a row's name, the result of its action and its help. A row with only a name is its name alone, which a row

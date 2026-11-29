@@ -1,4 +1,4 @@
-#include "CheatToolsVR.h"
+#include "CheatsToolsFO4.h"
 
 #include "areas/Areas.h"
 #include "areas/developer/console/ConsoleActions.h"
@@ -20,7 +20,7 @@ extern "C" DLLEXPORT bool F4SEAPI F4SEPlugin_Load(const F4SE::LoadInterface* a_f
     return g_mod->onF4SEPluginLoad(a_f4se);
 }
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
     /**
      * The mod's settings for the framework. 64 bytes of trampoline: the main loop, the overlays' player-space pass, the
@@ -28,7 +28,7 @@ namespace cheat_tools_vr
      * menu as it opens, which needs its API 2. Rendering is built before the game leaves the main menu, as the panel
      * draws with it.
      */
-    ModBase::Settings CheatToolsVR::settings()
+    ModBase::Settings CheatsToolsFO4::settings()
     {
         Settings settings(Version::PROJECT, Version::NAME, &g_config, 64, true);
         settings.modsConfigMinVersion = 2;
@@ -40,7 +40,7 @@ namespace cheat_tools_vr
      * F4SE load, before the game's data loads: the texts, the actions and the panel's areas, the quick launch entry, and
      * the mod's devbench tool.
      */
-    void CheatToolsVR::onModLoaded(const F4SE::LoadInterface*)
+    void CheatsToolsFO4::onModLoaded(const F4SE::LoadInterface*)
     {
         strings::loadEmbeddedStrings();
         areas::registerActions(_actionRegistry);
@@ -84,7 +84,7 @@ namespace cheat_tools_vr
         const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .console = _consoleView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
-        g_config.subscribeForConfigChangedEvent("CheatToolsVR_areas", [this, views](const std::string&) {
+        g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {
             _toolPanel.setAreas(areas::panelAreas(views));
         });
         _gamePanel.registerQuickLaunch();
@@ -141,7 +141,7 @@ namespace cheat_tools_vr
     /**
      * Once, when the game finishes loading: set up what lives for the whole run, such as the VR UI.
      */
-    void CheatToolsVR::onGameLoaded()
+    void CheatsToolsFO4::onGameLoaded()
     {
         areas::items::setGameDataLoaded();
         _gamePanel.onGameLoaded();
@@ -151,7 +151,7 @@ namespace cheat_tools_vr
      * On a new game and on every save load: reset the state of the session before. The mod's cheats are off after a
      * load, and what the game saved is its own, so nothing tracked carries over.
      */
-    void CheatToolsVR::onGameSessionLoaded()
+    void CheatsToolsFO4::onGameSessionLoaded()
     {
         _gamePanel.close();
         _sessionTracker.clear();
@@ -160,7 +160,7 @@ namespace cheat_tools_vr
     /**
      * Every frame, from the game's main loop.
      */
-    void CheatToolsVR::onFrameUpdate()
+    void CheatsToolsFO4::onFrameUpdate()
     {
         const auto player = RE::PlayerCharacter::GetSingleton();
         if (!player || !player->loadedData) {

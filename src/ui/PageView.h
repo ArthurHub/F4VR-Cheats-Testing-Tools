@@ -5,7 +5,7 @@
 #include "HelpLine.h"
 #include "search/Search.h"
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * A page's own content, drawn above its rows where a list of action rows does not do, as the console's output and

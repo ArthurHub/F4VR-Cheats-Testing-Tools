@@ -4,7 +4,7 @@
 #include "areas/developer/console/ConsoleShortcuts.h"
 #include "common/CommonUtils.h"
 
-using namespace cheat_tools_vr::areas::developer::console;
+using namespace cheats_tools::areas::developer::console;
 
 TEST_CASE("ConsoleShortcuts: each [[shortcut]] in the file's order, with its name and commands")
 {

@@ -2,13 +2,13 @@
 
 #include "imgui/controls/Controls.h"
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
     // the framework's controls, which the panel is drawn with
     namespace controls = f4cf::imgui::controls;
 }
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * The theme that is set, which the panel is drawn in: the design system's (`theme::designTheme()`). Its sizes are

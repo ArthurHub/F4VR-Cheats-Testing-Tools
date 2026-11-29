@@ -16,13 +16,13 @@
 #include "vrui/UITextPanel.h"
 
 using namespace f4cf::vrui;
-using cheat_tools_vr::strings::g_strings;
+using cheats_tools::strings::g_strings;
 
 namespace
 {
     // the panel's size in vrui units, the design system's 24 x 15, which fScale makes larger
-    constexpr float PANEL_WIDTH = cheat_tools_vr::theme::PANEL_WIDTH / 48.0f;
-    constexpr float PANEL_HEIGHT = cheat_tools_vr::theme::PANEL_HEIGHT / 48.0f;
+    constexpr float PANEL_WIDTH = cheats_tools::theme::PANEL_WIDTH / 48.0f;
+    constexpr float PANEL_HEIGHT = cheats_tools::theme::PANEL_HEIGHT / 48.0f;
 
     // where it opens, Mods Config FO4 VR's: 40 game units under the eyes, tilted back 6 degrees, curved so its sides are
     // as far from the eyes as its middle, and put in front of the player again past 350 units away
@@ -37,7 +37,7 @@ namespace
     constexpr float WRIST_TITLE_TEXT_HEIGHT = 0.75f;
     constexpr float WRIST_BUTTON_GAP = 0.5f;
 
-    // the icons of the wrist buttons, under the mod's `Data\Textures\CheatToolsVR`: Exit is the framework's
+    // the icons of the wrist buttons, under the mod's `Data\Textures\CheatsToolsFO4VR`: Exit is the framework's
     constexpr auto RESTORE_ICON = R"(vrui\restore.dds)";
     constexpr auto EXIT_ICON = R"(f4cf\vrui\exit.DDS)";
 
@@ -53,7 +53,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr
+namespace cheats_tools
 {
     /**
      * Hosts the panel's content, whose Minimize and Close are asked of the frame update.
@@ -186,7 +186,7 @@ namespace cheat_tools_vr
     {
         logger::info("Open the panel");
         _content.reset();
-        _panel = std::make_shared<f4cf::imgui::UIImGuiPanel>("CheatToolsVR_Panel", PANEL_WIDTH, PANEL_HEIGHT);
+        _panel = std::make_shared<f4cf::imgui::UIImGuiPanel>("CheatsToolsFO4VR_Panel", PANEL_WIDTH, PANEL_HEIGHT);
         g_config.panelChanged = false;
         applyLook();
         // at this size it needs a texture of its own, and a list or a dialog opens inside it
@@ -240,7 +240,7 @@ namespace cheat_tools_vr
      */
     void GamePanel::createWristButtons()
     {
-        const auto restoreButton = std::make_shared<UIButtonPanel>("CheatToolsVR_RestoreButton", WRIST_BUTTON_WIDTH, WRIST_BUTTON_HEIGHT);
+        const auto restoreButton = std::make_shared<UIButtonPanel>("CheatsToolsFO4VR_RestoreButton", WRIST_BUTTON_WIDTH, WRIST_BUTTON_HEIGHT);
         restoreButton->setTextHeight(WRIST_BUTTON_TEXT_HEIGHT);
         restoreButton->setImage(RESTORE_ICON);
         restoreButton->setBottomText(g_strings.get("wrist.restore"));
@@ -248,7 +248,7 @@ namespace cheat_tools_vr
             _restoreRequested = true;
         });
 
-        const auto exitButton = std::make_shared<UIButtonPanel>("CheatToolsVR_ExitButton", WRIST_BUTTON_WIDTH, WRIST_BUTTON_HEIGHT);
+        const auto exitButton = std::make_shared<UIButtonPanel>("CheatsToolsFO4VR_ExitButton", WRIST_BUTTON_WIDTH, WRIST_BUTTON_HEIGHT);
         exitButton->setTextHeight(WRIST_BUTTON_TEXT_HEIGHT);
         exitButton->setImage(EXIT_ICON);
         exitButton->setBottomText(g_strings.get("wrist.exit"));
@@ -256,11 +256,11 @@ namespace cheat_tools_vr
             _closeRequested = true;
         });
 
-        const auto buttons = std::make_shared<UIContainer>("CheatToolsVR_WristButtonRow", UIContainerLayout::HorizontalCenter, WRIST_BUTTON_GAP);
+        const auto buttons = std::make_shared<UIContainer>("CheatsToolsFO4VR_WristButtonRow", UIContainerLayout::HorizontalCenter, WRIST_BUTTON_GAP);
         buttons->addElement(restoreButton);
         buttons->addElement(exitButton);
 
-        const auto title = std::make_shared<UITextPanel>("CheatToolsVR_WristTitle");
+        const auto title = std::make_shared<UITextPanel>("CheatsToolsFO4VR_WristTitle");
         title->setStyle(UIPanelStyle{ .color = F4VR_PANEL_STYLE.color });
         title->setTextHeight(WRIST_TITLE_TEXT_HEIGHT);
         title->setContent([](std::vector<TextRow>& rows) {
@@ -268,7 +268,7 @@ namespace cheat_tools_vr
         });
 
         // the title over the buttons: a column stacks its rows from the bottom up
-        _wristButtons = std::make_shared<UIContainer>("CheatToolsVR_WristButtons", UIContainerLayout::VerticalUp, WRIST_BUTTON_GAP);
+        _wristButtons = std::make_shared<UIContainer>("CheatsToolsFO4VR_WristButtons", UIContainerLayout::VerticalUp, WRIST_BUTTON_GAP);
         _wristButtons->addElement(buttons);
         _wristButtons->addElement(title);
         _wristButtons->setVisibility(false);

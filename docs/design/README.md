@@ -1,4 +1,4 @@
-# Cheats and Testing Tools VR design
+# Cheats and Tools FO4 VR design
 
 A toolkit for changing and testing the running game in Fallout 4 VR, without leaving the headset or typing console commands. One panel in the world, operated with a controller ray, for three purposes:
 
@@ -58,7 +58,7 @@ The panel is drawn on CommonFramework, as Mods Config's: vrui and ImGui, control
 
 The panel opens only from Mods Config's quick launch: the mod registers one entry through Mods Config's native API, and pressing it closes Mods Config (`closeMenu`, which asks first about unsaved changes) and opens the panel. Without Mods Config FO4 VR the panel cannot be opened: it is a requirement. No binding, holotape or other way in.
 
-| Mods Config FO4 VR | Cheats and Testing Tools VR |
+| Mods Config FO4 VR | Cheats and Tools FO4 VR |
 | --- | --- |
 | How mods behave | The running game |
 | Saved preferences | Actions and temporary overrides |
@@ -80,9 +80,13 @@ Its job is finding, inspecting, changing and testing the running game.
 
 | What | Name |
 | --- | --- |
-| Player-facing title | **Cheats and Testing Tools VR** |
-| Short name, the title bar's first crumb | **CHEATS AND TESTING** |
-| Repository | `F4VR-Cheats-Testing-Tools` |
-| DLL, F4SE plugin and devbench tool | `CheatToolsVR` |
-| C++ namespace | `cheat_tools_vr` |
-| Config | `Mods_Config\CheatToolsVR\CheatToolsVR.toml` |
+| Player-facing title | **Cheats and Tools FO4 VR** |
+| Short name, Mods Config's quick launch entry | **Cheats & Tools** |
+| The title bar's first crumb | **CHEATS & TOOLS** |
+| Repository | `FO4-Cheats-Tools` |
+| DLL, F4SE plugin, devbench tool, the Data folders | `CheatsToolsFO4VR` |
+| The mod class and its source | `CheatsToolsFO4` |
+| C++ namespace | `cheats_tools` |
+| Config | `Mods_Config\CheatsToolsFO4VR\CheatsToolsFO4VR.toml` |
+
+A flat Fallout 4 build, if one is made, follows Mods Config's pattern: **Cheats and Tools FO4**, `CheatsToolsFO4`, from the same source and namespace.

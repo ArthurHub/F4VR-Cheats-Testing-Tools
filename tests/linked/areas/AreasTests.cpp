@@ -4,7 +4,7 @@
 #include "areas/Areas.h"
 #include "areas/developer/SessionActions.h"
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 
 TEST_CASE("Areas: every row of the shipped areas runs a registered action")
 {

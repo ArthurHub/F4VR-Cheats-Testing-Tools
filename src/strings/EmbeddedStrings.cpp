@@ -4,10 +4,10 @@
 #include "Strings.h"
 #include "common/CommonUtils.h"
 
-namespace cheat_tools_vr::strings
+namespace cheats_tools::strings
 {
     /**
-     * Fills `g_strings` with the English texts embedded in the DLL (`data/strings/CheatToolsVR_en.txt`). Called once at
+     * Fills `g_strings` with the English texts embedded in the DLL (`data/strings/CheatsToolsFO4_en.txt`). Called once at
      * load, before anything shows a text.
      */
     void loadEmbeddedStrings()

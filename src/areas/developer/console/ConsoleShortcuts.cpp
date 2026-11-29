@@ -9,7 +9,7 @@
 #include "Resources.h"
 #include "common/CommonUtils.h"
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * The shortcuts of a file's text: each `[[shortcut]]` with a `name` and its `commands`, an array of texts or a

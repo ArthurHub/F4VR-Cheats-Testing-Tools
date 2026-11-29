@@ -8,7 +8,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::actions
+namespace cheats_tools::actions
 {
     /**
      * What the mod changed in this session, which the front page lists and Reset puts back: the temporary actions the

@@ -14,7 +14,7 @@
 #include "f4vr/ConsoleLines.h"
 #include "ui/PageView.h"
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * What the Console page asks of the game, which a test gives without one.

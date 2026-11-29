@@ -9,7 +9,7 @@
 #include <type_traits>
 #include <variant>
 
-namespace cheat_tools_vr::actions
+namespace cheats_tools::actions
 {
     namespace
     {

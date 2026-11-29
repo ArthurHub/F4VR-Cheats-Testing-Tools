@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <fstream>
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * Adds a command run from the command line, as the newest: an earlier copy of it is moved here, and a blank one or

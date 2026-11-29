@@ -8,7 +8,7 @@
 
 namespace
 {
-    using namespace cheat_tools_vr::search;
+    using namespace cheats_tools::search;
 
     // the letter each character of Latin-1's upper half folds to, from U+00C0: `*` for a letter with no other,
     // which is only put in lower case, and `-` for the two signs that are no letter
@@ -267,7 +267,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::search
+namespace cheats_tools::search
 {
     /**
      * The words of a query, folded as a name is, split at its spaces and its punctuation.

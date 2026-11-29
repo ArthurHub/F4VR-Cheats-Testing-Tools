@@ -6,7 +6,7 @@
 
 #include "actions/Action.h"
 
-namespace cheat_tools_vr::ui
+namespace cheats_tools::ui
 {
     /**
      * What the help line tells of a row: its name, the result of its action where it has one, and its help.

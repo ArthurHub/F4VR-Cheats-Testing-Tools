@@ -8,7 +8,7 @@
 #include "strings/Strings.h"
 #include "tool/DevBenchTool.h"
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 using json = nlohmann::json;
 using test_panel::drawFrames;
 using test_panel::targetAt;

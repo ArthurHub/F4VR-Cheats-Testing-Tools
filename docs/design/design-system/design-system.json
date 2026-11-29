@@ -5,7 +5,7 @@
     "v": 1,
     "at": "2026-11-26T01:11:21Z"
   },
-  "title": "Cheats and Testing Tools VR",
+  "title": "Cheats and Tools FO4 VR",
   "namespace": "CheatsTestingVR",
   "libraries": [],
   "sections": {},
@@ -17,9 +17,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-11-28T19:20:00Z",
+    "at": "2026-11-29T16:00:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "Previews that stack several panels (Console, Item browser) show every panel: each world only as tall as its panel."
+    "note": "The mod is renamed Cheats and Tools FO4 VR: the title bar's first crumb is CHEATS & TOOLS."
   }
 }

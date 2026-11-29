@@ -1,4 +1,4 @@
-# Cheats and Testing Tools VR
+# Cheats and Tools FO4 VR
 
 > Change and test the running game in Fallout 4 VR, without leaving the headset or typing console commands.
 
@@ -46,18 +46,18 @@ No game plugin: the mod is a DLL only, and takes no load-order slot.
 enable it. Launch the game through F4SEVR (`f4sevr_loader.exe`).
 
 **Manual:** extract the archive into your `Fallout 4 VR` folder so the plugin lands at
-`Data\F4SE\Plugins\CheatToolsVR.dll`, then launch through F4SEVR.
+`Data\F4SE\Plugins\CheatsToolsFO4VR.dll`, then launch through F4SEVR.
 
 ## Configuration
 
 Settings are on the mod's page in Mods Config FO4 VR. They live in a TOML file created on first run at:
 
 ```
-%USERPROFILE%\Documents\My Games\Fallout4VR\Mods_Config\CheatToolsVR\CheatToolsVR.toml
+%USERPROFILE%\Documents\My Games\Fallout4VR\Mods_Config\CheatsToolsFO4VR\CheatsToolsFO4VR.toml
 ```
 
 Edits apply **live** while the game is running, no restart needed. The log is
-`Documents\My Games\Fallout4VR\F4SE\CheatToolsVR.log`; the logging and debug keys are in the framework's
+`Documents\My Games\Fallout4VR\F4SE\CheatsToolsFO4VR.log`; the logging and debug keys are in the framework's
 [debug-config guide](https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/debug-config.md).
 
 ## Building from source
@@ -67,9 +67,9 @@ framework's [Creating a new mod](https://github.com/ArthurHub/F4VR-CommonFramewo
 guide has the full toolchain.
 
 ```sh
-git clone --recurse-submodules https://github.com/ArthurHub/F4VR-Cheats-Testing-Tools.git
-cd F4VR-Cheats-Testing-Tools
-cmake --preset default                  # VS 2026, the solution is build/CheatToolsVR.slnx; the vs2022 preset for VS 2022
+git clone --recurse-submodules https://github.com/ArthurHub/FO4-Cheats-Tools.git
+cd FO4-Cheats-Tools
+cmake --preset default                  # VS 2026, the solution is build/CheatsToolsFO4VR.slnx; the vs2022 preset for VS 2022
 cmake --build --preset release          # or debug
 ctest --test-dir build -C Release       # the unit tests
 cmake --build --preset package          # a versioned .7z in build/package/, ready for a mod manager
@@ -90,7 +90,7 @@ open questions, and the panel's design system.
 
 ## Support
 
-- [Report a bug](https://github.com/ArthurHub/F4VR-Cheats-Testing-Tools/issues)
+- [Report a bug](https://github.com/ArthurHub/FO4-Cheats-Tools/issues)
 
 ## Credits
 

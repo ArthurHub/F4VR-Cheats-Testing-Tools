@@ -5,7 +5,7 @@
 
 #include "areas/developer/console/CommandHistory.h"
 
-using cheat_tools_vr::areas::developer::console::CommandHistory;
+using cheats_tools::areas::developer::console::CommandHistory;
 
 TEST_CASE("CommandHistory: a repeat moves to the newest, and the oldest go past the capacity")
 {
@@ -48,7 +48,7 @@ TEST_CASE("CommandHistory: Earlier goes back from the newest, and Later comes fo
 
 TEST_CASE("CommandHistory: saved to a file and read back, a missing file an empty history")
 {
-    const auto path = std::filesystem::temp_directory_path() / "CheatToolsVR_CommandHistoryTests.txt";
+    const auto path = std::filesystem::temp_directory_path() / "CheatsToolsFO4VR_CommandHistoryTests.txt";
     std::filesystem::remove(path);
 
     CommandHistory missing;

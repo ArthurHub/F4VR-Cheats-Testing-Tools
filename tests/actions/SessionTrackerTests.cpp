@@ -5,7 +5,7 @@
 
 #include "actions/SessionTracker.h"
 
-using namespace cheat_tools_vr::actions;
+using namespace cheats_tools::actions;
 
 namespace
 {

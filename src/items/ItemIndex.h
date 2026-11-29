@@ -12,7 +12,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::items
+namespace cheats_tools::items
 {
     /**
      * The kind of an item, as the browser's Type list has them. Books holds the game's books and holotapes.

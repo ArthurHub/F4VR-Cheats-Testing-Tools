@@ -11,7 +11,7 @@
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 
-using namespace cheat_tools_vr;
+using namespace cheats_tools;
 using areas::developer::console::ConsoleView;
 using test_panel::drawFrames;
 using test_panel::pressTarget;
@@ -115,7 +115,7 @@ TEST_CASE("ConsoleView: a refused command is not run, and is still kept in the h
 TEST_CASE("ConsoleView: the shortcuts start folded with their count, and a press on a row of theirs runs its commands")
 {
     TestSetup setup;
-    const auto file = std::filesystem::temp_directory_path() / "CheatToolsVR_ConsoleViewTests_shortcuts.toml";
+    const auto file = std::filesystem::temp_directory_path() / "CheatsToolsFO4VR_ConsoleViewTests_shortcuts.toml";
     std::ofstream(file) << "[[shortcut]]\nname = \"Setup\"\ncommands = [\"tgm\", \"tcl\"]\n";
     auto host = areas::developer::console::ConsoleViewHost{ .startCapture =
                                                                 [] {

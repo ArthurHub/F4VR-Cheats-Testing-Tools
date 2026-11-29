@@ -4,7 +4,7 @@
 
 #include "strings/Strings.h"
 
-using namespace cheat_tools_vr::strings;
+using namespace cheats_tools::strings;
 
 namespace
 {
@@ -25,10 +25,10 @@ namespace
 TEST_CASE("Strings: a key gives its text, and a missing key shows as its token")
 {
     Strings strings;
-    strings.addFile("$panel.title\tCHEATS AND TESTING\r\n$frontPage.resetAll\tReset all\n");
+    strings.addFile("$panel.title\tCHEATS & TOOLS\r\n$frontPage.resetAll\tReset all\n");
 
     CHECK(strings.size() == 2);
-    CHECK(strings.get("panel.title") == "CHEATS AND TESTING");
+    CHECK(strings.get("panel.title") == "CHEATS & TOOLS");
     CHECK(strings.get("frontPage.resetAll") == "Reset all");
     CHECK(strings.has("panel.title"));
     CHECK_FALSE(strings.has("panel.none"));

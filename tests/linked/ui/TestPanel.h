@@ -19,7 +19,7 @@
 // Mods Config FO4 VR's test panel, with targets to find what to press.
 namespace test_panel
 {
-    using namespace cheat_tools_vr;
+    using namespace cheats_tools;
 
     constexpr float PANEL_WIDTH = theme::PANEL_WIDTH;
     constexpr float PANEL_HEIGHT = theme::PANEL_HEIGHT;

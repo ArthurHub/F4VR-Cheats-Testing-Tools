@@ -2,11 +2,11 @@
 
 #include "Config.h"
 
-// The mod's config as it ships: data/config/CheatToolsVR.toml, embedded in this executable as in the mod's DLL.
+// The mod's config as it ships: data/config/CheatsToolsFO4VR.toml, embedded in this executable as in the mod's DLL.
 
 TEST_CASE("Config: the shipped config loads with its values")
 {
-    cheat_tools_vr::Config config;
+    cheats_tools::Config config;
 
     // the embedded default alone, with no file in the user's Documents read or written
     config.loadEmbeddedDefaultOnly();

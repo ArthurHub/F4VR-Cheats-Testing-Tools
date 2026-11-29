@@ -8,7 +8,7 @@
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
-namespace cheat_tools_vr::strings
+namespace cheats_tools::strings
 {
     /**
      * Every text the panel shows, by its key, so translation files can be added without touching the pages. The texts

@@ -15,7 +15,7 @@
 #include "items/ItemIndex.h"
 #include "ui/PageView.h"
 
-namespace cheat_tools_vr::areas::items
+namespace cheats_tools::areas::items
 {
     /**
      * What the item browser asks of the game, which a test gives without one.
@@ -23,7 +23,7 @@ namespace cheat_tools_vr::areas::items
     struct ItemBrowserHost
     {
         // the load order's items, read on the first call; null before the game's data is loaded
-        std::function<const cheat_tools_vr::items::ItemIndex*()> index;
+        std::function<const cheats_tools::items::ItemIndex*()> index;
         // how many of an item, by its form ID, the player has
         std::function<int(std::uint32_t formId)> inventoryCount;
         // runs Add with an item and an amount, as a press does, and has its result told
@@ -89,18 +89,18 @@ namespace cheat_tools_vr::areas::items
             std::vector<std::size_t> items;
         };
 
-        void refresh(const cheat_tools_vr::items::ItemIndex& index);
-        void buildSections(const cheat_tools_vr::items::ItemIndex& index);
+        void refresh(const cheats_tools::items::ItemIndex& index);
+        void buildSections(const cheats_tools::items::ItemIndex& index);
         std::set<std::string>& folds();
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);
         std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, float width, std::size_t& chosen, const std::vector<std::size_t>& places,
             const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, std::optional<std::size_t> ruleAfter,
             const std::string& help);
-        std::optional<ui::PointedRow> drawEach(const cheat_tools_vr::items::ItemIndex& index, const ImVec2& pos, float width);
-        std::optional<ui::PointedRow> drawItems(const cheat_tools_vr::items::ItemIndex& index, const ImVec2& pos, float width, float height);
-        std::optional<ui::PointedRow> drawItem(const cheat_tools_vr::items::ItemIndex& index, std::size_t section, std::size_t item);
-        void add(const cheat_tools_vr::items::ItemIndex& index, std::size_t item, int count);
+        std::optional<ui::PointedRow> drawEach(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width);
+        std::optional<ui::PointedRow> drawItems(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width, float height);
+        std::optional<ui::PointedRow> drawItem(const cheats_tools::items::ItemIndex& index, std::size_t section, std::size_t item);
+        void add(const cheats_tools::items::ItemIndex& index, std::size_t item, int count);
         void drawMuted(const std::string& text, float width) const;
 
         ItemBrowserHost _host;
@@ -120,7 +120,7 @@ namespace cheat_tools_vr::areas::items
         std::vector<std::string> _filterLeads;
         // the places of the types and groups the Type list shows: those the source has items of, and the chosen one
         std::vector<std::size_t> _filterPlaces;
-        const cheat_tools_vr::items::ItemIndex* _shownIndex = nullptr;
+        const cheats_tools::items::ItemIndex* _shownIndex = nullptr;
         std::uint32_t _shownRevision = 0;
         bool _stale = true;
         bool _scrollToTop = false;

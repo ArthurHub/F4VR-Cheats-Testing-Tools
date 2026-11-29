@@ -1,4 +1,4 @@
-[CheatToolsVR]
+[CheatsToolsFO4VR]
 #
 # ---------------
 # Live Reload:
@@ -11,7 +11,7 @@
 # duration (seconds), suppress (true/false) and modifier = { hand = "offhand", button = "grip" }.
 # A thumbstick push is { hand = "primary", type = "axis", direction = "up" }; { type = "none" } turns it off.
 # Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/input-binding.md
-# A Windows path goes in single quotes, where a backslash is just a backslash: 'Textures\CheatToolsVR\icon.dds'.
+# A Windows path goes in single quotes, where a backslash is just a backslash: 'Textures\CheatsToolsFO4VR\icon.dds'.
 
 
 [Panel]
@@ -89,7 +89,7 @@ sFlowText2 = ""
 tTransform = { pos = [0.0, 0.0, 0.0], rot = [0.0, 0.0, 0.0], scale = 1.0 }
 
 # Selects an in-game live-tuning target; "none" or "" disables it and restores controller input.
-# Examples: "flag123"; "haptictest"; "CheatToolsVR::tSomeTransform"
+# Examples: "flag123"; "haptictest"; "CheatsToolsFO4VR::tSomeTransform"
 # Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/debug-config.md
 sAdjustTarget = "none"
 

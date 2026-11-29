@@ -7,7 +7,7 @@
 #include "common/CommonUtils.h"
 #include "items/GameText.h"
 
-using namespace cheat_tools_vr::items;
+using namespace cheats_tools::items;
 
 namespace
 {
@@ -273,7 +273,7 @@ namespace
         ScannedType{ RE::ENUM_FORM_ID::kKEYM, ItemType::Key } };
 }
 
-namespace cheat_tools_vr::areas::items
+namespace cheats_tools::areas::items
 {
     /**
      * Reads every item of the load order into an index, on the game thread, once the game's data is loaded, as RPS UI

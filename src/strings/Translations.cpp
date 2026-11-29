@@ -1,6 +1,6 @@
 #include "Translations.h"
 
-namespace cheat_tools_vr::strings
+namespace cheats_tools::strings
 {
     /**
      * Adds the text of a token. The first text of a token is kept.

@@ -8,7 +8,7 @@
 
 #include "actions/ActionRegistry.h"
 
-using namespace cheat_tools_vr::actions;
+using namespace cheats_tools::actions;
 
 namespace
 {

@@ -8,7 +8,7 @@
 
 // The actions as devbench's JSON has them: no game, so the linked tests check it as it is.
 
-namespace cheat_tools_vr::tool
+namespace cheats_tools::tool
 {
     std::string_view className(actions::ActionClass actionClass);
     std::string_view typeName(actions::ParamType type);

@@ -1,16 +1,16 @@
 {
   "minSchemaVersion": 1,
-  "modName": "CheatToolsVR",
-  "displayName": "Cheats and Testing Tools VR",
+  "modName": "CheatsToolsFO4VR",
+  "displayName": "Cheats and Tools FO4 VR",
   "help": "Cheats and tools for changing and testing the running game, from a panel in the world.",
   "category": "VR",
   "specVersion": 1,
-  "f4sePluginRequirements": ["CheatToolsVR"],
+  "f4sePluginRequirements": ["CheatsToolsFO4VR"],
   "files": {
     "config": {
       "format": "toml",
       "root": "myGames",
-      "path": "Mods_Config/CheatToolsVR/CheatToolsVR.toml",
+      "path": "Mods_Config/CheatsToolsFO4VR/CheatsToolsFO4VR.toml",
       "pathFromClientState": "configFile"
     }
   },

@@ -64,7 +64,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::items
+namespace cheats_tools::items
 {
     /**
      * A text from the game data as UTF-8, which the panel draws: as it is when it is UTF-8 already, else read as

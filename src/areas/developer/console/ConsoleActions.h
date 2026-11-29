@@ -2,7 +2,7 @@
 
 #include "actions/ActionRegistry.h"
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     inline constexpr auto RUN_COMMAND = "developer.console";
 

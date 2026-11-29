@@ -5,8 +5,8 @@
 
 #include "items/ItemIndex.h"
 
-using namespace cheat_tools_vr::items;
-using cheat_tools_vr::search::SearchQuery;
+using namespace cheats_tools::items;
+using cheats_tools::search::SearchQuery;
 
 namespace
 {

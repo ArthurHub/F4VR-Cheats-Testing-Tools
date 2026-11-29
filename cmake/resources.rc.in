@@ -5,10 +5,10 @@
 #define IDR_STRINGS 102
 #define IDR_SHORTCUTS 103
 
-IDR_CONFIG RCDATA "@ROOT_DIR@/data/config/CheatToolsVR.toml"
+IDR_CONFIG RCDATA "@ROOT_DIR@/data/config/CheatsToolsFO4VR.toml"
 
 // The panel's English texts, in the game's translation file format
-IDR_STRINGS RCDATA "@ROOT_DIR@/data/strings/CheatToolsVR_en.txt"
+IDR_STRINGS RCDATA "@ROOT_DIR@/data/strings/CheatsToolsFO4_en.txt"
 
 // The console shortcuts written on the first run, the Console page's rows
 IDR_SHORTCUTS RCDATA "@ROOT_DIR@/data/config/ConsoleShortcuts.toml"

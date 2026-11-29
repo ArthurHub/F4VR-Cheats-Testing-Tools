@@ -1,6 +1,6 @@
 #pragma once
 
-namespace cheat_tools_vr::strings
+namespace cheats_tools::strings
 {
     void loadEmbeddedStrings();
 }

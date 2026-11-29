@@ -8,12 +8,12 @@
 #include "f4vr/F4VRUtils.h"
 #include "strings/Strings.h"
 
-using cheat_tools_vr::strings::g_strings;
+using cheats_tools::strings::g_strings;
 
 namespace
 {
-    using namespace cheat_tools_vr::actions;
-    using namespace cheat_tools_vr::areas::developer::console;
+    using namespace cheats_tools::actions;
+    using namespace cheats_tools::areas::developer::console;
 
     // the game setting that lets the console run in a Survival save, which the mod sets while bConsoleInSurvival is on
     constexpr auto CONSOLE_IN_SURVIVAL_SETTING = "bEnableConsoleMenuDuringSurvival:General";
@@ -40,7 +40,7 @@ namespace
             return ActionResult::refused(g_strings.get("developer.console.empty"));
         }
         if (isSurvival()) {
-            if (!cheat_tools_vr::g_config.consoleInSurvival) {
+            if (!cheats_tools::g_config.consoleInSurvival) {
                 return ActionResult::refused(g_strings.get("developer.console.survival"));
             }
             if (const auto setting = f4cf::f4vr::getIniSetting(CONSOLE_IN_SURVIVAL_SETTING); setting && !setting->GetBinary()) {
@@ -64,7 +64,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::areas::developer::console
+namespace cheats_tools::areas::developer::console
 {
     /**
      * Registers the console's action: a command given to the game as typed into the console, persistent, as what a

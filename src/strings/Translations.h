@@ -3,7 +3,7 @@
 #include <string>
 #include <unordered_map>
 
-namespace cheat_tools_vr::strings
+namespace cheats_tools::strings
 {
     /**
      * The texts of the game's language, by their tokens. A loader gives it every text the player sees, and a

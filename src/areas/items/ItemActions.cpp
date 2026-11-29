@@ -11,9 +11,9 @@
 #include "search/Search.h"
 #include "strings/Strings.h"
 
-using cheat_tools_vr::strings::g_strings;
-using namespace cheat_tools_vr::actions;
-using cheat_tools_vr::items::ItemIndex;
+using cheats_tools::strings::g_strings;
+using namespace cheats_tools::actions;
+using cheats_tools::items::ItemIndex;
 
 namespace
 {
@@ -114,12 +114,12 @@ namespace
         const auto weapon = object.As<RE::TESObjectWEAP>();
         const auto before = weapon ? stackCounts(player, object) : StackCounts();
         Added added{ .have = addToPlayer(player, object, count) };
-        const int magazines = cheat_tools_vr::g_config.magazinesWithWeapon;
+        const int magazines = cheats_tools::g_config.magazinesWithWeapon;
         if (weapon && magazines > 0) {
             if (const auto [ammo, magazine] = addedWeaponAmmo(player, *weapon, before); ammo) {
                 const int capacity = ammo->data.health > 0 ? 1 : (std::max)(magazine, 1);
                 added.ammoCount = (std::min)(capacity * magazines, MAX_AMMO_WITH_WEAPON);
-                added.ammoName = cheat_tools_vr::items::gameTextToUtf8(RE::TESFullName::GetFullName(*ammo, false));
+                added.ammoName = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*ammo, false));
                 added.magazine = magazine;
                 addToPlayer(player, *ammo, static_cast<std::uint32_t>(added.ammoCount));
                 logger::info("Items: with {} x {} ({:08X})", added.ammoCount, added.ammoName, ammo->GetFormID());
@@ -139,7 +139,7 @@ namespace
             return ActionResult::refused(g_strings.format("items.add.badCount", MAX_COUNT));
         }
         const auto player = RE::PlayerCharacter::GetSingleton();
-        const auto index = cheat_tools_vr::areas::items::itemIndex();
+        const auto index = cheats_tools::areas::items::itemIndex();
         if (!player || !player->loadedData || !index) {
             return ActionResult::refused(g_strings.get("items.notRead"));
         }
@@ -173,13 +173,13 @@ namespace
      */
     ActionResult addEach(const Params& params)
     {
-        using cheat_tools_vr::areas::items::MAX_ADD_EACH;
+        using cheats_tools::areas::items::MAX_ADD_EACH;
         const int count = params.getInt("count");
         if (count < 1 || count > MAX_COUNT) {
             return ActionResult::refused(g_strings.format("items.add.badCount", MAX_COUNT));
         }
         const auto player = RE::PlayerCharacter::GetSingleton();
-        const auto index = cheat_tools_vr::areas::items::itemIndex();
+        const auto index = cheats_tools::areas::items::itemIndex();
         if (!player || !player->loadedData || !index) {
             return ActionResult::refused(g_strings.get("items.notRead"));
         }
@@ -188,7 +188,7 @@ namespace
         if (!source || !filter) {
             return ActionResult::refused(g_strings.format("items.each.unknown", params.getString("source"), params.getString("type")));
         }
-        const auto listed = index->find(*source, *filter, cheat_tools_vr::search::SearchQuery(params.getString("query")));
+        const auto listed = index->find(*source, *filter, cheats_tools::search::SearchQuery(params.getString("query")));
         if (listed.empty()) {
             return ActionResult::refused(g_strings.get("items.each.none"));
         }
@@ -209,7 +209,7 @@ namespace
     }
 }
 
-namespace cheat_tools_vr::areas::items
+namespace cheats_tools::areas::items
 {
     /**
      * Registers the Items area's actions: Add and Add each, persistent, as what they add is the save's.
