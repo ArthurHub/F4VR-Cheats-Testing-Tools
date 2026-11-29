@@ -93,7 +93,7 @@ Add a row for each component as the mod grows.
 
 ### Mod data
 
-`data/mod/` is the mod's game `Data` tree, packaged beside the DLL. `Meshes\CheatsToolsFO4VR\f4cf\` and `Textures\CheatsToolsFO4VR\f4cf\` hold the framework's assets (activation sphere, binding icons, shared VR UI icons): ship them as they came, and copy them again from `external/F4VR-CommonFramework/mod-template/` when updating the framework. The mod's own assets go beside them.
+`data/mod/` is the mod's game `Data` tree, packaged beside the DLL. `Meshes\CheatsToolsFO4VR\f4cf\` and `Textures\CheatsToolsFO4VR\f4cf\` hold only the framework assets the mod uses: the sphere mesh and texture, which the fingertip marker at the wrist buttons draws, and `vrui\exit.DDS`, the wrist Exit. A feature that uses another framework asset (a binding prompt's icons, the wand activation sphere's) copies it from `external/F4VR-CommonFramework/mod-template/`, and a framework update copies again the ones shipped. The mod's own assets go beside them.
 
 `data/mod/ModsConfigFO4/Config/CheatsToolsFO4VR/spec.json` is the mod's page in Mods Config FO4 VR, a config spec of the settings in the TOML. A key added to, renamed in or removed from the TOML changes its row there, with the same default ([the config spec guide](https://github.com/ArthurHub/F4VR-Mods-Config/blob/main/docs/for-mod-authors/README.md)).
 
