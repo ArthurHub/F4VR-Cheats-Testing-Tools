@@ -69,7 +69,7 @@ namespace cheats_tools::areas::items
 
         bool matches(const std::string& label) const;
         void drawSection(const std::string& heading, std::span<const Row> rows, float width, std::optional<ui::PointedRow>& pointed);
-        std::optional<ui::PointedRow> drawRow(const Row& row, float width);
+        std::optional<ui::PointedRow> drawRow(const Row& row);
         std::vector<Row> kitRows();
         const KitsRead& kits();
 

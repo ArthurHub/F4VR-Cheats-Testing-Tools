@@ -337,7 +337,6 @@ namespace cheats_tools::ui
         for (const auto& id : _onIds) {
             const auto name = g_strings.get(actionKey(id));
             const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
-                controls::rowWidth(),
                 { .key = id,
                     .label = name,
                     .buttonText =
@@ -364,7 +363,6 @@ namespace cheats_tools::ui
         const auto resetName = g_strings.get(RESET_ALL_KEY);
         const auto resetText = g_strings.get("frontPage.resetButton");
         const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
-            controls::rowWidth(),
             { .key = RESET_ALL_KEY,
                 .label = resetName,
                 .buttonText =
@@ -450,7 +448,6 @@ namespace cheats_tools::ui
                 const auto buttonText = g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText;
                 std::size_t noStop = 0;
                 const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
-                    controls::rowWidth(),
                     { .key = action->id,
                         .label = name,
                         .buttonText =

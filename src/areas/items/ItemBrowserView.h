@@ -95,7 +95,7 @@ namespace cheats_tools::areas::items
         std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, float width, std::size_t& chosen, const std::vector<std::size_t>& places,
             const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, std::optional<std::size_t> ruleAfter,
             const std::string& help);
-        std::optional<ui::PointedRow> drawEach(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width);
+        std::optional<ui::PointedRow> drawEach(const cheats_tools::items::ItemIndex& index, const ImVec2& pos);
         std::optional<ui::PointedRow> drawItems(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width, float height);
         std::optional<ui::PointedRow> drawItem(const cheats_tools::items::ItemIndex& index, std::size_t section, std::size_t item);
         void add(const cheats_tools::items::ItemIndex& index, std::size_t item, int count);

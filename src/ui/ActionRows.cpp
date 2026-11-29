@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <cmath>
 
 #include <imgui_internal.h>
@@ -13,18 +12,8 @@
 #include "imgui/controls/Frames.h"
 #include "imgui/controls/Labelled.h"
 #include "imgui/controls/Rows.h"
-#include "imgui/controls/Sliders.h"
 #include "imgui/controls/Targets.h"
 #include "imgui/controls/Text.h"
-#include "imgui/controls/TextInputs.h"
-
-namespace
-{
-    // the row whose button a press started on, and whether its long press opened the keyboard, so letting go runs
-    // nothing; one press is held at a time
-    ImGuiID g_pressedButton = 0;
-    bool g_longPressed = false;
-}
 
 namespace cheats_tools::ui
 {
@@ -113,111 +102,28 @@ namespace cheats_tools::ui
     }
 
     /**
-     * An action row at a place, as the design system's ActionRow: its name with the amber dot after it while changed,
-     * and at its right before its slot either the amount control, a slider over the stops with the button in its
-     * value's place, or with no stops the button alone in the value box's place, a press anywhere on the row pressing
-     * it. The button's text says the amount, too wide for its box in the detail size, in the row's tone. A press on the
-     * button gives the amount to run with; with `exactAmount`, a long press on it types an exact amount instead, the
-     * button a field until Done, which gives the typed amount, or Back. The slot holds the favorite star, which only
-     * draws, or stays empty so the controls line up. `stop` is the slider's place among the stops, which a move writes.
-     * Disabled, it draws dimmed and runs nothing.
+     * An action row at a place, as the design system's ActionRow: the framework's `labelledAction` (the amount control
+     * or a plain button in the value box's place, a long press typing an exact amount where asked, the amber dot while
+     * changed) with the favorite star in its slot, which only draws, or the slot left empty so the controls line up.
+     * `stop` is the slider's place among the stops. Disabled, it draws dimmed and runs nothing, and the help line still
+     * tells it.
      */
-    ActionRowDrawn drawActionRow(const ImVec2& pos, const float width, const ActionRowSpec& spec, std::size_t& stop)
+    ActionRowDrawn drawActionRow(const ImVec2& pos, const ActionRowSpec& spec, std::size_t& stop)
     {
         ActionRowDrawn drawn;
         ImGui::SetCursorScreenPos(pos);
-        ImGui::PushID(spec.key.data(), spec.key.data() + spec.key.size());
-        const float rowRight = pos.x + width;
-        const float right = rowRight - slotWidth();
-        const auto& io = ImGui::GetIO();
-        ImGui::BeginDisabled(!spec.enabled);
-        const auto row = controls::addRow(spec.enabled);
-        const auto item = ImGui::GetCurrentContext()->LastItemData;
-        drawn.hovered = ImGui::IsMouseHoveringRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
-        const controls::SliderLayout layout;
-        const auto button = controls::controlBox(right - layout.valueWidth, pos.y, layout.valueWidth);
-        const auto star = slotBox(rowRight, pos.y);
-        drawn.onStar = spec.star && drawn.hovered && star.Contains(io.MousePos);
-        const bool hasSlider = spec.stops.size() > 1;
-        // a row with a slider is pressed on its button; a plain one anywhere but on its star
-        const bool onButton = row.pointed && (hasSlider ? button.Contains(io.MousePos) : !drawn.onStar);
-        const bool startedOnButton = hasSlider ? button.Contains(io.MouseClickedPos[0]) : !(spec.star && star.Contains(io.MouseClickedPos[0]));
-        const auto id = ImGui::GetID("row");
-        if (row.started) {
-            g_pressedButton = startedOnButton ? id : 0;
-            g_longPressed = false;
+        const auto pressed = controls::labelledAction(spec.label,
+            stop,
+            { .stops = spec.stops, .buttonText = spec.buttonText, .exact = spec.exactAmount },
+            { .mark = spec.mark, .tone = spec.tone, .disabled = !spec.enabled, .found = spec.found, .dot = spec.dot, .slot = slotWidth(), .key = spec.key });
+        drawn.hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+        drawn.pressed = pressed.amount;
+        drawn.typing = pressed.typing;
+        if (spec.star) {
+            const auto star = slotBox(pos.x + controls::rowWidth(), pos.y);
+            drawn.onStar = drawn.hovered && star.Contains(ImGui::GetIO().MousePos);
+            drawFavoriteStar(star, drawn.onStar);
         }
-        const bool pressingButton = row.held && g_pressedButton == id;
-
-        int amount = spec.stops.empty() ? 1 : spec.stops[std::min(stop, spec.stops.size() - 1)];
-        const controls::SliderRow sliderRow{ .pointed = row.pointed, .started = row.started && !startedOnButton, .held = row.held && g_pressedButton != id };
-        const auto amountId = ImGui::GetID("amount");
-        const controls::SliderRange range{ .min = 0.0f, .max = static_cast<float>(hasSlider ? spec.stops.size() - 1 : 0), .step = 1.0f };
-        float sliderValue = static_cast<float>(stop);
-        if (hasSlider) {
-            const auto edit = controls::sliderEdit(amountId, right, pos.y, sliderRow, sliderValue, range, layout);
-            sliderValue = edit.value;
-            const auto shownStop = std::clamp<std::size_t>(static_cast<std::size_t>(std::lround(edit.value)), 0, spec.stops.size() - 1);
-            if (edit.write) {
-                stop = shownStop;
-            }
-            if (edit.pulse) {
-                controls::get().pulse();
-            }
-            amount = spec.stops[shownStop];
-        }
-
-        // a long press on the button types an exact amount; letting go of a short one runs the shown amount
-        const auto typedId = ImGui::GetID("exact");
-        bool startTyping = false;
-        if (spec.exactAmount && pressingButton && onButton && !g_longPressed && io.MouseDownDuration[ImGuiMouseButton_Left] >= LONG_PRESS_SECONDS) {
-            g_longPressed = true;
-            startTyping = true;
-            controls::get().pulse();
-        }
-        if (row.pressed && g_pressedButton == id && onButton && !g_longPressed && spec.enabled) {
-            if (!hasSlider) {
-                controls::get().pulse();
-            }
-            drawn.pressed = amount;
-        }
-        if (startTyping || controls::get().isTextEdited(typedId)) {
-            const auto typed = controls::textEdit(typedId, button, startTyping, "", { .chars = controls::TextChars::Integer, .maxLength = EXACT_MAX_LENGTH });
-            drawn.typing = startTyping || controls::get().isTextEdited(typedId);
-            int exact = 0;
-            if (typed.write && std::from_chars(typed.write->data(), typed.write->data() + typed.write->size(), exact).ec == std::errc() && exact > 0) {
-                drawn.pressed = exact;
-                drawn.typing = false;
-            }
-        }
-
-        if (row.shown) {
-            const float controlLeft = hasSlider ? controls::drawSlider(amountId, right, pos.y, sliderRow, sliderValue, range, controls::Tone::Normal, {}, layout) : button.Min.x;
-            if (!drawn.typing) {
-                controls::drawButtonFrame(button, onButton, pressingButton && onButton);
-                const auto text = spec.buttonText(amount);
-                const float fontSize = controls::textWidth(text) + look().space2 * 2.0f > button.GetWidth() ? look().detailFontSize : look().bodyFontSize;
-                ImGui::PushFont(nullptr, fontSize);
-                const float textWidth = controls::textWidth(text);
-                const float textLeft = button.Min.x + std::max(0.0f, (button.GetWidth() - textWidth) * 0.5f);
-                controls::drawText(textLeft, button.Max.x, button.Min.y, button.GetHeight(), controls::get().tone(spec.tone).color, text);
-                ImGui::PopFont();
-            }
-            const float labelRight = controlLeft - look().space3 - (spec.dot ? controls::DOT_WIDTH + look().space2 : 0.0f);
-            const float labelWidth = controls::drawRowLabel(pos, labelRight, spec.label, spec.mark, spec.found);
-            if (spec.dot) {
-                const float dotLeft = pos.x + controls::headingTextInset() + labelWidth + look().space2;
-                controls::drawDot(ImVec2(dotLeft + controls::DOT_WIDTH * 0.5f, pos.y + look().controlHeight * 0.5f), colors().warning);
-            }
-            if (spec.star) {
-                drawFavoriteStar(star, drawn.onStar);
-            }
-            controls::targets().add(controls::target::ROW, spec.key, ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
-        }
-        ImGui::EndDisabled();
-        // the row stays the last item, so ImGui::IsItemHovered() tells the ray is on it
-        ImGui::GetCurrentContext()->LastItemData = item;
-        ImGui::PopID();
         return drawn;
     }
 

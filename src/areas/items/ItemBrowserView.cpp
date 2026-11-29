@@ -98,7 +98,7 @@ namespace cheats_tools::areas::items
         auto pointed = drawItems(*index, ImVec2(pos.x, listTop), listWidth, std::max(rowStep, height - (listTop - pos.y)));
 
         if (!_filtersFolded) {
-            if (auto each = drawEach(*index, ImVec2(pos.x, pinnedTop + rowStep * 2.0f), width)) {
+            if (auto each = drawEach(*index, ImVec2(pos.x, pinnedTop + rowStep * 2.0f))) {
                 pointed = std::move(each);
             }
             const auto fromHelp = g_strings.format("items.from.help", index->count(_source, 0));
@@ -248,14 +248,13 @@ namespace cheats_tools::areas::items
      * with Add n each in the value's place, adds that amount of every one of them through Add each. Disabled with none
      * listed, or more than Add each takes at once, which the help line says.
      */
-    std::optional<ui::PointedRow> ItemBrowserView::drawEach(const ItemIndex& index, const ImVec2& pos, const float width)
+    std::optional<ui::PointedRow> ItemBrowserView::drawEach(const ItemIndex& index, const ImVec2& pos)
     {
         std::optional<ui::PointedRow> pointed;
         const auto listed = _shown.size();
         const bool enabled = listed > 0 && listed <= MAX_ADD_EACH;
         const auto label = g_strings.format("items.each.name", listed);
         const auto drawn = ui::drawActionRow(pos,
-            width,
             { .key = EACH_KEY,
                 .label = label,
                 .stops = EACH_STOPS,
@@ -486,7 +485,6 @@ namespace cheats_tools::areas::items
         // an item in two sections is two rows
         ImGui::PushID(static_cast<int>(section));
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
-            controls::rowWidth(),
             { .key = key,
                 .label = index.name(item),
                 .stops = AMOUNT_STOPS,

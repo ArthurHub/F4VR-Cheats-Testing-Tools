@@ -170,7 +170,7 @@ namespace cheats_tools::areas::items
         controls::sectionHeading(heading, ImGui::GetCursorScreenPos().x + width);
         for (const auto& row : rows) {
             if (matches(row.label)) {
-                if (auto rowPointed = drawRow(row, width)) {
+                if (auto rowPointed = drawRow(row)) {
                     pointed = std::move(rowPointed);
                 }
             }
@@ -181,12 +181,11 @@ namespace cheats_tools::areas::items
      * A row at the cursor: the action row with its amount control or its button, the search's matches underlined. A
      * press runs its action through the host with the params for the amount, and keeps the result with the row.
      */
-    std::optional<ui::PointedRow> BulkAddsView::drawRow(const Row& row, const float width)
+    std::optional<ui::PointedRow> BulkAddsView::drawRow(const Row& row)
     {
         auto& result = _results[row.key];
         const auto found = ui::foundIn(_query, row.label);
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
-            width,
             { .key = row.key,
                 .label = row.label,
                 .stops = row.stops,

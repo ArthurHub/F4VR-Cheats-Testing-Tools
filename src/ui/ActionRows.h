@@ -21,12 +21,6 @@ namespace cheats_tools::ui
 {
     namespace controls = f4cf::imgui::controls;
 
-    // the seconds a press is held on an action row's button before it types an exact amount
-    inline constexpr float LONG_PRESS_SECONDS = 0.5f;
-
-    // the most digits of an exact amount
-    inline constexpr int EXACT_MAX_LENGTH = 7;
-
     std::vector<controls::TextRange> foundIn(const search::SearchQuery& query, std::string_view name);
     void drawMutedText(const std::string& text, float width);
     controls::Mark resultMark(actions::ResultStatus status, bool read);
@@ -79,7 +73,7 @@ namespace cheats_tools::ui
         bool star = true;
     };
 
-    ActionRowDrawn drawActionRow(const ImVec2& pos, float width, const ActionRowSpec& spec, std::size_t& stop);
+    ActionRowDrawn drawActionRow(const ImVec2& pos, const ActionRowSpec& spec, std::size_t& stop);
 
     /**
      * What a choice row drew: what the help line tells while the ray is on it or its list, and the place an option

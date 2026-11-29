@@ -227,7 +227,6 @@ namespace cheats_tools::areas::developer::console
                 std::size_t noStop = 0;
                 const auto key = "shortcut:" + _shortcuts[i].name;
                 const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
-                    controls::rowWidth(),
                     { .key = key,
                         .label = _shortcuts[i].name,
                         .buttonText =
