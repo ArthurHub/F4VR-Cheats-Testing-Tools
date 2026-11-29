@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "Config.h"
+#include "Inventory.h"
 #include "ItemScan.h"
 #include "items/GameText.h"
 #include "search/Search.h"
@@ -13,6 +14,7 @@
 
 using cheats_tools::strings::g_strings;
 using namespace cheats_tools::actions;
+using cheats_tools::areas::items::addItem;
 using cheats_tools::items::ItemIndex;
 
 namespace
@@ -20,113 +22,8 @@ namespace
     // the most of an item one Add gives
     constexpr int MAX_COUNT = 1'000'000;
 
-    // the most rounds a weapon comes with, whatever its magazine
-    constexpr int MAX_AMMO_WITH_WEAPON = 500;
-
     bool g_gameDataLoaded = false;
     std::optional<ItemIndex> g_itemIndex;
-
-    /**
-     * Adds an item to the player's inventory, silently, as RobCo PALM's Spawner does on VR
-     * (TESObjectREFR::AddInventoryItem, address library 78185), and gives back how many the player has then
-     * (GetInventoryObjectCount, 333415).
-     */
-    std::uint32_t addToPlayer(RE::PlayerCharacter& player, RE::TESBoundObject& object, const std::uint32_t count)
-    {
-        player.AddInventoryItem(&object, nullptr, count, nullptr, nullptr, nullptr);
-        return player.GetInventoryObjectCount(&object);
-    }
-
-    using StackCounts = std::vector<std::pair<const RE::BGSInventoryItem::Stack*, std::uint32_t>>;
-
-    /**
-     * Each stack of an item in the player's inventory with its count, read under the inventory's lock, as RobCo PALM
-     * reads it on VR (TESObjectREFR::inventoryList at 0xF8).
-     */
-    StackCounts stackCounts(const RE::PlayerCharacter& player, const RE::TESBoundObject& object)
-    {
-        StackCounts counts;
-        if (!player.inventoryList) {
-            return counts;
-        }
-        const RE::BSAutoReadLock lock{ player.inventoryList->rwLock };
-        for (const auto& item : player.inventoryList->data) {
-            if (item.object != &object) {
-                continue;
-            }
-            for (auto stack = item.stackData.get(); stack; stack = stack->nextStack.get()) {
-                counts.emplace_back(stack, stack->GetCount());
-            }
-        }
-        return counts;
-    }
-
-    /**
-     * The ammo and magazine of a weapon as the game built it, with the mods of its default template that may change
-     * either (Combined Arms' rifles get their caliber from a receiver): the instance data of the stack an add made or
-     * grew, by the counts from before it. The base weapon's where no stack has instance data.
-     */
-    std::pair<RE::TESAmmo*, int> addedWeaponAmmo(const RE::PlayerCharacter& player, const RE::TESObjectWEAP& weapon, const StackCounts& before)
-    {
-        std::pair<RE::TESAmmo*, int> ammo{ weapon.weaponData.ammo, weapon.weaponData.ammoCapacity };
-        if (!player.inventoryList) {
-            return ammo;
-        }
-        const RE::BSAutoReadLock lock{ player.inventoryList->rwLock };
-        for (const auto& item : player.inventoryList->data) {
-            if (item.object != &weapon) {
-                continue;
-            }
-            for (auto stack = item.stackData.get(); stack; stack = stack->nextStack.get()) {
-                const auto old = std::ranges::find(before, stack, &StackCounts::value_type::first);
-                if (old != before.end() && old->second >= stack->GetCount()) {
-                    continue;
-                }
-                const auto extra = stack->extra ? stack->extra->GetByType<RE::ExtraInstanceData>() : nullptr;
-                if (extra && extra->data) {
-                    const auto data = static_cast<const RE::TESObjectWEAP::InstanceData*>(extra->data.get());
-                    return { data->ammo, data->ammoCapacity };
-                }
-            }
-        }
-        return ammo;
-    }
-
-    /**
-     * What an add gave: how many of the item the player has then, and the ammo that came with a weapon.
-     */
-    struct Added
-    {
-        std::uint32_t have = 0;
-        std::string ammoName;
-        int ammoCount = 0;
-        int magazine = 0;
-    };
-
-    /**
-     * Adds an amount of an item to the player. A weapon brings iMagazinesWithWeapon magazines of its ammo, once whatever
-     * the amount, at most MAX_AMMO_WITH_WEAPON rounds: the caliber and magazine of the weapon as the game built it
-     * (addedWeaponAmmo). Ammo that holds charges (its health, as a fusion core's) is a magazine each: a gatling laser's
-     * capacity counts its shots.
-     */
-    Added addItem(RE::PlayerCharacter& player, RE::TESBoundObject& object, const std::uint32_t count)
-    {
-        const auto weapon = object.As<RE::TESObjectWEAP>();
-        const auto before = weapon ? stackCounts(player, object) : StackCounts();
-        Added added{ .have = addToPlayer(player, object, count) };
-        const int magazines = cheats_tools::g_config.magazinesWithWeapon;
-        if (weapon && magazines > 0) {
-            if (const auto [ammo, magazine] = addedWeaponAmmo(player, *weapon, before); ammo) {
-                const int capacity = ammo->data.health > 0 ? 1 : (std::max)(magazine, 1);
-                added.ammoCount = (std::min)(capacity * magazines, MAX_AMMO_WITH_WEAPON);
-                added.ammoName = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*ammo, false));
-                added.magazine = magazine;
-                addToPlayer(player, *ammo, static_cast<std::uint32_t>(added.ammoCount));
-                logger::info("Items: with {} x {} ({:08X})", added.ammoCount, added.ammoName, ammo->GetFormID());
-            }
-        }
-        return added;
-    }
 
     /**
      * Adds an item of the index, by its plugin and local form ID, in an amount, a weapon with its ammo (addItem).

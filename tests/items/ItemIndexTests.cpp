@@ -266,3 +266,13 @@ TEST_CASE("Items: hidden sorting tags are not in the names shown or searched")
     CHECK(index.find(0, 0, SearchQuery("chem")).empty());
     CHECK(index.find(0, 0, SearchQuery("buffout")).size() == 1);
 }
+
+TEST_CASE("Items: every item of a filter is each item of a name and the data items, whatever the options")
+{
+    ItemIndex index(plugins(), groups(), copies());
+    index.setOptions({ .collapseSameNames = true, .hideData = true });
+
+    CHECK(index.everyItem(filterOf(index, ItemType::Ammo)).size() == 3);
+    CHECK(index.everyItem(filterOf(index, ItemType::Misc)).size() == 1);
+    CHECK(index.everyItem(index.filters().size()).empty());
+}

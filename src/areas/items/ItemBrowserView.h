@@ -13,6 +13,7 @@
 
 #include "actions/Action.h"
 #include "items/ItemIndex.h"
+#include "ui/ActionRows.h"
 #include "ui/PageView.h"
 
 namespace cheats_tools::areas::items
@@ -146,9 +147,7 @@ namespace cheats_tools::areas::items
 
         // Each of the n listed's amount, by its place among its stops, and its last result, with its mark until read
         std::size_t _eachStop = 0;
-        std::optional<actions::ActionResult> _eachResult;
-        bool _eachPointed = false;
-        bool _eachRead = false;
+        ui::RowResult _eachResult;
 
         // the last Add's row and result, its mark on the row until it is read: the ray was on the row, then left it
         std::optional<std::size_t> _resultItem;

@@ -3,7 +3,9 @@
 #include "areas/Areas.h"
 #include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/GameConsole.h"
+#include "areas/items/BulkActions.h"
 #include "areas/items/ItemActions.h"
+#include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
 #include "f4vr/Console.h"
 #include "strings/EmbeddedStrings.h"
@@ -81,7 +83,18 @@ namespace cheats_tools
                     _toolPanel.showResult(areas::items::ADD_EACH, result);
                     return result;
                 } });
-        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .console = _consoleView };
+        _bulkAddsView = std::make_shared<areas::items::BulkAddsView>(areas::items::BulkAddsHost{ .kits =
+                                                                                                     [] {
+                                                                                                         return areas::items::readKits(
+                                                                                                             std::filesystem::path(BASE_MOD_PATH) / areas::items::KITS_FILE);
+                                                                                                     },
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params) {
+                    auto result = _actionRegistry.run(actionId, params);
+                    _toolPanel.showResult(actionId, result);
+                    return result;
+                } });
+        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {

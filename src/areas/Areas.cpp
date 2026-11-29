@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "developer/SessionActions.h"
 #include "developer/console/ConsoleActions.h"
+#include "items/BulkActions.h"
 #include "items/ItemActions.h"
 
 namespace cheats_tools::areas
@@ -15,18 +16,27 @@ namespace cheats_tools::areas
         developer::registerSessionActions(registry);
         developer::console::registerConsoleActions(registry);
         items::registerItemActions(registry);
+        items::registerBulkActions(registry, std::filesystem::path(BASE_MOD_PATH) / items::KITS_FILE);
     }
 
     /**
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
-     * as the test switch, comes and goes. Items » Browser and Developer » Console are views, each left out without one.
+     * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
+     * left out without one.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
         std::vector<ui::Area> areas;
+        std::vector<ui::Page> itemPages;
         if (views.itemBrowser) {
-            areas.push_back({ .id = "items", .pages = { { .id = "browser", .view = views.itemBrowser } } });
+            itemPages.push_back({ .id = "browser", .view = views.itemBrowser });
+        }
+        if (views.bulkAdds) {
+            itemPages.push_back({ .id = "bulk", .view = views.bulkAdds });
+        }
+        if (!itemPages.empty()) {
+            areas.push_back({ .id = "items", .pages = std::move(itemPages) });
         }
 
         std::vector<ui::PageRow> sessionRows{ { .actionId = developer::WHERE_AM_I } };

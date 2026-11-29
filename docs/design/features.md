@@ -95,8 +95,9 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 | Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it. No 3D model: the item spawned at the pointed spot or into the hand is the preview | FCM, MX | backlog |
 | Item groups | Groups under a type, from the game's keywords so a mod's items join: weapon kinds, apparel, armor families, power armor, chems, food, drinks, components, magazines (books that teach a perk), bobbleheads. A curated list the mod ships as its own data only where no keyword marks a group. Cheat Terminal's curated misc groups (toys, vases, ...) are not carried | CT | 3 |
 | Add to inventory | Any amount, on round stops or typed exactly; a weapon with its ammo | CT, PALM | 3 |
-| Bulk adds | Every crafting component, every key, caps, every magazine, every bobblehead with its effect | CT | 3 |
-| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way | CT | 14 |
+| Bulk adds | Every crafting component, every key, caps, every magazine, every vanilla bobblehead with its effect (picked up from the world, as Cheat Terminal does); ammo for the held weapon and for every weapon carried | CT, New | 3 |
+| Item kits | Named sets of items added in one go, kept in `ItemKits.toml` so a mod's items join: shipped with a survival kit, the common weapons, chems, explosives, armor sets and the unique weapons | New | 3 |
+| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way. A kit's item names its mods, added with them attached: a kit of a weapon with each of its scopes | CT | 14 |
 | Remove | Every item but the Pip-Boy and quest items (after a confirmation), or chosen items | CT, New | 3 |
 | Personal storage | Eight containers that open from the panel | CT | 16 |
 | Scratch containers | Two containers to open, purge and copy | CT | 16 |

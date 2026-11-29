@@ -156,3 +156,47 @@ $items.filters.helpFolded	From, Type and Each of the listed, folded. A press ope
 $items.section.help	{} items. A press folds the section.
 $items.section.helpFolded	{} items, folded. A press opens the section.
 $items.section.other	Other
+$page.items.bulk	Bulk adds
+$page.items.bulk.help	Many items in one action. They stay in the save: Reset does not take them back.
+$items.bulk.add	Add
+$items.bulk.section.crafting	Crafting
+$items.bulk.section.capsKeys	Caps and keys
+$items.bulk.section.magazines	Magazines and bobbleheads
+$items.bulk.section.ammo	Ammo
+$items.bulk.section.kits	Kits
+$action.items.addComponents	Every crafting component, of each
+$action.items.addComponents.help	Adds the amount of every crafting component of the load order: the scrap item of each, as steel and adhesive.
+$items.bulk.componentsDone	Added {} of each of {} components.
+$action.items.addCaps	Caps
+$action.items.addCaps.help	Adds the amount of caps.
+$items.bulk.capsDone	Added {} caps. You have {}.
+$action.items.addKeys	Every key
+$action.items.addKeys.help	Adds one of every key and password of the load order you do not have, the DLC's and mods' too.
+$items.bulk.keysDone	Added {} keys. You had {}.
+$action.items.addMagazines	Every magazine
+$action.items.addMagazines.help	Adds one of every magazine issue of the load order you do not have. Each gives its perk at once.
+$items.bulk.magazinesDone	Added {} magazines, each with its perk. You had {}.
+$action.items.addBobbleheads	Every bobblehead
+$action.items.addBobbleheads.help	Picks up each of the game's 20 bobbleheads from where it stands, as finding it does: its effect comes with it, and the stand counts it. One you took is skipped. A mod's bobbleheads are not covered.
+$items.bulk.bobbleheadsDone	Picked up {} bobbleheads, each with its effect. You had taken {}.
+$action.items.addAmmo	Ammo for weapons
+$action.items.addAmmo.help	Adds magazines of ammo for the weapon in hand, or for every weapon you carry.
+$items.bulk.ammoHeld	Magazines for the weapon in hand
+$items.bulk.ammoHeld.help	Adds the amount of magazines of its ammo, as the weapon is built with its mods.
+$items.bulk.ammoCarried	Magazines for every weapon carried
+$items.bulk.ammoCarried.help	Adds the amount of magazines of each ammo your weapons take, in the largest magazine of a weapon that takes it.
+$items.bulk.ammoHeldDone	Added {} {}. You have {}.
+$items.bulk.ammoCarriedDone	Added {} magazines of {} kinds of ammo, for {} weapons.
+$items.bulk.ammoNoWeapon	Not added: no weapon is in your hand.
+$items.bulk.ammoNoWeapons	Not added: you carry no weapon that takes ammo.
+$items.bulk.ammoNone	Not added: {} takes no ammo.
+$items.bulk.ammoUnknown	Not added: the weapons are held or carried, not {}.
+$items.bulk.kit.help	Adds the kit's {} items, a weapon with its ammo. The kits are in ItemKits.toml in the mod's folder.
+$items.bulk.noKits	No kits: add them to ItemKits.toml in the mod's folder.
+$items.bulk.kitsError	ItemKits.toml has an error, {}
+$action.items.addKit	Add kit
+$action.items.addKit.help	Adds every item of a kit of ItemKits.toml, by its name.
+$items.kit.done	Added {}: {} items.
+$items.kit.doneMissing	Added {}: {} items. {} are not in the load order.
+$items.kit.unknown	Not added: there is no kit {}.
+$items.kit.badFile	Not added: ItemKits.toml has an error, {}

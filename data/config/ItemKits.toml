@@ -1,0 +1,137 @@
+# Item kits: the Kits section of Items » Bulk adds. Adding a kit adds every item of it, a weapon with its ammo
+# (iMagazinesWithWeapon in [Items]). The file is read again each time the page opens.
+#
+# name  - the kit's name, as the page shows it
+# items - the kit's items, each { plugin = "<file name>", form = <form ID within the plugin>, count = <how many> }:
+#         the form ID without the plugin's load-order index (0x023736 for Fallout4.esm's Stimpak, 0x800 for a
+#         light plugin's first form), as the item browser's help line and devbench's items show it; count is 1
+#         where it is left out
+#
+# The kits are in the order of this file. An item of a plugin that is not loaded is skipped as the kit is added, so
+# a kit may hold the DLC's and mods' items. A kit without a name or an item is left out.
+
+[[kit]]
+name = "Survival kit"
+items = [
+    { plugin = "Fallout4.esm", form = 0x023736, count = 25 }, # Stimpak
+    { plugin = "Fallout4.esm", form = 0x023742, count = 10 }, # RadAway
+    { plugin = "Fallout4.esm", form = 0x024057, count = 10 }, # Rad-X
+    { plugin = "Fallout4.esm", form = 0x0366C0, count = 10 }, # Purified Water
+    { plugin = "Fallout4.esm", form = 0x075FE4, count = 5 },  # Fusion Core
+    { plugin = "Fallout4.esm", form = 0x00000A, count = 25 }, # Bobby Pin
+]
+
+[[kit]]
+name = "Common weapons"
+items = [
+    { plugin = "Fallout4.esm", form = 0x004822 },             # 10mm
+    { plugin = "Fallout4.esm", form = 0x0DF42E },             # Combat Rifle
+    { plugin = "Fallout4.esm", form = 0x14831C },             # Combat Shotgun
+    { plugin = "Fallout4.esm", form = 0x04F46A },             # Hunting Rifle
+    { plugin = "Fallout4.esm", form = 0x09983B },             # Laser
+    { plugin = "Fallout4.esm", form = 0x100AE9 },             # Plasma
+    { plugin = "Fallout4.esm", form = 0x0D1EB0 },             # Gauss Rifle
+    { plugin = "Fallout4.esm", form = 0x01F669 },             # Minigun
+    { plugin = "Fallout4.esm", form = 0x03F6F8 },             # Missile Launcher
+    { plugin = "Fallout4.esm", form = 0x0BD56F },             # Fat Man
+    { plugin = "Fallout4.esm", form = 0x0913CA },             # Combat Knife
+    { plugin = "Fallout4.esm", form = 0x0FF964 },             # Super Sledge
+]
+
+[[kit]]
+name = "Chems"
+items = [
+    { plugin = "Fallout4.esm", form = 0x03377D, count = 5 }, # Psycho
+    { plugin = "Fallout4.esm", form = 0x0366C5, count = 5 }, # Jet
+    { plugin = "Fallout4.esm", form = 0x033779, count = 5 }, # Med-X
+    { plugin = "Fallout4.esm", form = 0x033778, count = 5 }, # Buffout
+    { plugin = "Fallout4.esm", form = 0x03377B, count = 5 }, # Mentats
+    { plugin = "Fallout4.esm", form = 0x058AAD, count = 5 }, # Overdrive
+    { plugin = "Fallout4.esm", form = 0x156D0B, count = 5 }, # Daddy-O
+    { plugin = "Fallout4.esm", form = 0x058AA7, count = 5 }, # Calmex
+    { plugin = "Fallout4.esm", form = 0x1506F4, count = 5 }, # X-Cell
+    { plugin = "Fallout4.esm", form = 0x058AAC, count = 5 }, # Psychobuff
+    { plugin = "Fallout4.esm", form = 0x058AAA, count = 5 }, # Psychotats
+    { plugin = "Fallout4.esm", form = 0x0518D0, count = 5 }, # Jet Fuel
+    { plugin = "Fallout4.esm", form = 0x101299, count = 5 }, # Ultra Jet
+    { plugin = "Fallout4.esm", form = 0x0518BB, count = 5 }, # Berry Mentats
+    { plugin = "Fallout4.esm", form = 0x0459C5, count = 3 }, # Addictol
+]
+
+[[kit]]
+name = "Explosives"
+items = [
+    { plugin = "Fallout4.esm", form = 0x0EEBED, count = 10 }, # Fragmentation Grenade
+    { plugin = "Fallout4.esm", form = 0x10A33D, count = 10 }, # Plasma Grenade
+    { plugin = "Fallout4.esm", form = 0x0FF21F, count = 10 }, # Pulse Grenade
+    { plugin = "Fallout4.esm", form = 0x0FF21D, count = 10 }, # Cryogenic Grenade
+    { plugin = "Fallout4.esm", form = 0x10C3C6, count = 10 }, # Molotov Cocktail
+    { plugin = "Fallout4.esm", form = 0x0E5750, count = 5 },  # Nuka Grenade
+    { plugin = "Fallout4.esm", form = 0x107BD6, count = 5 },  # Baseball Grenade
+    { plugin = "Fallout4.esm", form = 0x0E56C2, count = 5 },  # Fragmentation Mine
+    { plugin = "Fallout4.esm", form = 0x10A342, count = 5 },  # Plasma Mine
+    { plugin = "Fallout4.esm", form = 0x10A344, count = 5 },  # Pulse Mine
+    { plugin = "Fallout4.esm", form = 0x10C669, count = 5 },  # Cryo Mine
+    { plugin = "Fallout4.esm", form = 0x10A340, count = 5 },  # Nuke Mine
+    { plugin = "Fallout4.esm", form = 0x10771F, count = 5 },  # Bottlecap Mine
+]
+
+# A full set of each kind: helmet where the set has one, chest, both arms and both legs.
+[[kit]]
+name = "Armor sets"
+items = [
+    { plugin = "Fallout4.esm", form = 0x11E2C8 }, # Combat Armor Helmet
+    { plugin = "Fallout4.esm", form = 0x11D3C3 }, # Combat Armor Chest Piece
+    { plugin = "Fallout4.esm", form = 0x11D3C7 }, # Combat Armor Left Arm
+    { plugin = "Fallout4.esm", form = 0x11D3C6 }, # Combat Armor Right Arm
+    { plugin = "Fallout4.esm", form = 0x11D3C5 }, # Combat Armor Left Leg
+    { plugin = "Fallout4.esm", form = 0x11D3C4 }, # Combat Armor Right Leg
+    { plugin = "Fallout4.esm", form = 0x0787D3 }, # Metal Helmet
+    { plugin = "Fallout4.esm", form = 0x0536C4 }, # Metal Chest Piece
+    { plugin = "Fallout4.esm", form = 0x04B933 }, # Metal Left Arm
+    { plugin = "Fallout4.esm", form = 0x0536C1 }, # Metal Right Arm
+    { plugin = "Fallout4.esm", form = 0x0536C2 }, # Metal Left Leg
+    { plugin = "Fallout4.esm", form = 0x0536C3 }, # Metal Right Leg
+    { plugin = "Fallout4.esm", form = 0x07B9C6 }, # Leather Chest Piece
+    { plugin = "Fallout4.esm", form = 0x07B9C7 }, # Leather Left Arm
+    { plugin = "Fallout4.esm", form = 0x07B9C3 }, # Leather Right Arm
+    { plugin = "Fallout4.esm", form = 0x07B9C4 }, # Leather Left Leg
+    { plugin = "Fallout4.esm", form = 0x07B9C5 }, # Leather Right Leg
+    { plugin = "Fallout4.esm", form = 0x18796A }, # Synth Helmet
+    { plugin = "Fallout4.esm", form = 0x187974 }, # Synth Chest Piece
+    { plugin = "Fallout4.esm", form = 0x18796C }, # Synth Left Arm
+    { plugin = "Fallout4.esm", form = 0x18796E }, # Synth Right Arm
+    { plugin = "Fallout4.esm", form = 0x187972 }, # Synth Left Leg
+    { plugin = "Fallout4.esm", form = 0x187970 }, # Synth Right Leg
+    { plugin = "DLCCoast.esm", form = 0x009E58 }, # Marine Armor Helmet
+    { plugin = "DLCCoast.esm", form = 0x009E5B }, # Marine Chest Piece
+    { plugin = "DLCCoast.esm", form = 0x009E56 }, # Marine Left Arm
+    { plugin = "DLCCoast.esm", form = 0x009E57 }, # Marine Right Arm
+    { plugin = "DLCCoast.esm", form = 0x009E59 }, # Marine Left Leg
+    { plugin = "DLCCoast.esm", form = 0x009E5A }, # Marine Right Leg
+]
+
+# The weapons of a kind of their own, for testing what a mod does with an odd weapon. A legendary unique (Kellogg's
+# Pistol) is not here: its effect is built by its leveled list, so its base form would come without it.
+[[kit]]
+name = "Unique weapons"
+items = [
+    { plugin = "Fallout4.esm", form = 0x0FF995 },     # Alien Blaster
+    { plugin = "Fallout4.esm", form = 0x0FD11B },     # Broadsider
+    { plugin = "Fallout4.esm", form = 0x171B2B },     # Cryolator
+    { plugin = "Fallout4.esm", form = 0x0DC8E7 },     # Deliverer
+    { plugin = "Fallout4.esm", form = 0x0E942B },     # Junk Jet
+    { plugin = "Fallout4.esm", form = 0x0FE268 },     # Railway Rifle
+    { plugin = "Fallout4.esm", form = 0x14D09E },     # Syringer
+    { plugin = "Fallout4.esm", form = 0x1025AC },     # Flare Gun
+    { plugin = "Fallout4.esm", form = 0x0FA2FB },     # Shishkebab
+    { plugin = "Fallout4.esm", form = 0x183FCD },     # Grognak's Axe
+    { plugin = "DLCRobot.esm", form = 0x003E07 },     # Tesla Rifle
+    { plugin = "DLCRobot.esm", form = 0x0100B7 },     # Salvaged Assaultron Head
+    { plugin = "DLCCoast.esm", form = 0x010B81 },     # Harpoon Gun
+    { plugin = "DLCCoast.esm", form = 0x025FC4 },     # Radium Rifle
+    { plugin = "DLCNukaWorld.esm", form = 0x007BC8 }, # Thirst Zapper
+    { plugin = "DLCNukaWorld.esm", form = 0x007BC6 }, # Acid Soaker
+    { plugin = "DLCNukaWorld.esm", form = 0x0415B3 }, # Western Revolver
+    { plugin = "DLCNukaWorld.esm", form = 0x033B60 }, # Handmade Rifle
+]

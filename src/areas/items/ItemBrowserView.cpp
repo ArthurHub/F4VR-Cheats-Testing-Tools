@@ -21,6 +21,7 @@
 #include "imgui/controls/TextInputs.h"
 #include "perf/Perf.h"
 #include "strings/Strings.h"
+#include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
 
@@ -80,21 +81,6 @@ namespace
         return text;
     }
 
-    /**
-     * The mark after a row's name for the last Add's result: the info mark until it is read, the hollow triangle for a
-     * refusal and the filled one for a failure, which stay.
-     */
-    controls::Mark resultMark(const cheats_tools::actions::ResultStatus status, const bool read)
-    {
-        switch (status) {
-        case cheats_tools::actions::ResultStatus::Done:
-            return read ? controls::Mark::None : controls::Mark::Info;
-        case cheats_tools::actions::ResultStatus::Refused:
-            return controls::Mark::Warning;
-        default:
-            return controls::Mark::Error;
-        }
-    }
 }
 
 namespace cheats_tools::areas::items
@@ -265,58 +251,13 @@ namespace cheats_tools::areas::items
         const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, const std::optional<std::size_t> ruleAfter,
         const std::string& help)
     {
-        std::optional<ui::PointedRow> pointed;
-        ImGui::SetCursorScreenPos(pos);
-        ImGui::PushID(key);
-        const auto listId = ImGui::GetID("##list");
-        const auto row = controls::addRow(true);
-        const float right = pos.x + width;
-        const auto box = controls::controlBox(right - slotWidth() - controls::CONTROL_COLUMN_WIDTH, pos.y, controls::CONTROL_COLUMN_WIDTH);
-        if (row.pressed) {
-            controls::get().pulse();
-            ImGui::OpenPopupEx(listId);
-        }
-        const auto label = g_strings.get(key);
-        if (row.shown) {
-            controls::drawRowLabel(pos, box.Min.x - look().space3, label);
-            std::string chosenName = chosen < names.size() ? names[chosen] : std::string();
-            chosenName.erase(0, chosenName.find_first_not_of(' '));
-            controls::drawDropdown(box,
-                chosenName,
-                {},
-                controls::Tone::Normal,
-                ImGui::IsPopupOpen(listId, ImGuiPopupFlags_None),
-                chosen < counts.size() ? counts[chosen] : std::string());
-            controls::targets().add(controls::target::ROW, key, ImRect(pos, ImVec2(right, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = label, .help = help };
-        }
-
-        std::vector<std::string_view> texts;
-        std::vector<std::string_view> details;
-        std::vector<std::string_view> leadTexts;
-        std::optional<std::size_t> chosenOption;
-        for (const auto place : places) {
-            if (place == chosen) {
-                chosenOption = texts.size();
-            }
-            texts.emplace_back(names[place]);
-            details.emplace_back(place < counts.size() ? counts[place] : std::string_view());
-            if (!leads.empty()) {
-                leadTexts.emplace_back(place < leads.size() ? leads[place] : std::string_view());
-            }
-        }
-        const auto drawn = controls::drawList(listId, box, texts, chosenOption, {}, { .details = details, .leads = leadTexts, .ruleAfter = ruleAfter });
-        if (drawn.pointed && *drawn.pointed < places.size()) {
-            pointed = ui::PointedRow{ .text = label, .help = std::string(texts[*drawn.pointed]) };
-        }
-        if (drawn.picked && *drawn.picked < places.size() && places[*drawn.picked] != chosen) {
-            chosen = places[*drawn.picked];
+        const ui::ChoiceOptions options{ .places = places, .names = names, .counts = counts, .leads = leads, .ruleAfter = ruleAfter };
+        auto drawn = ui::drawChoiceRow(key, pos, width, chosen, options, g_strings.get(key), help);
+        if (drawn.picked) {
+            chosen = *drawn.picked;
             _stale = true;
         }
-        ImGui::PopID();
-        return pointed;
+        return std::move(drawn.pointed);
     }
 
     /**
@@ -329,64 +270,27 @@ namespace cheats_tools::areas::items
         std::optional<ui::PointedRow> pointed;
         const auto listed = _shown.size();
         const bool enabled = listed > 0 && listed <= MAX_ADD_EACH;
-        ImGui::SetCursorScreenPos(pos);
-        ImGui::PushID(EACH_KEY);
-        const float rowRight = pos.x + width;
-        const float right = rowRight - slotWidth();
-        const auto& io = ImGui::GetIO();
-        ImGui::BeginDisabled(!enabled);
-        const auto row = controls::addRow(enabled);
-        const bool hovered = ImGui::IsMouseHoveringRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
-        const controls::SliderLayout layout;
-        const auto button = controls::controlBox(right - layout.valueWidth, pos.y, layout.valueWidth);
-        const bool onButton = row.pointed && button.Contains(io.MousePos);
-        const auto star = ui::slotBox(rowRight, pos.y);
-        const bool onStar = hovered && star.Contains(io.MousePos);
-        const controls::SliderRow sliderRow{ .pointed = row.pointed, .started = row.started && !onButton, .held = row.held && !button.Contains(io.MouseClickedPos[0]) };
-        const auto amountId = ImGui::GetID("amount");
-        const controls::SliderRange range{ .min = 0.0f, .max = static_cast<float>(EACH_STOPS.size() - 1), .step = 1.0f };
-        const auto edit = controls::sliderEdit(amountId, right, pos.y, sliderRow, static_cast<float>(_eachStop), range, layout);
-        const auto shownStop = std::clamp<std::size_t>(static_cast<std::size_t>(std::lround(edit.value)), 0, EACH_STOPS.size() - 1);
-        if (edit.write) {
-            _eachStop = shownStop;
-        }
-        if (edit.pulse) {
-            controls::get().pulse();
-        }
-        const int amount = EACH_STOPS[shownStop];
-        if (row.pressed && onButton && button.Contains(io.MouseClickedPos[0]) && enabled) {
-            const auto sourceId = _source == 0 ? std::string("all") : index.plugins()[index.sources()[_source].plugin].name;
-            _eachResult = _host.addEach(sourceId, index.filterId(_filter), _query.text(), amount);
-            _eachPointed = false;
-            _eachRead = false;
-        }
-        if (_eachResult) {
-            if (hovered) {
-                _eachPointed = true;
-            } else if (_eachPointed) {
-                _eachRead = true;
-            }
-        }
         const auto label = g_strings.format("items.each.name", listed);
-        if (row.shown) {
-            const float sliderLeft = controls::drawSlider(amountId, right, pos.y, sliderRow, edit.value, range, controls::Tone::Normal, {}, layout);
-            controls::drawButtonFrame(button, onButton, row.held && button.Contains(io.MouseClickedPos[0]));
-            const auto text = g_strings.format("items.each.button", amount);
-            const float fontSize = controls::textWidth(text) + look().space2 * 2.0f > button.GetWidth() ? look().detailFontSize : look().bodyFontSize;
-            ImGui::PushFont(nullptr, fontSize);
-            const float textWidth = controls::textWidth(text);
-            const float textLeft = button.Min.x + std::max(0.0f, (button.GetWidth() - textWidth) * 0.5f);
-            controls::drawText(textLeft, button.Max.x, button.Min.y, button.GetHeight(), controls::get().tone(controls::Tone::Normal).color, text);
-            ImGui::PopFont();
-            const auto mark = _eachResult ? resultMark(_eachResult->status, _eachRead) : controls::Mark::None;
-            controls::drawRowLabel(pos, sliderLeft - look().space3, label, mark);
-            ui::drawFavoriteStar(star, onStar);
-            controls::targets().add(controls::target::ROW, EACH_KEY, ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
+        const auto drawn = ui::drawActionRow(pos,
+            width,
+            { .key = EACH_KEY,
+                .label = label,
+                .stops = EACH_STOPS,
+                .buttonText =
+                    [](const int amount) {
+                        return g_strings.format("items.each.button", amount);
+                    },
+                .enabled = enabled,
+                .mark = _eachResult.mark() },
+            _eachStop);
+        if (drawn.pressed) {
+            const auto sourceId = _source == 0 ? std::string("all") : index.plugins()[index.sources()[_source].plugin].name;
+            _eachResult.set(_host.addEach(sourceId, index.filterId(_filter), _query.text(), *drawn.pressed));
         }
-        ImGui::EndDisabled();
-        if (onStar) {
+        _eachResult.follow(drawn.hovered);
+        if (drawn.onStar) {
             pointed = ui::favoritePointed();
-        } else if (hovered) {
+        } else if (drawn.hovered) {
             std::string help;
             if (listed == 0) {
                 help = g_strings.get("items.each.helpNone");
@@ -400,13 +304,9 @@ namespace cheats_tools::areas::items
                                     : g_strings.format("items.each.help", _sourceNames[_source], typeName, MAX_ADD_EACH);
             }
             ui::PointedRow pointedRow{ .text = label, .help = help };
-            if (_eachResult) {
-                pointedRow.result = _eachResult->message;
-                pointedRow.status = _eachResult->status;
-            }
+            _eachResult.tell(pointedRow);
             pointed = std::move(pointedRow);
         }
-        ImGui::PopID();
         return pointed;
     }
 
@@ -684,7 +584,7 @@ namespace cheats_tools::areas::items
                 controls::drawText(textLeft, button.Max.x, button.Min.y, button.GetHeight(), controls::get().tone(controls::Tone::Normal).color, text);
                 ImGui::PopFont();
             }
-            const auto mark = _resultItem == item ? resultMark(_result.status, _resultRead) : controls::Mark::None;
+            const auto mark = _resultItem == item ? ui::resultMark(_result.status, _resultRead) : controls::Mark::None;
             const auto found = foundIn(_query, index.name(item));
             controls::drawRowLabel(pos, sliderLeft - look().space3, index.name(item), mark, found);
             ui::drawFavoriteStar(star, onStar);

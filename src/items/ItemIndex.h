@@ -172,6 +172,7 @@ namespace cheats_tools::items
         [[nodiscard]] bool isIn(const ItemEntry& entry, std::size_t source, std::size_t filter) const;
         [[nodiscard]] std::size_t count(std::size_t source, std::size_t filter) const;
         [[nodiscard]] std::vector<std::size_t> find(std::size_t source, std::size_t filter, const search::SearchQuery& query) const;
+        [[nodiscard]] std::vector<std::size_t> everyItem(std::size_t filter) const;
         [[nodiscard]] std::size_t sameNameCount(std::size_t place, std::size_t source, std::size_t filter) const;
         [[nodiscard]] std::optional<std::size_t> findForm(std::string_view plugin, std::uint32_t localId) const;
         [[nodiscard]] std::optional<std::size_t> sourceById(std::string_view id) const;

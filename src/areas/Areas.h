@@ -14,6 +14,7 @@ namespace cheats_tools::areas
     struct PanelViews
     {
         std::shared_ptr<ui::PageView> itemBrowser;
+        std::shared_ptr<ui::PageView> bulkAdds;
         std::shared_ptr<ui::PageView> console;
     };
 

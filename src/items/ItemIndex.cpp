@@ -233,6 +233,26 @@ namespace cheats_tools::items
     }
 
     /**
+     * Every item of a filter in the whole load order, in name order, whatever the options: each item of a name and the
+     * data items too, as a bulk add takes them (ten issues of a magazine are ten items). None for a filter out of range.
+     */
+    std::vector<std::size_t> ItemIndex::everyItem(const std::size_t filter) const
+    {
+        std::vector<std::size_t> found;
+        if (filter >= _filters.size()) {
+            return found;
+        }
+        const auto& by = _filters[filter];
+        for (std::size_t place = 0; place < _entries.size(); ++place) {
+            const auto& entry = _entries[place];
+            if ((!by.type || entry.type == *by.type) && (!by.group || (entry.groups >> *by.group & 1) != 0)) {
+                found.push_back(place);
+            }
+        }
+        return found;
+    }
+
+    /**
      * The name of the item at a place as the panel shows it: without its sorting tag while the options hide tags.
      */
     std::string_view ItemIndex::name(const std::size_t place) const

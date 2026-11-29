@@ -4,6 +4,7 @@
 #define IDR_CONFIG 101
 #define IDR_STRINGS 102
 #define IDR_SHORTCUTS 103
+#define IDR_KITS 104
 
 IDR_CONFIG RCDATA "@ROOT_DIR@/data/config/CheatsToolsFO4VR.toml"
 
@@ -12,3 +13,6 @@ IDR_STRINGS RCDATA "@ROOT_DIR@/data/strings/CheatsToolsFO4_en.txt"
 
 // The console shortcuts written on the first run, the Console page's rows
 IDR_SHORTCUTS RCDATA "@ROOT_DIR@/data/config/ConsoleShortcuts.toml"
+
+// The item kits written on the first run, the kits of the Bulk adds page
+IDR_KITS RCDATA "@ROOT_DIR@/data/config/ItemKits.toml"

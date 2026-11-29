@@ -50,9 +50,11 @@ f4cf_discover_tests_by_folder(${PROJECT_NAME}_tests PREFIX ${PROJECT_NAME})
 add_executable(${PROJECT_NAME}_linked_tests
   linked/ConfigTests.cpp
   linked/areas/AreasTests.cpp
+  linked/areas/BulkAddsViewTests.cpp
   linked/areas/ConsoleShortcutsTests.cpp
   linked/areas/ConsoleViewTests.cpp
   linked/areas/ItemBrowserViewTests.cpp
+  linked/areas/ItemKitsTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
@@ -69,8 +71,12 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
+  ${SOURCE_DIR}/areas/items/BulkActions.cpp
+  ${SOURCE_DIR}/areas/items/BulkAddsView.cpp
+  ${SOURCE_DIR}/areas/items/Inventory.cpp
   ${SOURCE_DIR}/areas/items/ItemActions.cpp
   ${SOURCE_DIR}/areas/items/ItemBrowserView.cpp
+  ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
@@ -80,6 +86,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/strings/Translations.cpp
   ${SOURCE_DIR}/tool/ActionJson.cpp
   ${SOURCE_DIR}/tool/DevBenchTool.cpp
+  ${SOURCE_DIR}/ui/ActionRows.cpp
   ${SOURCE_DIR}/ui/HelpLine.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/ui/Rows.cpp

@@ -5,6 +5,7 @@
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "areas/developer/console/ConsoleView.h"
+#include "areas/items/BulkAddsView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "game/GamePanel.h"
 #include "tool/DevBenchTool.h"
@@ -51,6 +52,9 @@ namespace cheats_tools
 
         // Items » Browser's view, which keeps its From, Type and amounts while the panel is closed
         std::shared_ptr<areas::items::ItemBrowserView> _itemBrowserView;
+
+        // Items » Bulk adds' view, which keeps its amounts and plugin while the panel is closed
+        std::shared_ptr<areas::items::BulkAddsView> _bulkAddsView;
 
         // the mod's devbench actions, which run the same actions and drive the same panel
         tool::DevBenchTool _devBenchTool{ _actionRegistry, _sessionTracker, _toolPanel };
