@@ -45,49 +45,23 @@ namespace cheats_tools::ui
     }
 
     /**
-     * The mark after a row's name for its last result: the info mark until it is read, the hollow triangle for a
-     * refusal and the filled one for a failure, which stay.
-     */
-    controls::Mark resultMark(const actions::ResultStatus status, const bool read)
-    {
-        switch (status) {
-        case actions::ResultStatus::Done:
-            return read ? controls::Mark::None : controls::Mark::Info;
-        case actions::ResultStatus::Refused:
-            return controls::Mark::Warning;
-        default:
-            return controls::Mark::Error;
-        }
-    }
-
-    /**
-     * Keeps a new result, unread.
+     * Keeps a new result, unread, with its mark: the info mark for one done, the warning for one refused and the error
+     * for one failed.
      */
     void RowResult::set(actions::ActionResult value)
     {
         result = std::move(value);
-        pointed = false;
-        read = false;
-    }
-
-    /**
-     * Follows the ray over the row each frame: a result is read once the ray was on the row and left it.
-     */
-    void RowResult::follow(const bool hovered)
-    {
-        if (!result) {
-            return;
+        switch (result->status) {
+        case actions::ResultStatus::Done:
+            _mark.set(controls::Mark::Info);
+            break;
+        case actions::ResultStatus::Refused:
+            _mark.set(controls::Mark::Warning);
+            break;
+        default:
+            _mark.set(controls::Mark::Error);
+            break;
         }
-        if (hovered) {
-            pointed = true;
-        } else if (pointed) {
-            read = true;
-        }
-    }
-
-    controls::Mark RowResult::mark() const
-    {
-        return result ? resultMark(result->status, read) : controls::Mark::None;
     }
 
     /**

@@ -23,22 +23,30 @@ namespace cheats_tools::ui
 
     std::vector<controls::TextRange> foundIn(const search::SearchQuery& query, std::string_view name);
     void drawMutedText(const std::string& text, float width);
-    controls::Mark resultMark(actions::ResultStatus status, bool read);
 
     /**
-     * The last result of a row a view draws itself, as the panel keeps an action row's: its mark after the row's name,
-     * the info mark until it is read (the ray was on the row, then left it), and its text in the help line.
+     * The last result of an action row: its mark after the row's name, the framework's `ResultMark` (the info mark until
+     * it is read, a warning or an error until the next), and its text in the help line.
      */
     struct RowResult
     {
         std::optional<actions::ActionResult> result;
-        bool pointed = false;
-        bool read = false;
 
         void set(actions::ActionResult value);
-        void follow(bool hovered);
-        [[nodiscard]] controls::Mark mark() const;
         void tell(PointedRow& row) const;
+
+        void follow(const bool hovered)
+        {
+            _mark.follow(hovered);
+        }
+
+        [[nodiscard]] controls::Mark mark() const
+        {
+            return _mark.mark();
+        }
+
+    private:
+        controls::ResultMark _mark;
     };
 
     /**
