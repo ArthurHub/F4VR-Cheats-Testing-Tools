@@ -42,6 +42,15 @@ namespace cheats_tools::tool
     };
 
     /**
+     * An armor's biped slots (30 to 61) and the race it is made for, its name and form ID; empty for other items.
+     */
+    struct ArmorFacts
+    {
+        std::vector<int> slots;
+        std::string race;
+    };
+
+    /**
      * What the tool asks of the game's items, which the tests give without a game.
      */
     struct ItemsHost
@@ -52,6 +61,8 @@ namespace cheats_tools::tool
         std::function<int(std::uint32_t)> inventoryCount;
         // the editor IDs of an item's keywords, by its form ID
         std::function<std::vector<std::string>(std::uint32_t)> keywords;
+        // an armor's biped slots and race, by its form ID
+        std::function<ArmorFacts(std::uint32_t)> armor;
         // every stack of the player's inventory, with why Remove every item keeps it
         std::function<std::vector<items::ListedStack>()> inventory;
     };

@@ -26,6 +26,9 @@ namespace
     // an aid item's data flag that it is a medicine (xEdit: ALCH ENIT "Medicine"), as RadAway, which has no chem keyword
     constexpr std::uint32_t AID_MEDICINE = 0x10000;
 
+    // the player's base actor (Fallout4.esm "Player", NPC_ 0x7), whose race the player's apparel is made for
+    constexpr std::uint32_t PLAYER_BASE = 0x7;
+
     // the keyword of armor only creatures wear, as a super mutant's harness
     constexpr std::string_view PLAYER_CANNOT_EQUIP = "playerCannotEquip";
 
@@ -217,10 +220,14 @@ namespace
     /**
      * Whether an item can be picked up and kept: not flagged non-playable where its record has the flag, with a model
      * that is not an editor marker where its record has one (Survival's effects, as Hungry, are aid records with a name
-     * and none; armor has its models per body, not this one), armor with an armor addon to wear and not only for
-     * creatures, not a weapon flagged as a mod's data record, and with a name that has a letter or a digit after its sorting tag.
+     * and none; armor has its models per body, not this one), armor with an armor addon to wear, not only for
+     * creatures and not a creature's body: a race's or an NPC's skin made for a race other than the player's, as the
+     * Mirelurk King's, which has a name and no flag (an NPC's skin can be a human outfit, as Army Fatigues, which stays;
+     * the race's Playable flag lets the hermit crab hatchling's RadRoach skin through, so it is not used), not a weapon
+     * flagged as a mod's data record, and with a name that has a letter or a digit after its sorting tag.
      */
-    bool isPlayable(const RE::TESForm& form, const std::string_view name, const RE::BGSKeyword* playerCannotEquip)
+    bool isPlayable(const RE::TESForm& form, const std::string_view name, const RE::BGSKeyword* playerCannotEquip, const std::unordered_set<const RE::TESForm*>& skins,
+        const RE::TESRace* playerRace)
     {
         if (cheats_tools::areas::items::flaggedNotPlayable(form)) {
             return false;
@@ -237,6 +244,9 @@ namespace
         }
         case RE::ENUM_FORM_ID::kARMO:
             if (static_cast<const RE::TESObjectARMO&>(form).modelArray.empty()) {
+                return false;
+            }
+            if (const auto race = static_cast<const RE::TESObjectARMO&>(form).formRace; skins.contains(&form) && race != playerRace) {
                 return false;
             }
             if (const auto keywords = form.As<RE::BGSKeywordForm>(); playerCannotEquip && keywords && keywords->HasKeyword(playerCannotEquip)) {
@@ -325,6 +335,20 @@ namespace cheats_tools::areas::items
                 break;
             }
         }
+        // the skins of the races and NPCs (their WNAM), only compared, never read
+        const auto playerBase = RE::TESForm::GetFormByID<RE::TESNPC>(PLAYER_BASE);
+        const RE::TESRace* playerRace = playerBase ? playerBase->formRace : nullptr;
+        std::unordered_set<const RE::TESForm*> skins;
+        for (const auto race : dataHandler->GetFormArray<RE::TESRace>()) {
+            if (race && race->formSkin) {
+                skins.insert(race->formSkin);
+            }
+        }
+        for (const auto npc : dataHandler->GetFormArray<RE::TESNPC>()) {
+            if (npc && npc->formSkin) {
+                skins.insert(npc->formSkin);
+            }
+        }
         std::unordered_set<const RE::TESForm*> scrapItems;
         for (const auto component : dataHandler->GetFormArray<RE::BGSComponent>()) {
             if (component && component->scrapItem) {
@@ -350,7 +374,7 @@ namespace cheats_tools::areas::items
                 }
                 const auto name = RE::TESFullName::GetFullName(*form, false);
                 const auto owner = form->GetFile(0);
-                if (name.empty() || !owner || owner->filename[0] == '\0' || !isPlayable(*form, name, playerCannotEquip)) {
+                if (name.empty() || !owner || owner->filename[0] == '\0' || !isPlayable(*form, name, playerCannotEquip, skins, playerRace)) {
                     continue;
                 }
                 const bool light = (form->formID & 0xFF000000) == LIGHT_PREFIX;
@@ -429,5 +453,38 @@ namespace cheats_tools::areas::items
             });
         }
         return ids;
+    }
+
+    /**
+     * An armor's biped slots as the Creation Kit numbers them (the slot mask's bit 0 is slot 30), for devbench to check
+     * the apparel subgroups in the game; none for a form that is not an armor.
+     */
+    std::vector<int> bipedSlots(const RE::TESForm& form)
+    {
+        std::vector<int> slots;
+        if (form.GetFormType() != RE::ENUM_FORM_ID::kARMO) {
+            return slots;
+        }
+        // TESBipedModelForm has a GetFilledSlots too: the slots are BGSBipedObjectForm's
+        const auto mask = static_cast<const RE::BGSBipedObjectForm&>(static_cast<const RE::TESObjectARMO&>(form)).GetFilledSlots();
+        for (int bit = 0; bit < 32; ++bit) {
+            if ((mask >> bit & 1) != 0) {
+                slots.push_back(30 + bit);
+            }
+        }
+        return slots;
+    }
+
+    /**
+     * The name and form ID of the race an armor is made for, for devbench to check the creature skins in the game;
+     * empty for a form that is not an armor or an armor with no race.
+     */
+    std::string armorRace(const RE::TESForm& form)
+    {
+        if (form.GetFormType() != RE::ENUM_FORM_ID::kARMO) {
+            return {};
+        }
+        const auto race = static_cast<const RE::TESObjectARMO&>(form).formRace;
+        return race ? std::format("{} 0x{:08X}", gameTextToUtf8(RE::TESFullName::GetFullName(*race, false)), race->formID) : std::string();
     }
 }

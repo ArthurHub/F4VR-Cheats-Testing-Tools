@@ -147,6 +147,11 @@ namespace cheats_tools
                     const auto form = RE::TESForm::GetFormByID(formId);
                     return form ? areas::items::keywordIds(*form) : std::vector<std::string>();
                 },
+            .armor =
+                [](const std::uint32_t formId) {
+                    const auto form = RE::TESForm::GetFormByID(formId);
+                    return form ? tool::ArmorFacts{ .slots = areas::items::bipedSlots(*form), .race = areas::items::armorRace(*form) } : tool::ArmorFacts();
+                },
             .inventory =
                 [] {
                     return areas::items::playerStacks();

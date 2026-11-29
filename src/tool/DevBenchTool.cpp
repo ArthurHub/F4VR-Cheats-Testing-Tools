@@ -113,7 +113,8 @@ namespace cheats_tools::tool
                     { { "type", "string" },
                         { "description", "items: all (the default), a type (weapons, armor, ammo, aid, books, misc, keys) or a group (weapons.energy, aid.chems, ...)" } } },
                 { "limit", { { "type", "integer" }, { "description", "items: the most to list, 50 by default, up to 500" } } },
-                { "keywords", { { "type", "boolean" }, { "description", "items: true adds each item's keywords' editor IDs" } } } },
+                { "keywords", { { "type", "boolean" }, { "description", "items: true adds each item's keywords' editor IDs" } } },
+                { "slots", { { "type", "boolean" }, { "description", "items: true adds each armor's biped slots (30 to 61) and race (its name and form ID)" } } } },
             .handler = [this](const json& args) {
                 return items(args);
             } });
@@ -298,6 +299,7 @@ namespace cheats_tools::tool
             throw std::invalid_argument(std::format("limit must be 1 to {}", MAX_ITEMS));
         }
         const bool withKeywords = args.contains("keywords") && args["keywords"].is_boolean() && args["keywords"].get<bool>();
+        const bool withSlots = args.contains("slots") && args["slots"].is_boolean() && args["slots"].get<bool>();
 
         const auto found = index->find(*source, *filter, search::SearchQuery(textArg(args, "query", "")));
         auto list = json::array();
@@ -317,6 +319,11 @@ namespace cheats_tools::tool
                 { "have", _items.inventoryCount(entry.formId) } };
             if (withKeywords) {
                 item["keywords"] = _items.keywords(entry.formId);
+            }
+            if (withSlots && entry.type == items::ItemType::Armor && _items.armor) {
+                const auto armor = _items.armor(entry.formId);
+                item["slots"] = armor.slots;
+                item["race"] = armor.race;
             }
             list.push_back(std::move(item));
         }
