@@ -74,29 +74,4 @@ namespace cheats_tools::ui
     };
 
     ActionRowDrawn drawActionRow(const ImVec2& pos, const ActionRowSpec& spec, std::size_t& stop);
-
-    /**
-     * What a choice row drew: what the help line tells while the ray is on it or its list, and the place an option
-     * picked from its list has.
-     */
-    struct ChoiceDrawn
-    {
-        std::optional<PointedRow> pointed;
-        std::optional<std::size_t> picked;
-    };
-
-    /**
-     * A choice row's options, by place: their names, counts and leads, the places its list shows, and the place a rule
-     * comes after.
-     */
-    struct ChoiceOptions
-    {
-        const std::vector<std::size_t>& places;
-        const std::vector<std::string>& names;
-        const std::vector<std::string>& counts;
-        const std::vector<std::string>& leads;
-        std::optional<std::size_t> ruleAfter;
-    };
-
-    ChoiceDrawn drawChoiceRow(const char* key, const ImVec2& pos, float width, std::size_t chosen, const ChoiceOptions& options, const std::string& label, const std::string& help);
 }

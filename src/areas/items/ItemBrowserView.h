@@ -92,7 +92,7 @@ namespace cheats_tools::areas::items
         std::set<std::string>& folds();
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);
-        std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, float width, std::size_t& chosen, const std::vector<std::size_t>& places,
+        std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, std::size_t& chosen, const std::vector<std::size_t>& places,
             const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, std::optional<std::size_t> ruleAfter,
             const std::string& help);
         std::optional<ui::PointedRow> drawEach(const cheats_tools::items::ItemIndex& index, const ImVec2& pos);

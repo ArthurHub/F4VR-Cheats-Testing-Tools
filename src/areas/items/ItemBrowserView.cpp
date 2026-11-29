@@ -102,12 +102,11 @@ namespace cheats_tools::areas::items
                 pointed = std::move(each);
             }
             const auto fromHelp = g_strings.format("items.from.help", index->count(_source, 0));
-            if (auto from = drawChoice(FROM_KEY, ImVec2(pos.x, pinnedTop), width, _source, _sourcePlaces, _sourceNames, _sourceCounts, _sourceLeads, 0, fromHelp)) {
+            if (auto from = drawChoice(FROM_KEY, ImVec2(pos.x, pinnedTop), _source, _sourcePlaces, _sourceNames, _sourceCounts, _sourceLeads, 0, fromHelp)) {
                 pointed = std::move(from);
             }
             const auto typeHelp = g_strings.format("items.type.help", index->count(_source, _filter));
-            if (auto type =
-                    drawChoice(TYPE_KEY, ImVec2(pos.x, pinnedTop + rowStep), width, _filter, _filterPlaces, _filterNames, _filterCounts, _filterLeads, std::nullopt, typeHelp)) {
+            if (auto type = drawChoice(TYPE_KEY, ImVec2(pos.x, pinnedTop + rowStep), _filter, _filterPlaces, _filterNames, _filterCounts, _filterLeads, std::nullopt, typeHelp)) {
                 pointed = std::move(type);
             }
         }
@@ -225,22 +224,49 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * A row of a choice pinned above the list, From or Type: its name, and a dropdown in the control column with the
-     * chosen option's name, without the indent of a group, and its count. Its list has the options of the places given,
-     * each with how many items it has, a lead before it where it has one, and a rule after the option given. The texts
-     * are by place. A press on the row opens the list; picking an option takes the list's items again.
+     * A row of a choice pinned above the list, From or Type: the framework's dropdown of the options of the places
+     * given, each with how many items it has, a lead before it where it has one, and a rule after the option given, its
+     * slot kept so it lines up with the rows under it. The texts are by place. Picking an option takes the list's items
+     * again. The help line tells the option the ray is on in the open list.
      */
-    std::optional<ui::PointedRow> ItemBrowserView::drawChoice(const char* key, const ImVec2& pos, const float width, std::size_t& chosen, const std::vector<std::size_t>& places,
+    std::optional<ui::PointedRow> ItemBrowserView::drawChoice(const char* key, const ImVec2& pos, std::size_t& chosen, const std::vector<std::size_t>& places,
         const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, const std::optional<std::size_t> ruleAfter,
         const std::string& help)
     {
-        const ui::ChoiceOptions options{ .places = places, .names = names, .counts = counts, .leads = leads, .ruleAfter = ruleAfter };
-        auto drawn = ui::drawChoiceRow(key, pos, width, chosen, options, g_strings.get(key), help);
-        if (drawn.picked) {
-            chosen = *drawn.picked;
+        std::vector<std::string_view> texts;
+        std::vector<std::string_view> details;
+        std::vector<std::string_view> leadTexts;
+        std::size_t option = places.size();
+        for (const auto place : places) {
+            if (place == chosen) {
+                option = texts.size();
+            }
+            texts.emplace_back(names[place]);
+            details.emplace_back(place < counts.size() ? counts[place] : std::string_view());
+            if (!leads.empty()) {
+                leadTexts.emplace_back(place < leads.size() ? leads[place] : std::string_view());
+            }
+        }
+        const auto label = g_strings.get(key);
+        std::optional<std::size_t> pointedOption;
+        ImGui::SetCursorScreenPos(pos);
+        if (controls::labelledDropdown(label,
+                option,
+                texts,
+                { .slot = ui::slotWidth(), .key = key },
+                { .details = details, .leads = leadTexts, .ruleAfter = ruleAfter },
+                &pointedOption) &&
+            option < places.size()) {
+            chosen = places[option];
             _stale = true;
         }
-        return std::move(drawn.pointed);
+        if (pointedOption && *pointedOption < texts.size()) {
+            return ui::PointedRow{ .text = label, .help = std::string(texts[*pointedOption]) };
+        }
+        if (ImGui::IsItemHovered()) {
+            return ui::PointedRow{ .text = label, .help = help };
+        }
+        return std::nullopt;
     }
 
     /**
