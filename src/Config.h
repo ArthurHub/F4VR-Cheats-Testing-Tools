@@ -36,6 +36,11 @@ namespace cheat_tools_vr
 
         // [Items]: how many magazines of its ammo a weapon added from the panel comes with, 0 for none
         int magazinesWithWeapon = 5;
+        // [Items]: the browser lists one item of each name, leaves out mods' data records and quest items, and shows
+        // names without the sorting tags an item-sorting mod puts before them
+        bool collapseSameNames = true;
+        bool hideDataItems = true;
+        bool hideSortingTags = true;
 
         // [Debug]: Developer » Session has the test switch, which only writes to the log
         bool showTestSwitch = false;

@@ -154,10 +154,11 @@ namespace
         }
 
         const auto added = addItem(*player, *object, static_cast<std::uint32_t>(count));
+        const std::string name(index->name(*place));
         logger::info("Items: added {} x {} ({:08X}), the player has {}", count, entry.name, entry.formId, added.have);
-        auto result = ActionResult::done(added.ammoCount > 0 ? g_strings.format("items.add.doneWithAmmo", count, entry.name, added.ammoCount, added.ammoName, added.have)
-                                                             : g_strings.format("items.add.done", count, entry.name, added.have));
-        result.data = { { "name", entry.name }, { "count", count }, { "have", static_cast<int>(added.have) } };
+        auto result = ActionResult::done(added.ammoCount > 0 ? g_strings.format("items.add.doneWithAmmo", count, name, added.ammoCount, added.ammoName, added.have)
+                                                             : g_strings.format("items.add.done", count, name, added.have));
+        result.data = { { "name", name }, { "count", count }, { "have", static_cast<int>(added.have) } };
         if (added.ammoCount > 0) {
             result.data.emplace_back("ammo", added.ammoName);
             result.data.emplace_back("ammoCount", added.ammoCount);
@@ -238,14 +239,19 @@ namespace cheat_tools_vr::areas::items
 
     /**
      * The items of the load order, read the first time they are asked for once the game's data is loaded, and kept for
-     * the run, as the load order does not change. Null before the data is loaded. Game thread only.
+     * the run, as the load order does not change; listed as the config's [Items] says at each ask, so a change of it
+     * shows at once. Null before the data is loaded. Game thread only.
      */
     const ItemIndex* itemIndex()
     {
         if (!g_itemIndex && g_gameDataLoaded) {
             g_itemIndex = scanItems();
         }
-        return g_itemIndex ? &*g_itemIndex : nullptr;
+        if (!g_itemIndex) {
+            return nullptr;
+        }
+        g_itemIndex->setOptions({ .collapseSameNames = g_config.collapseSameNames, .hideData = g_config.hideDataItems, .hideTags = g_config.hideSortingTags });
+        return &*g_itemIndex;
     }
 
     /**

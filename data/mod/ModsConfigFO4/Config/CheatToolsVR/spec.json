@@ -156,6 +156,36 @@
           "storage": {
             "path": ["Items", "iMagazinesWithWeapon"]
           }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "One item of each name",
+          "help": "The item browser lists one item of each name: the first in load order, a base item before the copies mods and quests make of it. Off, it lists every copy.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bCollapseSameNames"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Hide data items",
+          "help": "The item browser leaves out misc items that are mods' data records, as Sim Settlements 2's plans, and quest items with no value or weight. Off, they are listed in Misc's Quest & data group.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bHideDataItems"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Hide sorting tags",
+          "help": "The item browser shows names without the sorting tags an item-sorting mod puts before them, as [Ammo], and its search does not match them. The list is in name order without the tags either way.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bHideSortingTags"]
+          }
         }
       ]
     },

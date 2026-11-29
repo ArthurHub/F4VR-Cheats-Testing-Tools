@@ -177,3 +177,92 @@ TEST_CASE("Items: a source and a filter are found by their ids")
     CHECK(index.filterId(filterOf(index, ItemType::Key)) == "keys");
     CHECK(!index.filterById("nothing"));
 }
+
+TEST_CASE("Items: a sorting tag before a name is not part of it")
+{
+    CHECK(withoutTag("[Ammo] Mini Nuke") == "Mini Nuke");
+    CHECK(withoutTag("[Mine][Explosive]  Frag Mine") == "Frag Mine");
+    CHECK(withoutTag("Fusion Cell") == "Fusion Cell");
+    CHECK(withoutTag("[Empire Flag]") == "[Empire Flag]");
+    CHECK(withoutTag("[Broken name") == "[Broken name");
+}
+
+namespace
+{
+    /**
+     * Fusion Cell three times: a quest's copy, the base item tagged by a sorting mod, and a light mod's; Buffout once,
+     * tagged, and a data item.
+     */
+    std::vector<ItemEntry> copies()
+    {
+        return {
+            { .formId = 0x00245D69, .plugin = 0, .type = ItemType::Ammo, .name = "Fusion Cell" },
+            { .formId = 0x000C1897, .plugin = 0, .type = ItemType::Ammo, .name = "[AmmoEnergy] Fusion Cell" },
+            { .formId = 0xFE001802, .plugin = 2, .type = ItemType::Ammo, .name = "Fusion Cell" },
+            { .formId = 0x00033778, .plugin = 0, .type = ItemType::Aid, .groups = 0b10, .name = "[Chem] Buffout" },
+            { .formId = 0xFE001803, .plugin = 2, .type = ItemType::Misc, .name = "City Plan", .data = true },
+        };
+    }
+}
+
+TEST_CASE("Items: names sort without their sorting tags, the same name in load order, then by form ID")
+{
+    const ItemIndex index(plugins(), groups(), copies());
+
+    std::vector<std::uint32_t> fusionCells;
+    for (const auto place : index.find(0, 0, SearchQuery("fusion"))) {
+        fusionCells.push_back(index.entries()[place].formId);
+    }
+    CHECK(fusionCells == std::vector<std::uint32_t>{ 0x000C1897, 0x00245D69, 0xFE001802 });
+}
+
+TEST_CASE("Items: collapsed names list and count the first item of each name in a source and a filter")
+{
+    ItemIndex index(plugins(), groups(), copies());
+    index.setOptions({ .collapseSameNames = true });
+    const auto ammo = filterOf(index, ItemType::Ammo);
+
+    const auto all = index.find(0, ammo, SearchQuery());
+    REQUIRE(all.size() == 1);
+    CHECK(index.entries()[all[0]].formId == 0x000C1897);
+    CHECK(index.count(0, ammo) == 1);
+    CHECK(index.count(0, 0) == 3);
+    CHECK(index.sameNameCount(all[0], 0, ammo) == 3);
+
+    // the light mod's own copy, from its plugin
+    const auto mod = index.find(2, ammo, SearchQuery());
+    REQUIRE(mod.size() == 1);
+    CHECK(index.entries()[mod[0]].formId == 0xFE001802);
+    CHECK(index.count(2, ammo) == 1);
+    CHECK(index.sameNameCount(mod[0], 2, ammo) == 1);
+}
+
+TEST_CASE("Items: hidden data items are in no source, filter or count")
+{
+    ItemIndex index(plugins(), groups(), copies());
+    const auto misc = filterOf(index, ItemType::Misc);
+    CHECK(index.count(0, misc) == 1);
+    const auto revision = index.revision();
+
+    index.setOptions({ .hideData = true });
+
+    CHECK(index.revision() != revision);
+    CHECK(index.count(0, misc) == 0);
+    CHECK(index.count(0, 0) == 4);
+    CHECK(index.find(0, misc, SearchQuery()).empty());
+    CHECK(index.findForm("MyMod.esl", 0x803));
+}
+
+TEST_CASE("Items: hidden sorting tags are not in the names shown or searched")
+{
+    ItemIndex index(plugins(), groups(), copies());
+    const auto buffout = index.find(0, 0, SearchQuery("chem"));
+    REQUIRE(buffout.size() == 1);
+    CHECK(index.name(buffout[0]) == "[Chem] Buffout");
+
+    index.setOptions({ .hideTags = true });
+
+    CHECK(index.name(buffout[0]) == "Buffout");
+    CHECK(index.find(0, 0, SearchQuery("chem")).empty());
+    CHECK(index.find(0, 0, SearchQuery("buffout")).size() == 1);
+}

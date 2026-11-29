@@ -93,7 +93,7 @@ $area.items	Items
 $area.items.help	Every item of the load order, to add to your inventory.
 $page.items.browser	Browser
 $items.from	From
-$items.from.help	Where the items come from: every plugin, every ammo, or one plugin. This one has {} items.
+$items.from.help	Where the items come from: every plugin, or one plugin. This one has {} items.
 $items.type	Type
 $items.type.help	The type of the items, or a group of a type. {} items here.
 $items.source.all	All plugins
@@ -129,11 +129,12 @@ $items.group.aid.drinks	Drinks
 $items.group.books.magazines	Magazines
 $items.group.misc.components	Components
 $items.group.misc.bobbleheads	Bobbleheads
+$items.group.misc.data	Quest & data
 $items.add.button	Add {}
-$items.row.help	{}. From {}. Hold Add to type an amount.
-$items.row.helpAmmo	{}. From {}. Each add comes with its ammo. Hold Add to type an amount.
+$items.row.help	{}. From {}.
 $items.row.none	None in the inventory
 $items.row.have	{} in the inventory
+$items.row.sameName	{} more items share this name (disable in config).
 $items.notReadYet	The items are read once a game is loaded.
 $items.nothingHere	This plugin has no items of this type.
 $items.nothingMatches	Nothing here matches the search. From All plugins searches every plugin.

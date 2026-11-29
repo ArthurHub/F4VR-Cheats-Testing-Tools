@@ -268,7 +268,7 @@ namespace cheat_tools_vr::tool
                     groups.push_back(index->groups()[group].id);
                 }
             }
-            json item{ { "name", entry.name },
+            json item{ { "name", index->name(found[i]) },
                 { "plugin", index->plugins()[entry.plugin].name },
                 { "localId", std::format("0x{:X}", index->localId(entry)) },
                 { "type", items::itemTypeId(entry.type) },

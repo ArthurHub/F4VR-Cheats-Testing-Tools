@@ -30,6 +30,9 @@ namespace cheat_tools_vr
         consoleInSurvival = config["Console"]["bConsoleInSurvival"].value_or(false);
 
         magazinesWithWeapon = (std::max)(config["Items"]["iMagazinesWithWeapon"].value_or(5), 0);
+        collapseSameNames = config["Items"]["bCollapseSameNames"].value_or(true);
+        hideDataItems = config["Items"]["bHideDataItems"].value_or(true);
+        hideSortingTags = config["Items"]["bHideSortingTags"].value_or(true);
 
         showTestSwitch = config["Debug"]["bShowTestSwitch"].value_or(false);
 

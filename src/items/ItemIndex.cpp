@@ -25,10 +25,28 @@ namespace
 namespace cheat_tools_vr::items
 {
     /**
+     * A name without the sorting tags an item-sorting mod puts before it, "[Ammo] Mini Nuke" as "Mini Nuke": each
+     * leading "[...]" and the spaces after it. A name that is nothing but tags is kept whole.
+     */
+    std::string_view withoutTag(const std::string_view name)
+    {
+        auto rest = name;
+        while (rest.starts_with('[')) {
+            const auto close = rest.find(']');
+            if (close == std::string_view::npos) {
+                break;
+            }
+            rest.remove_prefix(close + 1);
+            rest.remove_prefix(std::min(rest.find_first_not_of(' '), rest.size()));
+        }
+        return rest.empty() ? name : rest;
+    }
+
+    /**
      * Builds the index from the game's scan: the plugins in load order, the groups in the order the Type list shows
      * them under their types, and the items in any order. An item of a plugin the list does not have is left out, and a
      * bit of a group the list does not have is cleared. The sources are All plugins, then each plugin with
-     * items; the Type list is All, then each type followed by its groups.
+     * items; the Type list is All, then each type followed by its groups. It starts with the default options.
      */
     ItemIndex::ItemIndex(std::vector<ItemPlugin> plugins, std::vector<ItemGroupDef> groups, std::vector<ItemEntry> entries)
         : _plugins(std::move(plugins)),
@@ -43,64 +61,108 @@ namespace cheat_tools_vr::items
             return entry.plugin >= _plugins.size();
         });
         std::vector<search::FoldedName> names;
+        std::vector<search::FoldedName> bareNames;
         names.reserve(entries.size());
+        bareNames.reserve(entries.size());
         for (auto& entry : entries) {
             entry.groups &= groupBits;
             names.emplace_back(entry.name);
+            bareNames.emplace_back(withoutTag(entry.name));
         }
 
-        // in name order, as the search folds it; the same name in load order, then by form ID
+        // in name order without the sorting tags, as the search folds it, whether the tags show or not; the same name in
+        // load order, then by form ID, so the first of a name is the base item before a mod's or a quest's copy
         std::vector<std::size_t> order(entries.size());
         std::iota(order.begin(), order.end(), std::size_t{ 0 });
         std::ranges::sort(order, [&](const std::size_t a, const std::size_t b) {
-            return std::tie(names[a].text(), entries[a].plugin, entries[a].formId) < std::tie(names[b].text(), entries[b].plugin, entries[b].formId);
+            return std::tie(bareNames[a].text(), entries[a].plugin, entries[a].formId) < std::tie(bareNames[b].text(), entries[b].plugin, entries[b].formId);
         });
         _entries.reserve(entries.size());
         _names.reserve(entries.size());
+        _bareNames.reserve(entries.size());
+        _tagLengths.reserve(entries.size());
+        _nameIds.reserve(entries.size());
         for (const auto place : order) {
+            const bool sameName = !_bareNames.empty() && bareNames[place].text() == _bareNames.back().text();
+            _nameIds.push_back(_nameIds.empty() ? 0 : _nameIds.back() + (sameName ? 0 : 1));
+            _tagLengths.push_back(entries[place].name.size() - withoutTag(entries[place].name).size());
             _entries.push_back(std::move(entries[place]));
             _names.push_back(std::move(names[place]));
+            _bareNames.push_back(std::move(bareNames[place]));
         }
         _sources = { { .kind = ItemSource::Kind::AllPlugins } };
         std::vector<bool> hasItems(_plugins.size());
         for (const auto& entry : _entries) {
             hasItems[entry.plugin] = true;
         }
-        std::vector<std::size_t> pluginSource(_plugins.size());
+        _pluginSource.assign(_plugins.size(), 0);
         for (std::size_t plugin = 0; plugin < _plugins.size(); ++plugin) {
             if (hasItems[plugin]) {
-                pluginSource[plugin] = _sources.size();
+                _pluginSource[plugin] = _sources.size();
                 _sources.push_back({ .kind = ItemSource::Kind::Plugin, .plugin = plugin });
             }
         }
 
         _filters = { {} };
-        std::array<std::size_t, ITEM_TYPES.size()> typeFilter{};
-        std::vector<std::size_t> groupFilter(_groups.size());
+        _groupFilter.assign(_groups.size(), 0);
         for (const auto type : ITEM_TYPES) {
-            typeFilter[static_cast<std::size_t>(type)] = _filters.size();
+            _typeFilter[static_cast<std::size_t>(type)] = _filters.size();
             _filters.push_back({ .type = type });
             for (std::size_t group = 0; group < _groups.size(); ++group) {
                 if (_groups[group].type == type) {
-                    groupFilter[group] = _filters.size();
+                    _groupFilter[group] = _filters.size();
                     _filters.push_back({ .type = type, .group = group });
                 }
             }
         }
+        countItems();
+    }
 
-        // each item adds to the few sources and filters it is in, not to every pair
+    /**
+     * Takes options from the config, and counts the items again as they list them.
+     */
+    void ItemIndex::setOptions(const Options& options)
+    {
+        if (options == _options) {
+            return;
+        }
+        _options = options;
+        ++_revision;
+        countItems();
+    }
+
+    /**
+     * Counts the items of each source and filter as the options list them: each item adds to the few sources and
+     * filters it is in, not to every pair, and with collapsed names only the first of its name in each pair does,
+     * which holds as the items of a name are together.
+     */
+    void ItemIndex::countItems()
+    {
         _counts.assign(_sources.size() * _filters.size(), 0);
+        // the name counted last in each pair, plus one, so 0 is none
+        std::vector<std::uint32_t> lastName(_options.collapseSameNames ? _counts.size() : 0, 0);
         std::vector<std::size_t> itsFilters;
-        for (const auto& entry : _entries) {
-            itsFilters = { 0, typeFilter[static_cast<std::size_t>(entry.type)] };
+        for (std::size_t place = 0; place < _entries.size(); ++place) {
+            const auto& entry = _entries[place];
+            if (_options.hideData && entry.data) {
+                continue;
+            }
+            itsFilters = { 0, _typeFilter[static_cast<std::size_t>(entry.type)] };
             for (std::size_t group = 0; group < _groups.size(); ++group) {
                 if ((entry.groups >> group & 1) != 0 && _groups[group].type == entry.type) {
-                    itsFilters.push_back(groupFilter[group]);
+                    itsFilters.push_back(_groupFilter[group]);
                 }
             }
-            for (const auto source : { std::size_t{ 0 }, pluginSource[entry.plugin] }) {
+            for (const auto source : { std::size_t{ 0 }, _pluginSource[entry.plugin] }) {
                 for (const auto filter : itsFilters) {
-                    ++_counts[source * _filters.size() + filter];
+                    const auto pair = source * _filters.size() + filter;
+                    if (_options.collapseSameNames) {
+                        if (lastName[pair] == _nameIds[place] + 1) {
+                            continue;
+                        }
+                        lastName[pair] = _nameIds[place] + 1;
+                    }
+                    ++_counts[pair];
                 }
             }
         }
@@ -115,11 +177,12 @@ namespace cheat_tools_vr::items
     }
 
     /**
-     * Whether an item is in a source and a filter. A source or a filter out of range has nothing.
+     * Whether an item is in a source and a filter, and not a data item the options hide. A source or a filter out of
+     * range has nothing.
      */
     bool ItemIndex::isIn(const ItemEntry& entry, const std::size_t source, const std::size_t filter) const
     {
-        if (source >= _sources.size() || filter >= _filters.size()) {
+        if (source >= _sources.size() || filter >= _filters.size() || (_options.hideData && entry.data)) {
             return false;
         }
         const auto& from = _sources[source];
@@ -153,16 +216,52 @@ namespace cheat_tools_vr::items
     /**
      * The places of the items of a source and a filter whose names match a query, in name order: every word of the
      * query starts a word of the name. An empty query matches every item, as the browser with no search shows them all.
+     * With collapsed names, only the first of each name among them, by load order and then form ID.
      */
     std::vector<std::size_t> ItemIndex::find(const std::size_t source, const std::size_t filter, const search::SearchQuery& query) const
     {
         std::vector<std::size_t> found;
         for (std::size_t place = 0; place < _entries.size(); ++place) {
-            if (isIn(_entries[place], source, filter) && (query.empty() || search::matchesName(query, _names[place]))) {
+            if (_options.collapseSameNames && !found.empty() && _nameIds[found.back()] == _nameIds[place]) {
+                continue;
+            }
+            if (isIn(_entries[place], source, filter) && (query.empty() || search::matchesName(query, _options.hideTags ? _bareNames[place] : _names[place]))) {
                 found.push_back(place);
             }
         }
         return found;
+    }
+
+    /**
+     * The name of the item at a place as the panel shows it: without its sorting tag while the options hide tags.
+     */
+    std::string_view ItemIndex::name(const std::size_t place) const
+    {
+        if (place >= _entries.size()) {
+            return {};
+        }
+        const std::string_view name = _entries[place].name;
+        return _options.hideTags ? name.substr(_tagLengths[place]) : name;
+    }
+
+    /**
+     * How many items of a source and a filter have the name of the item at a place, without its sorting tag, the item
+     * among them: those its row stands for while names are collapsed. 0 for a place out of range.
+     */
+    std::size_t ItemIndex::sameNameCount(const std::size_t place, const std::size_t source, const std::size_t filter) const
+    {
+        if (place >= _entries.size()) {
+            return 0;
+        }
+        auto first = place;
+        while (first > 0 && _nameIds[first - 1] == _nameIds[place]) {
+            --first;
+        }
+        std::size_t count = 0;
+        for (auto at = first; at < _entries.size() && _nameIds[at] == _nameIds[place]; ++at) {
+            count += isIn(_entries[at], source, filter) ? 1 : 0;
+        }
+        return count;
     }
 
     /**

@@ -47,9 +47,6 @@ namespace
     // a group's name in the Type list stands in from its type's
     constexpr auto GROUP_INDENT = "    ";
 
-    // the groups of weapons that come with no ammo
-    constexpr std::array NO_AMMO_GROUPS{ "weapons.melee", "weapons.unarmed", "weapons.explosives" };
-
     /**
      * Where a query matched a name, as the framework's controls underline it.
      */
@@ -115,7 +112,7 @@ namespace cheat_tools_vr::areas::items
             drawMuted(g_strings.get("items.notReadYet"), width);
             return std::nullopt;
         }
-        if (_stale || _shownIndex != index) {
+        if (_stale || _shownIndex != index || _shownRevision != index->revision()) {
             refresh(*index);
         }
 
@@ -198,13 +195,14 @@ namespace cheat_tools_vr::areas::items
     }
 
     /**
-     * Takes the list's items again, and the From and Type lists' texts: each source with how many items it has in all
-     * and a plugin's load-order index, each type and group with how many the source has of it. A source or a type the
-     * index does not have is the first.
+     * Takes the list's items again, and the From and Type lists' texts: each source with how many items it has of the
+     * type and a plugin's load-order index, each type and group with how many the source has of it. Each list shows
+     * its first, the chosen one and those with items. A source or a type the index does not have is the first.
      */
     void ItemBrowserView::refresh(const ItemIndex& index)
     {
         _shownIndex = &index;
+        _shownRevision = index.revision();
         _stale = false;
         _scrollToTop = true;
         if (_source >= index.sources().size()) {
@@ -222,7 +220,9 @@ namespace cheat_tools_vr::areas::items
         _sourcePlaces.clear();
         for (std::size_t place = 0; place < index.sources().size(); ++place) {
             const auto& source = index.sources()[place];
-            _sourcePlaces.push_back(place);
+            if (place == 0 || place == _source || index.count(place, _filter) > 0) {
+                _sourcePlaces.push_back(place);
+            }
             if (source.kind == ItemSource::Kind::AllPlugins) {
                 _sourceNames.push_back(g_strings.get("items.source.all"));
                 _sourceLeads.emplace_back();
@@ -685,8 +685,8 @@ namespace cheat_tools_vr::areas::items
                 ImGui::PopFont();
             }
             const auto mark = _resultItem == item ? resultMark(_result.status, _resultRead) : controls::Mark::None;
-            const auto found = foundIn(_query, entry.name);
-            controls::drawRowLabel(pos, sliderLeft - look().space3, entry.name, mark, found);
+            const auto found = foundIn(_query, index.name(item));
+            controls::drawRowLabel(pos, sliderLeft - look().space3, index.name(item), mark, found);
             ui::drawFavoriteStar(star, onStar);
             controls::targets().add(controls::target::ROW, itemKey(index, entry), ImRect(pos, ImVec2(rowRight, pos.y + look().controlHeight)));
         }
@@ -695,12 +695,13 @@ namespace cheat_tools_vr::areas::items
         } else if (row.pointed) {
             const int have = _host.inventoryCount(entry.formId);
             const auto haveText = have > 0 ? g_strings.format("items.row.have", have) : g_strings.get("items.row.none");
-            bool withAmmo = entry.type == cheat_tools_vr::items::ItemType::Weapon;
-            for (std::size_t group = 0; withAmmo && group < index.groups().size(); ++group) {
-                withAmmo = (entry.groups >> group & 1) == 0 || std::ranges::find(NO_AMMO_GROUPS, index.groups()[group].id) == NO_AMMO_GROUPS.end();
+            auto help = g_strings.format("items.row.help", haveText, index.plugins()[entry.plugin].name);
+            if (index.options().collapseSameNames) {
+                if (const auto same = index.sameNameCount(item, _source, _filter); same > 1) {
+                    help += " " + g_strings.format("items.row.sameName", same - 1);
+                }
             }
-            ui::PointedRow pointedRow{ .text = entry.name,
-                .help = g_strings.format(withAmmo ? "items.row.helpAmmo" : "items.row.help", haveText, index.plugins()[entry.plugin].name) };
+            ui::PointedRow pointedRow{ .text = std::string(index.name(item)), .help = std::move(help) };
             if (_resultItem == item) {
                 pointedRow.result = _result.message;
                 pointedRow.status = _result.status;

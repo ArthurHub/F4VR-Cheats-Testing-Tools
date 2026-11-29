@@ -121,6 +121,7 @@ namespace cheat_tools_vr::areas::items
         // the places of the types and groups the Type list shows: those the source has items of, and the chosen one
         std::vector<std::size_t> _filterPlaces;
         const cheat_tools_vr::items::ItemIndex* _shownIndex = nullptr;
+        std::uint32_t _shownRevision = 0;
         bool _stale = true;
         bool _scrollToTop = false;
 

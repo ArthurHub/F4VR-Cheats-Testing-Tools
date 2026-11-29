@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
+#include "common/CommonUtils.h"
 #include "items/GameText.h"
 
 using namespace cheat_tools_vr::items;
@@ -27,6 +28,21 @@ namespace
 
     // the keyword of armor only creatures wear, as a super mutant's harness
     constexpr std::string_view PLAYER_CANNOT_EQUIP = "playerCannotEquip";
+
+    // the group of misc items that are mods' data records and quest items, which the config hides
+    constexpr auto DATA_GROUP = "misc.data";
+
+    /**
+     * Whether a model is an editor marker (markerx.nif, a helper-marker.nif), which draws nothing in the game: a mod's
+     * data record, not an item.
+     */
+    bool isMarkerModel(const std::string_view path)
+    {
+        const auto file = path.substr(path.find_last_of("\\/") + 1);
+        return std::ranges::search(file, std::string_view("marker"), [](const char a, const char b) {
+            return std::tolower(static_cast<unsigned char>(a)) == b;
+        }).begin() != file.end();
+    }
 
     /**
      * The groups under each type, in the order the Type list shows them. A group is found by its keywords' editor IDs
@@ -77,6 +93,8 @@ namespace
             { .id = "books.magazines", .type = ItemType::Book },
             { .id = "misc.components", .type = ItemType::Misc },
             { .id = "misc.bobbleheads", .type = ItemType::Misc, .keywords = { "BobbleheadKeyword" } },
+            // Sim Settlements 2's and Workshop Framework's data records carry their tag keywords; quest items by rule
+            { .id = DATA_GROUP, .type = ItemType::Misc, .prefixes = { "SS2_Tag_", "SS2C2_Tag_", "SS2C3_Tag_", "SS2C2_C3_Tag_", "WSFW_Tag_" } },
         };
         return rules;
     }
@@ -153,7 +171,8 @@ namespace
     /**
      * The groups of the rules that are not keywords alone: a melee weapon and an explosive by its animation type (a
      * keyword misses mods' dummies), apparel as armor with no rating that is in no armor family, a medicine with the
-     * chems, a magazine as a book that adds a perk, a component as the scrap item of a component record.
+     * chems, a magazine as a book that adds a perk, a component as the scrap item of a component record, and a data
+     * item as a misc item with no keyword, no value and no weight (Sim Settlements 2's city plans, and quest items).
      */
     std::uint64_t groupsByRule(const RE::TESForm& form, const std::uint64_t byKeyword, const std::unordered_set<const RE::TESForm*>& scrapItems)
     {
@@ -164,6 +183,7 @@ namespace
         static const auto chems = groupBit("aid.chems");
         static const auto magazines = groupBit("books.magazines");
         static const auto components = groupBit("misc.components");
+        static const auto dataItems = groupBit(DATA_GROUP);
 
         using WeaponType = RE::WEAPON_TYPE;
         switch (form.GetFormType()) {
@@ -182,8 +202,13 @@ namespace
             const auto& data = static_cast<const RE::TESObjectBOOK&>(form).data;
             return (data.flags & BOOK_ADDS_PERK) != 0 && data.teaches.perk ? magazines : 0;
         }
-        case RE::ENUM_FORM_ID::kMISC:
-            return scrapItems.contains(&form) ? components : 0;
+        case RE::ENUM_FORM_ID::kMISC: {
+            const auto keywords = form.As<RE::BGSKeywordForm>();
+            const auto value = form.As<RE::TESValueForm>();
+            const auto weight = form.As<RE::TESWeightForm>();
+            const bool isData = (!keywords || keywords->GetNumKeywords() == 0) && value && value->GetFormValue() == 0 && weight && common::fEqual(weight->GetFormWeight(), 0.0f);
+            return (scrapItems.contains(&form) ? components : 0) | (isData ? dataItems : 0);
+        }
         default:
             return 0;
         }
@@ -191,19 +216,25 @@ namespace
 
     /**
      * Whether an item can be picked up and kept: not flagged non-playable where its record has the flag, with a model
-     * where its record has one (Survival's effects, as Hungry, are aid records with a name and none; armor has its
-     * models per body, not this one), not armor only creatures wear, and with a name that has a letter or a digit.
+     * that is not an editor marker where its record has one (Survival's effects, as Hungry, are aid records with a name
+     * and none; armor has its models per body, not this one), armor with an armor addon to wear and not only for
+     * creatures, not a weapon flagged as a mod's data record, and with a name that has a letter or a digit after its sorting tag.
      */
     bool isPlayable(const RE::TESForm& form, const std::string_view name, const RE::BGSKeyword* playerCannotEquip)
     {
         switch (form.GetFormType()) {
-        case RE::ENUM_FORM_ID::kWEAP:
-            if (static_cast<const RE::TESObjectWEAP&>(form).weaponData.flags.any(RE::WEAPON_FLAGS::kNotPlayable)) {
+        case RE::ENUM_FORM_ID::kWEAP: {
+            // a mod's data record, as Sim Settlements 2's building plans, skins and leader cards, is a weapon that cannot
+            // be dropped, is not used in combat and is not hostile, which no weapon is together
+            using enum RE::WEAPON_FLAGS;
+            const auto& flags = static_cast<const RE::TESObjectWEAP&>(form).weaponData.flags;
+            if (flags.any(kNotPlayable) || flags.all(kCantDrop, kNotUsedInNormalCombat, kNonHostile)) {
                 return false;
             }
             break;
+        }
         case RE::ENUM_FORM_ID::kARMO:
-            if ((form.formFlags & ARMOR_NON_PLAYABLE) != 0) {
+            if ((form.formFlags & ARMOR_NON_PLAYABLE) != 0 || static_cast<const RE::TESObjectARMO&>(form).modelArray.empty()) {
                 return false;
             }
             if (const auto keywords = form.As<RE::BGSKeywordForm>(); playerCannotEquip && keywords && keywords->HasKeyword(playerCannotEquip)) {
@@ -218,10 +249,10 @@ namespace
         default:
             break;
         }
-        if (const auto model = form.As<RE::TESModel>(); model && (!model->GetModel() || model->GetModel()[0] == '\0')) {
+        if (const auto model = form.As<RE::TESModel>(); model && (!model->GetModel() || model->GetModel()[0] == '\0' || isMarkerModel(model->GetModel()))) {
             return false;
         }
-        return std::ranges::any_of(name, [](const char c) {
+        return std::ranges::any_of(withoutTag(name), [](const char c) {
             return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || static_cast<unsigned char>(c) >= 0x80;
         });
     }
@@ -292,6 +323,7 @@ namespace cheat_tools_vr::areas::items
             std::size_t rank = 0;
         };
 
+        const auto dataBit = groupBit(DATA_GROUP);
         std::unordered_map<std::uint32_t, std::size_t> slotByKey;
         std::vector<PluginSlot> slots;
         std::vector<ItemEntry> entries;
@@ -329,7 +361,8 @@ namespace cheat_tools_vr::areas::items
                 }
                 groups |= groupsByRule(*form, groups, scrapItems);
                 groups &= groupsOfType(scanned.type);
-                entries.push_back({ .formId = form->formID, .plugin = slot->second, .type = scanned.type, .groups = groups, .name = gameTextToUtf8(name) });
+                entries.push_back(
+                    { .formId = form->formID, .plugin = slot->second, .type = scanned.type, .groups = groups, .name = gameTextToUtf8(name), .data = (groups & dataBit) != 0 });
             }
         }
 
