@@ -51,6 +51,9 @@ $session.save.saving	Saving as {}.
 $session.save.saved	Saved as {}.
 $session.save.survival	Not saved: a Survival save saves only in a bed.
 $session.save.noName	Not saved: the name has nothing a file name can take.
+$confirm.cancel	Cancel
+$confirm.saveFirst	Save first
+$confirm.saveBlocked	Save first is off: a Survival save saves only in a bed.
 $action.developer.testSwitch	Test switch
 $action.developer.testSwitch.help	Only writes to the log, to try a switch, the front page's list and Reset. Reset turns it off.
 $developer.testSwitch.on	On. It only writes to the log.
@@ -173,6 +176,7 @@ $items.bulk.section.capsKeys	Caps and keys
 $items.bulk.section.magazines	Magazines and bobbleheads
 $items.bulk.section.ammo	Ammo
 $items.bulk.section.kits	Kits
+$items.bulk.section.remove	Remove
 $action.items.addComponents	Every crafting component, of each
 $action.items.addComponents.help	Adds the amount of every crafting component of the load order: the scrap item of each, as steel and adhesive.
 $items.bulk.componentsDone	Added {} of each of {} components.
@@ -212,6 +216,9 @@ $items.kit.badFile	Not added: ItemKits.toml has an error, {}
 $action.items.removeAll	Remove every item
 $action.items.removeAll.button	Remove
 $action.items.removeAll.help	Removes everything you carry but the Pip-Boy, quest items and holotapes, worn items too. Reset does not bring them back.
+$action.items.removeAll.confirm.title	Remove every item?
+$action.items.removeAll.confirm.text	Removes everything you carry but the Pip-Boy, quest items and holotapes, worn items too. Reset does not bring them back.
+$action.items.removeAll.confirm.verb	Remove
 $items.removeAll.done	Removed {} items in {} stacks.
 $items.removeAll.nothing	Nothing to remove.
 $items.removeAll.kept	Kept {}.

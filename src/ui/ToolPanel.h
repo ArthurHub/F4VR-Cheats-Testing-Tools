@@ -19,12 +19,29 @@
 namespace cheats_tools::ui
 {
     /**
-     * What the title bar's Minimize and Close do, which the host does: the panel does not know the game.
+     * What the title bar's Minimize and Close do, which the host does, and whether the game can save now, which Save
+     * first needs: the panel does not know the game.
      */
     struct PanelActions
     {
         std::function<void()> minimize;
         std::function<void()> close;
+        // true where the game does not save now, as in a Survival save; none saves
+        std::function<bool()> saveBlocked;
+    };
+
+    // what a row does with a result of its action: the run's, the confirmed run's, and a pending run's last
+    using RowResultHandler = std::function<void(const actions::ActionResult&)>;
+
+    /**
+     * The confirmation the panel asks before a destructive action: the action, the params a row runs it with, and what
+     * its row does with the result.
+     */
+    struct Confirmation
+    {
+        std::string actionId;
+        actions::ParamValues params;
+        RowResultHandler onResult;
     };
 
     /**
@@ -65,6 +82,19 @@ namespace cheats_tools::ui
         void setSearchQuery(std::string query);
         actions::ActionResult resetAll();
         void showResult(const std::string& actionId, actions::ActionResult result);
+        void runRow(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult = nullptr);
+        void ask(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult = nullptr);
+        void dropConfirmation();
+
+        [[nodiscard]] const std::optional<Confirmation>& confirmation() const
+        {
+            return _confirmation;
+        }
+
+        [[nodiscard]] bool saveBlocked() const
+        {
+            return _actions.saveBlocked && _actions.saveBlocked();
+        }
 
         [[nodiscard]] const std::vector<Area>& areas() const
         {
@@ -120,6 +150,10 @@ namespace cheats_tools::ui
         Drawn drawFrontPage();
         Drawn drawPage(const Area& area, const Page& page);
         void drawPageHelp(const std::string& key);
+        void drawConfirmation();
+        void runConfirmed(bool saveFirst);
+        void runNow(const std::string& actionId, const actions::ParamValues& params, const RowResultHandler& onResult);
+        [[nodiscard]] std::string actionName(const std::string& actionId) const;
         void updateSearch();
         [[nodiscard]] const search::PageFound* shownPageFound() const;
         PointedRow pointedRow(const std::string& name, const std::string& help, const std::string& resultKey) const;
@@ -152,6 +186,11 @@ namespace cheats_tools::ui
         search::SearchQuery _searchQuery;
         search::PanelFound _found;
         bool _searchStale = true;
+
+        // the confirmation that is open, one at a time, and what each row whose run waits for a save does with its last
+        // result, by its action's id
+        std::optional<Confirmation> _confirmation;
+        std::map<std::string, RowResultHandler> _awaiting;
 
         // what a press on Minimize or Close asks, done after the frame is drawn
         std::function<void()> _afterFrame;

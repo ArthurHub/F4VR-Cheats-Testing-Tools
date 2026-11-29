@@ -76,7 +76,8 @@ namespace cheats_tools::tool
             } });
         devbench::addAction({ .name = "panel",
             .description = "the panel in the world: open or close it, show a page, search the area list, and answer open, minimized, page and search. "
-                           "Targets to press: area (by its id), page (<area>.<page>), row (by its action's id, and frontPage.resetAll)",
+                           "Targets to press: area (by its id), page (<area>.<page>), row (by its action's id, and frontPage.resetAll), button (a "
+                           "dialog's by its label: a destructive row opens the confirmation, whose buttons are its verb, Save first and Cancel)",
             .arguments = { { "open",
                                { { "type", "boolean" },
                                    { "description", "panel: true opens the panel on the front page (shows it again while minimized), false closes it; done first" } } },
@@ -119,7 +120,8 @@ namespace cheats_tools::tool
         devbench::setStateProvider<ToolState>(
             "panel: open, minimized, page (<area>.<page> or front), query; on: the ids of the temporary actions that are on; lastResult: the name, "
             "status and message of the result the help line tells last, null before any; pending: the run waiting for a save (action, save, waitedMs), "
-            "null when none; console: capturing, lastLine (the latest line's number), "
+            "null when none; confirmation: the destructive action the panel's confirmation asks about (action, saveBlocked: Save first is "
+            "disabled), null while none is open; console: capturing, lastLine (the latest line's number), "
             "selected (the console's selected reference, empty for none)",
             [this](ToolState& state) {
                 captureState(state);
@@ -393,6 +395,10 @@ namespace cheats_tools::tool
             state.pendingSave = pending->save;
             state.pendingMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - pending->since).count();
         }
+        if (const auto& confirmation = _panel.confirmation()) {
+            state.confirmAction = confirmation->actionId;
+            state.confirmSaveBlocked = _panel.saveBlocked();
+        }
         state.consoleCapturing = _console.isCapturing();
         state.consoleLastLine = _console.lines->lastNumber();
         state.selectedReference = _console.selectedReference();
@@ -411,10 +417,15 @@ namespace cheats_tools::tool
         if (state.pendingAction) {
             pending = { { "action", *state.pendingAction }, { "save", state.pendingSave }, { "waitedMs", state.pendingMs } };
         }
+        json confirmation = nullptr;
+        if (state.confirmAction) {
+            confirmation = { { "action", *state.confirmAction }, { "saveBlocked", state.confirmSaveBlocked } };
+        }
         return { { "panel", { { "open", state.open }, { "minimized", state.minimized }, { "page", state.page }, { "query", state.query } } },
             { "on", state.on },
             { "lastResult", std::move(last) },
             { "pending", std::move(pending) },
+            { "confirmation", std::move(confirmation) },
             { "console", { { "capturing", state.consoleCapturing }, { "lastLine", state.consoleLastLine }, { "selected", state.selectedReference } } } };
     }
 }

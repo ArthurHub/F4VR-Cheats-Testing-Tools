@@ -7,8 +7,10 @@
 #include "../ui/TestPanel.h"
 #include "areas/items/BulkActions.h"
 #include "areas/items/BulkAddsView.h"
+#include "areas/items/RemoveAll.h"
 #include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
+#include "strings/Strings.h"
 
 using namespace cheats_tools;
 using areas::items::BulkAddsView;
@@ -29,7 +31,8 @@ namespace
     };
 
     /**
-     * The panel with Items » Bulk adds only, with two kits, whose runs are recorded.
+     * The panel with Items » Bulk adds only, with two kits, whose runs are recorded, and run through the panel as the
+     * mod's host does: Remove every item is a destructive action of the registry, which asks first.
      */
     struct TestSetup
     {
@@ -38,11 +41,16 @@ namespace
         actions::SessionTracker tracker{ registry };
         ui::ToolPanel panel{ registry, tracker };
         std::vector<Run> runs;
+        int removes = 0;
         std::shared_ptr<BulkAddsView> view;
 
         TestSetup()
         {
             strings::loadEmbeddedStrings();
+            registry.add({ .id = areas::items::REMOVE_ALL, .actionClass = actions::ActionClass::Destructive, .run = [this](const actions::Params&) {
+                              ++removes;
+                              return actions::ActionResult::done("Removed.");
+                          } });
             view = std::make_shared<BulkAddsView>(areas::items::BulkAddsHost{
                 .kits =
                     [] {
@@ -50,9 +58,9 @@ namespace
                                                            { .name = "Test gear", .items = { { .plugin = "MyMod.esp", .localId = 0x800 } } } } };
                     },
                 .run =
-                    [this](const std::string& id, const actions::ParamValues& params) {
+                    [this](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                         runs.push_back({ .id = id, .params = params });
-                        return actions::ActionResult::done("Added.");
+                        panel.runRow(id, params, std::move(onResult));
                     } });
             panel.setAreas({ { .id = "items", .pages = { { .id = "bulk", .view = view } } } });
             panel.openPage(0, 0);
@@ -143,4 +151,22 @@ TEST_CASE("BulkAddsView: the panel's search keeps the rows whose names it finds,
     CHECK(test_panel::targetAt(ROW, areas::items::ADD_CAPS));
     CHECK_FALSE(test_panel::targetAt(ROW, areas::items::ADD_KEYS));
     CHECK_FALSE(test_panel::targetAt(ROW, "kit:Survival kit"));
+}
+
+TEST_CASE("BulkAddsView: Remove every item asks the panel's confirmation, and runs after its verb")
+{
+    TestSetup setup;
+    setup.panel.setSearchQuery("remove");
+    drawFrames(setup.panel, 2);
+    setup.pressButton(areas::items::REMOVE_ALL);
+
+    REQUIRE(setup.panel.confirmation());
+    CHECK(setup.panel.confirmation()->actionId == areas::items::REMOVE_ALL);
+    CHECK(setup.removes == 0);
+
+    test_panel::pressTarget(setup.panel, "button", strings::g_strings.get("action.items.removeAll.confirm.verb"));
+    CHECK(setup.removes == 1);
+    CHECK_FALSE(setup.panel.confirmation());
+    REQUIRE(setup.panel.lastResult());
+    CHECK(setup.panel.lastResult()->result.message == "Removed.");
 }

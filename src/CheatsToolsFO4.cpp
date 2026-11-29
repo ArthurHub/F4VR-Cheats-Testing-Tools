@@ -90,10 +90,8 @@ namespace cheats_tools
                                                                                                              std::filesystem::path(BASE_MOD_PATH) / areas::items::KITS_FILE);
                                                                                                      },
             .run =
-                [this](const std::string& actionId, const actions::ParamValues& params) {
-                    auto result = _actionRegistry.run(actionId, params);
-                    _toolPanel.showResult(actionId, result);
-                    return result;
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _toolPanel.runRow(actionId, params, std::move(onResult));
                 } });
         const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView };
         _toolPanel.setAreas(areas::panelAreas(views));

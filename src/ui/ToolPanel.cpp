@@ -11,6 +11,7 @@
 #include "PageView.h"
 #include "Rows.h"
 #include "Theme.h"
+#include "imgui/controls/Dialogs.h"
 #include "imgui/controls/Footers.h"
 #include "imgui/controls/Icons.h"
 #include "imgui/controls/Labelled.h"
@@ -36,6 +37,9 @@ namespace
 
     // the search field's text input, by its id in the area list's window
     constexpr auto QUERY_ID = "##searchQuery";
+
+    // the confirmation's dialog, by its popup's id
+    constexpr auto CONFIRMATION_ID = "##confirmation";
 
     /**
      * The text of a key where the strings have one, and empty where they have none, as an optional help.
@@ -99,6 +103,7 @@ namespace cheats_tools::ui
 
         const auto footer = controls::footer(ImVec2(bodyPos.x, bodyPos.y + bodyHeight + look().space3), {}, theme::FOOTER_HEIGHT);
         _helpLine.draw(footer.left.Min, footer.left.GetWidth());
+        drawConfirmation();
 
         if (const auto after = std::exchange(_afterFrame, nullptr)) {
             after();
@@ -388,10 +393,10 @@ namespace cheats_tools::ui
     /**
      * A page of an area: its help, then a row for each of its actions that is registered. A switch shows whether its
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
-     * defaults of its parameters, and each has the favorite star in its slot. Each run's result stays with its row until the
-     * row runs again or the page is left.
-     * While the search found the page, it has only the rows it found, the matches underlined. A page's view comes before
-     * its rows, in the height they leave.
+     * defaults of its parameters, a destructive one in red after the confirmation, and each has the favorite star in
+     * its slot. Each run's result stays with its row until the row runs again or the page is left. While the search
+     * found the page, it has only the rows it found, the matches underlined. A page's view comes before its rows, in
+     * the height they leave.
      */
     ToolPanel::Drawn ToolPanel::drawPage(const Area& area, const Page& page)
     {
@@ -454,6 +459,7 @@ namespace cheats_tools::ui
                             [&buttonText](int) {
                                 return buttonText;
                             },
+                        .tone = action->actionClass == actions::ActionClass::Destructive ? controls::Tone::Error : controls::Tone::Normal,
                         .mark = _rowResults[action->id].mark(),
                         .found = nameFound },
                     noStop);
@@ -463,7 +469,7 @@ namespace cheats_tools::ui
                     continue;
                 }
                 if (row.pressed) {
-                    keepResult(action->id, name, _registry.run(action->id));
+                    runRow(action->id, {});
                 }
             }
             if (ImGui::IsItemHovered()) {
@@ -544,8 +550,129 @@ namespace cheats_tools::ui
      */
     void ToolPanel::showResult(const std::string& actionId, actions::ActionResult result)
     {
+        if (result.status != actions::ResultStatus::Pending) {
+            if (const auto found = _awaiting.find(actionId); found != _awaiting.end()) {
+                const auto onResult = std::move(found->second);
+                _awaiting.erase(found);
+                onResult(result);
+            }
+        }
+        rememberResult(actionId, actionName(actionId), std::move(result));
+    }
+
+    /**
+     * Runs an action as a press on its row asks: a destructive one opens the confirmation first, any other runs at once.
+     * The row gets each result through `onResult`, and a run that waits for a save its last one as well.
+     */
+    void ToolPanel::runRow(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult)
+    {
+        _pressActed = true;
+        if (const auto action = _registry.find(actionId); action && action->actionClass == actions::ActionClass::Destructive) {
+            ask(actionId, params, std::move(onResult));
+            return;
+        }
+        runNow(actionId, params, onResult);
+    }
+
+    /**
+     * Opens the confirmation of an action, which runs it with the params as its verb or Save first is pressed. One is
+     * open at a time: another replaces it.
+     */
+    void ToolPanel::ask(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult)
+    {
+        _confirmation = Confirmation{ .actionId = actionId, .params = params, .onResult = std::move(onResult) };
+    }
+
+    /**
+     * Closes the confirmation without running its action, as Cancel, Back, Minimize and a Close do.
+     */
+    void ToolPanel::dropConfirmation()
+    {
+        _confirmation.reset();
+    }
+
+    /**
+     * Runs an action through the registry, keeps its result with its row and as the session's last, and gives it to
+     * the row's handler. A pending result keeps the handler for the run's last result, which `showResult` gives it.
+     */
+    void ToolPanel::runNow(const std::string& actionId, const actions::ParamValues& params, const RowResultHandler& onResult)
+    {
+        auto result = _registry.run(actionId, params);
+        if (onResult) {
+            if (result.status == actions::ResultStatus::Pending) {
+                _awaiting[actionId] = onResult;
+            }
+            onResult(result);
+        }
+        rememberResult(actionId, actionName(actionId), std::move(result));
+    }
+
+    /**
+     * The confirmed run of the confirmation's action, which closes it: with `confirm`, and with `saveFirst` for Save first.
+     */
+    void ToolPanel::runConfirmed(const bool saveFirst)
+    {
+        auto confirmation = std::move(*_confirmation);
+        _confirmation.reset();
+        auto params = confirmation.params;
+        params[std::string(actions::CONFIRM_PARAM)] = true;
+        if (saveFirst) {
+            params[std::string(actions::SAVE_FIRST_PARAM)] = true;
+        }
+        _pressActed = true;
+        runNow(confirmation.actionId, params, confirmation.onResult);
+    }
+
+    /**
+     * The confirmation, as the design system's ConfirmDialog, while one is open: its title asks the question, its text
+     * says what cannot be put back, and its buttons from the right are the verb, Save first and Cancel. Save first is
+     * disabled where the game does not save now, and a line in the warning color says why, as the scrim dims the help line.
+     */
+    void ToolPanel::drawConfirmation()
+    {
+        if (!controls::beginDialog(CONFIRMATION_ID, _confirmation.has_value(), controls::Tone::Error)) {
+            return;
+        }
+        const auto prefix = actionKey(_confirmation->actionId) + ".confirm";
+        const float width = ImGui::GetContentRegionAvail().x;
+        const auto drawLine = [width](const std::string& text, const ImU32 color, const float size) {
+            ImGui::PushFont(nullptr, size);
+            const std::array pieces{ controls::TextPiece{ .text = text, .color = color } };
+            const float height = controls::drawWrappedText(pieces, controls::TextAlign::Left, ImGui::GetCursorScreenPos(), width);
+            ImGui::PopFont();
+            ImGui::Dummy(ImVec2(width, height));
+        };
+        const auto textColor = ImGui::GetColorU32(ImGuiCol_Text);
+        drawLine(g_strings.get(prefix + ".title"), textColor, look().titleFontSize);
+        drawLine(g_strings.get(prefix + ".text"), textColor, look().bodyFontSize);
+        const bool blocked = saveBlocked();
+        if (blocked) {
+            drawLine(g_strings.get("confirm.saveBlocked"), colors().warning, look().bodyFontSize);
+        }
+
+        const auto verb = g_strings.get(prefix + ".verb");
+        const auto saveFirst = g_strings.get("confirm.saveFirst");
+        const auto cancel = g_strings.get("confirm.cancel");
+        const std::array buttons{ controls::DialogButton{ .label = verb, .look = controls::ButtonLook::Danger },
+            controls::DialogButton{ .label = saveFirst, .look = controls::ButtonLook::Secondary, .disabled = blocked },
+            controls::DialogButton{ .label = cancel, .look = controls::ButtonLook::Quiet } };
+        const int pressed = controls::dialogButtons(buttons);
+        ImGui::EndPopup();
+        if (pressed == 0 || pressed == 1) {
+            runConfirmed(pressed == 1);
+        } else if (pressed == 2) {
+            _pressActed = true;
+            dropConfirmation();
+        }
+    }
+
+    /**
+     * The name the panel shows an action by: its text, or its id where the strings have none.
+     */
+    std::string ToolPanel::actionName(const std::string& actionId) const
+    {
         const auto key = actionKey(actionId);
-        rememberResult(actionId, g_strings.has(key) ? g_strings.get(key) : actionId, std::move(result));
+        return g_strings.has(key) ? g_strings.get(key) : actionId;
     }
 
     /**
@@ -578,12 +705,17 @@ namespace cheats_tools::ui
     }
 
     /**
-     * One step back, as a tap of the grip asks: an open list, a drag or the search field's edit first, then the search's
-     * query, which gives the whole area list and page back, then a page to its area's first page and that to the front
-     * page. Returns false on the front page, where Back closes the panel, which is the host's to do.
+     * One step back, as a tap of the grip asks: the confirmation first, which it cancels, then an open list, a drag or
+     * the search field's edit, then the search's query, which gives the whole area list and page back, then a page to its
+     * area's first page and that to the front page. Returns false on the front page, where Back closes the panel, which
+     * is the host's to do.
      */
     bool ToolPanel::back()
     {
+        if (_confirmation) {
+            dropConfirmation();
+            return true;
+        }
         if (controls::get().back()) {
             return true;
         }
@@ -599,10 +731,12 @@ namespace cheats_tools::ui
     }
 
     /**
-     * Shows the front page with nothing kept of the pages or the search before, as the panel opens after a Close.
+     * Shows the front page with nothing kept of the pages, the search or the confirmation before, as the panel opens after
+     * a Close.
      */
     void ToolPanel::reset()
     {
+        dropConfirmation();
         setSearchQuery({});
         _navigation.openFrontPage();
         pageShown();

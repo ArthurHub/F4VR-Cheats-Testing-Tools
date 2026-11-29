@@ -1,6 +1,7 @@
 #include "BulkAddsView.h"
 
 #include "BulkActions.h"
+#include "RemoveAll.h"
 #include "imgui/controls/Panes.h"
 #include "imgui/controls/Rows.h"
 #include "imgui/controls/Text.h"
@@ -112,6 +113,15 @@ namespace cheats_tools::areas::items
                 ui::drawMutedText(g_strings.get("items.bulk.noKits"), width);
             }
         }
+
+        const std::array remove{ Row{ .key = REMOVE_ALL,
+            .label = g_strings.get("action.items.removeAll"),
+            .help = g_strings.get("action.items.removeAll.help"),
+            .actionId = REMOVE_ALL,
+            .params = noParams(),
+            .button = g_strings.get("action.items.removeAll.button"),
+            .tone = controls::Tone::Error } };
+        drawSection(g_strings.get("items.bulk.section.remove"), remove, width, pointed);
         return pointed;
     }
 
@@ -132,7 +142,8 @@ namespace cheats_tools::areas::items
                  "action.items.addMagazines",
                  "action.items.addBobbleheads",
                  "items.bulk.ammoHeld",
-                 "items.bulk.ammoCarried" }) {
+                 "items.bulk.ammoCarried",
+                 "action.items.removeAll" }) {
             count += matches(g_strings.get(key)) ? 1 : 0;
         }
         for (const auto& row : kitRows()) {
@@ -179,7 +190,7 @@ namespace cheats_tools::areas::items
 
     /**
      * A row at the cursor: the action row with its amount control or its button, the search's matches underlined. A
-     * press runs its action through the host with the params for the amount, and keeps the result with the row.
+     * press runs its action through the host with the params for the amount, and the row keeps each result it gives.
      */
     std::optional<ui::PointedRow> BulkAddsView::drawRow(const Row& row)
     {
@@ -190,15 +201,18 @@ namespace cheats_tools::areas::items
                 .label = row.label,
                 .stops = row.stops,
                 .buttonText =
-                    [hasAmount = !row.stops.empty()](const int amount) {
-                        return hasAmount ? g_strings.format("items.add.button", amount) : g_strings.get("items.bulk.add");
+                    [hasAmount = !row.stops.empty(), &button = row.button](const int amount) {
+                        return hasAmount ? g_strings.format("items.add.button", amount) : !button.empty() ? button : g_strings.get("items.bulk.add");
                     },
+                .tone = row.tone,
                 .enabled = row.enabled,
                 .mark = result.mark(),
                 .found = found },
             _stops[row.key]);
         if (drawn.pressed) {
-            result.set(_host.run(row.actionId, row.params(*drawn.pressed)));
+            _host.run(row.actionId, row.params(*drawn.pressed), [this, key = row.key](const actions::ActionResult& given) {
+                _results[key].set(given);
+            });
         }
         result.follow(drawn.hovered);
         if (drawn.onStar) {

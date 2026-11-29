@@ -82,7 +82,7 @@ Done when: an item of a mod's plugin is found by plugin, type and search, and ad
 - **Removing a stack** is one at a time: `TESObjectREFR::RemoveItem` (virtual `0x6D`) with the stack's place in its item's chain, from each item's last stack to its first, checked in the game. A quest item is `BGSInventoryItem::IsQuestObject` with the stack's place (VR `0x1AE3F0`), checked with Cheat Terminal's holotape and the bobbleheads. The console's `removeallitems` is not used, as it takes the Pip-Boy. Loading the Save first save brings every item back, so the save holds the state from before the action when F4SE reports it done. With Cheat Terminal's infinite ammo on, the ammo comes back at once, as it does after the console's `removeitem`.
 - **devbench:** an `items` action finds items by a query, a source and a type, with each one's name, plugin, local form ID, type and inventory count, so a script finds a form before `run items.add`. `run` of a destructive action needs `confirm`.
 - **Measured** on the Mad God Overhaul list: the scan, and a search under 5 ms a query.
-- **The confirmation** is the panel's, one at a time: a row of a destructive action, the panel's or a view's, asks it instead of running. Its texts are by key (`action.<id>.confirm.title`, `.text`, `.verb`); Back is Cancel. A destructive button is the framework's `Destructive` look, outlined in red (F5).
+- **The confirmation** is the panel's, one at a time: a row of a destructive action, the panel's or a view's, asks it instead of running. Its texts are by key (`action.<id>.confirm.title`, `.text`, `.verb`); Back is Cancel, and Minimize and Close drop it too. Its buttons from the right are the verb (`Danger`), Save first and Cancel; where the game does not save now, Save first is disabled and a line in the dialog says why, as its scrim dims the help line. A row's result comes back to it, and after Save first the run's last one too, once the game has saved. A destructive button is the framework's `Destructive` look, outlined in red (F5); Remove every item is the last section of Bulk adds. devbench's `state` has the confirmation that is open, and its buttons are targets.
 - **Layers.** `src/items/`: the index and its query, plain std. `src/areas/items/`: the scan, the actions and the pages. Framework commits for the post-save message (F4) and the destructive button (F5).
 
 ### Commits
@@ -96,6 +96,6 @@ Done when: an item of a mod's plugin is found by plugin, type and search, and ad
 | M18 | Items » Bulk adds: components, keys, caps, magazines, bobbleheads; ammo for the carried weapons; item kits from `ItemKits.toml` | in review |
 | F4 | Framework: every F4SE message handed to the mod (`onF4SEMessage`), the post-save's name checked on VR | done |
 | M19 | Destructive actions in the registry: `confirm` and `saveFirst`, the pending result that waits for a save; `session.save`; devbench's `pending`; the submodule at F4 | done |
-| M20 | `items.removeAll` and the keep rule, devbench's `inventory`; the removal, the quest items and Save first's save checked in the game | in review |
-| F5 | Framework: the `Destructive` button look | todo |
-| M21 | The confirmation dialog with Save first, the destructive row; the submodule at F5 | todo |
+| M20 | `items.removeAll` and the keep rule, devbench's `inventory`; the removal, the quest items and Save first's save checked in the game | done |
+| F5 | Framework: the `Destructive` button look | done |
+| M21 | The confirmation dialog with Save first, the destructive row; the submodule at F5 | in review |

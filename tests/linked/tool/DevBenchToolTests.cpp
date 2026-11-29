@@ -273,3 +273,20 @@ TEST_CASE("DevBenchTool: items refuses an unknown source, type or limit, and ite
     setup.loaded = false;
     CHECK_THROWS_AS(setup.tool.items({}), std::runtime_error);
 }
+
+TEST_CASE("DevBenchTool: the state has the confirmation while it is open")
+{
+    TestSetup setup;
+    setup.panel.ask("test.add", {});
+
+    tool::ToolState state;
+    setup.tool.captureState(state);
+    const auto asked = tool::DevBenchTool::stateToJson(state)["confirmation"];
+    CHECK(asked["action"] == "test.add");
+    CHECK(asked["saveBlocked"] == false);
+
+    setup.panel.dropConfirmation();
+    tool::ToolState after;
+    setup.tool.captureState(after);
+    CHECK(tool::DevBenchTool::stateToJson(after)["confirmation"].is_null());
+}

@@ -11,6 +11,7 @@
 #include "actions/Action.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::items
 {
@@ -21,8 +22,9 @@ namespace cheats_tools::areas::items
     {
         // the kits of the kits file, read again at each call
         std::function<KitsRead()> kits;
-        // runs an action with its params, as a press does, and has its result told
-        std::function<actions::ActionResult(const std::string& actionId, const actions::ParamValues& params)> run;
+        // runs an action with its params as a press on its row does, a destructive one after the panel's confirmation,
+        // and gives the row each of its results
+        std::function<void(const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult)> run;
     };
 
     // the stops of the components' amount, of each
@@ -37,8 +39,8 @@ namespace cheats_tools::areas::items
     /**
      * Items » Bulk adds, as the design system's BulkAddsPage: many items in one action, by section. Crafting (every
      * component, an amount of each), caps and keys, magazines and bobbleheads, ammo for the weapons in hand or carried,
-     * and the kits of the kits file. Each row runs its
-     * action through the host; the panel's search keeps the rows whose names it finds.
+     * the kits of the kits file, and Remove every item, which asks first. Each row runs its action through the host; the
+     * panel's search keeps the rows whose names it finds.
      */
     class BulkAddsView : public ui::PageView
     {
@@ -54,7 +56,8 @@ namespace cheats_tools::areas::items
     private:
         /**
          * A row of the page: its target key, name and help, its amount's stops (none for a plain button), and the action
-         * it runs with the params for an amount. A disabled row says why in its help.
+         * it runs with the params for an amount; a plain button's text, Add where none, and its tone. A disabled row
+         * says why in its help.
          */
         struct Row
         {
@@ -64,6 +67,8 @@ namespace cheats_tools::areas::items
             std::span<const int> stops;
             std::string actionId;
             std::function<actions::ParamValues(int amount)> params;
+            std::string button;
+            ui::controls::Tone tone = ui::controls::Tone::Normal;
             bool enabled = true;
         };
 

@@ -1,6 +1,7 @@
 #include "GamePanel.h"
 
 #include "Config.h"
+#include "areas/developer/SessionActions.h"
 #include "common/MatrixUtils.h"
 #include "imgui/ImGuiKeyboard.h"
 #include "imgui/ImGuiPointer.h"
@@ -68,7 +69,8 @@ namespace cheats_tools
             .close =
                 [this] {
                     _closeRequested = true;
-                } });
+                },
+            .saveBlocked = areas::developer::isSurvival });
     }
 
     /**
@@ -208,7 +210,9 @@ namespace cheats_tools
      */
     void GamePanel::setMinimized(const bool minimized)
     {
-        if (!minimized) {
+        if (minimized) {
+            _content.dropConfirmation();
+        } else {
             g_uiManager->recenterWorldElement(_panel);
         }
         _panel->setVisibility(!minimized);

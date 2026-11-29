@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <string>
+#include <vector>
 
 #include "TestPanel.h"
 #include "strings/EmbeddedStrings.h"
@@ -219,4 +220,137 @@ TEST_CASE("ToolPanel: a search that matches nothing leaves the area list empty")
     CHECK_FALSE(targetAt("area", "testing"));
     CHECK_FALSE(targetAt("area", "developer"));
     CHECK(setup.panel.selection().isFrontPage());
+}
+
+namespace
+{
+    // the destructive action the confirmation tests ask about, by an id the strings have the confirmation's texts of
+    constexpr auto REMOVE_ALL = "items.removeAll";
+
+    /**
+     * A registry with a save action that waits for the game and a destructive action, the panel over them with a page
+     * of the destructive one's row, and a host that says whether the game saves now.
+     */
+    struct ConfirmSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        int removes = 0;
+        bool saveBlocked = false;
+        std::vector<actions::ActionResult> rowResults;
+
+        ConfirmSetup()
+        {
+            strings::loadEmbeddedStrings();
+            registry.add({ .id = "test.save",
+                .actionClass = actions::ActionClass::Persistent,
+                .params = { { .name = "name", .type = actions::ParamType::String, .defaultValue = actions::Value(std::string("Quick")) } },
+                .run =
+                    [](const actions::Params& params) {
+                        const auto name = params.getString("name");
+                        return actions::ActionResult::pending("Saving.", name, [] {
+                            return actions::ActionResult::done("Saved.");
+                        });
+                    },
+                .awaitsSave = true });
+            registry.add({ .id = REMOVE_ALL, .actionClass = actions::ActionClass::Destructive, .run = [this](const actions::Params&) {
+                              ++removes;
+                              return actions::ActionResult::done("Removed.");
+                          } });
+            registry.setSaveFirst({ .saveAction = "test.save", .saveName = [](const actions::Action&) {
+                                       return std::string("Before");
+                                   } });
+            panel.setAreas({ { .id = "items", .pages = { { .id = "danger", .rows = { { .actionId = REMOVE_ALL } } } } } });
+            panel.setActions({ .saveBlocked = [this] {
+                return saveBlocked;
+            } });
+            panel.openPage(0, 0);
+            drawFrames(panel, 2);
+        }
+
+        /**
+         * A press on a button of the confirmation by its text's key.
+         */
+        bool pressButton(const std::string& key)
+        {
+            return pressTarget(panel, "button", strings::g_strings.get(key));
+        }
+    };
+}
+
+TEST_CASE("ToolPanel: a destructive row opens the confirmation and runs nothing, and Cancel closes it")
+{
+    ConfirmSetup setup;
+
+    CHECK(pressTarget(setup.panel, ROW, REMOVE_ALL));
+    REQUIRE(setup.panel.confirmation());
+    CHECK(setup.panel.confirmation()->actionId == REMOVE_ALL);
+    CHECK(setup.removes == 0);
+    CHECK(targetAt("button", strings::g_strings.get("action.items.removeAll.confirm.verb")));
+
+    CHECK(setup.pressButton("confirm.cancel"));
+    CHECK_FALSE(setup.panel.confirmation());
+    CHECK(setup.removes == 0);
+    drawFrames(setup.panel, 2);
+    CHECK_FALSE(targetAt("button", strings::g_strings.get("confirm.cancel")));
+}
+
+TEST_CASE("ToolPanel: Back closes the confirmation before anything else")
+{
+    ConfirmSetup setup;
+    pressTarget(setup.panel, ROW, REMOVE_ALL);
+    REQUIRE(setup.panel.confirmation());
+
+    CHECK(setup.panel.back());
+    CHECK_FALSE(setup.panel.confirmation());
+    CHECK_FALSE(setup.panel.selection().isFrontPage());
+    CHECK(setup.removes == 0);
+}
+
+TEST_CASE("ToolPanel: the confirmation's verb runs the action with confirm")
+{
+    ConfirmSetup setup;
+    pressTarget(setup.panel, ROW, REMOVE_ALL);
+
+    CHECK(setup.pressButton("action.items.removeAll.confirm.verb"));
+    CHECK_FALSE(setup.panel.confirmation());
+    CHECK(setup.removes == 1);
+    REQUIRE(setup.panel.lastResult());
+    CHECK(setup.panel.lastResult()->result.message == "Removed.");
+}
+
+TEST_CASE("ToolPanel: Save first saves, and the row gets the run's last result once the game has saved")
+{
+    ConfirmSetup setup;
+    setup.panel.ask(REMOVE_ALL, {}, [&setup](const actions::ActionResult& result) {
+        setup.rowResults.push_back(result);
+    });
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.pressButton("confirm.saveFirst"));
+    CHECK(setup.removes == 0);
+    REQUIRE(setup.rowResults.size() == 1);
+    CHECK(setup.rowResults[0].status == actions::ResultStatus::Pending);
+
+    for (auto& finished : setup.registry.onGameSaved("Before")) {
+        setup.panel.showResult(finished.actionId, std::move(finished.result));
+    }
+    CHECK(setup.removes == 1);
+    REQUIRE(setup.rowResults.size() == 2);
+    CHECK(setup.rowResults[1].isDone());
+    CHECK(setup.rowResults[1].message.starts_with("Removed."));
+}
+
+TEST_CASE("ToolPanel: Save first is disabled where the game does not save now")
+{
+    ConfirmSetup setup;
+    setup.saveBlocked = true;
+    pressTarget(setup.panel, ROW, REMOVE_ALL);
+
+    CHECK_FALSE(setup.pressButton("confirm.saveFirst"));
+    REQUIRE(setup.panel.confirmation());
+    CHECK(setup.removes == 0);
+    CHECK_FALSE(setup.registry.pending());
 }
