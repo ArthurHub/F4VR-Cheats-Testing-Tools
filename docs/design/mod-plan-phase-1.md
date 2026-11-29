@@ -92,10 +92,10 @@ Done when: an item of a mod's plugin is found by plugin, type and search, and ad
 | M14 | This plan, and its decisions in the design docs | done |
 | M15 | The item index, plain std: sources in load order, types, groups, the query; unit tests | done |
 | M16 | The game side: the scan, the plugin of a form, the playable flags, the groups' keywords; `items.add` with its ammo; devbench's `items`. Checked from devbench before any page | done |
-| M17 | Items » Browser: From and Type, the item rows, the amount control with its long press, the inventory count in the help line; items in the search | in review |
-| M18 | Items » Bulk adds: components, keys, caps, magazines, bobbleheads; ammo for the carried weapons; item kits from `ItemKits.toml` | in review |
+| M17 | Items » Browser: From and Type, the item rows, the amount control with its long press, the inventory count in the help line; items in the search | done |
+| M18 | Items » Bulk adds: components, keys, caps, magazines, bobbleheads; ammo for the carried weapons; item kits from `ItemKits.toml` | done |
 | F4 | Framework: every F4SE message handed to the mod (`onF4SEMessage`), the post-save's name checked on VR | done |
 | M19 | Destructive actions in the registry: `confirm` and `saveFirst`, the pending result that waits for a save; `session.save`; devbench's `pending`; the submodule at F4 | done |
 | M20 | `items.removeAll` and the keep rule, devbench's `inventory`; the removal, the quest items and Save first's save checked in the game | done |
 | F5 | Framework: the `Destructive` button look | done |
-| M21 | The confirmation dialog with Save first, the destructive row; the submodule at F5 | in review |
+| M21 | The confirmation dialog with Save first, the destructive row; the submodule at F5 | done |

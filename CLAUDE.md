@@ -2,7 +2,7 @@
 
 Cheats and Tools FO4 VR (code name `CheatsToolsFO4VR`) is a C++23 F4SE plugin for Fallout 4 VR, built on the [F4VR Common Framework](external/F4VR-CommonFramework/README.md). It is one panel in the world, operated with a controller ray, for cheating, experimenting and testing mods in the running game, without leaving the headset or typing console commands. It is a DLL only, with no game plugin, and Fallout 4 VR only.
 
-Milestone 1 (Foundation) is built: the panel opens from Mods Config FO4 VR's quick launch, with the area list, search, the help line and Developer » Session, and the devbench tool runs any action and drives the panel. Its commits are in [mod-plan-phase-1.md](docs/design/mod-plan-phase-1.md).
+Milestones 1 to 3 are built. Foundation: the panel opens from Mods Config FO4 VR's quick launch, with the area list, search, the help line and Developer » Session, and the devbench tool runs any action and drives the panel. Console: Developer » Console runs commands typed on the framework keyboard, with their output, history and shortcuts. Item browser: Items » Browser finds and adds any item of the load order, Items » Bulk adds adds many at once, and Remove every item asks first and offers Save first. Their commits are in [mod-plan-phase-1.md](docs/design/mod-plan-phase-1.md).
 
 ## Design
 
