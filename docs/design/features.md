@@ -7,7 +7,7 @@ Each feature has its source, and its milestone in the [Mod work plan](mod-plan.m
 - **CT**: Cheat Terminal has it; how this mod handles each of its menus is in [Cheat Terminal parity](cheat-terminal.md).
 - **PALM**: RobCo PALM (RPS UI Framework) has it; see [PALM parity](palm.md).
 - **New**: neither has it.
-- Other mods that have it, studied in November 2026 ([Other mods](#other-mods)): **FCM** Fallout 4 Cheat Menu, **F4S** F4Settings, **IDT** In-Game Dev Tools, **MX** Modex, **PR** Proteus, **GME** Give Me Everything, **SR** Sandbox Room.
+- Other mods that have it, studied in November 2026 ([Other mods](#other-mods)): **FCM** Fallout 4 Cheat Menu, **F4S** F4Settings, **IDT** In-Game Dev Tools, **MX** Modex, **PR** Proteus, **GME** Give Me Everything, **SR** Sandbox Room, **EE** ESP Explorer AE.
 
 ## Actions
 
@@ -105,7 +105,7 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 | Add and equip | Add, then equip; with ROCK, into the hand | New | 14 |
 | Spawn in the world | At the pointed spot | New | 9 |
 | Objects | Furniture, containers, movable objects and statics, spawned in the world | New | backlog |
-| Duplicate | A copy of the held or pointed item | New | 9 |
+| Duplicate | A copy of the held or pointed item, its mods and legendary effect kept | New, EE | 9 |
 | Power armor, ready to wear | A frame with a full set and a fusion core, placed at the pointed spot | GME | 14 |
 | Condition | Repair the equipped items; set the health of each power armor piece | New | backlog |
 | Weapon inspector | The held weapon's damage, fire rate, reload speed, recoil, spread, range, projectile, ammo and mods; edited live, which changes the base weapon until the game quits. A changed value is amber with the plugin's value beside it, and Reset puts it back | New, PR | backlog |
@@ -201,9 +201,9 @@ A **base record** is the definition of a thing (the Combat Rifle), used to find,
 | --- | --- | --- | --- |
 | Pick | The ray picks a reference; a nearby list, filtered by type, for what the ray cannot hit | New | 9 |
 | Inspect a reference | Name, reference and base form IDs, the plugin that defines it and those that change it, cell, position, rotation, type, keywords, flags, enabled, destroyed, locked, owner | New | 9 |
-| Inspect a base record | Form ID, plugin, name, type, key stats, keywords, model | New | 9 |
+| Inspect a base record | Form ID, plugin, name, type, key stats, keywords, model; the records that point to it (a weapon's ammo, the recipes that make or use it) | New, EE | 9 |
 | Inspect an actor | Actor values, factions, perks, inventory, equipment, AI package, combat target | New | 10 |
-| Form browser | Every record by type, plugin and form ID; by editor ID too, for the types the game keeps ([Editor IDs](#editor-ids)) | New | backlog |
+| Form browser | Every record by type, plugin and form ID; by editor ID too, for the types the game keeps ([Editor IDs](#editor-ids)) | New, EE | backlog |
 | Console selection | Make it the console's selected reference | New | 9 |
 | Move, rotate, scale | Grab and move it with the hand, or nudge; its size. The mod's own controls, not ROCK's held placement | New | backlog |
 | Duplicate | Spawn another of its base record | New | 9 |
@@ -287,7 +287,7 @@ They apply across every area, as one system each, and each runs the [actions](#a
 
 ## Other mods
 
-Studied on 26 November 2026, from their Nexus pages (or search excerpts where the page did not load), for features this list lacked.
+Studied on 26 November 2026, from their Nexus pages (or search excerpts where the page did not load), for features this list lacked; ESP Explorer AE on 29 November, from the reference library's analysis of its source.
 
 | Mod | Game | What it adds to this list | Not taken |
 | --- | --- | --- | --- |
@@ -298,4 +298,5 @@ Studied on 26 November 2026, from their Nexus pages (or search excerpts where th
 | [Proteus](https://www.nexusmods.com/skyrimspecialedition/mods/62934) (PR) | Skyrim SE | Idles, armor and weapon edits | Outfits copied between actors; renaming an item; control of an actor; edits kept as files; character save and switch, its death system, spell edits |
 | Give Me Everything (GME) | Fallout 4 | Power armor ready to wear | |
 | Sandbox Room (SR) | Fallout 4, plugin | A target range | A cell of its own, which needs a plugin |
+| [ESP Explorer AE](https://www.nexusmods.com/fallout4/mods/102223) (EE) | Fallout 4 1.11, F4SE, Dear ImGui | A duplicate that keeps the item's mods and legendary effect; the records that point to a base record | Comparing two records; collections and saved views; a query syntax (`plugin:`, `type:`, `damage>`); the F4SE log viewer; the loaded archives list |
 | [Cheat Terminal](https://www.nexusmods.com/fallout4/mods/13285) | Fallout 4, holotape | Covered in [Cheat Terminal parity](cheat-terminal.md) | |
