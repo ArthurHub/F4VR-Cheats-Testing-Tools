@@ -5,8 +5,11 @@
 #include <memory>
 #include <string>
 
+#include "Config.h"
 #include "TestPanel.h"
 #include "TestRender.h"
+#include "areas/Areas.h"
+#include "areas/developer/SessionActions.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "strings/EmbeddedStrings.h"
@@ -188,4 +191,26 @@ TEST_CASE("Panel render: Developer » Console, the shortcuts open, the ray on on
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("console-shortcuts"));
+}
+
+TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on its row", "[.render]")
+{
+    test_panel::PanelContext context;
+    strings::loadEmbeddedStrings();
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    areas::registerActions(registry);
+    g_config.showTestSwitch = true;
+    panel.setAreas(areas::panelAreas({}));
+    registry.run(areas::developer::TEST_SWITCH, { { "on", true } });
+    panel.openPage(0, 0);
+    test_panel::drawFrames(panel, 2);
+    const auto at = test_panel::targetAt("row", areas::developer::TEST_SWITCH);
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("session-switch"));
+    g_config.showTestSwitch = false;
 }

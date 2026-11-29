@@ -13,6 +13,7 @@
 #include "Theme.h"
 #include "imgui/controls/Footers.h"
 #include "imgui/controls/Icons.h"
+#include "imgui/controls/Labelled.h"
 #include "imgui/controls/Panes.h"
 #include "imgui/controls/Rows.h"
 #include "imgui/controls/SearchFields.h"
@@ -389,7 +390,8 @@ namespace cheats_tools::ui
     /**
      * A page of an area: its help, then a row for each of its actions that is registered. A switch shows whether its
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
-     * defaults of its parameters. Each run's result stays with its row until the row runs again or the page is left.
+     * defaults of its parameters, and each has the favorite star in its slot. Each run's result stays with its row until the
+     * row runs again or the page is left.
      * While the search found the page, it has only the rows it found, the matches underlined. A page's view comes before
      * its rows, in the height they leave.
      */
@@ -405,6 +407,8 @@ namespace cheats_tools::ui
             }
         }
         const auto runText = g_strings.get("row.run");
+        const auto offText = g_strings.get("row.off");
+        const auto onText = g_strings.get("row.on");
         const auto found = shownPageFound();
         for (std::size_t place = 0; place < page.rows.size(); ++place) {
             const auto& pageRow = page.rows[place];
@@ -417,9 +421,29 @@ namespace cheats_tools::ui
             const auto nameFound = foundIn(_searchQuery, name);
             if (pageRow.kind == RowKind::Switch) {
                 const bool on = action->isOn && action->isOn();
-                const auto row = switchRow(action->id, name, on, { .dot = on, .tone = on ? controls::Tone::Warning : controls::Tone::Normal, .found = nameFound });
-                if (row.pressed) {
+                const auto rowPos = ImGui::GetCursorScreenPos();
+                bool flipped = on;
+                const bool pressed = controls::labelledSwitcher(name,
+                    flipped,
+                    { .mark = _rowResults[action->id].mark(),
+                        .tone = on ? controls::Tone::Warning : controls::Tone::Normal,
+                        .found = nameFound,
+                        .dot = on,
+                        .slot = slotWidth(),
+                        .key = action->id },
+                    offText.c_str(),
+                    onText.c_str());
+                const bool hovered = ImGui::IsItemHovered();
+                const auto star = slotBox(rowPos.x + controls::rowWidth(), rowPos.y);
+                const bool onStar = hovered && star.Contains(ImGui::GetIO().MousePos);
+                drawFavoriteStar(star, onStar);
+                _rowResults[action->id].follow(hovered);
+                if (pressed) {
                     keepResult(action->id, name, _registry.run(action->id, { { "on", !on } }));
+                }
+                if (onStar) {
+                    drawn.pointed = favoritePointed();
+                    continue;
                 }
             } else {
                 const auto buttonKey = key + ".button";
