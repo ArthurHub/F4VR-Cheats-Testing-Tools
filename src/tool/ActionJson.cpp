@@ -60,6 +60,8 @@ namespace cheats_tools::tool
             return "failed";
         case ResultStatus::Refused:
             return "refused";
+        case ResultStatus::Pending:
+            return "pending";
         }
         return "?";
     }

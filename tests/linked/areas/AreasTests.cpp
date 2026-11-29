@@ -23,17 +23,19 @@ TEST_CASE("Areas: every row of the shipped areas runs a registered action")
     g_config.showTestSwitch = false;
 }
 
-TEST_CASE("Areas: the Session page has the test switch only while the config shows it")
+TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch only while the config shows it")
 {
     g_config.showTestSwitch = false;
     auto shown = areas::panelAreas({});
     REQUIRE(shown.size() == 1);
-    CHECK(shown[0].pages[0].rows.size() == 1);
+    REQUIRE(shown[0].pages[0].rows.size() == 2);
+    CHECK(shown[0].pages[0].rows[0].actionId == areas::developer::WHERE_AM_I);
+    CHECK(shown[0].pages[0].rows[1].actionId == areas::developer::SAVE);
 
     g_config.showTestSwitch = true;
     shown = areas::panelAreas({});
-    REQUIRE(shown[0].pages[0].rows.size() == 2);
-    CHECK(shown[0].pages[0].rows[1].actionId == areas::developer::TEST_SWITCH);
-    CHECK(shown[0].pages[0].rows[1].kind == ui::RowKind::Switch);
+    REQUIRE(shown[0].pages[0].rows.size() == 3);
+    CHECK(shown[0].pages[0].rows[2].actionId == areas::developer::TEST_SWITCH);
+    CHECK(shown[0].pages[0].rows[2].kind == ui::RowKind::Switch);
     g_config.showTestSwitch = false;
 }

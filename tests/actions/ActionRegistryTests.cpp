@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include <chrono>
 #include <format>
 #include <stdexcept>
 #include <string>
@@ -150,4 +151,200 @@ TEST_CASE("ActionRegistry: a bad definition throws")
     auto badDefault = amountAction("test.badDefault");
     badDefault.params[0].defaultValue = Value(1.0f);
     CHECK_THROWS_AS(registry.add(std::move(badDefault)), std::invalid_argument);
+}
+
+namespace
+{
+    /**
+     * A save action as Developer » Session's: pending until the game says a save of its name is done.
+     */
+    Action saveAction()
+    {
+        return { .id = "test.save",
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string("Quick")) } },
+            .run =
+                [](const Params& params) {
+                    const auto name = params.getString("name");
+                    return ActionResult::pending("Saving as " + name + ".", name, [name] {
+                        return ActionResult::done("Saved as " + name + ".");
+                    });
+                },
+            .awaitsSave = true };
+    }
+
+    /**
+     * A destructive action that counts its runs.
+     */
+    Action removeAction(int& runs)
+    {
+        return { .id = "test.removeAll", .actionClass = ActionClass::Destructive, .run = [&runs](const Params&) {
+                    ++runs;
+                    return ActionResult::done("Removed.");
+                } };
+    }
+
+    /**
+     * A registry with the save action, the destructive action, Save first set up and a clock the test moves.
+     */
+    struct SavingRegistry
+    {
+        ActionRegistry registry;
+        int removes = 0;
+        std::chrono::steady_clock::time_point now{};
+
+        SavingRegistry()
+        {
+            registry.add(saveAction());
+            registry.add(removeAction(removes));
+            registry.setSaveFirst({ .saveAction = "test.save", .saveName = [](const Action& action) {
+                                       return "Before " + action.id;
+                                   } });
+            registry.setClock([this] {
+                return now;
+            });
+        }
+    };
+}
+
+TEST_CASE("ActionRegistry: a destructive action gets confirm and saveFirst, and runs only with confirm")
+{
+    SavingRegistry s;
+
+    const auto params = s.registry.find("test.removeAll")->params;
+    REQUIRE(params.size() == 2);
+    CHECK(params[0].name == CONFIRM_PARAM);
+    CHECK(params[1].name == SAVE_FIRST_PARAM);
+
+    CHECK(s.registry.run("test.removeAll").status == ResultStatus::Refused);
+    CHECK(s.removes == 0);
+    CHECK(s.registry.run("test.removeAll", { { "confirm", true } }).isDone());
+    CHECK(s.removes == 1);
+}
+
+TEST_CASE("ActionRegistry: a save is pending until the game says it is done")
+{
+    SavingRegistry s;
+    std::vector<std::string> heard;
+    s.registry.addRunListener([&heard](const Action& action, const Params&, const ActionResult& result) {
+        heard.push_back(action.id + " " + result.message);
+    });
+
+    const auto result = s.registry.run("test.save", { { "name", std::string("Mine") } });
+
+    CHECK(result.status == ResultStatus::Pending);
+    REQUIRE(s.registry.pending());
+    CHECK(s.registry.pending()->actionId == "test.save");
+    CHECK(s.registry.pending()->save == "Mine");
+    CHECK(s.registry.onGameSaved("Autosave").empty());
+
+    const auto finished = s.registry.onGameSaved("Mine");
+
+    REQUIRE(finished.size() == 1);
+    CHECK(finished[0].actionId == "test.save");
+    CHECK(finished[0].result.message == "Saved as Mine.");
+    CHECK_FALSE(s.registry.pending());
+    CHECK(heard == std::vector<std::string>{ "test.save Saving as Mine.", "test.save Saved as Mine." });
+}
+
+TEST_CASE("ActionRegistry: Save first saves, then runs the action once the save is done")
+{
+    SavingRegistry s;
+
+    const auto result = s.registry.run("test.removeAll", { { "confirm", true }, { "saveFirst", true } });
+
+    CHECK(result.status == ResultStatus::Pending);
+    CHECK(result.message == "Saving as Before test.removeAll.");
+    CHECK(s.removes == 0);
+    REQUIRE(s.registry.pending());
+    CHECK(s.registry.pending()->actionId == "test.removeAll");
+
+    const auto finished = s.registry.onGameSaved("Before test.removeAll");
+
+    CHECK(s.removes == 1);
+    REQUIRE(finished.size() == 2);
+    CHECK(finished[0].actionId == "test.save");
+    CHECK(finished[1].actionId == "test.removeAll");
+    CHECK(finished[1].result.isDone());
+    CHECK(finished[1].result.message == "Removed. Saved first as Before test.removeAll.");
+}
+
+TEST_CASE("ActionRegistry: one run waits for a save at a time")
+{
+    SavingRegistry s;
+    s.registry.run("test.save");
+
+    CHECK(s.registry.run("test.save").status == ResultStatus::Refused);
+    CHECK(s.registry.run("test.removeAll", { { "confirm", true }, { "saveFirst", true } }).status == ResultStatus::Refused);
+    // without Save first it waits for nothing
+    CHECK(s.registry.run("test.removeAll", { { "confirm", true } }).isDone());
+}
+
+TEST_CASE("ActionRegistry: a save not done in time fails, and its action does not run")
+{
+    SavingRegistry s;
+    s.registry.run("test.removeAll", { { "confirm", true }, { "saveFirst", true } });
+
+    s.now += SAVE_TIMEOUT - std::chrono::seconds(1);
+    CHECK(s.registry.update().empty());
+    s.now += std::chrono::seconds(1);
+    const auto finished = s.registry.update();
+
+    REQUIRE(finished.size() == 2);
+    CHECK(finished[0].result.status == ResultStatus::Failed);
+    CHECK(finished[1].result.status == ResultStatus::Failed);
+    CHECK(finished[1].result.message == "Not run: the save Before test.removeAll was not done within 20 s.");
+    CHECK_FALSE(s.registry.pending());
+    CHECK(s.registry.onGameSaved("Before test.removeAll").empty());
+    CHECK(s.removes == 0);
+}
+
+TEST_CASE("ActionRegistry: a game loaded drops the run waiting for a save")
+{
+    SavingRegistry s;
+    s.registry.run("test.removeAll", { { "confirm", true }, { "saveFirst", true } });
+
+    const auto finished = s.registry.dropPending();
+
+    REQUIRE(finished.size() == 2);
+    CHECK(finished[1].result.message == "Not run: a game was loaded before the save Before test.removeAll was done.");
+    CHECK_FALSE(s.registry.pending());
+    CHECK(s.registry.dropPending().empty());
+    CHECK(s.removes == 0);
+}
+
+TEST_CASE("ActionRegistry: a save that does not start refuses Save first")
+{
+    SavingRegistry s;
+    s.registry.add({ .id = "test.refusingSave",
+        .actionClass = ActionClass::Persistent,
+        .params = { { .name = "name", .type = ParamType::String } },
+        .run =
+            [](const Params&) {
+                return ActionResult::refused("Not saved: Survival.");
+            },
+        .awaitsSave = true });
+    s.registry.setSaveFirst({ .saveAction = "test.refusingSave", .saveName = [](const Action&) {
+                                 return std::string("Before");
+                             } });
+
+    const auto result = s.registry.run("test.removeAll", { { "confirm", true }, { "saveFirst", true } });
+
+    CHECK(result.status == ResultStatus::Refused);
+    CHECK(result.message == "Not run: Save first did not start. Not saved: Survival.");
+    CHECK_FALSE(s.registry.pending());
+    CHECK(s.removes == 0);
+}
+
+TEST_CASE("ActionRegistry: a pending result from an action that does not save has failed")
+{
+    ActionRegistry registry;
+    registry.add({ .id = "test.notSaving", .actionClass = ActionClass::Persistent, .run = [](const Params&) {
+                      return ActionResult::pending("Waiting.", "Some save", [] {
+                          return ActionResult::done("");
+                      });
+                  } });
+
+    CHECK(registry.run("test.notSaving").status == ResultStatus::Failed);
+    CHECK_FALSE(registry.pending());
 }

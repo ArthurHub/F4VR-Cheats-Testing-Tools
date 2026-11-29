@@ -1,8 +1,11 @@
 #include "SessionActions.h"
 
 #include <cmath>
+#include <ctime>
 #include <format>
 
+#include "SaveNames.h"
+#include "f4vr/Console.h"
 #include "strings/Strings.h"
 
 using cheats_tools::strings::g_strings;
@@ -67,17 +70,82 @@ namespace
             { "daysPassed", daysPassed } };
         return result;
     }
+
+    /**
+     * A name after a prefix and the computer's time of day, as the save's names have it.
+     */
+    std::string timedName(const std::string& prefix)
+    {
+        const auto now = std::time(nullptr);
+        std::tm local{};
+        localtime_s(&local, &now);
+        return cheats_tools::areas::developer::timedSaveName(prefix, local.tm_hour, local.tm_min, local.tm_sec);
+    }
+
+    /**
+     * Makes a named save with the console's `save "<name>"` (f4sevr's own SaveGame is not used, as its VR address and
+     * signature are not verified). The game saves on a later frame, so the result is pending until F4SE says a save of
+     * that name is done. With no name, "Cheats and Tools" and the time. Refused in a Survival save, which saves only in
+     * a bed.
+     */
+    ActionResult saveGame(const Params& params)
+    {
+        if (cheats_tools::areas::developer::isSurvival()) {
+            return ActionResult::refused(g_strings.get("session.save.survival"));
+        }
+        const auto& given = params.getString("name");
+        const auto name = cheats_tools::areas::developer::cleanSaveName(given.empty() ? timedName(g_strings.get("session.save.defaultName")) : given);
+        if (name.empty()) {
+            return ActionResult::refused(g_strings.get("session.save.noName"));
+        }
+        logger::info("Session: save '{}'", name);
+        f4cf::f4vr::console::executeCommand(std::format("save \"{}\"", name));
+
+        auto result = ActionResult::pending(g_strings.format("session.save.saving", name), name, [name] {
+            auto saved = ActionResult::done(g_strings.format("session.save.saved", name));
+            saved.data = { { "save", name } };
+            return saved;
+        });
+        result.data = { { "save", name } };
+        return result;
+    }
+
+    /**
+     * The name of the save Save first makes before an action: "Before", the action's name in the panel and the time.
+     */
+    std::string saveFirstName(const Action& action)
+    {
+        const auto key = "action." + action.id;
+        return timedName(g_strings.format("session.save.before", g_strings.has(key) ? g_strings.get(key) : action.id));
+    }
 }
 
 namespace cheats_tools::areas::developer
 {
     /**
-     * Registers Developer » Session's actions: Where am I, read-only, and the test switch, a temporary action that only
-     * writes to the log, to try the panel's switches, the front page and Reset.
+     * Whether the loaded save is in Survival mode, the difficulty the game calls Survival (PlayerCharacter's
+     * GetDifficultyLevel, the VR address library's 922962 at 0xF1DBD0).
+     */
+    bool isSurvival()
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        return player && player->GetDifficultyLevel() == RE::DIFFICULTY_LEVEL::kTrueSurvival;
+    }
+
+    /**
+     * Registers Developer » Session's actions: Where am I, read-only; Save, persistent, which is also the save the
+     * registry's Save first makes; and the test switch, a temporary action that only writes to the log, to try the
+     * panel's switches, the front page and Reset.
      */
     void registerSessionActions(ActionRegistry& registry)
     {
         registry.add({ .id = WHERE_AM_I, .actionClass = ActionClass::ReadOnly, .run = whereAmI });
+        registry.add({ .id = SAVE,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string()) } },
+            .run = saveGame,
+            .awaitsSave = true });
+        registry.setSaveFirst({ .saveAction = SAVE, .saveName = saveFirstName });
         registry.add({ .id = TEST_SWITCH,
             .actionClass = ActionClass::Temporary,
             .params = { { .name = "on", .type = ParamType::Bool } },

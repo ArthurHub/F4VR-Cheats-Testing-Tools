@@ -121,17 +121,24 @@ namespace cheats_tools::actions
         Done,
         Failed,
         Refused,
+        Pending,
     };
 
     /**
      * What a run did. The message is the sentence the help line shows; the data are named values for devbench.
      * Failed is an error on the way; Refused is a run the action declined, as an unsafe target or a bad parameter.
+     * Pending is a run waiting for a save the game writes on a later frame: the registry finishes it once the save is
+     * done, with the result `onSaved` gives then.
      */
     struct ActionResult
     {
         ResultStatus status = ResultStatus::Done;
         std::string message;
         std::vector<std::pair<std::string, Value>> data;
+
+        // Pending only: the name of the save waited for, and the result once it is done
+        std::string awaitedSave;
+        std::function<ActionResult()> onSaved;
 
         [[nodiscard]] bool isDone() const
         {
@@ -152,12 +159,18 @@ namespace cheats_tools::actions
         {
             return { .status = ResultStatus::Refused, .message = std::move(message) };
         }
+
+        static ActionResult pending(std::string message, std::string save, std::function<ActionResult()> onSaved)
+        {
+            return { .status = ResultStatus::Pending, .message = std::move(message), .awaitedSave = std::move(save), .onSaved = std::move(onSaved) };
+        }
     };
 
     /**
      * An operation of the mod, registered once and run the same way from a row, a favorite, Run again and devbench.
      * Its id is dotted by area (`player.godMode`, `items.add`), and the panel's strings are found by it.
      * A temporary action also tells whether it is on, as the game has it now, and turns itself off for Reset.
+     * One that saves the game answers Pending until the save is done, and says so with `awaitsSave`.
      */
     struct Action
     {
@@ -165,6 +178,7 @@ namespace cheats_tools::actions
         ActionClass actionClass = ActionClass::ReadOnly;
         std::vector<ParamDef> params;
         std::function<ActionResult(const Params&)> run;
+        bool awaitsSave = false;
 
         // Temporary only
         std::function<bool()> isOn;

@@ -54,8 +54,10 @@ namespace cheats_tools::tool
                 return listActions();
             } });
         devbench::addAction({ .name = "run",
-            .description = "run an action by id with its params, as its row does, and answer its result: status (done, failed, refused), message (what "
-                           "the help line tells), data. A refusal (an unknown id, a missing or wrong param) is a result, not an error",
+            .description = "run an action by id with its params, as its row does, and answer its result: status (done, failed, refused, pending), message "
+                           "(what the help line tells), data. A refusal (an unknown id, a missing or wrong param) is a result, not an error. A destructive "
+                           "action runs only with confirm: true; saveFirst: true saves first (session.save) and answers pending with data save, the save's "
+                           "name: the action runs once the game says the save is done, and state's lastResult tells its result, pending null then",
             .arguments = { { "id", { { "type", "string" }, { "description", "run: the action's id, as actions lists it (developer.whereAmI)" } } },
                 { "params",
                     { { "type", "object" },
@@ -108,7 +110,8 @@ namespace cheats_tools::tool
             } });
         devbench::setStateProvider<ToolState>(
             "panel: open, minimized, page (<area>.<page> or front), query; on: the ids of the temporary actions that are on; lastResult: the name, "
-            "status and message of the result the help line tells last, null before any; console: capturing, lastLine (the latest line's number), "
+            "status and message of the result the help line tells last, null before any; pending: the run waiting for a save (action, save, waitedMs), "
+            "null when none; console: capturing, lastLine (the latest line's number), "
             "selected (the console's selected reference, empty for none)",
             [this](ToolState& state) {
                 captureState(state);
@@ -349,6 +352,11 @@ namespace cheats_tools::tool
             state.lastStatus = statusName(last->result.status);
             state.lastMessage = last->result.message;
         }
+        if (const auto pending = _registry.pending()) {
+            state.pendingAction = pending->actionId;
+            state.pendingSave = pending->save;
+            state.pendingMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - pending->since).count();
+        }
         state.consoleCapturing = _console.isCapturing();
         state.consoleLastLine = _console.lines->lastNumber();
         state.selectedReference = _console.selectedReference();
@@ -363,9 +371,14 @@ namespace cheats_tools::tool
         if (state.lastName) {
             last = { { "name", *state.lastName }, { "status", state.lastStatus }, { "message", state.lastMessage } };
         }
+        json pending = nullptr;
+        if (state.pendingAction) {
+            pending = { { "action", *state.pendingAction }, { "save", state.pendingSave }, { "waitedMs", state.pendingMs } };
+        }
         return { { "panel", { { "open", state.open }, { "minimized", state.minimized }, { "page", state.page }, { "query", state.query } } },
             { "on", state.on },
             { "lastResult", std::move(last) },
+            { "pending", std::move(pending) },
             { "console", { { "capturing", state.consoleCapturing }, { "lastLine", state.consoleLastLine }, { "selected", state.selectedReference } } } };
     }
 }

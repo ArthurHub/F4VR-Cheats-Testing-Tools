@@ -168,18 +168,59 @@ namespace cheats_tools
     {
         _gamePanel.close();
         _sessionTracker.clear();
+        {
+            std::scoped_lock lock(_savedMutex);
+            _savedNames.clear();
+        }
+        // a run waiting for a save does not run in another game
+        showFinished(_actionRegistry.dropPending());
     }
 
     /**
-     * Every frame, from the game's main loop.
+     * Every frame, from the game's main loop: the saves the game wrote end the run waiting for one of them, and a run
+     * that waited too long fails, before the player is checked, as a save can come while the player is not loaded.
      */
     void CheatsToolsFO4::onFrameUpdate()
     {
+        std::vector<std::string> saved;
+        {
+            std::scoped_lock lock(_savedMutex);
+            saved.swap(_savedNames);
+        }
+        for (const auto& name : saved) {
+            showFinished(_actionRegistry.onGameSaved(name));
+        }
+        showFinished(_actionRegistry.update());
+
         const auto player = RE::PlayerCharacter::GetSingleton();
         if (!player || !player->loadedData) {
             logger::sample(3000, "no player data - noop");
             return;
         }
         _gamePanel.onFrameUpdate();
+    }
+
+    /**
+     * F4SE's messages beyond the lifecycle: a save's name, kept for the next frame, as the registry is the game
+     * thread's and the message comes on the thread that saved. Its data is the name, dataLen long, not null-terminated.
+     */
+    void CheatsToolsFO4::onF4SEMessage(const F4SE::MessagingInterface::Message& msg)
+    {
+        if (msg.type != F4SE::MessagingInterface::kPostSaveGame || !msg.data) {
+            return;
+        }
+        std::scoped_lock lock(_savedMutex);
+        _savedNames.emplace_back(static_cast<const char*>(msg.data), msg.dataLen);
+    }
+
+    /**
+     * Shows each final result of a run that was pending as a run's, kept with its row and told by the help line.
+     */
+    void CheatsToolsFO4::showFinished(const std::vector<actions::FinishedRun>& finished)
+    {
+        for (const auto& run : finished) {
+            logger::info("Pending run of {} ended: {}", run.actionId, run.result.message);
+            _toolPanel.showResult(run.actionId, run.result);
+        }
     }
 }

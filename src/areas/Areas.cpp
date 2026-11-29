@@ -39,7 +39,7 @@ namespace cheats_tools::areas
             areas.push_back({ .id = "items", .pages = std::move(itemPages) });
         }
 
-        std::vector<ui::PageRow> sessionRows{ { .actionId = developer::WHERE_AM_I } };
+        std::vector<ui::PageRow> sessionRows{ { .actionId = developer::WHERE_AM_I }, { .actionId = developer::SAVE } };
         if (g_config.showTestSwitch) {
             sessionRows.push_back({ .actionId = developer::TEST_SWITCH, .kind = ui::RowKind::Switch });
         }

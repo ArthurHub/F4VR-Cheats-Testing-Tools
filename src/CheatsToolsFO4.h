@@ -1,5 +1,9 @@
 #pragma once
 
+#include <mutex>
+#include <string>
+#include <vector>
+
 #include "Config.h"
 #include "ModBase.h"
 #include "actions/ActionRegistry.h"
@@ -37,8 +41,11 @@ namespace cheats_tools
         virtual void onGameLoaded() override;
         virtual void onGameSessionLoaded() override;
         virtual void onFrameUpdate() override;
+        virtual void onF4SEMessage(const F4SE::MessagingInterface::Message& msg) override;
 
     private:
+        void showFinished(const std::vector<actions::FinishedRun>& finished);
+
         // every operation of the mod, which the panel and devbench run; the tracker follows its runs, so it comes after
         actions::ActionRegistry _actionRegistry;
         actions::SessionTracker _sessionTracker{ _actionRegistry };
@@ -58,6 +65,10 @@ namespace cheats_tools
 
         // the mod's devbench actions, which run the same actions and drive the same panel
         tool::DevBenchTool _devBenchTool{ _actionRegistry, _sessionTracker, _toolPanel };
+
+        // the names of the saves the game wrote since the last frame, handed to the registry on the game thread
+        std::mutex _savedMutex;
+        std::vector<std::string> _savedNames;
     };
 
     // The mod's one instance: constructing it sets f4cf::g_mod, which the F4SE exports call

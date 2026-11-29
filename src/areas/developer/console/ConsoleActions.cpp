@@ -4,6 +4,7 @@
 
 #include "Config.h"
 #include "ConsoleCommands.h"
+#include "areas/developer/SessionActions.h"
 #include "f4vr/Console.h"
 #include "f4vr/F4VRUtils.h"
 #include "strings/Strings.h"
@@ -15,18 +16,10 @@ namespace
     using namespace cheats_tools::actions;
     using namespace cheats_tools::areas::developer::console;
 
+    using cheats_tools::areas::developer::isSurvival;
+
     // the game setting that lets the console run in a Survival save, which the mod sets while bConsoleInSurvival is on
     constexpr auto CONSOLE_IN_SURVIVAL_SETTING = "bEnableConsoleMenuDuringSurvival:General";
-
-    /**
-     * Whether the loaded save is in Survival mode, the difficulty the game calls Survival (PlayerCharacter's
-     * GetDifficultyLevel, the VR address library's 922962 at 0xF1DBD0).
-     */
-    bool isSurvival()
-    {
-        const auto player = RE::PlayerCharacter::GetSingleton();
-        return player && player->GetDifficultyLevel() == RE::DIFFICULTY_LEVEL::kTrueSurvival;
-    }
 
     /**
      * Gives a command to the game, one or more lines in order, as typed into the console. The game runs each on a later

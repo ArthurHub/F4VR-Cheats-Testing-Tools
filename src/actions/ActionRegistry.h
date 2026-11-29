@@ -1,7 +1,9 @@
 #pragma once
 
+#include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -12,6 +14,43 @@
 
 namespace cheats_tools::actions
 {
+    // the parameters the registry adds to every destructive action: it runs only with confirm, and saveFirst saves first
+    inline constexpr auto CONFIRM_PARAM = "confirm";
+    inline constexpr auto SAVE_FIRST_PARAM = "saveFirst";
+
+    // how long a pending run waits for its save before it fails
+    inline constexpr std::chrono::seconds SAVE_TIMEOUT{ 20 };
+
+    /**
+     * How the registry saves before a destructive action: the action that saves, run with its `name`, and the name of
+     * the save made before an action.
+     */
+    struct SaveFirst
+    {
+        std::string saveAction;
+        std::function<std::string(const Action&)> saveName;
+    };
+
+    /**
+     * The run waiting for a save, as devbench's state tells it: the action that runs once the save is done, the save's
+     * name, and since when it waits.
+     */
+    struct PendingRun
+    {
+        std::string actionId;
+        std::string save;
+        std::chrono::steady_clock::time_point since;
+    };
+
+    /**
+     * The final result of a run that was pending, for the panel to show as a run's.
+     */
+    struct FinishedRun
+    {
+        std::string actionId;
+        ActionResult result;
+    };
+
     /**
      * Every action of the mod, by id, in the order registered, and the one way to run them.
      * Game thread only: the handlers reach the game, so a run from another thread is queued to it first.
@@ -20,9 +59,11 @@ namespace cheats_tools::actions
     {
     public:
         /**
-         * Told of every run that reached its handler, with the parameters it got and its result.
+         * Told of every run that reached its handler, with the parameters it got and its result; a pending run's twice,
+         * as it starts and as it ends.
          */
         using RunListener = std::function<void(const Action&, const Params&, const ActionResult&)>;
+        using Clock = std::function<std::chrono::steady_clock::time_point()>;
 
         void add(Action action);
         [[nodiscard]] const Action* find(std::string_view id) const;
@@ -30,9 +71,49 @@ namespace cheats_tools::actions
         ActionResult run(std::string_view id, const ParamValues& given = {});
         void addRunListener(RunListener listener);
 
+        void setSaveFirst(SaveFirst saveFirst)
+        {
+            _saveFirst = std::move(saveFirst);
+        }
+
+        void setClock(Clock clock)
+        {
+            _clock = std::move(clock);
+        }
+
+        [[nodiscard]] std::optional<PendingRun> pending() const;
+        std::vector<FinishedRun> onGameSaved(std::string_view name);
+        std::vector<FinishedRun> update();
+        std::vector<FinishedRun> dropPending();
+
     private:
+        /**
+         * A run that waits for a save: the action that saves, its parameters and what its result is once the save is
+         * done; with Save first, the destructive action that runs then.
+         */
+        struct Waiting
+        {
+            const Action* action = nullptr;
+            Params params;
+            std::string save;
+            std::function<ActionResult()> onSaved;
+            std::chrono::steady_clock::time_point since;
+            const Action* then = nullptr;
+            Params thenParams;
+        };
+
+        ActionResult runChecked(const Action& action, const Params& params);
+        ActionResult runSavingFirst(const Action& action, const Params& params);
+        std::vector<FinishedRun> endWaiting(const std::string& why);
+        void tell(const Action& action, const Params& params, const ActionResult& result) const;
+
         // owned one by one, so a pointer to an action stays valid as more are added
         std::vector<std::unique_ptr<Action>> _actions;
         std::vector<RunListener> _listeners;
+        SaveFirst _saveFirst;
+        Clock _clock = [] {
+            return std::chrono::steady_clock::now();
+        };
+        std::optional<Waiting> _waiting;
     };
 }

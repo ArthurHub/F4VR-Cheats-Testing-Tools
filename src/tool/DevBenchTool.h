@@ -66,6 +66,9 @@ namespace cheats_tools::tool
         std::optional<std::string> lastName;
         std::string lastStatus;
         std::string lastMessage;
+        std::optional<std::string> pendingAction;
+        std::string pendingSave;
+        std::int64_t pendingMs = 0;
         bool consoleCapturing = false;
         std::uint64_t consoleLastLine = 0;
         std::string selectedReference;

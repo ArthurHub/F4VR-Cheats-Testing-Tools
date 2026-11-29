@@ -45,14 +45,15 @@ namespace cheats_tools::ui
     }
 
     /**
-     * Keeps a new result, unread, with its mark: the info mark for one done, the warning for one refused and the error
-     * for one failed.
+     * Keeps a new result, unread, with its mark: the info mark for one done or pending, the warning for one refused and
+     * the error for one failed.
      */
     void RowResult::set(actions::ActionResult value)
     {
         result = std::move(value);
         switch (result->status) {
         case actions::ResultStatus::Done:
+        case actions::ResultStatus::Pending:
             _mark.set(controls::Mark::Info);
             break;
         case actions::ResultStatus::Refused:
