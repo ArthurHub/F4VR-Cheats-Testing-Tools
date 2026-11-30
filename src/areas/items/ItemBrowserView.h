@@ -20,6 +20,15 @@
 namespace cheats_tools::areas::items
 {
     /**
+     * An option of the browser's Options, which the config's [Items] holds too.
+     */
+    enum class BrowserOption : std::uint8_t
+    {
+        ObtainableOnly,
+        CollapseSameNames,
+    };
+
+    /**
      * What the item browser asks of the game, which a test gives without one.
      */
     struct ItemBrowserHost
@@ -32,6 +41,8 @@ namespace cheats_tools::areas::items
         std::function<actions::ActionResult(const actions::FormRef& item, int count)> add;
         // runs Add each with the list's source, type and query by their ids and an amount, and has its result told
         std::function<actions::ActionResult(const std::string& source, const std::string& type, const std::string& query, int count)> addEach;
+        // sets an option for the session, over the config's and never saved; the index lists by it from its next ask
+        std::function<void(BrowserOption option, bool on)> setOption;
     };
 
     // the stops of an item's amount slider
@@ -41,8 +52,8 @@ namespace cheats_tools::areas::items
     inline constexpr std::array<int, 7> EACH_STOPS{ 1, 2, 5, 10, 25, 50, 100 };
 
     /**
-     * Items » Browser, as the design system's ItemBrowser: From, Type and Each of the n listed pinned above the list of
-     * the items of that source and type, which the panel's search narrows. Each row is an item with its amount control
+     * Items » Browser, as the design system's ItemBrowser: From, Type, Each of the n listed and the folded Options
+     * pinned above the list of the items of that source and type, which the panel's search narrows. Each row is an item with its amount control
      * (ui::drawActionRow), a slider over round stops and its Add button; a long press on Add types an exact amount on
      * the framework's keyboard. Each of the n listed adds an amount of every item the list shows.
      */
@@ -99,6 +110,7 @@ namespace cheats_tools::areas::items
             std::optional<cheats_tools::items::PartScheme> scheme);
         std::set<std::string>& folds();
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
+        std::optional<ui::PointedRow> drawOptions(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width, float rowStep);
         std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);
         std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, std::size_t& chosen, const std::vector<std::size_t>& places,
             const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, std::optional<std::size_t> ruleAfter,
@@ -139,6 +151,7 @@ namespace cheats_tools::areas::items
         std::set<std::string> _folded;
         std::set<std::string> _searchFolded;
         bool _filtersFolded = false;
+        bool _optionsFolded = true;
 
         // the row whose exact amount is typed, by its section and item, drawn wherever it is
         std::optional<std::size_t> _typedSection;

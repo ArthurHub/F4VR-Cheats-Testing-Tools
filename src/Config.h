@@ -41,6 +41,9 @@ namespace cheats_tools
         bool collapseSameNames = true;
         bool hideDataItems = true;
         bool hideSortingTags = true;
+        // [Items]: the browser lists only the weapons and armor a leveled list gives or a recipe makes, as the player
+        // gets them
+        bool obtainableOnly = true;
 
         // [Debug]: Developer » Session has the test switch, which only writes to the log
         bool showTestSwitch = false;

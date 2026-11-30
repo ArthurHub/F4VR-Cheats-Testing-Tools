@@ -147,7 +147,10 @@ namespace cheats_tools::areas::items
         if (!g_itemIndex) {
             return nullptr;
         }
-        g_itemIndex->setOptions({ .collapseSameNames = g_config.collapseSameNames, .hideData = g_config.hideDataItems, .hideTags = g_config.hideSortingTags });
+        g_itemIndex->setOptions({ .collapseSameNames = g_config.collapseSameNames,
+            .hideData = g_config.hideDataItems,
+            .hideTags = g_config.hideSortingTags,
+            .obtainableOnly = g_config.obtainableOnly });
         return &*g_itemIndex;
     }
 

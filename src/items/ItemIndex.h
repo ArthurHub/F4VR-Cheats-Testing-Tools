@@ -63,7 +63,9 @@ namespace cheats_tools::items
      * An item as the game's scan gives it: its form ID in this game, its plugin (by its place in the index's plugins),
      * its type, the groups it is in (a bit for each place in the index's groups), its name in UTF-8, whether it is a
      * mod's data record or a quest item, which the index leaves out while it hides those, and what splits its group
-     * into subgroups (ItemParts): an armor's biped slots (bit 0 is slot 30), a weapon's traits (weapon_traits).
+     * into subgroups (ItemParts): an armor's biped slots (bit 0 is slot 30), a weapon's traits (weapon_traits); and
+     * whether no leveled list gives it and no recipe makes it, which leaves a weapon or an armor out while the index
+     * lists only the obtainable ones.
      */
     struct ItemEntry
     {
@@ -75,6 +77,7 @@ namespace cheats_tools::items
         bool data = false;
         std::uint32_t slots = 0;
         std::uint32_t traits = 0;
+        bool unobtainable = false;
     };
 
     std::string_view withoutTag(std::string_view name);
@@ -117,14 +120,16 @@ namespace cheats_tools::items
         static constexpr std::size_t MAX_GROUPS = 64;
 
         /**
-         * What the index lists, from the config: one item of each name in a list, the data items or none, and names
-         * with their sorting tags or without, which the search matches as shown.
+         * What the index lists, from the config: one item of each name in a list, the data items or none, names with
+         * their sorting tags or without, which the search matches as shown, and every weapon and armor or only those
+         * the player can get in normal play.
          */
         struct Options
         {
             bool collapseSameNames = false;
             bool hideData = false;
             bool hideTags = false;
+            bool obtainableOnly = false;
 
             bool operator==(const Options&) const = default;
         };
@@ -184,6 +189,7 @@ namespace cheats_tools::items
 
     private:
         void countItems();
+        [[nodiscard]] bool hidden(const ItemEntry& entry) const;
 
         std::vector<ItemPlugin> _plugins;
         std::vector<ItemGroupDef> _groups;

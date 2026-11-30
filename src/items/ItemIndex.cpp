@@ -144,7 +144,7 @@ namespace cheats_tools::items
         std::vector<std::size_t> itsFilters;
         for (std::size_t place = 0; place < _entries.size(); ++place) {
             const auto& entry = _entries[place];
-            if (_options.hideData && entry.data) {
+            if (hidden(entry)) {
                 continue;
             }
             itsFilters = { 0, _typeFilter[static_cast<std::size_t>(entry.type)] };
@@ -177,12 +177,23 @@ namespace cheats_tools::items
     }
 
     /**
-     * Whether an item is in a source and a filter, and not a data item the options hide. A source or a filter out of
-     * range has nothing.
+     * Whether the options leave an item out of every list: a data item while they hide those, a weapon or an armor the
+     * player cannot get in normal play while they list only those. Other types keep theirs, as most keys, magazines
+     * and bobbleheads are placed in the world, where no leveled list gives them.
+     */
+    bool ItemIndex::hidden(const ItemEntry& entry) const
+    {
+        const bool gear = entry.type == ItemType::Weapon || entry.type == ItemType::Armor;
+        return (_options.hideData && entry.data) || (_options.obtainableOnly && gear && entry.unobtainable);
+    }
+
+    /**
+     * Whether an item is in a source and a filter, and not one the options hide. A source or a filter out of range has
+     * nothing.
      */
     bool ItemIndex::isIn(const ItemEntry& entry, const std::size_t source, const std::size_t filter) const
     {
-        if (source >= _sources.size() || filter >= _filters.size() || (_options.hideData && entry.data)) {
+        if (source >= _sources.size() || filter >= _filters.size() || hidden(entry)) {
             return false;
         }
         const auto& from = _sources[source];

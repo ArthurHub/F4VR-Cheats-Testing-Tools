@@ -41,6 +41,20 @@ namespace
     constexpr auto TYPE_KEY = "items.type";
     constexpr auto EACH_KEY = "items.each";
     constexpr auto FILTERS_KEY = "items.filters";
+    constexpr auto OPTIONS_KEY = "items.options";
+
+    /**
+     * An option's switch under Options: the option, and its text's key, `.help` after it for its help.
+     */
+    struct OptionRow
+    {
+        cheats_tools::areas::items::BrowserOption option;
+        const char* key;
+    };
+
+    constexpr std::array OPTION_ROWS{ OptionRow{ cheats_tools::areas::items::BrowserOption::ObtainableOnly, "items.option.obtainableOnly" },
+        OptionRow{ cheats_tools::areas::items::BrowserOption::CollapseSameNames, "items.option.collapseSameNames" } };
+    constexpr std::size_t OPTION_COUNT = OPTION_ROWS.size();
 
     // a group's name in the Type list stands in from its type's
     constexpr auto GROUP_INDENT = "    ";
@@ -99,7 +113,9 @@ namespace cheats_tools::areas::items
         // the rule is a gap under the last of them, or under the heading while it is folded
         const float rowStep = look().controlHeight + look().space2 * 2.0f;
         const float pinnedTop = pos.y + look().controlHeight + look().space2;
-        const float ruleTop = _filtersFolded ? pos.y + rowStep : pinnedTop + rowStep * 3.0f;
+        // From, Type, Each of the n listed and the Options heading, and its switches while it is open
+        const float pinnedRows = _optionsFolded ? 4.0f : 4.0f + static_cast<float>(OPTION_COUNT);
+        const float ruleTop = _filtersFolded ? pos.y + rowStep : pinnedTop + rowStep * pinnedRows;
         const float listTop = ruleTop + look().frameBorderSize + look().space2;
         // the list reaches into the room of the content pane's scroll bar, which does not show, so its rows end where
         // the pinned rows end and its own scroll bar is at the pane's edge
@@ -110,6 +126,9 @@ namespace cheats_tools::areas::items
         if (!_filtersFolded) {
             if (auto each = drawEach(*index, ImVec2(pos.x, pinnedTop + rowStep * 2.0f))) {
                 pointed = std::move(each);
+            }
+            if (auto options = drawOptions(*index, ImVec2(pos.x, pinnedTop + rowStep * 3.0f), width, rowStep)) {
+                pointed = std::move(options);
             }
             const auto fromHelp = g_strings.format("items.from.help", index->count(_source, 0));
             if (auto from = drawChoice(FROM_KEY, ImVec2(pos.x, pinnedTop), _source, _sourcePlaces, _sourceNames, _sourceCounts, _sourceLeads, 0, fromHelp)) {
@@ -475,6 +494,49 @@ namespace cheats_tools::areas::items
         }
         if (row.pointed) {
             pointed = ui::PointedRow{ .text = text, .help = g_strings.get(_filtersFolded ? "items.filters.helpFolded" : "items.filters.help") };
+        }
+        return pointed;
+    }
+
+    /**
+     * The Options' folding heading, folded at first, and while it is open a switch for each option, a row apart under
+     * it, on as the index lists. A press sets the option for the session through the host, never saved, and the list
+     * is taken again as the index lists by it.
+     */
+    std::optional<ui::PointedRow> ItemBrowserView::drawOptions(const ItemIndex& index, const ImVec2& pos, const float width, const float rowStep)
+    {
+        std::optional<ui::PointedRow> pointed;
+        ImGui::SetCursorScreenPos(pos);
+        const auto title = g_strings.get(OPTIONS_KEY);
+        const auto row = controls::addFoldingRow("##options", _optionsFolded);
+        if (row.pressed) {
+            controls::get().pulse();
+        }
+        if (row.shown) {
+            controls::drawFoldingHeading(title, pos, width, _optionsFolded);
+            controls::targets().add(controls::target::ROW, OPTIONS_KEY, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
+        }
+        if (row.pointed) {
+            pointed = ui::PointedRow{ .text = title, .help = g_strings.get(_optionsFolded ? "items.options.helpFolded" : "items.options.help") };
+        }
+        if (_optionsFolded) {
+            return pointed;
+        }
+
+        const auto offText = g_strings.get("row.off");
+        const auto onText = g_strings.get("row.on");
+        for (std::size_t place = 0; place < OPTION_ROWS.size(); ++place) {
+            const auto& option = OPTION_ROWS[place];
+            bool on = option.option == BrowserOption::ObtainableOnly ? index.options().obtainableOnly : index.options().collapseSameNames;
+            const auto label = g_strings.get(option.key);
+            ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + rowStep * static_cast<float>(place + 1)));
+            if (controls::labelledSwitcher(label, on, { .slot = ui::slotWidth(), .key = option.key }, offText.c_str(), onText.c_str()) && _host.setOption) {
+                _host.setOption(option.option, on);
+                _stale = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                pointed = ui::PointedRow{ .text = label, .help = g_strings.get(std::string(option.key) + ".help") };
+            }
         }
         return pointed;
     }

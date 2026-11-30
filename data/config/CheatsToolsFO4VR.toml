@@ -65,6 +65,11 @@ bHideDataItems = true
 # and its search does not match them. The list is in name order without the tags either way.
 bHideSortingTags = true
 
+# The item browser lists only the weapons and armor the player can get in normal play: those a leveled list
+# gives (loot, vendors, containers) and those a recipe makes. Unique ones placed in the world or given by a
+# quest are in neither, so they are left out too. Other items are all listed. Off, it lists every weapon and armor.
+bObtainableOnly = true
+
 
 [Debug]
 

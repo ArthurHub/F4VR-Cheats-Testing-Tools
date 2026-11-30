@@ -253,6 +253,27 @@ TEST_CASE("Items: hidden data items are in no source, filter or count")
     CHECK(index.findForm("MyMod.esl", 0x803));
 }
 
+TEST_CASE("Items: with obtainable items only, the weapons and armor no leveled list gives and no recipe makes are in no list or count")
+{
+    auto entries = copies();
+    // a unique weapon placed in the world, and a chem no list gives: only the weapon is left out
+    entries.push_back({ .formId = 0x000E6B2E, .plugin = 0, .type = ItemType::Weapon, .name = "Deliverer", .unobtainable = true });
+    entries[3].unobtainable = true;
+    ItemIndex index(plugins(), groups(), std::move(entries));
+    const auto weapons = filterOf(index, ItemType::Weapon);
+    const auto aid = filterOf(index, ItemType::Aid);
+    CHECK(index.count(0, weapons) == 1);
+
+    index.setOptions({ .obtainableOnly = true });
+
+    CHECK(index.count(0, weapons) == 0);
+    CHECK(index.find(0, 0, SearchQuery("deliverer")).empty());
+    CHECK(index.count(0, aid) == 1);
+    CHECK(index.count(0, 0) == 5);
+    // a bulk add still takes every item
+    CHECK(index.everyItem(weapons).size() == 1);
+}
+
 TEST_CASE("Items: hidden sorting tags are not in the names shown or searched")
 {
     ItemIndex index(plugins(), groups(), copies());

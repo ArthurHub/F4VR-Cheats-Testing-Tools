@@ -36,6 +36,7 @@ namespace
         bool loaded = true;
         std::vector<std::pair<actions::FormRef, int>> added;
         std::vector<std::string> addedEach;
+        std::vector<std::pair<areas::items::BrowserOption, bool>> options;
         std::shared_ptr<ItemBrowserView> view;
 
         /**
@@ -67,6 +68,10 @@ namespace
                     [this](const std::string& source, const std::string& type, const std::string& query, const int count) {
                         addedEach.push_back(source + "|" + type + "|" + query + "|" + std::to_string(count));
                         return actions::ActionResult::done("Added each.");
+                    },
+                .setOption =
+                    [this](const areas::items::BrowserOption option, const bool on) {
+                        options.emplace_back(option, on);
                     } });
             panel.setAreas({ { .id = "items", .pages = { { .id = "browser", .view = view } } }, { .id = "developer", .pages = { { .id = "session" }, { .id = "console" } } } });
         }
@@ -143,7 +148,7 @@ TEST_CASE("ItemBrowserView: lists the items of All plugins in name order, with F
     CHECK(setup.shownNames() == std::vector<std::string>{ "Hunting Rifle", "Laser Rifle", "Stimpak" });
     CHECK(test_panel::targetAt(ROW, "items.from"));
     CHECK(test_panel::targetAt(ROW, "items.type"));
-    CHECK(test_panel::targetAt(ROW, "Fallout4.esm:0x23736"));
+    CHECK(test_panel::targetAt(ROW, "Fallout4.esm:0x4F46A"));
 }
 
 TEST_CASE("ItemBrowserView: a source and a type narrow the list")
@@ -199,7 +204,7 @@ TEST_CASE("ItemBrowserView: a long press on Add types an exact amount, and adds 
     setup.panel.openPage(0, 0);
     drawFrames(setup.panel, 2);
 
-    const auto at = addButtonOf("Fallout4.esm:0x23736");
+    const auto at = addButtonOf("Fallout4.esm:0x4F46A");
     drawFrame(setup.panel, at, false);
     drawFrame(setup.panel, at, false);
     // held past the long press, at 90 frames a second
@@ -348,4 +353,23 @@ TEST_CASE("ItemBrowserView: folding a section folds the sections under it with t
     // the next group's sections still show
     CHECK(test_panel::targetAt(ROW, "section:armor.power/chest"));
     CHECK(test_panel::targetAt(ROW, "Fallout4.esm:0x154AC2"));
+}
+
+TEST_CASE("ItemBrowserView: Options is folded at first, and its switch sets an option for the session")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+    REQUIRE(test_panel::targetAt(ROW, "items.options"));
+    CHECK_FALSE(test_panel::targetAt(ROW, "items.option.obtainableOnly"));
+
+    test_panel::pressTarget(setup.panel, ROW, "items.options");
+    drawFrames(setup.panel, 2);
+    REQUIRE(test_panel::targetAt(ROW, "items.option.collapseSameNames"));
+
+    // off as the index lists, so a press turns it on
+    test_panel::pressTarget(setup.panel, ROW, "items.option.obtainableOnly");
+    REQUIRE(setup.options.size() == 1);
+    CHECK(setup.options[0].first == areas::items::BrowserOption::ObtainableOnly);
+    CHECK(setup.options[0].second);
 }

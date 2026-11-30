@@ -163,8 +163,15 @@ $items.each.done	Added {} each of {} items.
 $items.each.none	Not added: nothing is listed.
 $items.each.tooMany	Not added: {} items are listed, more than {} at once.
 $items.each.unknown	Not added: there is no source {} or no type {}.
-$items.filters.help	From, Type and Each of the listed. A press folds them, so more of the list fits.
-$items.filters.helpFolded	From, Type and Each of the listed, folded. A press opens them.
+$items.filters.help	From, Type, Each of the listed and Options. A press folds them, so more of the list fits.
+$items.filters.helpFolded	From, Type, Each of the listed and Options, folded. A press opens them.
+$items.options	Options
+$items.options.help	What the list shows, for this session. A press folds them.
+$items.options.helpFolded	What the list shows, for this session, folded. A press opens them.
+$items.option.obtainableOnly	Obtainable weapons and armor only
+$items.option.obtainableOnly.help	Lists only the weapons and armor a leveled list gives or a recipe makes, as the player gets them. For this session; Mods Config sets it for good.
+$items.option.collapseSameNames	One item of each name
+$items.option.collapseSameNames.help	Lists one item of each name, the first in load order. For this session; Mods Config sets it for good.
 $items.section.help	{} items. A press folds the section.
 $items.section.helpFolded	{} items, folded. A press opens the section.
 $items.section.other	Other

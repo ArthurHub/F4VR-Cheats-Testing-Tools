@@ -83,6 +83,14 @@ namespace cheats_tools
                     auto result = _actionRegistry.run(areas::items::ADD_EACH, { { "source", source }, { "type", type }, { "query", query }, { "count", count } });
                     _toolPanel.showResult(areas::items::ADD_EACH, result);
                     return result;
+                },
+            // a session override of the config's [Items] key, never written to the file, which Mods Config shows as one
+            .setOption =
+                [](const areas::items::BrowserOption option, const bool on) {
+                    const auto key = option == areas::items::BrowserOption::ObtainableOnly ? "bObtainableOnly" : "bCollapseSameNames";
+                    if (const auto set = g_config.setConfigOverride(std::string(Version::PROJECT), "Items", key, on); !set) {
+                        logger::warn("Items: the browser's option {} was not set: {}", key, set.error());
+                    }
                 } });
         _bulkAddsView = std::make_shared<areas::items::BulkAddsView>(areas::items::BulkAddsHost{ .kits =
                                                                                                      [] {

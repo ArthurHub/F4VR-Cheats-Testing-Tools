@@ -329,6 +329,49 @@ namespace
     }
 
     /**
+     * Adds the forms a leveled list can give, following the lists in it, each list once.
+     */
+    void addReachable(const RE::TESForm* form, std::unordered_set<const RE::TESForm*>& reachable, std::unordered_set<const RE::TESForm*>& visited)
+    {
+        if (!form) {
+            return;
+        }
+        if (!form->Is(RE::ENUM_FORM_ID::kLVLI)) {
+            reachable.insert(form);
+            return;
+        }
+        if (!visited.insert(form).second) {
+            return;
+        }
+        const auto list = static_cast<const RE::TESLevItem*>(form);
+        if (list->leveledLists) {
+            for (std::int32_t i = 0; i < list->baseListCount; ++i) {
+                addReachable(list->leveledLists[i].form, reachable, visited);
+            }
+        }
+    }
+
+    /**
+     * The items the player can get in normal play: those a leveled list gives (loot, vendors, containers' and NPCs'
+     * lists, followed through the lists in them) and those a recipe makes, as the framework's DebugInventory reads them.
+     * An item placed in the world, in a container's own items or given by a quest script is in neither.
+     */
+    std::unordered_set<const RE::TESForm*> obtainableItems(RE::TESDataHandler& dataHandler)
+    {
+        std::unordered_set<const RE::TESForm*> reachable;
+        std::unordered_set<const RE::TESForm*> visited;
+        for (const auto list : dataHandler.GetFormArray<RE::TESLevItem>()) {
+            addReachable(list, reachable, visited);
+        }
+        for (const auto recipe : dataHandler.GetFormArray<RE::BGSConstructibleObject>()) {
+            if (recipe) {
+                addReachable(recipe->GetCreatedItem(), reachable, visited);
+            }
+        }
+        return reachable;
+    }
+
+    /**
      * An armor's biped slot mask (bit 0 is slot 30); 0 for a form that is not an armor.
      */
     std::uint32_t slotMask(const RE::TESForm& form)
@@ -405,6 +448,7 @@ namespace cheats_tools::areas::items
 
         const auto byKeyword = keywordGroups(*dataHandler);
         const auto byKeywordTraits = keywordTraits(*dataHandler);
+        const auto obtainable = obtainableItems(*dataHandler);
         const RE::BGSKeyword* playerCannotEquip = nullptr;
         for (const auto keyword : dataHandler->GetFormArray<RE::BGSKeyword>()) {
             if (keyword && sameText(keyword->formEditorID.c_str(), PLAYER_CANNOT_EQUIP)) {
@@ -484,7 +528,8 @@ namespace cheats_tools::areas::items
                     .name = gameTextToUtf8(name),
                     .data = (groups & dataBit) != 0,
                     .slots = slotMask(*form),
-                    .traits = weaponTraits(*form, byKeywordTraits) });
+                    .traits = weaponTraits(*form, byKeywordTraits),
+                    .unobtainable = !obtainable.contains(form) });
             }
         }
 
