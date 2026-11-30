@@ -1,6 +1,6 @@
 # Features
 
-Every feature of the mod, by capability area. The areas work together: a weapon found in the item browser, a place, an actor pointed at and a cheat can all be favorites and things a reset puts back.
+Every feature of the mod, by capability area. The areas work together: a weapon found in the item browser, a place, an actor pointed at and a cheat can all be favorites, and a cheat is turned off by a reset.
 
 Each feature has its source, and its milestone in the [Mod work plan](mod-plan.md). **Backlog** is phase 3, which has no milestones yet. The sources:
 
@@ -28,15 +28,13 @@ Not every operation has the same consequences. Each action has a class, which de
 | Class | Examples | How the mod treats it |
 | --- | --- | --- |
 | Read-only | Inspect a reference, read actor values | Nothing changes |
-| Temporary | God mode, AI frozen, a debug view | Listed on the front page while on; Reset turns it off |
-| Restorable | Movement speed, carry weight, timescale, weather | The value before the mod's first change is kept; Reset puts it back. An override (a forced weather, a frozen time of day) is released instead: the game chooses its own again |
-| Persistent | Add items, add a perk, change the level | Part of the save from then on; Reset does not undo it |
+| Temporary | God mode, AI frozen, a debug view; an override (a held weather, a frozen time of day) | Listed on the front page while on; Reset turns it off, and an override is released: the game chooses its own again |
+| Persistent | Add items, add a perk; every value (movement speed, carry weight, timescale, difficulty, the level) | Part of the save from then on; Reset does not undo it. A value is set back by hand, its default in the help line: if the player set it, they want it |
 | Destructive | Delete a reference, set a quest stage | Asks for a confirmation that says what cannot be undone, and offers Save first, which makes a save before the action |
 
-- Restoring is scoped to what the mod changed: it records a value the first time it changes it, and nothing else. Other mods and the game may change the same value meanwhile; Reset still puts back the recorded one.
-- The class follows where the change lives. A cheat the DLL holds on (a flag, [the hook](#how-the-cheats-work)) is temporary: a load starts without it. A value written to an actor value or a global is restorable, and the game saves it. It outlives the session, so the help line shows the game's default for its row where one is known (timescale 20): after a restart, the only cue that a value was left changed.
-- What the mod tracks (the cheats that are on, the recorded values, the spawn registry) lasts for the session: until a save loads or the game quits. The mod writes nothing of its own to the save.
-- Loading a save turns the cheats off and empties what was tracked. A checkpoint loaded from the panel keeps the cheats and debug views on: the player asked for that load. A changed value or a spawn that was saved with the game is the game's own after the load: Reset and Remove spawned no longer act on it.
+- The class follows where the change lives. A cheat the DLL holds on (a flag, [the hook](#how-the-cheats-work)) is temporary: a load starts without it. A value written to an actor value or a global is persistent, and the game saves it. It outlives the session, so the help line shows the game's default for its row where one is known (timescale 20): the cue that a value was left changed, and the number to set it back to. A game setting set as a value (jump height) is not saved by the game: the mod puts back the game's value when a save loads, with no Reset of its own.
+- What the mod tracks (the cheats that are on, the game settings it changed, the spawn registry) lasts for the session: until a save loads or the game quits. The mod writes nothing of its own to the save.
+- Loading a save turns the cheats off and empties what was tracked. A checkpoint loaded from the panel keeps the cheats and debug views on: the player asked for that load. A spawn that was saved with the game is the game's own after the load: Remove spawned no longer acts on it.
 - The way back from a test, and the way to repeat it, is a named save: [Save first and Checkpoints](#testing-sessions).
 - Extra care, and a refusal where it is unsafe: references the mod did not create, quest-critical actors, persistent references, unloaded objects, and edits to a base record, which change every copy.
 
@@ -49,14 +47,16 @@ Not every operation has the same consequences. Each action has a class, which de
 | Health, AP, radiation | Restore, damage or set | CT, New | 4 |
 | No radiation | Radiation never builds up | FCM | 4 |
 | No survival needs | No hunger, thirst or sleep in Survival | FCM | 16 |
-| Ammo | Infinite ammo, grenades and mines; refill; no reload | CT, New | 4 |
-| Carry weight | More by an amount, a restorable value. Infinite comes with [the hook](#how-the-cheats-work) | CT | 4; infinite 13 |
-| Combat cheats | One-shot kill, always critical, no spread, no sway, perfect VATS, more stored VATS criticals, infinite AP, chem strength, infinite power armor battery, power armor never breaks | CT | 13 |
+| Ammo | Infinite ammo, grenades and mines; no reload, the magazine in hand filled again as it is fired | CT, FCM | 4 |
+| Infinite AP | Action points refilled while on, outside god mode | CT, FCM | 4 |
+| Carry weight | More by an amount, a value; infinite, a cheat that holds the base carry weight game setting | CT, FCM | 4 |
+| Fall damage | None, a cheat that holds the fall height game setting | FCM | 4 |
+| Combat cheats | One-shot kill, always critical, no spread, no sway, perfect VATS, more stored VATS criticals, chem strength, infinite power armor battery, power armor never breaks | CT | 13 |
 | Weapon cheats | No recoil, rapid fire, automatic, on the held weapon | CT | 13 |
 | Stealth and locks | Perfect stealth, easy lockpicking, instantly unlocked terminals | CT | 13 |
 | Item cheats | Infinite items, always legendary drops | CT | 13 |
 | Travel | No time passes on fast travel | CT | 16 |
-| Movement | Movement speed, animation speed, jump height, height | CT | 4 |
+| Movement | Movement speed, animation speed, jump height (a game setting), height | CT, FCM | 4 |
 | SPECIAL | A stepper per stat, to 99 or capped at 11 by a setting | CT | 4 |
 | XP and level | Add levels, perk points or XP; set the level | CT, New | 4 |
 | Perks | The perk chart from the game data with a rank stepper per perk; companion perks | CT | 4 |
@@ -69,17 +69,18 @@ Not every operation has the same consequences. Each action has a class, which de
 
 ### How the cheats work
 
-The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the DLL holds it on: nothing is added to the save, and a load starts with it off. Movement and more carry weight by an amount are not cheats in this sense: they are [restorable](#operation-classes) values, which the game saves.
+The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the DLL holds it on: nothing is added to the save, and a load starts with it off. Movement and more carry weight by an amount are not cheats in this sense: they are [persistent](#operation-classes) values, which the game saves. A game setting is not saved: one the mod changes, a cheat's (infinite carry weight, no fall damage) or a value's (jump height), is put back to the game's value when a save loads.
 
 | Route | Cheats |
 | --- | --- |
 | A flag the game has | God mode, immortality, no clip |
-| One hook on the function that evaluates every perk entry point, `BGSEntryPoint::HandleEntryPoint`: while a cheat is on, the hook overwrites the result of its entry points ([open](open-questions.md#dll-only)) | Always critical, chem strength, easy lockpicking, no sway, no spread, perfect VATS, more stored VATS criticals, infinite AP, infinite carry weight, the limit on placed mines |
+| A game setting held while the cheat is on, the game's value put back when it is off and at a load ([open](open-questions.md#dll-only)) | Infinite carry weight (`fAVDCarryWeightsBase`), no fall damage (`fJumpFallHeightMin`) |
+| One hook on the function that evaluates every perk entry point, `BGSEntryPoint::HandleEntryPoint`: while a cheat is on, the hook overwrites the result of its entry points ([open](open-questions.md#dll-only)) | Always critical, chem strength, easy lockpicking, no sway, no spread, perfect VATS, more stored VATS criticals, the limit on placed mines |
 | The outgoing damage multiplier | One-shot kill |
 | The detection toggle of the [world toggles](#world) | Perfect stealth |
 | The held weapon's data, changed again on each equip and load | No recoil, rapid fire, automatic |
-| Logic of the DLL's own, where Cheat Terminal runs a quest script | Infinite ammo, grenades and items; infinite power armor battery; always legendary drops; no time on fast travel; instantly unlocked terminals |
-| A vanilla global the game reads, set as a [restorable](#operation-classes) value | Pacify chance (`holdupPacifyChanceGlobal`, 40 by default), Mysterious Stranger chance (`VATSStrangerOdds`, 0.10) |
+| Logic of the DLL's own, where Cheat Terminal runs a quest script | Infinite ammo, grenades and items; infinite AP and no reload, refilled each frame; infinite power armor battery; always legendary drops; no time on fast travel; instantly unlocked terminals |
+| A vanilla global the game reads, set as a [persistent](#operation-classes) value | Pacify chance (`holdupPacifyChanceGlobal`, 40 by default), Mysterious Stranger chance (`VATSStrangerOdds`, 0.10) |
 | A vanilla keyword the engine checks, on the player while the cheat is on | Power armor never breaks (`PowerArmorPreventArmorDamageKeyword`; whether the save keeps a keyword added at runtime is [open](open-questions.md#dll-only)) |
 
 The hook is one detour on `BGSEntryPoint::HandleEntryPoint` (address library ID 714336, VR `0x14054b7e0`, status 4), with each cheat's entry points taken from Cheat Terminal's perks. The function is variadic and called very often: the detour forwards arguments it cannot count, and must cost nothing while no cheat is on. Checked in the game: no other mod of the test load order hooks it, and its first 15 bytes are four plain instructions (`mov rax, rsp`, then the arguments stored to the shadow space) with no RIP-relative operand, so an entry detour copies them as they are. Each entry point has its own arguments, so where its result lives is checked per cheat, in the game with devbench.
@@ -252,7 +253,7 @@ The mod knows what it created and what it changed in this session, so a test can
 | --- | --- | --- | --- |
 | Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how | New | 6 |
 | Remove spawned | Remove all spawned actors or objects, or one | New | 6 |
-| Reset | Every temporary change off and every restorable value back ([classes](#operation-classes)) | New | 8 |
+| Reset | Every temporary change off: the cheats, the overrides released ([classes](#operation-classes)) | New | 8 |
 | Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo. Named after the action and the time, so one does not overwrite another; disabled in Survival | New | 3 |
 | Checkpoints | The named saves, listed and loaded from the panel. A test is set up by hand once and saved; loading the save starts it again, and is its cleanup | New | 11 |
 

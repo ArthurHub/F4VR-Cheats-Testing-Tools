@@ -544,9 +544,6 @@ svg.mc-ico.spin { width: 20px; height: 20px; }
 .mc-titlebar .ct-gsearch { width: 320px; flex: none; }
 
 /* an area's count of changes the mod made in it: the dot and the number, in amber */
-.ct-count { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--amber); font-variant-numeric: tabular-nums; }
-.mc-tree-row.is-selected .ct-count { color: var(--on-green); }
-.mc-tree-row.is-selected .ct-count .mc-dot { background: var(--on-green); }
 
 
 /* the slot's favorite star */

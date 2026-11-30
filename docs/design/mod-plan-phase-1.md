@@ -12,7 +12,7 @@ Done when: the panel opens from Mods Config FO4 VR's quick launch, shows the are
 - **Layers.** `src/actions/`: the registry, the result and the session tracker, plain std, unit tested in `tests/actions/`. `src/ui/`: the panel, which knows nothing of the game, so a linked test draws it. The host attaches the panel to the world. The actions that reach the game live by area and register at load.
 - **Opening.** The mod's quick launch entry calls `closeMenu()`, which closes Mods Config as the player's Exit does (asking first about unsaved changes), and opens the panel on the front page. It needs Mods Config's API 2 (`modsConfigMinVersion = 2`). Without Mods Config FO4 VR the panel cannot be opened: the mod logs one warning, and Mods Config FO4 VR is a requirement.
 - **In the world, as Mods Config's.** The panel opens in front of the head at the panel distance and stays in the world. A hold of the pointing hand's grip moves it, a tap is Back, and Restore puts it in front of the player again. A loading screen and the main menu close it without asking, and so do a new game and a save load, which empty the tracker. While a game menu has the controllers, the panel takes no input.
-- **Actions.** An action has a dotted id (`player.godMode`, `items.add`), its parameters as typed definitions (int, float, bool, string, a form by plugin and local form ID), its class and a result: done, failed or refused, a message, and data for devbench. The session tracker reads the class. In this milestone it tracks temporary actions, with Reset all; restorable values join with the first one, in milestone 4. devbench's calls are queued to the game thread and answered on the next frame.
+- **Actions.** An action has a dotted id (`player.godMode`, `items.add`), its parameters as typed definitions (int, float, bool, string, a form by plugin and local form ID), its class and a result: done, failed or refused, a message, and data for devbench. The session tracker reads the class. In this milestone it tracks temporary actions, with Reset all; the game settings the mod changes join in milestone 4. devbench's calls are queued to the game thread and answered on the next frame.
 - **The front page** has what is on, with Reset all. The last action (8), what was spawned (6) and the named saves (11) are left out until their milestones.
 - **The pages.** One area with one page, Developer » Session: **Where am I**, read-only (the cell, worldspace, position and game time), and a temporary test switch that only logs, shown while a `[Debug]` flag is on.
 - **Search** uses Mods Config's matcher over the names of areas, pages and rows, not their help.
@@ -99,3 +99,31 @@ Done when: an item of a mod's plugin is found by plugin, type and search, and ad
 | M20 | `items.removeAll` and the keep rule, devbench's `inventory`; the removal, the quest items and Save first's save checked in the game | done |
 | F5 | Framework: the `Destructive` button look | done |
 | M21 | The confirmation dialog with Save first, the destructive row; the submodule at F5 | done |
+
+## Milestone 4: Player
+
+Done when: each cheat of Player » Cheats turns on and off from its switch and from devbench, and a load turns it off; each value of Character shows the game's and changes it, with the game's default in its help line; a perk's rank is set from the chart, the DLC's perks in it while loaded.
+
+### How it is built
+
+- **Checked first, from devbench.** Before any page, each route below is tried in the game with devbench's `run`, and what is not settled is in [Open questions](open-questions.md#dll-only): the loaded rounds for no reload, AP in VATS, the game settings taking effect at once, the player's scale in VR.
+- **The cheats, by route** ([How the cheats work](features.md#how-the-cheats-work)). God mode, immortality and no clip: the flags the console's `tgm`, `tim` and `tcl` set, read back each frame so the switch shows them when the console changes them too. Refilled each frame by the DLL while on: infinite ammo (the equipped weapon's ammo and the equipped grenade or mine, topped back to the count when turned on, or to the fired amount), no reload (the rounds loaded in the weapon in hand set back to its magazine, as built), infinite AP (outside god mode, which has its own), no radiation (the radiation taken back as it builds). Held game settings: infinite carry weight (`fAVDCarryWeightsBase`) and no fall damage (`fJumpFallHeightMin`).
+- **Game settings join the session tracker.** The game does not save them. The mod records a setting's value the first time it changes it and puts it back when a save loads; a checkpoint loaded from the panel keeps them, as it keeps the cheats. A cheat that holds one (infinite carry weight, no fall damage) puts it back when turned off too, and Reset all with it. Jump height (`fJumpHeightMin`, default 90) is a value row of this kind: no amber and no Reset, as any value.
+- **Values are persistent, with no Reset:** if the player set one, they want it. Each shows the game's value and has the game's default in its help line. Health, AP and radiation (set and restored); more carry weight (a modifier on `CarryWeight`), movement speed (`SpeedMult`), animation speed, height (the player's scale); the SPECIAL (base values, to 99 or to 11 with the cap setting in the mod's config); the level, experience and perk points. `ActionClass::Restorable` goes: no action has it.
+- **The perk chart from the game data.** Every playable perk of the load order with its ranks (a perk's next rank by its chain), under the SPECIAL its first rank requires, Other where it requires none: companion perks and the DLC's and mods' perks under no SPECIAL. Setting a rank adds or removes the perks of the chain up to it, at no perk points. The list is built once, when the page first opens, and joins the search.
+- **Pages:** Player » Cheats, Character and Perks as the design system has them (`CheatsPage`, `CharacterPage`, `PerksPage`).
+- **Actions.** Temporary: `player.godMode`, `player.immortal`, `player.noClip`, `player.noRadiation`, `player.infiniteAmmo`, `player.noReload`, `player.infiniteAP`, `player.infiniteCarryWeight`, `player.noFallDamage` (each `on`). Persistent: `player.jumpHeight`, `player.carryWeightBonus`, `player.speed`, `player.animationSpeed`, `player.height` (each `value`), `player.health`, `player.ap`, `player.radiation` (each `value`), `player.restore`, `player.special` (`stat`, `value`), `player.level` (`value`), `player.addXP` (`count`), `player.addPerkPoints` (`count`), `player.perkRank` (`perk`, `rank`).
+- **devbench:** a `player` action reads every value and cheat at once, so a script checks a change; `perks` lists the chart with each perk's rank and SPECIAL.
+- **Layers.** `src/player/`: the perk chart's grouping, plain std, unit tested. `src/areas/player/`: the game side, the actions and the pages.
+
+### Commits
+
+| # | Commit | Status |
+| --- | --- | --- |
+| M22 | This plan, and its decisions in the design docs | in review |
+| M23 | The game side checked from devbench: the flags, the refills, the game settings, the actor values; devbench's `player` | todo |
+| M24 | Game settings in the session tracker, put back at a load and when their cheat turns off; `ActionClass::Restorable` removed; unit tests | todo |
+| M25 | Player » Cheats: the switches, the refills each frame, the held game settings | todo |
+| M26 | Player » Character: condition, carry weight and movement, SPECIAL, level | todo |
+| M27 | The perk chart, plain std, unit tested; devbench's `perks` | todo |
+| M28 | Player » Perks: the list folding by SPECIAL, the rank sliders; perks in the search | todo |

@@ -17,9 +17,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-11-29T16:00:00Z",
+    "at": "2026-11-30T16:20:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "The mod is renamed Cheats and Tools FO4 VR: the title bar's first crumb is CHEATS & TOOLS."
+    "note": "Values have no amber and no Reset: if the player set one, they want it, and the default is in its help line. Amber and the front page's On now are for cheats and overrides; the Restorable class is gone. Milestone 4: the Player pages."
   }
 }
