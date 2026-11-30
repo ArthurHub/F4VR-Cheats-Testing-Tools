@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 
 #include "actions/ActionRegistry.h"
+#include "actions/HeldSettings.h"
 
 namespace cheats_tools::areas::player
 {
@@ -31,7 +32,7 @@ namespace cheats_tools::areas::player
     inline constexpr auto ADD_XP = "player.addXP";
     inline constexpr auto ADD_PERK_POINTS = "player.addPerkPoints";
 
-    void registerPlayerActions(actions::ActionRegistry& registry);
+    void registerPlayerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings);
     void onFrameUpdate();
     void onSessionLoaded();
     nlohmann::json readPlayer();

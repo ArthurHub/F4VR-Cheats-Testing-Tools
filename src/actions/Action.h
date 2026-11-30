@@ -21,7 +21,6 @@ namespace cheats_tools::actions
     {
         ReadOnly,
         Temporary,
-        Restorable,
         Persistent,
         Destructive,
     };

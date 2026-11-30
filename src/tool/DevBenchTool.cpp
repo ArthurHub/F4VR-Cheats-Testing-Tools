@@ -49,7 +49,7 @@ namespace cheats_tools::tool
             "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
             "Remove every item keeps; player reads every player cheat and value");
         devbench::addAction({ .name = "actions",
-            .description = "every action: id, class (readOnly, temporary, restorable, persistent, destructive), params (name, type, default where optional), "
+            .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, and on for a temporary one",
             .handler = [this](const json&) {
                 return listActions();

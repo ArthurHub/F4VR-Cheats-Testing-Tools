@@ -18,8 +18,6 @@ namespace cheats_tools::tool
             return "readOnly";
         case ActionClass::Temporary:
             return "temporary";
-        case ActionClass::Restorable:
-            return "restorable";
         case ActionClass::Persistent:
             return "persistent";
         case ActionClass::Destructive:

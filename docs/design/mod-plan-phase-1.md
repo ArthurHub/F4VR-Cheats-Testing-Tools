@@ -133,7 +133,7 @@ Done when: each cheat of Player » Cheats turns on and off from its switch and f
 | F6 | CommonLibF4VR: the player's god mode, immortality and collision; level, perk points and Restore; carry weight computed again; checked against the VR binary | done |
 | F7 | Framework: CommonLibF4VR at F6 | done |
 | M23 | The game side checked from devbench: the flags, the refills, the game settings, the actor values; devbench's `player`; the submodule at F7 | done |
-| M24 | Game settings in the session tracker, put back at a load and when their cheat turns off; `ActionClass::Restorable` removed; unit tests | todo |
+| M24 | Game settings in the session tracker, put back at a load and when their cheat turns off; `ActionClass::Restorable` removed; unit tests | done |
 | M25 | Player » Cheats: the switches, the refills each frame, the held game settings | todo |
 | M26 | Player » Character: condition, carry weight and movement, SPECIAL, level | todo |
 | M27 | The perk chart, plain std, unit tested; devbench's `perks` | todo |

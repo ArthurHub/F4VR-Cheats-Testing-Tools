@@ -44,14 +44,14 @@ TEST_CASE("ActionJson: params are an object of name and value, or none")
 TEST_CASE("ActionJson: an action and a result as devbench answers them")
 {
     const actions::Action action{ .id = "test.add",
-        .actionClass = actions::ActionClass::Restorable,
+        .actionClass = actions::ActionClass::Persistent,
         .params = { { .name = "count", .type = actions::ParamType::Int, .defaultValue = 1 }, { .name = "item", .type = actions::ParamType::Form } },
         .run = [](const actions::Params&) {
             return actions::ActionResult::done("Added.");
         } };
     const auto listed = tool::toJson(action);
     CHECK(listed["id"] == "test.add");
-    CHECK(listed["class"] == "restorable");
+    CHECK(listed["class"] == "persistent");
     REQUIRE(listed["params"].size() == 2);
     CHECK(listed["params"][0] == json{ { "name", "count" }, { "type", "int" }, { "default", 1 } });
     CHECK(listed["params"][1] == json{ { "name", "item" }, { "type", "form" } });

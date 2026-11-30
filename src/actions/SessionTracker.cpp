@@ -79,11 +79,13 @@ namespace cheats_tools::actions
     }
 
     /**
-     * Forgets what was tracked, as the session ends: a load starts with the mod's cheats off.
+     * Forgets what was tracked, as the session ends: a load starts with the mod's cheats off, and every setting the mod
+     * held is put back, as the game does not save settings.
      */
     void SessionTracker::clear()
     {
         _turnedOn.clear();
+        _settings.putBackAll();
     }
 
     /**

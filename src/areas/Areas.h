@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "actions/ActionRegistry.h"
+#include "actions/HeldSettings.h"
 #include "ui/Pages.h"
 
 namespace cheats_tools::areas
@@ -18,6 +19,6 @@ namespace cheats_tools::areas
         std::shared_ptr<ui::PageView> console;
     };
 
-    void registerActions(actions::ActionRegistry& registry);
+    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings);
     std::vector<ui::Area> panelAreas(const PanelViews& views);
 }

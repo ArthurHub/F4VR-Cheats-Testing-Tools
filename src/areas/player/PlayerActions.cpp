@@ -2,14 +2,14 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <map>
 #include <string>
-#include <variant>
 #include <vector>
 
 #include "areas/developer/SessionActions.h"
 #include "areas/items/Inventory.h"
-#include "f4vr/F4VRUtils.h"
+#include "game/GameSettings.h"
 #include "strings/Strings.h"
 
 using cheats_tools::strings::g_strings;
@@ -46,16 +46,6 @@ namespace
     constexpr float PERCENT_SCALE = 100.0f;
 
     /**
-     * A game setting or INI setting the mod changed, and its value before the mod's first change, put back when its
-     * cheat turns off and when a save loads: the game does not save settings.
-     */
-    struct HeldSetting
-    {
-        RE::Setting* setting = nullptr;
-        std::variant<float, bool> original;
-    };
-
-    /**
      * What the cheats the DLL refills each frame keep between frames.
      */
     struct Refills
@@ -69,7 +59,8 @@ namespace
         float radsHeld = 0.0f;
     };
 
-    std::map<std::string, HeldSetting, std::less<>> g_held;
+    // the session tracker's held settings, given at registration
+    HeldSettings* g_settings = nullptr;
     Refills g_refills;
 
     // the SPECIAL stats by the names a run gives
@@ -100,70 +91,6 @@ namespace
     }
 
     /**
-     * A game setting, else an INI setting, by its name; null where the game has neither.
-     */
-    RE::Setting* findSetting(const char* name)
-    {
-        if (const auto collection = RE::GameSettingCollection::GetSingleton()) {
-            if (const auto setting = collection->GetSetting(name)) {
-                return setting;
-            }
-        }
-        return f4cf::f4vr::getIniSetting(name);
-    }
-
-    /**
-     * Sets a float or binary setting and keeps its value from before the mod's first change. False where the game has
-     * no such setting of that type.
-     */
-    bool holdSetting(const char* name, const std::variant<float, bool>& value)
-    {
-        const auto setting = findSetting(name);
-        const bool isFloat = std::holds_alternative<float>(value);
-        if (!setting || setting->GetType() != (isFloat ? RE::Setting::SETTING_TYPE::kFloat : RE::Setting::SETTING_TYPE::kBinary)) {
-            logger::warn("Player: no {} setting {}", isFloat ? "float" : "binary", name);
-            return false;
-        }
-        if (!g_held.contains(name)) {
-            g_held.emplace(name, HeldSetting{ .setting = setting, .original = isFloat ? std::variant<float, bool>(setting->GetFloat()) : setting->GetBinary() });
-        }
-        if (isFloat) {
-            setting->SetFloat(std::get<float>(value));
-        } else {
-            setting->SetBinary(std::get<bool>(value));
-        }
-        logger::info("Player: setting {} held", name);
-        return true;
-    }
-
-    /**
-     * Puts a held setting back to its value from before the mod changed it.
-     */
-    void releaseSetting(const std::string_view name)
-    {
-        const auto held = g_held.find(name);
-        if (held == g_held.end()) {
-            return;
-        }
-        if (const auto original = std::get_if<float>(&held->second.original)) {
-            held->second.setting->SetFloat(*original);
-        } else {
-            held->second.setting->SetBinary(std::get<bool>(held->second.original));
-        }
-        logger::info("Player: setting {} put back", name);
-        g_held.erase(held);
-    }
-
-    /**
-     * A float setting's value now, 0 where the game has none.
-     */
-    float settingValue(const char* name)
-    {
-        const auto setting = findSetting(name);
-        return setting && setting->GetType() == RE::Setting::SETTING_TYPE::kFloat ? setting->GetFloat() : 0.0f;
-    }
-
-    /**
      * Carry weight is derived from its game setting and Strength, and the engine keeps the result as the value's
      * stored base until Strength changes. Dropping that base and the cached values has it computed again, as
      * Actor::ResetDerivedActorValues does for every derived value.
@@ -172,6 +99,19 @@ namespace
     {
         player.avStorage.RemoveBaseActorValue(*actorValues().carryWeight);
         player.ClearCachedActorValues(false);
+    }
+
+    /**
+     * Holds a game setting in the session tracker, which puts it back at a load; `onPutBack` runs after it goes back.
+     * False, logged, where the game has no such setting of the value's kind.
+     */
+    bool holdSetting(const char* name, const SettingValue& value, std::function<void()> onPutBack = {})
+    {
+        if (g_settings->hold(name, value, std::move(onPutBack))) {
+            return true;
+        }
+        logger::warn("Player: no {} setting {} to hold", std::holds_alternative<float>(value) ? "float" : "binary", name);
+        return false;
     }
 
     /**
@@ -249,7 +189,7 @@ namespace
             if (on && cheats_tools::areas::developer::isSurvival()) {
                 holdSetting(forceSetting, true);
             } else if (!on) {
-                releaseSetting(forceSetting);
+                g_settings->putBack(forceSetting);
             }
             logger::info("Player: {} {}", id, on ? "on" : "off");
             return switched(id, on);
@@ -285,7 +225,8 @@ namespace
     }
 
     /**
-     * A cheat that holds a game setting while on, and puts it back off.
+     * A cheat that holds a game setting while on, and puts it back off. Carry weight is computed again each time its
+     * setting changes, by the cheat or by a load putting it back.
      */
     Action settingCheat(const char* id, const char* setting, const float heldValue, const bool carryWeight)
     {
@@ -294,12 +235,20 @@ namespace
             if (!p) {
                 return noGame();
             }
-            if (on) {
-                if (!holdSetting(setting, heldValue)) {
-                    return ActionResult::failed(g_strings.format("player.noSetting", setting));
-                }
-            } else {
-                releaseSetting(setting);
+            if (!on) {
+                g_settings->putBack(setting);
+                return switched(id, on);
+            }
+            std::function<void()> onPutBack;
+            if (carryWeight) {
+                onPutBack = [] {
+                    if (const auto player = loadedPlayer()) {
+                        refreshCarryWeight(*player);
+                    }
+                };
+            }
+            if (!holdSetting(setting, heldValue, std::move(onPutBack))) {
+                return ActionResult::failed(g_strings.format("player.noSetting", setting));
             }
             if (carryWeight) {
                 refreshCarryWeight(*p);
@@ -315,7 +264,7 @@ namespace
                 },
             .isOn =
                 [=] {
-                    return g_held.contains(setting);
+                    return g_settings->isHeld(setting);
                 },
             .turnOff =
                 [=] {
@@ -461,10 +410,11 @@ namespace cheats_tools::areas::player
      * the console's tgm, tim and tcl set (PlayerCharacter::SetGodMode and SetImmortal, TES::ToggleCollision); infinite
      * carry weight and no fall damage hold a game setting; infinite ammo, no reload, infinite AP and no radiation are
      * refilled each frame (`onFrameUpdate`). The values are persistent: the game saves them, but for jump height, a
-     * game setting a load puts back.
+     * game setting a load puts back. Every setting is held in `settings`, the session tracker's.
      */
-    void registerPlayerActions(ActionRegistry& registry)
+    void registerPlayerActions(ActionRegistry& registry, HeldSettings& settings)
     {
+        g_settings = &settings;
         registry.add(flagCheat(
             GOD_MODE,
             &RE::PlayerCharacter::SetGodMode,
@@ -654,8 +604,8 @@ namespace cheats_tools::areas::player
     }
 
     /**
-     * On a new game and each save load: every cheat off and every setting put back, as a load starts without them.
-     * God mode, immortality and no clip are cleared whoever set them, as the game keeps them across a load.
+     * On a new game and each save load: every cheat off, as a load starts without them; the session tracker has put the
+     * settings back. God mode, immortality and no clip are cleared whoever set them, as the game keeps them across a load.
      */
     void onSessionLoaded()
     {
@@ -664,14 +614,7 @@ namespace cheats_tools::areas::player
         if (RE::TES::IsCollisionDisabled()) {
             RE::TES::GetSingleton()->ToggleCollision();
         }
-        const bool carryWeightHeld = g_held.contains(CARRY_WEIGHT_SETTING);
-        while (!g_held.empty()) {
-            releaseSetting(g_held.begin()->first);
-        }
         g_refills = {};
-        if (const auto p = loadedPlayer(); p && carryWeightHeld) {
-            refreshCarryWeight(*p);
-        }
     }
 
     /**
@@ -689,12 +632,12 @@ namespace cheats_tools::areas::player
             special[stat] = currentAndMax(*p, specialStat(stat));
         }
         json held = json::object();
-        for (const auto& [name, setting] : g_held) {
+        for (const auto& [name, original] : g_settings->held()) {
             held[name] = std::visit(
-                [](auto original) {
-                    return json(original);
+                [](auto value) {
+                    return json(value);
                 },
-                setting.original);
+                original);
         }
         return { { "loaded", true },
             { "survival", developer::isSurvival() },
@@ -706,19 +649,19 @@ namespace cheats_tools::areas::player
                     { "noReload", g_refills.noReload },
                     { "infiniteAP", g_refills.infiniteAP },
                     { "noRadiation", g_refills.noRadiation },
-                    { "infiniteCarryWeight", g_held.contains(CARRY_WEIGHT_SETTING) },
-                    { "noFallDamage", g_held.contains(FALL_HEIGHT_SETTING) } } },
+                    { "infiniteCarryWeight", g_settings->isHeld(CARRY_WEIGHT_SETTING) },
+                    { "noFallDamage", g_settings->isHeld(FALL_HEIGHT_SETTING) } } },
             { "health", currentAndMax(*p, values.health) },
             { "ap", currentAndMax(*p, values.actionPoints) },
             { "rads", currentAndMax(*p, values.rads) },
             { "carryWeight",
                 { { "total", p->GetActorValue(*values.carryWeight) },
                     { "bonus", p->GetModifier(RE::ACTOR_VALUE_MODIFIER::kPermanent, *values.carryWeight) },
-                    { "baseSetting", settingValue(CARRY_WEIGHT_SETTING) } } },
+                    { "baseSetting", cheats_tools::game::floatSetting(CARRY_WEIGHT_SETTING) } } },
             { "speedMult", currentAndMax(*p, values.speedMult) },
             { "animationMult", currentAndMax(*p, values.animationMult) },
-            { "jumpHeight", settingValue(JUMP_HEIGHT_SETTING) },
-            { "fallHeight", settingValue(FALL_HEIGHT_SETTING) },
+            { "jumpHeight", cheats_tools::game::floatSetting(JUMP_HEIGHT_SETTING) },
+            { "fallHeight", cheats_tools::game::floatSetting(FALL_HEIGHT_SETTING) },
             { "special", special },
             { "level", p->GetLevel() },
             { "xp", p->GetActorValue(*values.experience) },

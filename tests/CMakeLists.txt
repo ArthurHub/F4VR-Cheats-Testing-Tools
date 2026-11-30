@@ -13,6 +13,7 @@ endif()
 
 add_executable(${PROJECT_NAME}_tests
   actions/ActionRegistryTests.cpp
+  actions/HeldSettingsTests.cpp
   actions/SessionTrackerTests.cpp
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
@@ -26,6 +27,7 @@ add_executable(${PROJECT_NAME}_tests
   ui/NavigationTests.cpp
   # the plain-std sources under test, as ${SOURCE_DIR}/<area>/<file>.cpp
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
+  ${SOURCE_DIR}/actions/HeldSettings.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
@@ -69,6 +71,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   # the mod's sources under test
   ${SOURCE_DIR}/Config.cpp
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
+  ${SOURCE_DIR}/actions/HeldSettings.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/areas/Areas.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
@@ -87,6 +90,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp
+  ${SOURCE_DIR}/game/GameSettings.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp

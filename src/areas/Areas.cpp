@@ -11,16 +11,17 @@
 namespace cheats_tools::areas
 {
     /**
-     * Registers the actions of every area that has shipped, once, at load.
+     * Registers the actions of every area that has shipped, once, at load. The game settings an action changes are
+     * held in `settings`, the session tracker's.
      */
-    void registerActions(actions::ActionRegistry& registry)
+    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings)
     {
         developer::registerSessionActions(registry);
         developer::console::registerConsoleActions(registry);
         items::registerItemActions(registry);
         items::registerBulkActions(registry, std::filesystem::path(BASE_MOD_PATH) / items::KITS_FILE);
         items::registerRemoveAction(registry);
-        player::registerPlayerActions(registry);
+        player::registerPlayerActions(registry, settings);
     }
 
     /**

@@ -10,6 +10,7 @@
 #include "areas/items/RemoveAll.h"
 #include "areas/player/PlayerActions.h"
 #include "f4vr/Console.h"
+#include "game/GameSettings.h"
 #include "strings/EmbeddedStrings.h"
 
 // F4SE asks for the plugin's name and version
@@ -41,13 +42,14 @@ namespace cheats_tools
     }
 
     /**
-     * F4SE load, before the game's data loads: the texts, the actions and the panel's areas, the quick launch entry, and
-     * the mod's devbench tool.
+     * F4SE load, before the game's data loads: the texts, the held settings' way into the game, the actions and the
+     * panel's areas, the quick launch entry, and the mod's devbench tool.
      */
     void CheatsToolsFO4::onModLoaded(const F4SE::LoadInterface*)
     {
         strings::loadEmbeddedStrings();
-        areas::registerActions(_actionRegistry);
+        _sessionTracker.settings().setAccess(game::settingAccess());
+        areas::registerActions(_actionRegistry, _sessionTracker.settings());
         _consoleView = std::make_shared<areas::developer::console::ConsoleView>(areas::developer::console::ConsoleViewHost{ .startCapture =
                                                                                                                                 [] {
                                                                                                                                     return f4vr::console::startCapture();
