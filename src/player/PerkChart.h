@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -17,6 +18,9 @@ namespace cheats_tools::player
     inline constexpr std::size_t SPECIAL_COUNT = 7;
     inline constexpr std::size_t OTHER_SECTION = SPECIAL_COUNT;
     inline constexpr std::size_t SECTION_COUNT = SPECIAL_COUNT + 1;
+
+    // the sections' ids, as the panel's texts and devbench name them
+    inline constexpr std::array<std::string_view, SECTION_COUNT> SECTION_IDS{ "strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck", "other" };
 
     /**
      * One perk record as the game's data has it, which is one rank of a perk: its form, plugin and place in the load
@@ -39,8 +43,8 @@ namespace cheats_tools::player
     };
 
     /**
-     * A perk of the chart: its first rank's name, plugin and local form ID, its section, the SPECIAL value and level its
-     * first rank needs, and the form of each rank, first to last.
+     * A perk of the chart: its first rank's name, plugin and local form ID, its section, the SPECIAL value its first rank
+     * needs, and the form of each rank, first to last, with the level it needs.
      */
     struct Perk
     {
@@ -49,8 +53,8 @@ namespace cheats_tools::player
         std::uint32_t localId = 0;
         std::size_t section = OTHER_SECTION;
         int specialValue = 0;
-        int level = 0;
         std::vector<std::uint32_t> ranks;
+        std::vector<int> levels;
         search::FoldedName folded;
     };
 

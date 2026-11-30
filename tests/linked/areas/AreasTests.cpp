@@ -1,11 +1,13 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <memory>
 #include <tuple>
 
 #include "Config.h"
 #include "areas/Areas.h"
 #include "areas/developer/SessionActions.h"
 #include "areas/player/PlayerActions.h"
+#include "ui/PageView.h"
 
 using namespace cheats_tools;
 
@@ -96,4 +98,22 @@ TEST_CASE("Areas: the Character page has the player's values in their sections, 
     }
     CHECK(character.rows[16].stops == std::vector<int>{ 100, 250, 500, 1000, 2500, 5000, 10000, 25000 });
     CHECK(character.rows[17].stops == std::vector<int>{ 1, 2, 3, 5, 10, 20 });
+}
+
+TEST_CASE("Areas: Player has its Perks page last where it has its view")
+{
+    struct EmptyView : ui::PageView
+    {
+        std::optional<ui::PointedRow> draw(float, float) override
+        {
+            return std::nullopt;
+        }
+    };
+
+    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
+    const auto shown = areas::panelAreas({ .perks = view });
+
+    REQUIRE(shown[0].pages.size() == 3);
+    CHECK(shown[0].pages[2].id == "perks");
+    CHECK(shown[0].pages[2].view == view);
 }

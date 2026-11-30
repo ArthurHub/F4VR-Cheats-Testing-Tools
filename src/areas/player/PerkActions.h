@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
+#include <string>
+
 #include <nlohmann/json.hpp>
 
 #include "actions/ActionRegistry.h"
@@ -11,6 +15,9 @@ namespace cheats_tools::areas::player
     inline constexpr auto PERK_RANK = "player.perkRank";
 
     void registerPerkActions(actions::ActionRegistry& registry);
-    const cheats_tools::player::PerkChart& perkChart();
+    void setGameDataLoaded();
+    const cheats_tools::player::PerkChart* perkChart();
+    std::optional<int> perkRank(const cheats_tools::player::Perk& perk);
+    std::string perkRankText(std::uint32_t formId);
     nlohmann::json readPerks(const nlohmann::json& args);
 }

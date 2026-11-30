@@ -112,16 +112,39 @@ namespace cheats_tools
                 [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                     _toolPanel.runRow(actionId, params, std::move(onResult));
                 } });
-        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView };
+        _perksView = std::make_shared<areas::player::PerksView>(areas::player::PerksHost{ .chart =
+                                                                                              [] {
+                                                                                                  return areas::player::perkChart();
+                                                                                              },
+            .rank =
+                [](const player::Perk& perk) {
+                    return areas::player::perkRank(perk);
+                },
+            // a rank set tells nothing, as a value row's change: the row shows it
+            .setRank =
+                [this](const player::Perk& perk, const int rank) {
+                    auto result =
+                        _actionRegistry.run(areas::player::PERK_RANK, { { "perk", actions::FormRef{ .plugin = perk.plugin, .localId = perk.localId } }, { "rank", rank } });
+                    if (!result.isDone()) {
+                        _toolPanel.showResult(areas::player::PERK_RANK, result);
+                    }
+                    return result;
+                },
+            .rankText =
+                [](const std::uint32_t formId) {
+                    return areas::player::perkRankText(formId);
+                } });
+        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView, .perks = _perksView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {
             _toolPanel.setAreas(areas::panelAreas(views));
         });
         _gamePanel.registerQuickLaunch();
-        // the items are read as the panel first opens, so its search finds them from then on
+        // the items and the perks are read as the panel first opens, so its search finds them from then on
         _gamePanel.setOpenListener([] {
             areas::items::itemIndex();
+            areas::player::perkChart();
         });
 
         _devBenchTool.setHost({ .isOpen =
@@ -190,6 +213,7 @@ namespace cheats_tools
     void CheatsToolsFO4::onGameLoaded()
     {
         areas::items::setGameDataLoaded();
+        areas::player::setGameDataLoaded();
         _gamePanel.onGameLoaded();
     }
 

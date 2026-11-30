@@ -30,8 +30,8 @@ namespace cheats_tools::areas
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
      * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
-     * left out without one. Player » Cheats is the cheats' switches and Player » Character the player's values, each in
-     * the design's sections.
+     * left out without one, as Player » Perks. Player » Cheats is the cheats' switches and Player » Character the
+     * player's values, each in the design's sections.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
@@ -56,18 +56,21 @@ namespace cheats_tools::areas
         characterRows.push_back(value(player::LEVEL, "level"));
         characterRows.push_back({ .actionId = player::ADD_XP, .section = "level", .stops = { 100, 250, 500, 1000, 2500, 5000, 10000, 25000 } });
         characterRows.push_back({ .actionId = player::ADD_PERK_POINTS, .section = "level", .stops = { 1, 2, 3, 5, 10, 20 } });
-        areas.push_back({ .id = "player",
-            .pages = { { .id = "cheats",
-                           .rows = { cheat(player::GOD_MODE, "survival"),
-                               cheat(player::IMMORTAL, "survival"),
-                               cheat(player::NO_RADIATION, "survival"),
-                               cheat(player::INFINITE_AMMO, "ammo"),
-                               cheat(player::NO_RELOAD, "ammo"),
-                               cheat(player::INFINITE_AP, "ammo"),
-                               cheat(player::NO_CLIP, "movement"),
-                               cheat(player::INFINITE_CARRY_WEIGHT, "movement"),
-                               cheat(player::NO_FALL_DAMAGE, "movement") } },
-                { .id = "character", .rows = std::move(characterRows) } } });
+        std::vector<ui::Page> playerPages{ { .id = "cheats",
+                                               .rows = { cheat(player::GOD_MODE, "survival"),
+                                                   cheat(player::IMMORTAL, "survival"),
+                                                   cheat(player::NO_RADIATION, "survival"),
+                                                   cheat(player::INFINITE_AMMO, "ammo"),
+                                                   cheat(player::NO_RELOAD, "ammo"),
+                                                   cheat(player::INFINITE_AP, "ammo"),
+                                                   cheat(player::NO_CLIP, "movement"),
+                                                   cheat(player::INFINITE_CARRY_WEIGHT, "movement"),
+                                                   cheat(player::NO_FALL_DAMAGE, "movement") } },
+            { .id = "character", .rows = std::move(characterRows) } };
+        if (views.perks) {
+            playerPages.push_back({ .id = "perks", .view = views.perks });
+        }
+        areas.push_back({ .id = "player", .pages = std::move(playerPages) });
 
         std::vector<ui::Page> itemPages;
         if (views.itemBrowser) {

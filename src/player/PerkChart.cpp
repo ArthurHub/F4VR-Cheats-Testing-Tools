@@ -78,11 +78,11 @@ namespace cheats_tools::player
                 .localId = record.localId,
                 .section = record.special && *record.special < SPECIAL_COUNT ? *record.special : OTHER_SECTION,
                 .specialValue = record.special ? record.specialValue : 0,
-                .level = record.level,
                 .folded = search::FoldedName(record.name) };
             std::unordered_set<std::uint32_t> seen;
             for (auto rank = &record; rank && perk.ranks.size() < MAX_RANKS && seen.insert(rank->formId).second;) {
                 perk.ranks.push_back(rank->formId);
+                perk.levels.push_back(rank->level);
                 rank = nextOf(*rank);
             }
             const bool other = perk.section == OTHER_SECTION;

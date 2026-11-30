@@ -115,7 +115,8 @@ namespace cheats_tools::tool
         devbench::addAction({ .name = "perks",
             .description = "the perk chart of the load order (read on the first call), in its order: Strength to Luck, then other. Answers total (how "
                            "many match), chart (how many perks it has) and perks, each its name, plugin and localId (the form player.perkRank takes), "
-                           "special (its section), needs (the SPECIAL value its first rank needs), level, ranks, and rank (the player's)",
+                           "special (its section), needs (the SPECIAL value its first rank needs), levels (each rank's), ranks, rank (the player's), and text (the game's text of "
+                           "the next rank, the last at the top)",
             .arguments = { { "special", { { "type", "string" }, { "description", "perks: one section, a SPECIAL stat (strength ... luck) or other; none for every one" } } },
                 { "query", { { "type", "string" }, { "description", "perks: words that each start a word of the name; none lists every perk" } } },
                 { "records",

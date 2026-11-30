@@ -65,6 +65,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ConsoleViewTests.cpp
   linked/areas/ItemBrowserViewTests.cpp
   linked/areas/ItemKitsTests.cpp
+  linked/areas/PerksViewTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
@@ -92,6 +93,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/player/PerkActions.cpp
+  ${SOURCE_DIR}/areas/player/PerksView.cpp
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp
   ${SOURCE_DIR}/game/GameSettings.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp

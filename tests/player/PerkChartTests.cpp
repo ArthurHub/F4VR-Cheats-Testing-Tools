@@ -111,7 +111,7 @@ TEST_CASE("PerkChart: a perk whose last rank leads back to its first starts at i
 
     REQUIRE(chart.perks().size() == 1);
     CHECK(chart.perks()[0].ranks == std::vector<std::uint32_t>{ 0x901, 0x902, 0x903 });
-    CHECK(chart.perks()[0].level == 0);
+    CHECK(chart.perks()[0].levels == std::vector<int>{ 0, 9, 18 });
 }
 
 TEST_CASE("PerkChart: finds a perk by its first rank's form, and by name in a section or all")

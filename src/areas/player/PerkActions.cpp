@@ -1,5 +1,6 @@
 #include "PerkActions.h"
 
+#include <algorithm>
 #include <array>
 #include <format>
 #include <optional>
@@ -13,6 +14,7 @@
 using cheats_tools::player::Perk;
 using cheats_tools::player::PerkChart;
 using cheats_tools::player::PerkRecord;
+using cheats_tools::player::SECTION_IDS;
 using cheats_tools::player::SPECIAL_COUNT;
 using cheats_tools::strings::g_strings;
 using json = nlohmann::json;
@@ -25,14 +27,14 @@ namespace
     constexpr std::uint32_t LIGHT_PREFIX = 0xFE000000;
     constexpr std::uint32_t RUNTIME_PREFIX = 0xFF000000;
 
-    // the chart's sections by the names devbench takes, the SPECIAL in the game's order, then Other
-    constexpr std::array<const char*, 8> SECTION_NAMES{ "strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck", "other" };
-
     // devbench's perks: how many it lists by default, and at most
     constexpr std::size_t DEFAULT_LIMIT = 50;
     constexpr std::size_t MAX_LIMIT = 500;
 
+    bool g_gameDataLoaded = false;
     std::optional<PerkChart> g_chart;
+    // each rank's text as the game gives it, by its form, read on the first ask
+    std::unordered_map<std::uint32_t, std::string> g_rankTexts;
     // the records the chart was built from, for devbench's perks with records, and each one's conditions as read
     std::vector<PerkRecord> g_records;
     std::unordered_map<std::uint32_t, json> g_conditions;
@@ -91,7 +93,7 @@ namespace
             json special;
             for (std::size_t stat = 0; stat < specials.size(); ++stat) {
                 if (param && param == specials[stat]) {
-                    special = SECTION_NAMES[stat];
+                    special = SECTION_IDS[stat];
                 }
             }
             list.push_back({ { "function", std::format("0x{:X}", std::to_underlying(data.functionData.function.get())) },
@@ -205,7 +207,7 @@ namespace
                 { "hidden", record.hidden },
                 { "level", record.level },
                 { "next", record.next ? json(std::format("0x{:08X}", *record.next)) : json() },
-                { "special", record.special ? json(SECTION_NAMES[*record.special]) : json() },
+                { "special", record.special ? json(SECTION_IDS[*record.special]) : json() },
                 { "needs", record.specialValue },
                 { "conditions", g_conditions.contains(record.formId) ? g_conditions.at(record.formId) : json::array() } });
         }
@@ -225,7 +227,8 @@ namespace
             return ActionResult::refused(g_strings.get("player.noGame"));
         }
         const auto& form = params.getForm("perk");
-        const auto perk = cheats_tools::areas::player::perkChart().findPerk(form.plugin, form.localId);
+        const auto chart = cheats_tools::areas::player::perkChart();
+        const auto perk = chart ? chart->findPerk(form.plugin, form.localId) : nullptr;
         if (!perk) {
             return ActionResult::refused(g_strings.format("player.perk.notFound", localIdText(form.localId), form.plugin));
         }
@@ -266,21 +269,68 @@ namespace cheats_tools::areas::player
     }
 
     /**
-     * The perk chart of the load order, read on the first ask, on the game thread once the game's data is loaded, and
-     * kept until the game quits.
+     * The game's data is loaded, so the perk records can be read from now.
      */
-    const PerkChart& perkChart()
+    void setGameDataLoaded()
     {
-        if (!g_chart) {
+        g_gameDataLoaded = true;
+    }
+
+    /**
+     * The perk chart of the load order, read on the first ask once the game's data is loaded, and kept until the game
+     * quits, as the load order does not change. Null before the data is loaded. Game thread only.
+     */
+    const PerkChart* perkChart()
+    {
+        if (!g_chart && g_gameDataLoaded) {
             g_chart = scanPerks();
         }
-        return *g_chart;
+        return g_chart ? &*g_chart : nullptr;
+    }
+
+    /**
+     * The player's rank of a perk, the last of its ranks the player has; none while no player is loaded.
+     */
+    std::optional<int> perkRank(const Perk& perk)
+    {
+        const auto player = loadedPlayer();
+        return player ? std::optional(PerkChart::rankOf(perk, heldRanks(*player, perk))) : std::nullopt;
+    }
+
+    /**
+     * A perk rank's text as the game shows it in the perk chart (TESDescription::GetDescription, which fills in the
+     * values the text names), on one line, read on the first ask and kept; empty for a form that is not a perk.
+     */
+    std::string perkRankText(const std::uint32_t formId)
+    {
+        if (const auto found = g_rankTexts.find(formId); found != g_rankTexts.end()) {
+            return found->second;
+        }
+        std::string text;
+        if (const auto perk = RE::TESForm::GetFormByID<RE::BGSPerk>(formId)) {
+            RE::BSStringT<char> description;
+            static_cast<RE::TESDescription&>(*perk).GetDescription(description, perk);
+            if (description.c_str()) {
+                text = cheats_tools::items::gameTextToUtf8(std::string_view(description));
+            }
+        }
+        std::ranges::replace_if(
+            text,
+            [](const char c) {
+                return c == '\r' || c == '\n';
+            },
+            ' ');
+        while (!text.empty() && text.back() == ' ') {
+            text.pop_back();
+        }
+        return g_rankTexts.emplace(formId, std::move(text)).first->second;
     }
 
     /**
      * The chart's perks for devbench's `perks`: those of a section (`special`, a SPECIAL or other) whose names match
      * `query`, in the chart's order, at most `limit`. Each with its name, plugin and local form ID (the form
-     * player.perkRank takes), section, the SPECIAL value and level it needs, its ranks and the player's rank.
+     * player.perkRank takes), section, the SPECIAL value it needs, each rank's level, the player's rank, and the text of
+     * the next rank (the last at the top).
      */
     json readPerks(const json& args)
     {
@@ -291,16 +341,20 @@ namespace cheats_tools::areas::player
         std::optional<std::size_t> section;
         if (args.contains("special") && args["special"].is_string()) {
             const auto name = args["special"].get<std::string>();
-            const auto found = std::ranges::find(SECTION_NAMES, name);
-            if (found == SECTION_NAMES.end()) {
+            const auto found = std::ranges::find(SECTION_IDS, name);
+            if (found == SECTION_IDS.end()) {
                 throw std::invalid_argument(std::format("special is a SPECIAL stat or other, not {}", name));
             }
-            section = static_cast<std::size_t>(found - SECTION_NAMES.begin());
+            section = static_cast<std::size_t>(found - SECTION_IDS.begin());
         }
         const auto query = search::SearchQuery(args.contains("query") && args["query"].is_string() ? args["query"].get<std::string>() : std::string());
         const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
 
-        const auto& chart = perkChart();
+        const auto chartRead = perkChart();
+        if (!chartRead) {
+            return { { "loaded", false } };
+        }
+        const auto& chart = *chartRead;
         if (args.contains("records") && args["records"].is_boolean() && args["records"].get<bool>()) {
             return recordsJson(query, limit);
         }
@@ -311,14 +365,17 @@ namespace cheats_tools::areas::player
                 break;
             }
             const auto& perk = chart.perks()[place];
+            const int rank = PerkChart::rankOf(perk, heldRanks(*player, perk));
+            const auto about = static_cast<std::size_t>((std::min)(rank + 1, static_cast<int>(perk.ranks.size())));
             list.push_back({ { "name", perk.name },
                 { "plugin", perk.plugin },
                 { "localId", localIdText(perk.localId) },
-                { "special", SECTION_NAMES[perk.section] },
+                { "special", SECTION_IDS[perk.section] },
                 { "needs", perk.specialValue },
-                { "level", perk.level },
+                { "levels", perk.levels },
                 { "ranks", perk.ranks.size() },
-                { "rank", PerkChart::rankOf(perk, heldRanks(*player, perk)) } });
+                { "rank", rank },
+                { "text", about > 0 ? perkRankText(perk.ranks[about - 1]) : std::string() } });
         }
         return { { "loaded", true }, { "total", places.size() }, { "chart", chart.perks().size() }, { "perks", std::move(list) } };
     }

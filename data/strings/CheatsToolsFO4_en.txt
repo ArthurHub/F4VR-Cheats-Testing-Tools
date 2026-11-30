@@ -256,7 +256,7 @@ $items.removeAll.keptLast	and
 $items.removeAll.left	{} stacks could not be removed.
 $items.removeAll.noPlayer	Not removed: there is no player loaded.
 $area.player	Player
-$area.player.help	Cheats for your character, and its condition, movement, SPECIAL and level.
+$area.player.help	Cheats for your character, and its condition, movement, SPECIAL, level and perks.
 $page.player.cheats	Cheats
 $page.player.cheats.help	Cheats are on while the mod holds them. A load starts with them off.
 $page.player.cheats.survival	Survival
@@ -268,6 +268,26 @@ $page.player.character.condition	Condition
 $page.player.character.movement	Carry weight and movement
 $page.player.character.special	SPECIAL
 $page.player.character.level	Level
+$page.player.perks	Perks
+$page.player.perks.help	The perk chart by SPECIAL. Ranks set here cost no perk points, and the save keeps them.
+$page.player.perks.strength	Strength
+$page.player.perks.perception	Perception
+$page.player.perks.endurance	Endurance
+$page.player.perks.charisma	Charisma
+$page.player.perks.intelligence	Intelligence
+$page.player.perks.agility	Agility
+$page.player.perks.luck	Luck
+$page.player.perks.other	Other
+$perks.notReadYet	The perks are read once a game is loaded.
+$perks.none	The load order has no perks to show.
+$perks.nothingMatches	No perk matches the search.
+$perks.section.help	{} perks. A press folds the section.
+$perks.section.helpFolded	{} perks, folded. A press opens the section.
+$perks.row.rank	Rank {} of {}
+$perks.row.needs	, needs {} {}
+$perks.row.next	Rank {}: {}
+$perks.row.nextAtLevel	Rank {} at level {}: {}
+$perks.row.from	From {}.
 $action.player.godMode	God mode
 $action.player.godMode.help	You take no damage, and ammo and action points do not run out, as the console's tgm. Reset turns it off; a load starts with it off.
 $action.player.immortal	Immortality
