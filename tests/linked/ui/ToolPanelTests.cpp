@@ -100,6 +100,29 @@ TEST_CASE("ToolPanel: an area opens its first page, and a page row its page")
     CHECK_FALSE(targetAt(ROW, "test.missing"));
 }
 
+TEST_CASE("ToolPanel: a section's heading comes before its first row")
+{
+    TestSetup setup;
+    setup.panel.setAreas({ { .id = "testing",
+        .pages = { { .id = "plain", .rows = { { .actionId = "test.ping" }, { .actionId = "test.switch", .kind = ui::RowKind::Switch } } },
+            { .id = "sections",
+                .rows = { { .actionId = "test.ping", .section = "first" }, { .actionId = "test.switch", .kind = ui::RowKind::Switch, .section = "second" } } } } } });
+    const auto gap = [&](const std::size_t page) {
+        setup.panel.openPage(0, page);
+        drawFrames(setup.panel, 2);
+        const auto ping = targetAt(ROW, "test.ping");
+        const auto toggle = targetAt(ROW, "test.switch");
+        REQUIRE(ping);
+        REQUIRE(toggle);
+        return toggle->y - ping->y;
+    };
+
+    const float plain = gap(0);
+    const float sections = gap(1);
+
+    CHECK(sections > plain + 1.0f);
+}
+
 TEST_CASE("ToolPanel: an action row runs its action, and the help line tells its result")
 {
     TestSetup setup;

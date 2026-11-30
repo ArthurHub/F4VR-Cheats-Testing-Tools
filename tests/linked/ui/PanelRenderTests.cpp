@@ -204,7 +204,7 @@ TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on it
     g_config.showTestSwitch = true;
     panel.setAreas(areas::panelAreas({}));
     registry.run(areas::developer::TEST_SWITCH, { { "on", true } });
-    panel.openPage(0, 0);
+    panel.openPage(1, 0);
     test_panel::drawFrames(panel, 2);
     const auto at = test_panel::targetAt("row", areas::developer::TEST_SWITCH);
     REQUIRE(at);

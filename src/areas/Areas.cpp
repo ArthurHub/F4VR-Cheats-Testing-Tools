@@ -28,11 +28,26 @@ namespace cheats_tools::areas
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
      * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
-     * left out without one.
+     * left out without one. Player » Cheats is the cheats' switches in the design's sections.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
         std::vector<ui::Area> areas;
+        const auto cheat = [](const char* id, const char* section) {
+            return ui::PageRow{ .actionId = id, .kind = ui::RowKind::Switch, .section = section };
+        };
+        areas.push_back({ .id = "player",
+            .pages = { { .id = "cheats",
+                .rows = { cheat(player::GOD_MODE, "survival"),
+                    cheat(player::IMMORTAL, "survival"),
+                    cheat(player::NO_RADIATION, "survival"),
+                    cheat(player::INFINITE_AMMO, "ammo"),
+                    cheat(player::NO_RELOAD, "ammo"),
+                    cheat(player::INFINITE_AP, "ammo"),
+                    cheat(player::NO_CLIP, "movement"),
+                    cheat(player::INFINITE_CARRY_WEIGHT, "movement"),
+                    cheat(player::NO_FALL_DAMAGE, "movement") } } } });
+
         std::vector<ui::Page> itemPages;
         if (views.itemBrowser) {
             itemPages.push_back({ .id = "browser", .view = views.itemBrowser });

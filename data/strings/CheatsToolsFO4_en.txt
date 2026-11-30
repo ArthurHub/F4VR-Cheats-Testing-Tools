@@ -256,15 +256,30 @@ $items.removeAll.keptLast	and
 $items.removeAll.left	{} stacks could not be removed.
 $items.removeAll.noPlayer	Not removed: there is no player loaded.
 $area.player	Player
+$area.player.help	Cheats for your character.
+$page.player.cheats	Cheats
+$page.player.cheats.help	Cheats are on while the mod holds them. A load starts with them off.
+$page.player.cheats.survival	Survival
+$page.player.cheats.ammo	Ammo and AP
+$page.player.cheats.movement	Movement
 $action.player.godMode	God mode
+$action.player.godMode.help	You take no damage, and ammo and action points do not run out, as the console's tgm. Reset turns it off; a load starts with it off.
 $action.player.immortal	Immortality
+$action.player.immortal.help	You take damage but cannot die, as the console's tim. Reset turns it off; a load starts with it off.
 $action.player.noClip	No clip
+$action.player.noClip.help	You pass through walls and floors, as the console's tcl. Reset turns it off; a load starts with it off.
 $action.player.noRadiation	No radiation
+$action.player.noRadiation.help	Radiation stops building up: the rads you have stay, and new ones are taken back as they come. Reset turns it off; a load starts with it off.
 $action.player.infiniteAmmo	Infinite ammo
+$action.player.infiniteAmmo.help	The ammo you fire, grenades and mines too, stays at its count, at least a magazine. God mode does it too. Reset turns it off; a load starts with it off.
 $action.player.noReload	No reload
+$action.player.noReload.help	The weapon in your hand never empties its magazine: it is filled again as you fire. Reset turns it off; a load starts with it off.
 $action.player.infiniteAP	Infinite action points
+$action.player.infiniteAP.help	Your action points fill again as you spend them, sprinting and in VATS. God mode does it too. Reset turns it off; a load starts with it off.
 $action.player.infiniteCarryWeight	Infinite carry weight
+$action.player.infiniteCarryWeight.help	Carry any weight: the base carry weight setting is held high. A game setting is the same for every actor, so companions and NPCs get it too. Reset turns it off; a load starts with it off.
 $action.player.noFallDamage	No fall damage
+$action.player.noFallDamage.help	No fall hurts: the fall height setting is held high. A game setting is the same for every actor, so companions and NPCs get it too. Reset turns it off; a load starts with it off.
 $action.player.health	Health
 $action.player.ap	Action points
 $action.player.radiation	Radiation

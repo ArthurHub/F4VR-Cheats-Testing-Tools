@@ -395,8 +395,8 @@ namespace cheats_tools::ui
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
      * defaults of its parameters, a destructive one in red after the confirmation, and each has the favorite star in
      * its slot. Each run's result stays with its row until the row runs again or the page is left. While the search
-     * found the page, it has only the rows it found, the matches underlined. A page's view comes before its rows, in
-     * the height they leave.
+     * found the page, it has only the rows it found, the matches underlined. A section's heading comes before the
+     * first of its rows that is shown. A page's view comes before its rows, in the height they leave.
      */
     ToolPanel::Drawn ToolPanel::drawPage(const Area& area, const Page& page)
     {
@@ -413,12 +413,17 @@ namespace cheats_tools::ui
         const auto offText = g_strings.get("row.off");
         const auto onText = g_strings.get("row.on");
         const auto found = shownPageFound();
+        const std::string* section = nullptr;
         for (std::size_t place = 0; place < page.rows.size(); ++place) {
             const auto& pageRow = page.rows[place];
             const auto action = _registry.find(pageRow.actionId);
             if (!action || (found && std::ranges::find(found->rows, place) == found->rows.end())) {
                 continue;
             }
+            if (!pageRow.section.empty() && (!section || *section != pageRow.section)) {
+                controls::sectionHeading(g_strings.get(sectionKey(area, page, pageRow.section)), ImGui::GetCursorScreenPos().x + controls::rowWidth());
+            }
+            section = &pageRow.section;
             const auto key = actionKey(action->id);
             const auto name = g_strings.get(key);
             const auto nameFound = foundIn(_searchQuery, name);

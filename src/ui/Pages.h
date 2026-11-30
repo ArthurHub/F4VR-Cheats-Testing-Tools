@@ -22,12 +22,14 @@ namespace cheats_tools::ui
     };
 
     /**
-     * A row of a page, by the id of the action it runs. A row whose action is not registered is left out.
+     * A row of a page, by the id of the action it runs. A row whose action is not registered is left out. A row with a
+     * section starts that section's heading where the row before it is in another, so a section's rows go together.
      */
     struct PageRow
     {
         std::string actionId;
         RowKind kind = RowKind::Action;
+        std::string section;
     };
 
     /**
@@ -59,6 +61,12 @@ namespace cheats_tools::ui
     inline std::string pageKey(const Area& area, const Page& page)
     {
         return "page." + area.id + "." + page.id;
+    }
+
+    // a page's section heading, "page.player.cheats.survival"
+    inline std::string sectionKey(const Area& area, const Page& page, const std::string& section)
+    {
+        return pageKey(area, page) + "." + section;
     }
 
     inline std::string actionKey(const std::string& actionId)
