@@ -73,7 +73,7 @@ namespace
 TEST_CASE("Panel render: Items » Browser, the ray on a row", "[.render]")
 {
     BrowserSetup setup;
-    const auto at = test_panel::targetAt("row", "Fallout4.esm:0xD1EB0");
+    const auto at = test_panel::targetAt("row", "Fallout4.esm:0xDF42E");
     REQUIRE(at);
     for (int frame = 0; frame < 3; ++frame) {
         test_panel::drawFrame(setup.panel, *at);
