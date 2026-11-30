@@ -64,7 +64,7 @@ namespace cheats_tools::items
      * its type, the groups it is in (a bit for each place in the index's groups), its name in UTF-8, whether it is a
      * mod's data record or a quest item, which the index leaves out while it hides those, and what splits its group
      * into subgroups (ItemParts): an armor's biped slots (bit 0 is slot 30), a weapon's traits (weapon_traits); and
-     * whether no leveled list gives it and no recipe makes it, which leaves a weapon or an armor out while the index
+     * whether no leveled list gives it, no container or NPC holds it and no recipe makes it, which leaves a weapon or an armor out while the index
      * lists only the obtainable ones.
      */
     struct ItemEntry

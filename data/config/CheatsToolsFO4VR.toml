@@ -66,8 +66,9 @@ bHideDataItems = true
 bHideSortingTags = true
 
 # The item browser lists only the weapons and armor the player can get in normal play: those a leveled list
-# gives (loot, vendors, containers) and those a recipe makes. Unique ones placed in the world or given by a
-# quest are in neither, so they are left out too. Other items are all listed. Off, it lists every weapon and armor.
+# gives (loot, vendors), those a container or an NPC holds (a unique on its owner) and those a recipe makes.
+# Ones placed in the world or given by a quest are in none, so they are left out too. Other items are all
+# listed. Off, it lists every weapon and armor.
 bObtainableOnly = true
 
 

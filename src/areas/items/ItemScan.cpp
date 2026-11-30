@@ -352,9 +352,22 @@ namespace
     }
 
     /**
-     * The items the player can get in normal play: those a leveled list gives (loot, vendors, containers' and NPCs'
-     * lists, followed through the lists in them) and those a recipe makes, as the framework's DebugInventory reads them.
-     * An item placed in the world, in a container's own items or given by a quest script is in neither.
+     * Adds the items of a container's or an NPC's own inventory, a leveled list among them followed through.
+     */
+    void addContainerItems(const RE::TESContainer& container, std::unordered_set<const RE::TESForm*>& reachable, std::unordered_set<const RE::TESForm*>& visited)
+    {
+        container.ForEachContainerObject([&](RE::ContainerObject& entry) {
+            addReachable(entry.obj, reachable, visited);
+            return true;
+        });
+    }
+
+    /**
+     * The items the player can get in normal play: those a leveled list gives (loot, vendors), those in a container's
+     * or an NPC's own inventory (a unique on its owner, a key in a safe), and those a recipe makes; a leveled list among
+     * them is followed through the lists in it. An item placed in the world or given by a quest script is in none.
+     * Containers and NPCs are read through TESContainer's array, which Robco Patcher VR edits on VR through
+     * CommonLibF4VR (Modding-Reference: F4VR/Analysis/gold/Robco-Patcher-VR_RE_REFERENCE.md).
      */
     std::unordered_set<const RE::TESForm*> obtainableItems(RE::TESDataHandler& dataHandler)
     {
@@ -362,6 +375,16 @@ namespace
         std::unordered_set<const RE::TESForm*> visited;
         for (const auto list : dataHandler.GetFormArray<RE::TESLevItem>()) {
             addReachable(list, reachable, visited);
+        }
+        for (const auto container : dataHandler.GetFormArray<RE::TESObjectCONT>()) {
+            if (container) {
+                addContainerItems(*container, reachable, visited);
+            }
+        }
+        for (const auto npc : dataHandler.GetFormArray<RE::TESNPC>()) {
+            if (npc) {
+                addContainerItems(*npc, reachable, visited);
+            }
         }
         for (const auto recipe : dataHandler.GetFormArray<RE::BGSConstructibleObject>()) {
             if (recipe) {

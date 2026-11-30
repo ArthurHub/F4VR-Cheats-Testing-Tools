@@ -169,7 +169,7 @@ $items.options	Options
 $items.options.help	What the list shows, for this session. A press folds them.
 $items.options.helpFolded	What the list shows, for this session, folded. A press opens them.
 $items.option.obtainableOnly	Obtainable weapons and armor only
-$items.option.obtainableOnly.help	Lists only the weapons and armor a leveled list gives or a recipe makes, as the player gets them. For this session; Mods Config sets it for good.
+$items.option.obtainableOnly.help	Lists only the weapons and armor a leveled list gives, a container or an NPC holds or a recipe makes, as the player gets them. For this session; Mods Config sets it for good.
 $items.option.collapseSameNames	One item of each name
 $items.option.collapseSameNames.help	Lists one item of each name, the first in load order. For this session; Mods Config sets it for good.
 $items.section.help	{} items. A press folds the section.

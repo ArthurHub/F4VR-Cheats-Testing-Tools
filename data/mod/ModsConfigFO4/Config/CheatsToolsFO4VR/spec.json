@@ -191,7 +191,7 @@
           "type": "switcher",
           "valueType": "bool",
           "text": "Obtainable weapons and armor only",
-          "help": "The item browser lists only the weapons and armor the player can get in normal play: those a leveled list gives (loot, vendors, containers) and those a recipe makes. Unique ones placed in the world or given by a quest are left out too. Other items are all listed.",
+          "help": "The item browser lists only the weapons and armor the player can get in normal play: those a leveled list gives (loot, vendors), those a container or an NPC holds (a unique on its owner) and those a recipe makes. Ones placed in the world or given by a quest are left out too. Other items are all listed.",
           "default": true,
           "storage": {
             "path": ["Items", "bObtainableOnly"]

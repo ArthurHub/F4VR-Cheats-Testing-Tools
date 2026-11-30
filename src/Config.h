@@ -41,7 +41,7 @@ namespace cheats_tools
         bool collapseSameNames = true;
         bool hideDataItems = true;
         bool hideSortingTags = true;
-        // [Items]: the browser lists only the weapons and armor a leveled list gives or a recipe makes, as the player
+        // [Items]: the browser lists only the weapons and armor a leveled list gives, a container or an NPC holds or a recipe makes, as the player
         // gets them
         bool obtainableOnly = true;
 
