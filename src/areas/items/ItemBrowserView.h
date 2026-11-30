@@ -13,6 +13,7 @@
 
 #include "actions/Action.h"
 #include "items/ItemIndex.h"
+#include "items/ItemParts.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 
@@ -77,18 +78,25 @@ namespace cheats_tools::areas::items
 
     private:
         /**
-         * A section of the list, which folds where the list has more than one: by type with Type All, by group with a
-         * type chosen (Other for the items in none), or the chosen group alone. An item in two groups is in both.
+         * A section of the list, which folds where the list has more than one, two levels at most, one below the Type
+         * list's choice: by type with Type All, each by group; by group with a type chosen (Other for the items in none),
+         * each by subgroup; by subgroup with a group chosen. A section with sections under it has no items of its own,
+         * and counts theirs; its key starts theirs, `<its key>/<id>`. An item in two groups is in both.
          */
         struct Section
         {
             std::string key;
             std::string name;
             std::vector<std::size_t> items;
+            std::size_t count = 0;
+            int depth = 0;
         };
 
         void refresh(const cheats_tools::items::ItemIndex& index);
         void buildSections(const cheats_tools::items::ItemIndex& index);
+        void addSection(int depth, std::string key, std::string name, std::vector<std::size_t> items);
+        void addSplit(const cheats_tools::items::ItemIndex& index, std::string key, std::string name, std::vector<std::size_t> items,
+            std::optional<cheats_tools::items::PartScheme> scheme);
         std::set<std::string>& folds();
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);

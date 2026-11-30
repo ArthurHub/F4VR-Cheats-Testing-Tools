@@ -168,6 +168,24 @@ $items.filters.helpFolded	From, Type and Each of the listed, folded. A press ope
 $items.section.help	{} items. A press folds the section.
 $items.section.helpFolded	{} items, folded. A press opens the section.
 $items.section.other	Other
+$items.part.outfits	Outfits
+$items.part.hats	Hats
+$items.part.eyewear	Eyewear
+$items.part.masks	Masks
+$items.part.gloves	Gloves
+$items.part.accessories	Accessories
+$items.part.helmets	Helmets
+$items.part.chest	Chest
+$items.part.arms	Arms
+$items.part.legs	Legs
+$items.part.pistols	Pistols
+$items.part.shotguns	Shotguns
+$items.part.rifles	Rifles
+$items.part.oneHanded	One-handed
+$items.part.twoHanded	Two-handed
+$items.part.grenades	Grenades
+$items.part.mines	Mines
+$items.part.other	Other
 $page.items.bulk	Bulk adds
 $page.items.bulk.help	Many items in one action. They stay in the save: Reset does not take them back.
 $items.bulk.add	Add

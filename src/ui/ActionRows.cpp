@@ -87,6 +87,8 @@ namespace cheats_tools::ui
     {
         ActionRowDrawn drawn;
         ImGui::SetCursorScreenPos(pos);
+        // read at the row's place, as a row set in is narrower; the cursor leaves it once the row is drawn
+        const float width = controls::rowWidth();
         const auto pressed = controls::labelledAction(spec.label,
             stop,
             { .stops = spec.stops, .buttonText = spec.buttonText, .exact = spec.exactAmount },
@@ -95,7 +97,7 @@ namespace cheats_tools::ui
         drawn.pressed = pressed.amount;
         drawn.typing = pressed.typing;
         if (spec.star) {
-            const auto star = slotBox(pos.x + controls::rowWidth(), pos.y);
+            const auto star = slotBox(pos.x + width, pos.y);
             drawn.onStar = drawn.hovered && star.Contains(ImGui::GetIO().MousePos);
             drawFavoriteStar(star, drawn.onStar);
         }

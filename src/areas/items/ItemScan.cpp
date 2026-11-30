@@ -6,6 +6,7 @@
 
 #include "common/CommonUtils.h"
 #include "items/GameText.h"
+#include "items/ItemParts.h"
 
 using namespace cheats_tools::items;
 
@@ -264,6 +265,81 @@ namespace
         });
     }
 
+    /**
+     * The weapon traits each keyword of the load order gives, by its editor ID: a pistol by its type or its pistol grip
+     * (the game's 10mm has the type, a mod's pistol often the grip only), a shotgun, a rifle by any of the rifle types.
+     * Checked against the game's weapons with devbench's items and its keywords.
+     */
+    std::unordered_map<const RE::BGSKeyword*, std::uint32_t> keywordTraits(RE::TESDataHandler& dataHandler)
+    {
+        using namespace cheats_tools::items;
+        static const std::array<std::pair<std::string_view, std::uint32_t>, 7> traitKeywords{ { { "WeaponTypePistol", weapon_traits::PISTOL },
+            { "AnimsGripPistol", weapon_traits::PISTOL },
+            { "WeaponTypeShotgun", weapon_traits::SHOTGUN },
+            { "WeaponTypeRifle", weapon_traits::RIFLE },
+            { "WeaponTypeAssaultRifle", weapon_traits::RIFLE },
+            { "WeaponTypeSniper", weapon_traits::RIFLE },
+            { "WeaponTypeGaussRifle", weapon_traits::RIFLE } } };
+        std::unordered_map<const RE::BGSKeyword*, std::uint32_t> traits;
+        for (const auto keyword : dataHandler.GetFormArray<RE::BGSKeyword>()) {
+            if (!keyword) {
+                continue;
+            }
+            const std::string_view editorId = keyword->formEditorID.c_str();
+            for (const auto& [id, bit] : traitKeywords) {
+                if (sameText(editorId, id)) {
+                    traits[keyword] |= bit;
+                }
+            }
+        }
+        return traits;
+    }
+
+    /**
+     * A weapon's traits: those of its keywords, and by its weapon type the hands of a melee weapon and whether it is a
+     * grenade or a mine, as the melee and explosives groups go by the type too. None for a form that is not a weapon.
+     */
+    std::uint32_t weaponTraits(const RE::TESForm& form, const std::unordered_map<const RE::BGSKeyword*, std::uint32_t>& byKeyword)
+    {
+        using namespace cheats_tools::items;
+        if (form.GetFormType() != RE::ENUM_FORM_ID::kWEAP) {
+            return 0;
+        }
+        std::uint32_t traits = 0;
+        if (const auto keywords = form.As<RE::BGSKeywordForm>()) {
+            keywords->ForEachKeyword([&](RE::BGSKeyword* keyword) {
+                if (const auto it = byKeyword.find(keyword); it != byKeyword.end()) {
+                    traits |= it->second;
+                }
+                return RE::BSContainer::ForEachResult::kContinue;
+            });
+        }
+        using WeaponType = RE::WEAPON_TYPE;
+        const auto type = static_cast<const RE::TESObjectWEAP&>(form).weaponData.type.get();
+        if (type >= WeaponType::kOneHandSword && type <= WeaponType::kOneHandMace) {
+            traits |= weapon_traits::ONE_HANDED;
+        } else if (type == WeaponType::kTwoHandSword || type == WeaponType::kTwoHandAxe) {
+            traits |= weapon_traits::TWO_HANDED;
+        } else if (type == WeaponType::kGrenade) {
+            traits |= weapon_traits::GRENADE;
+        } else if (type == WeaponType::kMine) {
+            traits |= weapon_traits::MINE;
+        }
+        return traits;
+    }
+
+    /**
+     * An armor's biped slot mask (bit 0 is slot 30); 0 for a form that is not an armor.
+     */
+    std::uint32_t slotMask(const RE::TESForm& form)
+    {
+        if (form.GetFormType() != RE::ENUM_FORM_ID::kARMO) {
+            return 0;
+        }
+        // TESBipedModelForm has a GetFilledSlots too: the slots are BGSBipedObjectForm's
+        return static_cast<const RE::BGSBipedObjectForm&>(static_cast<const RE::TESObjectARMO&>(form)).GetFilledSlots();
+    }
+
     struct ScannedType
     {
         RE::ENUM_FORM_ID formType;
@@ -328,6 +404,7 @@ namespace cheats_tools::areas::items
         }
 
         const auto byKeyword = keywordGroups(*dataHandler);
+        const auto byKeywordTraits = keywordTraits(*dataHandler);
         const RE::BGSKeyword* playerCannotEquip = nullptr;
         for (const auto keyword : dataHandler->GetFormArray<RE::BGSKeyword>()) {
             if (keyword && sameText(keyword->formEditorID.c_str(), PLAYER_CANNOT_EQUIP)) {
@@ -400,8 +477,14 @@ namespace cheats_tools::areas::items
                 }
                 groups |= groupsByRule(*form, groups, scrapItems);
                 groups &= groupsOfType(scanned.type);
-                entries.push_back(
-                    { .formId = form->formID, .plugin = slot->second, .type = scanned.type, .groups = groups, .name = gameTextToUtf8(name), .data = (groups & dataBit) != 0 });
+                entries.push_back({ .formId = form->formID,
+                    .plugin = slot->second,
+                    .type = scanned.type,
+                    .groups = groups,
+                    .name = gameTextToUtf8(name),
+                    .data = (groups & dataBit) != 0,
+                    .slots = slotMask(*form),
+                    .traits = weaponTraits(*form, byKeywordTraits) });
             }
         }
 
@@ -462,11 +545,7 @@ namespace cheats_tools::areas::items
     std::vector<int> bipedSlots(const RE::TESForm& form)
     {
         std::vector<int> slots;
-        if (form.GetFormType() != RE::ENUM_FORM_ID::kARMO) {
-            return slots;
-        }
-        // TESBipedModelForm has a GetFilledSlots too: the slots are BGSBipedObjectForm's
-        const auto mask = static_cast<const RE::BGSBipedObjectForm&>(static_cast<const RE::TESObjectARMO&>(form)).GetFilledSlots();
+        const auto mask = slotMask(form);
         for (int bit = 0; bit < 32; ++bit) {
             if ((mask >> bit & 1) != 0) {
                 slots.push_back(30 + bit);

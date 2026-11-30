@@ -64,6 +64,16 @@ namespace
         return text;
     }
 
+    /**
+     * The items of a list that a test keeps, in its order.
+     */
+    template <typename Keep>
+    std::vector<std::size_t> filtered(const std::vector<std::size_t>& items, const Keep& keep)
+    {
+        std::vector<std::size_t> kept;
+        std::ranges::copy_if(items, std::back_inserter(kept), keep);
+        return kept;
+    }
 }
 
 namespace cheats_tools::areas::items
@@ -319,52 +329,118 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * The sections of the list, by the source and the type: by type with Type All, by group with a type chosen and
-     * Other for the items in none of its groups, or the chosen group alone. A section with no items is left out.
+     * The sections of the list, by the source and the type, one level below the Type list's choice and two at most: by
+     * type with Type All, each type with groups by group; by group with a type chosen and Other for the items in none of
+     * its groups, each group with subgroups (ItemParts) by subgroup; by subgroup with a group chosen, or the group alone where it has none. A
+     * section with no items is left out.
      */
     void ItemBrowserView::buildSections(const ItemIndex& index)
     {
         _sections.clear();
         const auto& by = index.filters()[_filter];
-        const auto add = [this](std::string key, std::string name, const auto& isIn) {
-            Section section{ .key = std::move(key), .name = std::move(name) };
-            for (const auto item : _shown) {
-                if (isIn(item)) {
-                    section.items.push_back(item);
-                }
-            }
-            if (!section.items.empty()) {
-                _sections.push_back(std::move(section));
-            }
-        };
         const auto groupName = [&](const std::size_t group) {
             return g_strings.get("items.group." + index.groups()[group].id);
         };
+        const auto typeGroups = [&](const cheats_tools::items::ItemType type) {
+            std::uint64_t bits = 0;
+            for (std::size_t group = 0; group < index.groups().size(); ++group) {
+                if (index.groups()[group].type == type) {
+                    bits |= 1ull << group;
+                }
+            }
+            return bits;
+        };
+        // the subgroups of a group of a type, or of the items of a type in none of its groups
+        const auto schemeOf = [&](const cheats_tools::items::ItemType type, const std::optional<std::size_t> group) {
+            return cheats_tools::items::partSchemeOf(type, group ? std::string_view(index.groups()[*group].id) : std::string_view());
+        };
+        // a type's or a group's items, by group and Other: sections under the one given, or of their own at the top
+        const auto addGroups = [&](const cheats_tools::items::ItemType type, const std::vector<std::size_t>& items, const int depth, const std::string& prefix) {
+            const auto bits = typeGroups(type);
+            for (std::size_t group = 0; group < index.groups().size(); ++group) {
+                if ((bits >> group & 1) == 0) {
+                    continue;
+                }
+                auto inGroup = filtered(items, [&](const std::size_t item) {
+                    return (index.entries()[item].groups >> group & 1) != 0;
+                });
+                if (depth == 0) {
+                    addSplit(index, index.groups()[group].id, groupName(group), std::move(inGroup), schemeOf(type, group));
+                } else {
+                    addSection(depth, prefix + index.groups()[group].id, groupName(group), std::move(inGroup));
+                }
+            }
+            auto other = filtered(items, [&](const std::size_t item) {
+                return (index.entries()[item].groups & bits) == 0;
+            });
+            if (depth == 0) {
+                addSplit(index, "other", g_strings.get("items.section.other"), std::move(other), schemeOf(type, std::nullopt));
+            } else {
+                addSection(depth, prefix + "other", g_strings.get("items.section.other"), std::move(other));
+            }
+        };
+
         if (!by.type) {
             for (const auto type : cheats_tools::items::ITEM_TYPES) {
                 const std::string id(cheats_tools::items::itemTypeId(type));
-                add(id, g_strings.get("items.type." + id), [&](const std::size_t item) {
+                auto items = filtered(_shown, [&](const std::size_t item) {
                     return index.entries()[item].type == type;
                 });
-            }
-        } else if (by.group) {
-            add(index.groups()[*by.group].id, groupName(*by.group), [](std::size_t) {
-                return true;
-            });
-        } else {
-            std::uint64_t typeGroups = 0;
-            for (std::size_t group = 0; group < index.groups().size(); ++group) {
-                if (index.groups()[group].type != *by.type) {
+                if (items.empty()) {
                     continue;
                 }
-                typeGroups |= 1ull << group;
-                add(index.groups()[group].id, groupName(group), [&](const std::size_t item) {
-                    return (index.entries()[item].groups >> group & 1) != 0;
-                });
+                if (typeGroups(type) == 0) {
+                    addSection(0, id, g_strings.get("items.type." + id), std::move(items));
+                    continue;
+                }
+                _sections.push_back({ .key = id, .name = g_strings.get("items.type." + id), .count = items.size() });
+                addGroups(type, items, 1, id + "/");
             }
-            add("other", g_strings.get("items.section.other"), [&](const std::size_t item) {
-                return (index.entries()[item].groups & typeGroups) == 0;
-            });
+        } else if (by.group) {
+            const auto& group = index.groups()[*by.group];
+            if (const auto scheme = schemeOf(*by.type, by.group)) {
+                const auto parts = cheats_tools::items::partIds(*scheme);
+                for (std::size_t part = 0; part < parts.size(); ++part) {
+                    addSection(0, group.id + "/" + std::string(parts[part]), g_strings.get("items.part." + std::string(parts[part])), filtered(_shown, [&](const std::size_t item) {
+                        return cheats_tools::items::partOf(*scheme, index.entries()[item]) == part;
+                    }));
+                }
+            } else {
+                addSection(0, group.id, groupName(*by.group), _shown);
+            }
+        } else {
+            addGroups(*by.type, _shown, 0, {});
+        }
+    }
+
+    /**
+     * Adds a section of items at a depth, with how many it has; none where it has no items.
+     */
+    void ItemBrowserView::addSection(const int depth, std::string key, std::string name, std::vector<std::size_t> items)
+    {
+        if (!items.empty()) {
+            const auto count = items.size();
+            _sections.push_back({ .key = std::move(key), .name = std::move(name), .items = std::move(items), .count = count, .depth = depth });
+        }
+    }
+
+    /**
+     * Adds a top section of items, split in sections under it by subgroup where a scheme is given, each subgroup's key
+     * `<key>/<id>`; none where it has no items.
+     */
+    void ItemBrowserView::addSplit(const ItemIndex& index, std::string key, std::string name, std::vector<std::size_t> items,
+        const std::optional<cheats_tools::items::PartScheme> scheme)
+    {
+        if (!scheme || items.empty()) {
+            addSection(0, std::move(key), std::move(name), std::move(items));
+            return;
+        }
+        _sections.push_back({ .key = key, .name = std::move(name), .count = items.size() });
+        const auto parts = cheats_tools::items::partIds(*scheme);
+        for (std::size_t part = 0; part < parts.size(); ++part) {
+            addSection(1, key + "/" + std::string(parts[part]), g_strings.get("items.part." + std::string(parts[part])), filtered(items, [&](const std::size_t item) {
+                return cheats_tools::items::partOf(*scheme, index.entries()[item]) == part;
+            }));
         }
     }
 
@@ -405,7 +481,8 @@ namespace cheats_tools::areas::items
 
     /**
      * A section's heading at the cursor: a folding heading with its count where the list has more than one section, a
-     * press folding or opening the section, and a plain heading where it has one.
+     * press folding or opening the section, and a plain heading where it has one. A section under another has its
+     * heading indented a step, its row the list's whole width.
      */
     std::optional<ui::PointedRow> ItemBrowserView::drawSectionHeading(const std::size_t section, const float width)
     {
@@ -430,20 +507,21 @@ namespace cheats_tools::areas::items
             }
         }
         if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(at.items.size()), .color = colors().muted } };
-            controls::drawFoldingHeading(at.name, pos, width, folded, counts);
+            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(at.count), .color = colors().muted } };
+            const float indent = static_cast<float>(at.depth) * look().space4;
+            controls::drawFoldingHeading(at.name, ImVec2(pos.x + indent, pos.y), width - indent, folded, counts);
             controls::targets().add(controls::target::ROW, "section:" + at.key, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
         }
         if (row.pointed) {
-            pointed = ui::PointedRow{ .text = at.name, .help = g_strings.format(folded ? "items.section.helpFolded" : "items.section.help", at.items.size()) };
+            pointed = ui::PointedRow{ .text = at.name, .help = g_strings.format(folded ? "items.section.helpFolded" : "items.section.help", at.count) };
         }
         return pointed;
     }
 
     /**
      * The list of the items, in a scrolling pane of its own under the filters, by section: each section's heading, a
-     * row high and right above its first item, then its items a row and a gap apart, the items of a folded section
-     * left out. Only the lines in sight are drawn, by their places, as the clipper does for rows of one height; the row
+     * row high and right above its first item, then its items a row and a gap apart, the items and the sections under
+     * a folded section left out. Only the lines in sight are drawn, by their places, as the clipper does for rows of one height; the row
      * whose exact amount is typed is drawn wherever it is, as its text input needs. With no item it says why: the
      * search found none here, or the source has none of the type. A change of what it lists starts it at its top.
      */
@@ -459,6 +537,7 @@ namespace cheats_tools::areas::items
                 ui::drawMutedText(_query.empty() ? g_strings.get("items.nothingHere") : g_strings.get("items.nothingMatches"), controls::rowWidth());
             } else {
                 const float rowWidth = controls::rowWidth();
+                const float left = ImGui::GetCursorPosX();
                 const float base = ImGui::GetCursorPosY();
                 const float top = ImGui::GetScrollY() - base;
                 const float bottom = top + ImGui::GetWindowHeight();
@@ -467,20 +546,30 @@ namespace cheats_tools::areas::items
                 const auto inSight = [&](const float lineTop) {
                     return lineTop + look().controlHeight >= top && lineTop <= bottom;
                 };
+                // the depth of the folded section whose sections under it are left out
+                std::optional<int> foldedAt;
                 for (std::size_t section = 0; section < _sections.size(); ++section) {
+                    const auto depth = _sections[section].depth;
+                    if (foldedAt && depth > *foldedAt) {
+                        continue;
+                    }
+                    foldedAt.reset();
                     if (inSight(y)) {
-                        ImGui::SetCursorPosY(base + y);
+                        ImGui::SetCursorPos(ImVec2(left, base + y));
                         if (auto headingPointed = drawSectionHeading(section, rowWidth)) {
                             pointed = std::move(headingPointed);
                         }
                     }
                     y += look().controlHeight;
                     if (folding && folds().contains(_sections[section].key)) {
+                        foldedAt = depth;
                         continue;
                     }
+                    // the items of a section under another are set in with its heading, and end where the others do
+                    const float indent = static_cast<float>(depth) * look().space4;
                     for (const auto item : _sections[section].items) {
                         if (inSight(y) || (_typedItem == item && _typedSection == section)) {
-                            ImGui::SetCursorPosY(base + y);
+                            ImGui::SetCursorPos(ImVec2(left + indent, base + y));
                             if (auto rowPointed = drawItem(index, section, item)) {
                                 pointed = std::move(rowPointed);
                             }

@@ -61,8 +61,9 @@ namespace cheats_tools::items
 
     /**
      * An item as the game's scan gives it: its form ID in this game, its plugin (by its place in the index's plugins),
-     * its type, the groups it is in (a bit for each place in the index's groups), its name in UTF-8, and whether it is a
-     * mod's data record or a quest item, which the index leaves out while it hides those.
+     * its type, the groups it is in (a bit for each place in the index's groups), its name in UTF-8, whether it is a
+     * mod's data record or a quest item, which the index leaves out while it hides those, and what splits its group
+     * into subgroups (ItemParts): an armor's biped slots (bit 0 is slot 30), a weapon's traits (weapon_traits).
      */
     struct ItemEntry
     {
@@ -72,6 +73,8 @@ namespace cheats_tools::items
         std::uint64_t groups = 0;
         std::string name;
         bool data = false;
+        std::uint32_t slots = 0;
+        std::uint32_t traits = 0;
     };
 
     std::string_view withoutTag(std::string_view name);

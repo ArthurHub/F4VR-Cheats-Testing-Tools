@@ -38,6 +38,15 @@ namespace
         std::vector<std::string> addedEach;
         std::shared_ptr<ItemBrowserView> view;
 
+        /**
+         * The panel over an index of its own in place of the three items.
+         */
+        explicit TestSetup(items::ItemIndex given)
+            : TestSetup()
+        {
+            index = std::move(given);
+        }
+
         TestSetup()
         {
             strings::loadEmbeddedStrings();
@@ -74,6 +83,24 @@ namespace
             return names;
         }
     };
+
+    // biped slot masks, bit 0 is slot 30: a hat, an outfit, a chest piece
+    constexpr std::uint32_t HAT_SLOTS = 1u << 0;
+    constexpr std::uint32_t OUTFIT_SLOTS = 1u << 3;
+    constexpr std::uint32_t CHEST_SLOTS = 1u << 11;
+
+    /**
+     * An index of armor in two groups, apparel and power armor, and a weapon in none.
+     */
+    items::ItemIndex armorIndex()
+    {
+        return { { { .name = "Fallout4.esm", .index = 0 } },
+            { { .id = "armor.apparel", .type = items::ItemType::Armor }, { .id = "armor.power", .type = items::ItemType::Armor } },
+            { { .formId = 0x00144F04, .plugin = 0, .type = items::ItemType::Armor, .groups = 0b01, .name = "Baseball Cap", .slots = HAT_SLOTS },
+                { .formId = 0x001410EC, .plugin = 0, .type = items::ItemType::Armor, .groups = 0b01, .name = "Casual Outfit", .slots = OUTFIT_SLOTS },
+                { .formId = 0x00154AC2, .plugin = 0, .type = items::ItemType::Armor, .groups = 0b10, .name = "T-45 Chest Piece", .slots = CHEST_SLOTS },
+                { .formId = 0x0004F46A, .plugin = 0, .type = items::ItemType::Weapon, .name = "Hunting Rifle" } } };
+    }
 
     /**
      * The middle of the Add button of a row the last frame drew: in the slider's value's place, before the slot at the
@@ -258,4 +285,67 @@ TEST_CASE("ItemBrowserView: the Type list leaves out the types the source has no
     CHECK(test_panel::targetAt("option", "All"));
     CHECK(test_panel::targetAt("option", "Weapons"));
     CHECK_FALSE(test_panel::targetAt("option", "Aid"));
+}
+
+TEST_CASE("ItemBrowserView: with Type All, a type with groups has a section of each under its own")
+{
+    TestSetup setup(armorIndex());
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+
+    CHECK(test_panel::targetAt(ROW, "section:armor"));
+    CHECK(test_panel::targetAt(ROW, "section:armor/armor.apparel"));
+    // no third level under a group
+    CHECK_FALSE(test_panel::targetAt(ROW, "section:armor/armor.apparel/hats"));
+
+    // folded, so the rows under it come in sight
+    test_panel::pressTarget(setup.panel, ROW, "section:armor/armor.apparel");
+    drawFrames(setup.panel, 2);
+    CHECK(test_panel::targetAt(ROW, "section:armor/armor.power"));
+    // no group here is of weapons, so it has no sections under it
+    CHECK(test_panel::targetAt(ROW, "section:weapons"));
+    CHECK_FALSE(test_panel::targetAt(ROW, "section:weapons/other"));
+}
+
+TEST_CASE("ItemBrowserView: with a type chosen, an armor group has a section of each subgroup under its own")
+{
+    TestSetup setup(armorIndex());
+    setup.panel.openPage(0, 0);
+    setup.view->setFilter(*setup.index.filterById("armor"));
+    drawFrames(setup.panel, 2);
+
+    CHECK(test_panel::targetAt(ROW, "section:armor.apparel"));
+    CHECK(test_panel::targetAt(ROW, "section:armor.apparel/hats"));
+    CHECK(test_panel::targetAt(ROW, "section:armor.apparel/outfits"));
+    CHECK_FALSE(test_panel::targetAt(ROW, "section:armor.apparel/eyewear"));
+    CHECK_FALSE(test_panel::targetAt(ROW, "section:other"));
+}
+
+TEST_CASE("ItemBrowserView: with a group chosen, its subgroups are the sections")
+{
+    TestSetup setup(armorIndex());
+    setup.panel.openPage(0, 0);
+    setup.view->setFilter(*setup.index.filterById("armor.apparel"));
+    drawFrames(setup.panel, 2);
+
+    CHECK_FALSE(test_panel::targetAt(ROW, "section:armor.apparel"));
+    CHECK(test_panel::targetAt(ROW, "section:armor.apparel/outfits"));
+    CHECK(test_panel::targetAt(ROW, "section:armor.apparel/hats"));
+}
+
+TEST_CASE("ItemBrowserView: folding a section folds the sections under it with their items")
+{
+    TestSetup setup(armorIndex());
+    setup.panel.openPage(0, 0);
+    setup.view->setFilter(*setup.index.filterById("armor"));
+    drawFrames(setup.panel, 2);
+    REQUIRE(test_panel::targetAt(ROW, "Fallout4.esm:0x144F04"));
+
+    test_panel::pressTarget(setup.panel, ROW, "section:armor.apparel");
+    drawFrames(setup.panel, 2);
+    CHECK_FALSE(test_panel::targetAt(ROW, "section:armor.apparel/hats"));
+    CHECK_FALSE(test_panel::targetAt(ROW, "Fallout4.esm:0x144F04"));
+    // the next group's sections still show
+    CHECK(test_panel::targetAt(ROW, "section:armor.power/chest"));
+    CHECK(test_panel::targetAt(ROW, "Fallout4.esm:0x154AC2"));
 }

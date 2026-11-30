@@ -17,6 +17,7 @@ add_executable(${PROJECT_NAME}_tests
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
   developer/SaveNamesTests.cpp
+  items/ItemPartsTests.cpp
   items/GameTextTests.cpp
   items/ItemIndexTests.cpp
   items/KeepRuleTests.cpp
@@ -29,6 +30,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
+  ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
@@ -84,6 +86,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
+  ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
