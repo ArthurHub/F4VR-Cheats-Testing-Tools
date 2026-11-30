@@ -17,9 +17,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-11-30T16:20:00Z",
+    "at": "2026-11-30T19:40:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "Values have no amber and no Reset: if the player set one, they want it, and the default is in its help line. Amber and the front page's On now are for cheats and overrides; the Restorable class is gone. Milestone 4: the Player pages."
+    "note": "Milestone 5: Map markers' Show and Enable act on the worldspace listed, with no confirmation; Go minimizes the panel; test cells with no fold heading; bookmarks newest first, one whose plugin is not loaded disabled."
   }
 }

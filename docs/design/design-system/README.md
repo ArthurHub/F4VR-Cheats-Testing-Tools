@@ -109,6 +109,7 @@ Mods Config's `ImGuiStyle` and `ImGuiCol_` tables apply unchanged: generate `The
 - **No two-line rows.** Every row is one line; what it has beyond its name and control is in the help line.
 - **Opening**: only from the mod's entry in Mods Config FO4 VR's quick launch, which closes Mods Config and opens the panel on the front page. No binding or holotape.
 - **Minimized**: the panel is hidden and keeps the open page; Restore brings it back there. The wrist keeps the Restore and Exit buttons, as Mods Config's. Close forgets the page: the next open is the front page.
+- **Go minimizes.** An action that moves the player (a map marker, a bookmark, a test cell) minimizes the panel before the move, and its loading screen leaves a minimized panel as it is: Restore brings it back on the same page, to go on to the next place.
 - Open dropdowns, the nearby list and the dialog inside the panel. The ray never has to leave it.
 
 ## Iconography
@@ -160,5 +161,5 @@ Every page of phase 1 has a component:
 
 ## What this system does not have yet
 
-- Phase 2: the nearby list (9); the actor page: AI, factions, equipment, actor values (10); debug views and the damage readout (12); mods and legendary effects (14); the quest browser (15); the Cheat Terminal remainder: reputation, companion and vendor teleports, Survival, workshops, settlements, nudge, storage (16).
+- Phase 2: the nearby list (9); the actor page: AI, factions, equipment, actor values (10); debug views and the damage readout (12); mods and legendary effects (14); the quest browser (15); the Cheat Terminal remainder: reputation, companion and vendor teleports, Survival, workshops, settlements, storage (16).
 - Backlog: the item preview card and browser filters, the weapon and armor inspectors, the form, cell and globals browsers, game and INI settings, events, sharing bookmarks, missing content.

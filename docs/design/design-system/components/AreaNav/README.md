@@ -15,7 +15,7 @@ The pages, from Features:
 | Items | Browser, Bulk adds, Mods (and legendary effects), Storage (personal and scratch containers) |
 | Actors | Spawn, Target (the picked actor), Factions, Companions, Vendors |
 | World | Time, Weather, Difficulty (difficulty and damage), Toggles (world toggles, clearing the area), Survival, Workshops |
-| Navigation | Map markers, Bookmarks, Test cells, Settlements (each settlement's workbench), Nudge |
+| Navigation | Map markers, Bookmarks, Test cells, Settlements (each settlement's workbench) |
 | Inspect | (one page: the picked reference) |
 | Quests | (one page: the quest browser) |
 | Developer | Console, Debug views, Globals, Game settings (and INI settings, events) |

@@ -87,7 +87,7 @@ Each cheat is a switch that shows whether it is on; a cheat with a magnitude has
 | Weather [7] | Clear, dark skies, dusty, foggy, misty, radiation storm, rain | Improved: every weather of the load order, CT's 7 first |
 | Timescale | A list of rates | Improved: a slider over round stops, which hold CT's rates |
 | Date and time [~100] | Month; day +1, −1, 1st, 15th, 28th; year +1, −1; hour +1, −1, every 3 hours; each with its current value | Improved: time of day, day, month and year as rows with sliders, the date written out in the help line |
-| Position [~150] | Move the player along X, Y or Z by a step from 1 to 1000, in units, feet or metres (a setting) | Improved: one nudge control per axis with a step and a unit. Teleport to the pointed spot is [added](features.md#navigation) |
+| Position [~150] | Move the player along X, Y or Z by a step from 1 to 1000, in units, feet or metres (a setting) | Not carried: in VR, No clip moves you anywhere, and Teleport to the pointed spot is [added](features.md#navigation) for exact placement |
 | Mysterious Stranger chance [18] | 10% to 100% | Improved: a slider |
 | Teleport merchants [67] | 67 named vendors in 6 groups, with settlement merchants; they come to you or you go to them (a setting) | As in CT, the list as the mod's own data. Coming or going is a choice in the action |
 | Map markers | Show all; enable all for fast travel | As in CT |
@@ -203,7 +203,7 @@ The DLC have no sections of their own. Their items, perks, map markers and NPCs 
 | Stored VATS criticals, chem strength | | Replaced: beside their cheat |
 | Instantly unlock terminals reactivation, workbenches persist, the level 11 SPECIAL cap | | A setting each, in Mods Config FO4 VR |
 | The Merchant's goods | | Not carried, with the Merchant |
-| Position units | | In the nudge control |
+| Position units | | Not carried, with Position |
 | Companion and merchant teleport method | | Replaced: a choice in the action |
 | Pip-Boy closing methods | How the terminal leaves the Pip-Boy before moving or opening storage | Not carried: the panel is not in the Pip-Boy |
 | Fighter duration, spawn and leave effects | | Not carried, with the fighter grenades |

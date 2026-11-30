@@ -138,3 +138,33 @@ Done when: each cheat of Player » Cheats turns on and off from its switch and f
 | M26 | Player » Character: condition, carry weight and movement, SPECIAL, level | done |
 | M27 | The perk chart, plain std, unit tested; devbench's `perks` | todo |
 | M28 | Player » Perks: the list folding by SPECIAL, the rank sliders; perks in the search | todo |
+
+## Milestone 5: Teleport
+
+Done when: a marker of a DLC's worldspace is found by search and its Go moves you there with the panel minimized, and Restore brings the panel back on its page; Show and Enable act on one worldspace's markers; a bookmark made in one save takes you there from another; each test cell is reached by its Go and left by another.
+
+### How it is built
+
+- **Checked first, from devbench.** Before any page, each route below is tried in the game, and what is not settled is in [Open questions](open-questions.md#dll-only): where Go to a marker lands, whether Show and Enable are saved, moving to a bookmark's cell and position, Go in a Survival save, and a minimized panel through the loading screen.
+- **Map markers** are the persistent references with map marker data (`ExtraMapMarker`) of each worldspace, read once, when the page first opens, with their names, worldspace and flags (shown, fast travel). The list is plain std: the worldspaces in load order with their counts, the markers alphabetical, unit tested. A marker not shown on the map is Not discovered.
+- **Show and Enable** set the shown flag, and with Enable the fast travel flag, on each marker of the worldspace in From, as the console's `tmm` does for every marker. Persistent, with no confirmation: the game saves the flags, and nothing hides them again, which the help line says.
+- **Go** minimizes the panel, then moves the player: to a marker's reference, to a test cell by its editor ID, or to a bookmark's cell or worldspace, position and facing. The moves go through the engine's own move of a reference, as the console's `moveto` and `coc` run it, found from devbench; the console itself only where the engine's move is not found, since the console is refused in a Survival save unless allowed.
+- **A minimized panel stays through a loading screen**, an exception to milestone 1's rule that a loading screen closes the panel: Restore brings it back on the page it was minimized on. A save load still closes it, as it empties the tracker.
+- **Test cells** are a list of the mod's own: the vanilla debug cells Cheat Terminal lists (QASmoke, DebugRange, DebugCompanions, DebugJPSA, CTEST and the rest), each with a line of what it is for, by editor ID, Fallout 4 VR keeping the editor ID map. A cell the load order does not have is left out.
+- **Bookmarks** are the mod's own file, `Mods_Config\CheatsToolsFO4VR\Bookmarks.toml`: each a name, the cell (an interior) or worldspace (an exterior) by plugin and local form ID, as Favorites keep a form, the position, the facing and the time it was made. Read at start and written on each change. Newest first; one whose plugin is not loaded is disabled and says which.
+- **Search:** markers by name, test cells by editor ID, bookmarks by name.
+- **Pages:** Navigation » Map markers, Test cells and Bookmarks as the design system has them (`MapMarkersPage`, `TestCellsPage`, `BookmarksPage`).
+- **Actions.** Persistent: `navigation.goMarker` (`marker`, a form), `navigation.showMarkers` and `navigation.enableMarkers` (`worldspace`), `navigation.goTestCell` (`cell`, an editor ID), `navigation.bookmark` (`name`, empty for the place and the time), `navigation.goBookmark` and `navigation.removeBookmark` (`name`).
+- **devbench:** `markers` lists a worldspace's markers with their flags and form IDs; `position` reads the player's cell or worldspace, position and facing, so a move is checked by a script.
+- **Layers.** `src/navigation/`: the marker list and the bookmarks file, plain std, unit tested. `src/areas/navigation/`: the game side, the actions and the pages.
+
+### Commits
+
+| # | Commit | Status |
+| --- | --- | --- |
+| M29 | This plan, and its decisions in the design docs | in review |
+| M30 | The game side checked from devbench: the markers by worldspace and their flags, the moves to a reference, a cell and a position; devbench's `markers` and `position` | todo |
+| M31 | Go minimizes the panel; a minimized panel stays through a loading screen | todo |
+| M32 | Navigation » Map markers: From, Show and Enable for each listed, the markers with Go; markers in the search | todo |
+| M33 | Navigation » Test cells: the list with its lines, Go | todo |
+| M34 | Bookmarks: the file, Bookmark here, Go, Remove, a missing plugin; bookmarks in the search | todo |
