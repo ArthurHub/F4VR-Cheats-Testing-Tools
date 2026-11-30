@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <tuple>
+
 #include "Config.h"
 #include "areas/Areas.h"
 #include "areas/developer/SessionActions.h"
@@ -47,7 +49,7 @@ TEST_CASE("Areas: Player comes first, its Cheats page the cheats' switches in th
 {
     const auto shown = areas::panelAreas({});
     REQUIRE(shown[0].id == "player");
-    REQUIRE(shown[0].pages.size() == 1);
+    REQUIRE(shown[0].pages.size() == 2);
     const auto& cheats = shown[0].pages[0];
     CHECK(cheats.id == "cheats");
     const std::vector<std::pair<std::string, std::string>> expected{ { areas::player::GOD_MODE, "survival" },
@@ -65,4 +67,33 @@ TEST_CASE("Areas: Player comes first, its Cheats page the cheats' switches in th
         CHECK(cheats.rows[place].section == expected[place].second);
         CHECK(cheats.rows[place].kind == ui::RowKind::Switch);
     }
+}
+
+TEST_CASE("Areas: the Character page has the player's values in their sections, Restore, and the amounts to add")
+{
+    const auto shown = areas::panelAreas({});
+    const auto& character = shown[0].pages[1];
+    REQUIRE(character.id == "character");
+    std::vector<std::tuple<std::string, ui::RowKind, std::string>> expected{ { areas::player::HEALTH, ui::RowKind::Value, "condition" },
+        { areas::player::AP, ui::RowKind::Value, "condition" },
+        { areas::player::RADIATION, ui::RowKind::Value, "condition" },
+        { areas::player::RESTORE, ui::RowKind::Action, "condition" },
+        { areas::player::CARRY_WEIGHT_BONUS, ui::RowKind::Value, "movement" },
+        { areas::player::SPEED, ui::RowKind::Value, "movement" },
+        { areas::player::ANIMATION_SPEED, ui::RowKind::Value, "movement" },
+        { areas::player::JUMP_HEIGHT, ui::RowKind::Value, "movement" } };
+    for (const auto id : areas::player::SPECIAL_IDS) {
+        expected.emplace_back(id, ui::RowKind::Value, "special");
+    }
+    expected.emplace_back(areas::player::LEVEL, ui::RowKind::Value, "level");
+    expected.emplace_back(areas::player::ADD_XP, ui::RowKind::Action, "level");
+    expected.emplace_back(areas::player::ADD_PERK_POINTS, ui::RowKind::Action, "level");
+    REQUIRE(character.rows.size() == expected.size());
+    for (std::size_t place = 0; place < expected.size(); ++place) {
+        CHECK(character.rows[place].actionId == std::get<0>(expected[place]));
+        CHECK(character.rows[place].kind == std::get<1>(expected[place]));
+        CHECK(character.rows[place].section == std::get<2>(expected[place]));
+    }
+    CHECK(character.rows[16].stops == std::vector<int>{ 100, 250, 500, 1000, 2500, 5000, 10000, 25000 });
+    CHECK(character.rows[17].stops == std::vector<int>{ 1, 2, 3, 5, 10, 20 });
 }

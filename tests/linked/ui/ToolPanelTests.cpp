@@ -1,11 +1,15 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "TestPanel.h"
+#include "imgui/controls/Labelled.h"
+#include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
+#include "ui/Theme.h"
 #include "ui/ToolPanel.h"
 
 using namespace cheats_tools;
@@ -376,4 +380,112 @@ TEST_CASE("ToolPanel: Save first is disabled where the game does not save now")
     REQUIRE(setup.panel.confirmation());
     CHECK(setup.removes == 0);
     CHECK_FALSE(setup.registry.pending());
+}
+
+namespace
+{
+    /**
+     * A page of a value row over a value the test holds, a whole number from 0 to 100 while it reads one, and an action
+     * row with amounts; each run recorded.
+     */
+    struct ValueSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        std::optional<int> value = 20;
+        std::vector<actions::ParamValues> runs;
+
+        ValueSetup()
+        {
+            strings::loadEmbeddedStrings();
+            registry.add({ .id = "test.value",
+                .actionClass = actions::ActionClass::Persistent,
+                .params = { { .name = "value", .type = actions::ParamType::Int } },
+                .run =
+                    [this](const actions::Params& params) {
+                        runs.push_back(params.values());
+                        value = params.getInt("value");
+                        return actions::ActionResult::done("Set.");
+                    },
+                .readValue = [this]() -> std::optional<actions::ValueSpec> {
+                    if (!value) {
+                        return std::nullopt;
+                    }
+                    return actions::ValueSpec{ .value = static_cast<float>(*value), .min = 0.0f, .max = 100.0f, .detail = "20 of 100." };
+                } });
+            registry.add({ .id = "test.amount",
+                .actionClass = actions::ActionClass::Persistent,
+                .params = { { .name = "count", .type = actions::ParamType::Int } },
+                .run = [this](const actions::Params& params) {
+                    runs.push_back(params.values());
+                    return actions::ActionResult::done("Added.");
+                } });
+            panel.setAreas({ { .id = "testing",
+                .pages = { { .id = "values", .rows = { { .actionId = "test.value", .kind = ui::RowKind::Value }, { .actionId = "test.amount", .stops = { 5, 10, 50 } } } } } } });
+            panel.openPage(0, 0);
+            drawFrames(panel, 2);
+        }
+
+        /**
+         * A press in a row's control: `fromValueBox` pixels left of its value's box, which is the middle of a
+         * slider's track at half the track's width, and the button of an action row with amounts at half the box's.
+         */
+        void pressControl(const std::string_view key, const float fromValueBox)
+        {
+            for (const auto& target : controls::targets().targets()) {
+                if (target.kind == ROW && target.key == key) {
+                    const controls::SliderLayout layout;
+                    const float slot = ui::look().controlHeight + ui::look().space2;
+                    const ImVec2 at(target.rect.Max.x - slot - layout.valueWidth - fromValueBox, target.rect.GetCenter().y);
+                    for (const bool pressed : { false, false, true, false, false }) {
+                        test_panel::drawFrame(panel, at, pressed);
+                    }
+                    return;
+                }
+            }
+            FAIL("no row " << key);
+        }
+    };
+}
+
+TEST_CASE("ToolPanel: a value row shows the game's value, and a press on its track runs its action with a whole number")
+{
+    ValueSetup setup;
+    REQUIRE(targetAt(ROW, "test.value"));
+
+    const controls::SliderLayout layout;
+    setup.pressControl("test.value", (controls::CONTROL_COLUMN_WIDTH - layout.valueWidth) * 0.5f);
+
+    REQUIRE(setup.runs.size() == 1);
+    const auto set = std::get<int>(setup.runs[0].at("value"));
+    CHECK(set > 30);
+    CHECK(set < 70);
+    // a change that is done tells nothing: the row shows it
+    pointAt(setup.panel, ROW, "test.value");
+    CHECK(setup.panel.helpLine().text().find("Set.") == std::string::npos);
+    CHECK(setup.panel.helpLine().text().find("20 of 100.") != std::string::npos);
+}
+
+TEST_CASE("ToolPanel: a value row with no value to read is disabled")
+{
+    ValueSetup setup;
+    setup.value.reset();
+    drawFrames(setup.panel, 2);
+
+    const controls::SliderLayout layout;
+    setup.pressControl("test.value", (controls::CONTROL_COLUMN_WIDTH - layout.valueWidth) * 0.5f);
+
+    CHECK(setup.runs.empty());
+}
+
+TEST_CASE("ToolPanel: an action row with amounts runs its action with the amount picked")
+{
+    ValueSetup setup;
+
+    setup.pressControl("test.amount", -controls::SliderLayout{}.valueWidth * 0.5f);
+
+    REQUIRE(setup.runs.size() == 1);
+    CHECK(setup.runs[0] == actions::ParamValues{ { "count", 5 } });
 }

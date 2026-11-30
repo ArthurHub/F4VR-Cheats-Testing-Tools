@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 #include <nlohmann/json.hpp>
 
 #include "actions/ActionRegistry.h"
@@ -27,7 +29,14 @@ namespace cheats_tools::areas::player
     inline constexpr auto SPEED = "player.speed";
     inline constexpr auto ANIMATION_SPEED = "player.animationSpeed";
     inline constexpr auto JUMP_HEIGHT = "player.jumpHeight";
-    inline constexpr auto SPECIAL = "player.special";
+    // a SPECIAL stat each, in the game's order
+    inline constexpr std::array<const char*, 7> SPECIAL_IDS{ "player.special.strength",
+        "player.special.perception",
+        "player.special.endurance",
+        "player.special.charisma",
+        "player.special.intelligence",
+        "player.special.agility",
+        "player.special.luck" };
     inline constexpr auto LEVEL = "player.level";
     inline constexpr auto ADD_XP = "player.addXP";
     inline constexpr auto ADD_PERK_POINTS = "player.addPerkPoints";

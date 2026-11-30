@@ -149,6 +149,7 @@ namespace cheats_tools::ui
         Drawn drawContent(float height);
         Drawn drawFrontPage();
         Drawn drawPage(const Area& area, const Page& page);
+        std::string drawValueRow(const actions::Action& action, const std::string& name, const std::vector<controls::TextRange>& found);
         void drawPageHelp(const std::string& key);
         void drawConfirmation();
         void runConfirmed(bool saveFirst);
@@ -173,6 +174,9 @@ namespace cheats_tools::ui
         // the result of each row's action by the row's key, until the row runs again or the page is left, and the last
         // result of the session, which the help line tells while the ray is off the rows
         std::map<std::string, RowResult> _rowResults;
+
+        // the amount each action row with stops has picked, by its action's id
+        std::map<std::string, std::size_t> _rowStops;
         std::optional<ShownResult> _lastResult;
 
         // the ids of the actions that are on, as the tracker had them as the frame began

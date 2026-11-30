@@ -94,7 +94,8 @@ namespace cheats_tools::tool
 
     /**
      * An action as devbench lists it: `id`, `class`, and `params`, each with its `name`, `type` and `default` where it
-     * has one, which makes it optional.
+     * has one, which makes it optional; a value action has `value` too, the game's now with its row's range and the
+     * help line's detail, null while there is none.
      */
     nlohmann::json toJson(const Action& action)
     {
@@ -106,7 +107,12 @@ namespace cheats_tools::tool
             }
             params.push_back(std::move(param));
         }
-        return { { "id", action.id }, { "class", className(action.actionClass) }, { "params", std::move(params) } };
+        nlohmann::json entry{ { "id", action.id }, { "class", className(action.actionClass) }, { "params", std::move(params) } };
+        if (action.readValue) {
+            const auto spec = action.readValue();
+            entry["value"] = spec ? nlohmann::json{ { "value", spec->value }, { "min", spec->min }, { "max", spec->max }, { "detail", spec->detail } } : nlohmann::json();
+        }
+        return entry;
     }
 
     /**

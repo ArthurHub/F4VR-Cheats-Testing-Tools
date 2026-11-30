@@ -13,12 +13,15 @@ namespace cheats_tools::ui
 
     /**
      * How a page's row runs its action. A switch is a temporary action that takes a bool `on` and tells `isOn`: the row
-     * shows it and a press flips it. An action row runs its action with the defaults of its parameters.
+     * shows it and a press flips it. An action row runs its action with the defaults of its parameters, or with `count`
+     * from its amount's stops where it has them. A value row is a slider over the action's `readValue`, which runs it
+     * with `value` as the slider is let go or stepped.
      */
     enum class RowKind : std::uint8_t
     {
         Switch,
         Action,
+        Value,
     };
 
     /**
@@ -30,6 +33,8 @@ namespace cheats_tools::ui
         std::string actionId;
         RowKind kind = RowKind::Action;
         std::string section;
+        // an action row's amounts, which it runs its action's `count` with; none for a plain button
+        std::vector<int> stops;
     };
 
     /**

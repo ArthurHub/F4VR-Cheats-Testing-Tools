@@ -393,8 +393,9 @@ namespace cheats_tools::ui
     /**
      * A page of an area: its help, then a row for each of its actions that is registered. A switch shows whether its
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
-     * defaults of its parameters, a destructive one in red after the confirmation, and each has the favorite star in
-     * its slot. Each run's result stays with its row until the row runs again or the page is left. While the search
+     * defaults of its parameters, or the amount picked where it has stops, a destructive one in red after the
+     * confirmation, and each has the favorite star in its slot. A value row is a slider over the game's value, its slot
+     * empty (`drawValueRow`). Each run's result stays with its row until the row runs again or the page is left. While the search
      * found the page, it has only the rows it found, the matches underlined. A section's heading comes before the
      * first of its rows that is shown. A page's view comes before its rows, in the height they leave.
      */
@@ -453,28 +454,40 @@ namespace cheats_tools::ui
                     drawn.pointed = favoritePointed();
                     continue;
                 }
+            } else if (pageRow.kind == RowKind::Value) {
+                const auto detail = drawValueRow(*action, name, nameFound);
+                if (ImGui::IsItemHovered()) {
+                    auto help = optionalText(key + ".help");
+                    if (!detail.empty()) {
+                        help += help.empty() ? detail : " " + detail;
+                    }
+                    drawn.pointed = pointedRow(name, help, action->id);
+                }
+                continue;
             } else {
                 const auto buttonKey = key + ".button";
                 const auto buttonText = g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText;
-                std::size_t noStop = 0;
+                const bool hasAmount = !pageRow.stops.empty();
                 const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
                     { .key = action->id,
                         .label = name,
+                        .stops = pageRow.stops,
                         .buttonText =
-                            [&buttonText](int) {
-                                return buttonText;
+                            [&](const int amount) {
+                                return hasAmount && g_strings.has(buttonKey) ? g_strings.format(buttonKey, amount) : buttonText;
                             },
                         .tone = action->actionClass == actions::ActionClass::Destructive ? controls::Tone::Error : controls::Tone::Normal,
+                        .exactAmount = hasAmount,
                         .mark = _rowResults[action->id].mark(),
                         .found = nameFound },
-                    noStop);
+                    _rowStops[action->id]);
                 _rowResults[action->id].follow(row.hovered);
                 if (row.onStar) {
                     drawn.pointed = favoritePointed();
                     continue;
                 }
                 if (row.pressed) {
-                    runRow(action->id, {});
+                    runRow(action->id, hasAmount ? actions::ParamValues{ { "count", *row.pressed } } : actions::ParamValues{});
                 }
             }
             if (ImGui::IsItemHovered()) {
@@ -482,6 +495,37 @@ namespace cheats_tools::ui
             }
         }
         return drawn;
+    }
+
+    /**
+     * A value row: the slider over the value the game has now, disabled while it has none, its slot left empty as a
+     * value has no Reset. A change runs the action with `value`, rounded where the action takes a whole number. A done
+     * change tells nothing, as the row shows it; a refused or failed one stays with the row for the help line. Returns
+     * the detail the help line tells after the row's help.
+     */
+    std::string ToolPanel::drawValueRow(const actions::Action& action, const std::string& name, const std::vector<controls::TextRange>& found)
+    {
+        const auto spec = action.readValue ? action.readValue() : std::nullopt;
+        float value = spec ? spec->value : 0.0f;
+        const controls::SliderRange range = spec ? controls::SliderRange{ .min = spec->min, .max = spec->max, .step = spec->step } : controls::SliderRange{};
+        const bool changed = controls::labelledSlider(name,
+            value,
+            range,
+            { .decimals = spec ? spec->decimals : 0, .unit = spec ? std::string_view(spec->unit) : std::string_view() },
+            { .mark = _rowResults[action.id].mark(), .disabled = !spec, .found = found, .slot = slotWidth(), .key = action.id });
+        _rowResults[action.id].follow(ImGui::IsItemHovered());
+        if (changed && spec) {
+            _pressActed = true;
+            const auto param = std::ranges::find(action.params, std::string("value"), &actions::ParamDef::name);
+            const bool whole = param != action.params.end() && param->type == actions::ParamType::Int;
+            auto result = _registry.run(action.id, { { "value", whole ? actions::Value(static_cast<int>(std::lround(value))) : actions::Value(value) } });
+            if (result.isDone()) {
+                _rowResults.erase(action.id);
+            } else {
+                rememberResult(action.id, name, std::move(result));
+            }
+        }
+        return spec ? spec->detail : std::string();
     }
 
     /**

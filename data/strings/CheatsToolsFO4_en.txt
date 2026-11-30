@@ -256,12 +256,18 @@ $items.removeAll.keptLast	and
 $items.removeAll.left	{} stacks could not be removed.
 $items.removeAll.noPlayer	Not removed: there is no player loaded.
 $area.player	Player
-$area.player.help	Cheats for your character.
+$area.player.help	Cheats for your character, and its condition, movement, SPECIAL and level.
 $page.player.cheats	Cheats
 $page.player.cheats.help	Cheats are on while the mod holds them. A load starts with them off.
 $page.player.cheats.survival	Survival
 $page.player.cheats.ammo	Ammo and AP
 $page.player.cheats.movement	Movement
+$page.player.character	Character
+$page.player.character.help	Your condition, carry weight, movement, SPECIAL and level. A change takes effect as it is made, and the game saves it.
+$page.player.character.condition	Condition
+$page.player.character.movement	Carry weight and movement
+$page.player.character.special	SPECIAL
+$page.player.character.level	Level
 $action.player.godMode	God mode
 $action.player.godMode.help	You take no damage, and ammo and action points do not run out, as the console's tgm. Reset turns it off; a load starts with it off.
 $action.player.immortal	Immortality
@@ -281,17 +287,44 @@ $action.player.infiniteCarryWeight.help	Carry any weight: the base carry weight 
 $action.player.noFallDamage	No fall damage
 $action.player.noFallDamage.help	No fall hurts: the fall height setting is held high. A game setting is the same for every actor, so companions and NPCs get it too. Reset turns it off; a load starts with it off.
 $action.player.health	Health
+$action.player.health.help	Your health now, from 1, so the slider cannot kill.
 $action.player.ap	Action points
+$action.player.ap.help	Your action points now.
 $action.player.radiation	Radiation
-$action.player.restore	Restore
+$action.player.radiation.help	The rads you have taken. Rads lower your maximum health, and enough of them kill.
+$action.player.restore	Health, AP and radiation
+$action.player.restore.button	Restore
+$action.player.restore.help	Takes radiation to 0, then fills health and action points and heals every crippled limb, as the console's resethealth.
 $action.player.carryWeightBonus	More carry weight
+$action.player.carryWeightBonus.help	Adds to how much you can carry, as the console's player.modav carryweight.
 $action.player.speed	Movement speed
+$action.player.speed.help	How fast you move, a multiple of the game's speed. Perks and chems add to it.
 $action.player.animationSpeed	Animation speed
+$action.player.animationSpeed.help	How fast your animations play: moving, attacking and reloading.
 $action.player.jumpHeight	Jump height
-$action.player.special	SPECIAL
+$action.player.jumpHeight.help	How high you jump, a game setting: the game does not save it, so a load puts it back.
+$action.player.special.strength	Strength
+$action.player.special.strength.help	Your base Strength, without what perks, chems and gear add.
+$action.player.special.perception	Perception
+$action.player.special.perception.help	Your base Perception, without what perks, chems and gear add.
+$action.player.special.endurance	Endurance
+$action.player.special.endurance.help	Your base Endurance, without what perks, chems and gear add.
+$action.player.special.charisma	Charisma
+$action.player.special.charisma.help	Your base Charisma, without what perks, chems and gear add.
+$action.player.special.intelligence	Intelligence
+$action.player.special.intelligence.help	Your base Intelligence, without what perks, chems and gear add.
+$action.player.special.agility	Agility
+$action.player.special.agility.help	Your base Agility, without what perks, chems and gear add.
+$action.player.special.luck	Luck
+$action.player.special.luck.help	Your base Luck, without what perks, chems and gear add.
 $action.player.level	Level
+$action.player.level.help	Raises your level with the game's own level-up, with the perk points and health of each level. It only goes up: an earlier save is the way back.
 $action.player.addXP	Experience
+$action.player.addXP.button	Add {}
+$action.player.addXP.help	Gives experience as is, with no bonus from Intelligence or perks. A long press on Add types an exact amount.
 $action.player.addPerkPoints	Perk points
+$action.player.addPerkPoints.button	Add {}
+$action.player.addPerkPoints.help	Adds perk points to spend. A long press on Add types an exact amount.
 $player.noGame	Not changed: no game is loaded.
 $player.noSetting	Not changed: the game has no setting {}.
 $player.cheat.on	{} on.
@@ -299,8 +332,11 @@ $player.cheat.off	{} off.
 $player.value.set	{} set to {}.
 $player.value.range	Not changed: {} is {} to {}.
 $player.restore.done	Health, action points and radiation restored, and every limb healed.
-$player.special.badStat	Not changed: there is no SPECIAL stat {}.
-$player.special.done	{} set to {}.
+$player.special.capped	Up to 11 while SPECIAL up to 11 is on in the mod's settings.
+$player.special.uncapped	Up to 99: SPECIAL up to 11 is off in the mod's settings.
+$player.value.ofMax	{:.0f} of {:.0f}.
+$player.value.default	(Default: {})
+$player.carryWeight.carrying	Carrying {:.0f} of {:.0f}.
 $player.level.done	Level {}.
 $player.level.lower	Not changed: the level only goes up from {}. Load an earlier save to go back.
 $player.addXP.done	Gave {} experience.

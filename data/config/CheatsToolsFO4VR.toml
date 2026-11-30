@@ -47,6 +47,13 @@ kRecenterBinding = { hand = "offhand", type = "longpress", button = "thumbstick"
 bConsoleInSurvival = false
 
 
+[Player]
+
+# Player » Character's SPECIAL go up to 11, as the game's own cap with its bobbleheads and magazines. Off,
+# they go up to 99.
+bSpecialCapAt11 = true
+
+
 [Items]
 
 # How many magazines of its ammo come with a weapon you add from the panel, once per Add: 5 magazines of

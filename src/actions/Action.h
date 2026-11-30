@@ -166,10 +166,27 @@ namespace cheats_tools::actions
     };
 
     /**
+     * A value action's value as the game has it now, and how its row offers it: the slider's range and step, the
+     * decimals and unit it is shown with, and a detail the help line tells after the row's help (a maximum, the game's
+     * default). The range is the row's: the action may take a wider one.
+     */
+    struct ValueSpec
+    {
+        float value = 0.0f;
+        float min = 0.0f;
+        float max = 1.0f;
+        float step = 1.0f;
+        int decimals = 0;
+        std::string unit;
+        std::string detail;
+    };
+
+    /**
      * An operation of the mod, registered once and run the same way from a row, a favorite, Run again and devbench.
      * Its id is dotted by area (`player.godMode`, `items.add`), and the panel's strings are found by it.
      * A temporary action also tells whether it is on, as the game has it now, and turns itself off for Reset.
      * One that saves the game answers Pending until the save is done, and says so with `awaitsSave`.
+     * A value action takes `value` and reads the game's with `readValue`, empty while there is none to show.
      */
     struct Action
     {
@@ -182,5 +199,8 @@ namespace cheats_tools::actions
         // Temporary only
         std::function<bool()> isOn;
         std::function<ActionResult()> turnOff;
+
+        // Value only
+        std::function<std::optional<ValueSpec>()> readValue;
     };
 }

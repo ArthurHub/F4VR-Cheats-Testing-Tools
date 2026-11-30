@@ -2,11 +2,14 @@
 
 #include <algorithm>
 #include <array>
+#include <format>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "Config.h"
 #include "areas/developer/SessionActions.h"
 #include "areas/items/Inventory.h"
 #include "game/GameSettings.h"
@@ -38,9 +41,16 @@ namespace
     constexpr float MIN_JUMP_HEIGHT = 10.0f;
     constexpr float MAX_JUMP_HEIGHT = 10000.0f;
     constexpr int MAX_SPECIAL = 99;
+    constexpr int SPECIAL_CAP = 11;
     constexpr int MAX_LEVEL = 999;
     constexpr int MAX_XP = 1000000;
     constexpr int MAX_PERK_POINTS = 255;
+
+    // the ranges of the value rows' sliders, where they are not the game's: an action takes its own wider one
+    constexpr float ROW_MAX_CARRY_WEIGHT_BONUS = 5000.0f;
+    constexpr float ROW_MAX_MULT = 5.0f;
+    constexpr float ROW_MAX_JUMP_HEIGHT = 1000.0f;
+    constexpr int ROW_MAX_LEVEL = 300;
 
     // SpeedMult and AnimationMult are percentages: 100 is the game's 1×
     constexpr float PERCENT_SCALE = 100.0f;
@@ -63,7 +73,7 @@ namespace
     HeldSettings* g_settings = nullptr;
     Refills g_refills;
 
-    // the SPECIAL stats by the names a run gives
+    // the SPECIAL stats by name, in the order of SPECIAL_IDS
     constexpr std::array<const char*, 7> SPECIAL_STATS{ "strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck" };
 
     RE::PlayerCharacter* loadedPlayer()
@@ -307,11 +317,26 @@ namespace
     }
 
     /**
-     * A persistent value action with a float `value` in a range, set by a handler.
+     * A value action's read while a player is loaded, empty otherwise, for its row.
      */
-    Action valueAction(const char* id, const float min, const float max, std::function<void(RE::PlayerCharacter&, float)> set)
+    std::function<std::optional<ValueSpec>()> readWithPlayer(std::function<ValueSpec(RE::PlayerCharacter&)> read)
     {
-        return { .id = id, .actionClass = ActionClass::Persistent, .params = { { .name = "value", .type = ParamType::Float } }, .run = [=](const Params& params) {
+        return [read = std::move(read)]() -> std::optional<ValueSpec> {
+            const auto p = loadedPlayer();
+            return p ? std::optional(read(*p)) : std::nullopt;
+        };
+    }
+
+    /**
+     * A persistent value action with a float `value` in a range, set by a handler, and read for its row.
+     */
+    Action valueAction(const char* id, const float min, const float max, std::function<void(RE::PlayerCharacter&, float)> set, std::function<ValueSpec(RE::PlayerCharacter&)> read)
+    {
+        return { .id = id,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "value", .type = ParamType::Float } },
+            .run =
+                [=](const Params& params) {
                     const auto p = loadedPlayer();
                     if (!p) {
                         return noGame();
@@ -323,7 +348,102 @@ namespace
                     set(*p, value);
                     logger::info("Player: {} set to {}", id, value);
                     return valueSet(id, value);
-                } };
+                },
+            .readValue = readWithPlayer(std::move(read)) };
+    }
+
+    /**
+     * A current value up to its maximum, the maximum in the help line: "185 of 245".
+     */
+    ValueSpec ofMaximum(const float value, const float min, const float max)
+    {
+        return { .value = value, .min = min, .max = (std::max)(max, min), .detail = g_strings.format("player.value.ofMax", value, max) };
+    }
+
+    /**
+     * A multiple of the game's speed (100 is 1.00×), from 0.10× to the row's maximum, the game's 1.00× in the help line.
+     */
+    ValueSpec multiple(RE::PlayerCharacter& player, const RE::ActorValueInfo& info)
+    {
+        return { .value = player.GetActorValue(info) / PERCENT_SCALE,
+            .min = MIN_MULT,
+            .max = ROW_MAX_MULT,
+            .step = 0.05f,
+            .decimals = 2,
+            .unit = "×",
+            .detail = g_strings.format("player.value.default", "1.00×") };
+    }
+
+    /**
+     * A held setting's value before the mod changed it, else its value now: the game's, which a load puts back.
+     */
+    float settingDefault(const char* name)
+    {
+        for (const auto& [held, original] : g_settings->held()) {
+            if (held == name) {
+                return std::get<float>(original);
+            }
+        }
+        return cheats_tools::game::floatSetting(name);
+    }
+
+    /**
+     * How high a SPECIAL goes: 11 while `bSpecialCapAt11` in [Player] is on, else 99.
+     */
+    int specialCap()
+    {
+        return cheats_tools::g_config.specialCapAt11 ? SPECIAL_CAP : MAX_SPECIAL;
+    }
+
+    /**
+     * A SPECIAL stat's action: its base value, from 1 to the cap, set as the console's setav does. Its row reaches a
+     * base above the cap where the game has one.
+     */
+    Action specialAction(const char* id, const char* stat)
+    {
+        return { .id = id,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "value", .type = ParamType::Int } },
+            .run =
+                [=](const Params& params) {
+                    const auto p = loadedPlayer();
+                    if (!p) {
+                        return noGame();
+                    }
+                    const int value = params.getInt("value");
+                    if (value < 1 || value > specialCap()) {
+                        return outOfRange(id, 1.0f, static_cast<float>(specialCap()));
+                    }
+                    p->SetBaseActorValue(*specialStat(stat), static_cast<float>(value));
+                    logger::info("Player: {} set to {}", stat, value);
+                    return valueSet(id, static_cast<float>(value));
+                },
+            .readValue = readWithPlayer([=](RE::PlayerCharacter& p) {
+                const float base = p.GetBaseActorValue(*specialStat(stat));
+                const int cap = specialCap();
+                return ValueSpec{ .value = base,
+                    .min = 1.0f,
+                    .max = (std::max)(static_cast<float>(cap), base),
+                    .detail = g_strings.get(cap == SPECIAL_CAP ? "player.special.capped" : "player.special.uncapped") };
+            }) };
+    }
+
+    /**
+     * What the player carries and can carry, the more carry weight's default after it: "Carrying 112 of 410. (Default:
+     * 0)". The inventory's weight is the one the game keeps (BGSInventoryList::cachedWeight at 0x70, CommonLibF4VR),
+     * left out while it is unset.
+     */
+    std::string carryDetail(RE::PlayerCharacter& player)
+    {
+        const float total = player.GetActorValue(*actorValues().carryWeight);
+        const auto defaultText = g_strings.format("player.value.default", "0");
+        if (player.inventoryList) {
+            const RE::BSAutoReadLock lock{ player.inventoryList->rwLock };
+            if (const float carried = player.inventoryList->cachedWeight; carried >= 0.0f) {
+                return g_strings.format("player.carryWeight.carrying", carried, total) + " " + defaultText;
+            }
+        }
+        return defaultText;
     }
 
     /**
@@ -358,7 +478,7 @@ namespace
             }
             const auto [ammo, magazine] = cheats_tools::areas::items::weaponAmmo(*weapon, equipped.item.instanceData.get());
             if (ammo) {
-                weapons.push_back({ .equipIndex = equipped.equipIndex, .ammo = ammo, .magazine = std::max(magazine, 1), .thrown = false });
+                weapons.push_back({ .equipIndex = equipped.equipIndex, .ammo = ammo, .magazine = (std::max)(magazine, 1), .thrown = false });
             }
         }
         return weapons;
@@ -372,7 +492,7 @@ namespace
     {
         for (const auto& weapon : weapons) {
             const auto have = player.GetInventoryObjectCount(weapon.ammo);
-            const auto held = g_refills.ammoHeld.try_emplace(weapon.ammo, std::max(have, static_cast<std::uint32_t>(weapon.magazine))).first->second;
+            const auto held = g_refills.ammoHeld.try_emplace(weapon.ammo, (std::max)(have, static_cast<std::uint32_t>(weapon.magazine))).first->second;
             if (have < held) {
                 const auto after = cheats_tools::areas::items::addToPlayer(player, *weapon.ammo, held - have);
                 logger::debug("Player: infinite ammo added {} of {:08X}: {} -> {}", held - have, weapon.ammo->GetFormID(), have, after);
@@ -390,7 +510,7 @@ namespace
                 continue;
             }
             const auto have = player.GetInventoryObjectCount(weapon.ammo);
-            const auto full = std::min(static_cast<std::uint32_t>(weapon.magazine), have);
+            const auto full = (std::min)(static_cast<std::uint32_t>(weapon.magazine), have);
             if (player.GetCurrentAmmoCount(weapon.equipIndex) < full) {
                 player.SetCurrentAmmoCount(weapon.equipIndex, full);
             }
@@ -455,18 +575,41 @@ namespace cheats_tools::areas::player
         registry.add(settingCheat(INFINITE_CARRY_WEIGHT, CARRY_WEIGHT_SETTING, INFINITE_CARRY_WEIGHT_BASE, true));
         registry.add(settingCheat(NO_FALL_DAMAGE, FALL_HEIGHT_SETTING, NO_FALL_DAMAGE_HEIGHT, false));
 
-        registry.add(valueAction(HEALTH, 1.0f, 1000000.0f, [](RE::PlayerCharacter& p, const float value) {
-            const auto& health = *actorValues().health;
-            setCurrent(p, health, std::min(value, p.GetPermanentActorValue(health)));
-        }));
-        registry.add(valueAction(AP, 0.0f, 1000000.0f, [](RE::PlayerCharacter& p, const float value) {
-            const auto& ap = *actorValues().actionPoints;
-            setCurrent(p, ap, std::min(value, p.GetPermanentActorValue(ap)));
-        }));
-        registry.add(valueAction(RADIATION, 0.0f, MAX_RADIATION, [](RE::PlayerCharacter& p, const float value) {
-            setRads(p, value);
-            g_refills.radsHeld = std::min(g_refills.radsHeld, value);
-        }));
+        registry.add(valueAction(
+            HEALTH,
+            1.0f,
+            1000000.0f,
+            [](RE::PlayerCharacter& p, const float value) {
+                const auto& health = *actorValues().health;
+                setCurrent(p, health, (std::min)(value, p.GetPermanentActorValue(health)));
+            },
+            [](RE::PlayerCharacter& p) {
+                const auto& health = *actorValues().health;
+                return ofMaximum(p.GetActorValue(health), 1.0f, p.GetPermanentActorValue(health));
+            }));
+        registry.add(valueAction(
+            AP,
+            0.0f,
+            1000000.0f,
+            [](RE::PlayerCharacter& p, const float value) {
+                const auto& ap = *actorValues().actionPoints;
+                setCurrent(p, ap, (std::min)(value, p.GetPermanentActorValue(ap)));
+            },
+            [](RE::PlayerCharacter& p) {
+                const auto& ap = *actorValues().actionPoints;
+                return ofMaximum(p.GetActorValue(ap), 0.0f, p.GetPermanentActorValue(ap));
+            }));
+        registry.add(valueAction(
+            RADIATION,
+            0.0f,
+            MAX_RADIATION,
+            [](RE::PlayerCharacter& p, const float value) {
+                setRads(p, value);
+                g_refills.radsHeld = (std::min)(g_refills.radsHeld, value);
+            },
+            [](RE::PlayerCharacter& p) {
+                return ValueSpec{ .value = p.GetActorValue(*actorValues().rads), .min = 0.0f, .max = MAX_RADIATION };
+            }));
         registry.add({ .id = RESTORE, .actionClass = ActionClass::Persistent, .run = [](const Params&) {
                           const auto p = loadedPlayer();
                           if (!p) {
@@ -480,63 +623,85 @@ namespace cheats_tools::areas::player
                           logger::info("Player: restored");
                           return ActionResult::done(g_strings.get("player.restore.done"));
                       } });
-        registry.add(valueAction(CARRY_WEIGHT_BONUS, -MAX_CARRY_WEIGHT_BONUS, MAX_CARRY_WEIGHT_BONUS, [](RE::PlayerCharacter& p, const float value) {
-            const auto& carryWeight = *actorValues().carryWeight;
-            p.ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, carryWeight, value - p.GetModifier(RE::ACTOR_VALUE_MODIFIER::kPermanent, carryWeight));
-        }));
-        registry.add(valueAction(SPEED, MIN_MULT, MAX_MULT, [](RE::PlayerCharacter& p, const float value) {
-            setThroughBase(p, *actorValues().speedMult, value * PERCENT_SCALE);
-        }));
-        registry.add(valueAction(ANIMATION_SPEED, MIN_MULT, MAX_MULT, [](RE::PlayerCharacter& p, const float value) {
-            setThroughBase(p, *actorValues().animationMult, value * PERCENT_SCALE);
-        }));
-        registry.add(valueAction(JUMP_HEIGHT, MIN_JUMP_HEIGHT, MAX_JUMP_HEIGHT, [](RE::PlayerCharacter&, const float value) {
-            holdSetting(JUMP_HEIGHT_SETTING, value);
-        }));
+        registry.add(valueAction(
+            CARRY_WEIGHT_BONUS,
+            -MAX_CARRY_WEIGHT_BONUS,
+            MAX_CARRY_WEIGHT_BONUS,
+            [](RE::PlayerCharacter& p, const float value) {
+                const auto& carryWeight = *actorValues().carryWeight;
+                p.ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, carryWeight, value - p.GetModifier(RE::ACTOR_VALUE_MODIFIER::kPermanent, carryWeight));
+            },
+            [](RE::PlayerCharacter& p) {
+                return ValueSpec{ .value = p.GetModifier(RE::ACTOR_VALUE_MODIFIER::kPermanent, *actorValues().carryWeight),
+                    .min = 0.0f,
+                    .max = ROW_MAX_CARRY_WEIGHT_BONUS,
+                    .step = 10.0f,
+                    .detail = carryDetail(p) };
+            }));
+        registry.add(valueAction(
+            SPEED,
+            MIN_MULT,
+            MAX_MULT,
+            [](RE::PlayerCharacter& p, const float value) {
+                setThroughBase(p, *actorValues().speedMult, value * PERCENT_SCALE);
+            },
+            [](RE::PlayerCharacter& p) {
+                return multiple(p, *actorValues().speedMult);
+            }));
+        registry.add(valueAction(
+            ANIMATION_SPEED,
+            MIN_MULT,
+            MAX_MULT,
+            [](RE::PlayerCharacter& p, const float value) {
+                setThroughBase(p, *actorValues().animationMult, value * PERCENT_SCALE);
+            },
+            [](RE::PlayerCharacter& p) {
+                return multiple(p, *actorValues().animationMult);
+            }));
+        registry.add(valueAction(
+            JUMP_HEIGHT,
+            MIN_JUMP_HEIGHT,
+            MAX_JUMP_HEIGHT,
+            [](RE::PlayerCharacter&, const float value) {
+                holdSetting(JUMP_HEIGHT_SETTING, value);
+            },
+            [](RE::PlayerCharacter&) {
+                return ValueSpec{ .value = cheats_tools::game::floatSetting(JUMP_HEIGHT_SETTING),
+                    .min = MIN_JUMP_HEIGHT,
+                    .max = ROW_MAX_JUMP_HEIGHT,
+                    .step = 10.0f,
+                    .detail = g_strings.format("player.value.default", std::format("{:.0f}", settingDefault(JUMP_HEIGHT_SETTING))) };
+            }));
 
-        registry.add({ .id = SPECIAL,
-            .actionClass = ActionClass::Persistent,
-            .params = { { .name = "stat", .type = ParamType::String }, { .name = "value", .type = ParamType::Int } },
-            .run = [](const Params& params) {
-                const auto p = loadedPlayer();
-                if (!p) {
-                    return noGame();
-                }
-                const auto& name = params.getString("stat");
-                const auto stat = specialStat(name);
-                if (!stat) {
-                    return ActionResult::refused(g_strings.format("player.special.badStat", name));
-                }
-                const int value = params.getInt("value");
-                if (value < 1 || value > MAX_SPECIAL) {
-                    return outOfRange(SPECIAL, 1.0f, static_cast<float>(MAX_SPECIAL));
-                }
-                p->SetBaseActorValue(*stat, static_cast<float>(value));
-                logger::info("Player: {} set to {}", name, value);
-                auto result = ActionResult::done(g_strings.format("player.special.done", name, value));
-                result.data = { { "stat", name }, { "value", value } };
-                return result;
-            } });
-        registry.add({ .id = LEVEL, .actionClass = ActionClass::Persistent, .params = { { .name = "value", .type = ParamType::Int } }, .run = [](const Params& params) {
-                          const auto p = loadedPlayer();
-                          if (!p) {
-                              return noGame();
-                          }
-                          const int value = params.getInt("value");
-                          if (value < 1 || value > MAX_LEVEL) {
-                              return outOfRange(LEVEL, 1.0f, static_cast<float>(MAX_LEVEL));
-                          }
-                          // the game's own level-up, as the console's setlevel: it only raises the level, with the perk points,
-                          // health and experience of each level it passes
-                          if (value < p->GetLevel()) {
-                              return ActionResult::refused(g_strings.format("player.level.lower", p->GetLevel()));
-                          }
-                          p->RaiseLevelTo(static_cast<std::uint32_t>(value));
-                          logger::info("Player: level set to {}, now {}", value, p->GetLevel());
-                          auto result = ActionResult::done(g_strings.format("player.level.done", p->GetLevel()));
-                          result.data = { { "level", static_cast<int>(p->GetLevel()) } };
-                          return result;
-                      } });
+        for (std::size_t stat = 0; stat < SPECIAL_STATS.size(); ++stat) {
+            registry.add(specialAction(SPECIAL_IDS[stat], SPECIAL_STATS[stat]));
+        }
+        Action level{ .id = LEVEL, .actionClass = ActionClass::Persistent, .params = { { .name = "value", .type = ParamType::Int } }, .run = [](const Params& params) {
+                         const auto p = loadedPlayer();
+                         if (!p) {
+                             return noGame();
+                         }
+                         const int value = params.getInt("value");
+                         if (value < 1 || value > MAX_LEVEL) {
+                             return outOfRange(LEVEL, 1.0f, static_cast<float>(MAX_LEVEL));
+                         }
+                         // the game's own level-up, as the console's setlevel: it only raises the level, with the perk points,
+                         // health and experience of each level it passes
+                         if (value < p->GetLevel()) {
+                             return ActionResult::refused(g_strings.format("player.level.lower", p->GetLevel()));
+                         }
+                         p->RaiseLevelTo(static_cast<std::uint32_t>(value));
+                         logger::info("Player: level set to {}, now {}", value, p->GetLevel());
+                         auto result = ActionResult::done(g_strings.format("player.level.done", p->GetLevel()));
+                         result.data = { { "level", static_cast<int>(p->GetLevel()) } };
+                         return result;
+                     } };
+        // the track starts at the level now, as the level only goes up
+        level.readValue = readWithPlayer([](RE::PlayerCharacter& p) {
+            const auto now = static_cast<float>(p.GetLevel());
+            return ValueSpec{ .value = now, .min = now, .max = (std::max)(static_cast<float>(ROW_MAX_LEVEL), now) };
+        });
+        registry.add(std::move(level));
         registry.add({ .id = ADD_XP, .actionClass = ActionClass::Persistent, .params = { { .name = "count", .type = ParamType::Int } }, .run = [](const Params& params) {
                           const auto p = loadedPlayer();
                           if (!p) {
@@ -562,7 +727,7 @@ namespace cheats_tools::areas::player
                           if (count < 1 || count > MAX_PERK_POINTS) {
                               return outOfRange(ADD_PERK_POINTS, 1.0f, static_cast<float>(MAX_PERK_POINTS));
                           }
-                          const int points = std::min(static_cast<int>(static_cast<std::uint8_t>(p->perkCount)) + count, MAX_PERK_POINTS);
+                          const int points = (std::min)(static_cast<int>(static_cast<std::uint8_t>(p->perkCount)) + count, MAX_PERK_POINTS);
                           p->SetPerkCount(static_cast<std::uint8_t>(points));
                           logger::info("Player: {} perk points added, {} to spend", count, points);
                           auto result = ActionResult::done(g_strings.format("player.addPerkPoints.done", count, points));

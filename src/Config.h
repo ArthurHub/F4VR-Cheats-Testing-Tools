@@ -34,6 +34,9 @@ namespace cheats_tools
         // [Console]: the console runs in a Survival save, and the game's console is allowed there for the session
         bool consoleInSurvival = false;
 
+        // [Player]: Player » Character's SPECIAL go up to 11, else to 99
+        bool specialCapAt11 = true;
+
         // [Items]: how many magazines of its ammo a weapon added from the panel comes with, 0 for none
         int magazinesWithWeapon = 5;
         // [Items]: the browser lists one item of each name, leaves out mods' data records and quest items, and shows

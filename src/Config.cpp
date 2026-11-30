@@ -29,6 +29,8 @@ namespace cheats_tools
 
         consoleInSurvival = config["Console"]["bConsoleInSurvival"].value_or(false);
 
+        specialCapAt11 = config["Player"]["bSpecialCapAt11"].value_or(true);
+
         magazinesWithWeapon = (std::max)(config["Items"]["iMagazinesWithWeapon"].value_or(5), 0);
         collapseSameNames = config["Items"]["bCollapseSameNames"].value_or(true);
         hideDataItems = config["Items"]["bHideDataItems"].value_or(true);

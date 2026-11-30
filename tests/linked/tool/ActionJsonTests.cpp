@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <optional>
+
 #include <stdexcept>
 
 #include "tool/ActionJson.h"
@@ -63,4 +65,24 @@ TEST_CASE("ActionJson: an action and a result as devbench answers them")
     CHECK(answered["message"] == "Not run.");
     CHECK(answered["data"]["count"] == 2);
     CHECK(answered["data"]["item"] == json{ { "plugin", "Fallout4.esm" }, { "localId", 0x800 } });
+}
+
+TEST_CASE("ActionJson: a value action with the value its row shows, null while it has none")
+{
+    std::optional<actions::ValueSpec> spec = actions::ValueSpec{ .value = 6.0f, .min = 1.0f, .max = 11.0f, .detail = "Up to 11." };
+    const actions::Action action{ .id = "test.value",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "value", .type = actions::ParamType::Int } },
+        .run =
+            [](const actions::Params&) {
+                return actions::ActionResult::done("Set.");
+            },
+        .readValue =
+            [&spec] {
+                return spec;
+            } };
+
+    CHECK(tool::toJson(action)["value"] == json{ { "value", 6.0f }, { "min", 1.0f }, { "max", 11.0f }, { "detail", "Up to 11." } });
+    spec.reset();
+    CHECK(tool::toJson(action)["value"].is_null());
 }

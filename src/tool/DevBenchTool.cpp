@@ -50,7 +50,8 @@ namespace cheats_tools::tool
             "Remove every item keeps; player reads every player cheat and value");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
-                           "its name in the panel, the page its row is on, and on for a temporary one",
+                           "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
+                           "detail: what the help line adds; null with no game)",
             .handler = [this](const json&) {
                 return listActions();
             } });

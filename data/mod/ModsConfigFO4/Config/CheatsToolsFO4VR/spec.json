@@ -140,6 +140,25 @@
     },
     {
       "type": "section",
+      "text": "Player",
+      "content": [
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "SPECIAL up to 11",
+          "help": "Player » Character's SPECIAL go up to 11, as the game's own cap with its bobbleheads and magazines. Off, they go up to 99.",
+          "default": true,
+          "storage": {
+            "path": ["Player", "bSpecialCapAt11"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
       "text": "Items",
       "content": [
         {
