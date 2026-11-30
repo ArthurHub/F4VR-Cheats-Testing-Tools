@@ -1,7 +1,7 @@
 Player » Perks (milestone 4): the perk chart from the game data, one list folding by SPECIAL, with a rank slider per perk.
 
-- **Sections** fold, as the item browser's (`SectionHeader`): Strength to Luck, then Other for companion perks and perks of the DLC and mods that sit under no SPECIAL, each with how many perks it has. All open at first; a fold is kept until the game quits. No filter: the sections are the chart's own.
+- **Sections** fold, as the item browser's (`SectionHeader`): Strength to Luck, then Other for companion perks and perks of the DLC and mods that sit under no SPECIAL (from the game data, not a curated list), each with how many perks it has. All open at first; a fold is kept until the game quits. No filter: the sections are the chart's own.
 - The page's help says that ranks set here cost no perk points: it is a cheat, as in Cheat Terminal. The perk points themselves are a row on Character. The area list's search finds a perk by name.
-- **Rows** in the chart's order: the name and a slider from 0 to the perk's ranks, its value box reading "rank / max". Persistent: a rank stays in the save. A companion perk is a switch.
+- **Rows** in the chart's order: the name and a slider from 0 to the perk's ranks, its value box reading "rank / max". Persistent: a rank stays in the save. A perk with one rank, as a companion perk, is a switch.
 - **The help line** describes the perk under the ray: its rank, its SPECIAL requirement, the game's own text for the next rank, and its plugin: "Big Leagues: Rank 0 of 5, needs Strength 2. Rank 1: melee weapons do 20% more damage. From Fallout4.esm." No description box of the page's own: the list has its height.
 - No grid of perk cards: the chart's pictures are not drawn, and a list is easier to point at.

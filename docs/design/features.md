@@ -44,7 +44,7 @@ Not every operation has the same consequences. Each action has a class, which de
 | --- | --- | --- | --- |
 | God mode | No damage, infinite AP and ammo, as the console's god mode | CT | 4 |
 | Immortality | Takes damage, never dies | CT | 4 |
-| Health, AP, radiation | Restore, damage or set | CT, New | 4 |
+| Health, AP, radiation | Set; restore all three and the crippled limbs | CT, New | 4 |
 | No radiation | Radiation never builds up | FCM | 4 |
 | No survival needs | No hunger, thirst or sleep in Survival | FCM | 16 |
 | Ammo | Infinite ammo, grenades and mines; no reload, the magazine in hand filled again as it is fired | CT, FCM | 4 |
@@ -57,9 +57,9 @@ Not every operation has the same consequences. Each action has a class, which de
 | Item cheats | Infinite items, always legendary drops | CT | 13 |
 | Travel | No time passes on fast travel | CT | 16 |
 | Movement | Movement speed, animation speed, jump height (a game setting), height | CT, FCM | 4 |
-| SPECIAL | A stepper per stat, to 99 or capped at 11 by a setting | CT | 4 |
-| XP and level | Add levels, perk points or XP; set the level | CT, New | 4 |
-| Perks | The perk chart from the game data with a rank stepper per perk; companion perks | CT | 4 |
+| SPECIAL | A stepper per stat, to 99 or capped at 11 by a setting (on by default) | CT | 4 |
+| XP and level | Add perk points or XP (the game's level-up); set the level (no perk points) | CT, New | 4 |
+| Perks | The perk chart from the game data with a rank stepper per perk, a switch for a perk of one rank; companion perks | CT | 4 |
 | Appearance and name | The looks menu; rename | CT | 16 |
 | Chances | Pacify chance, Mysterious Stranger chance | CT | 16 |
 | No clip | Walk through everything | PALM | 4 |
@@ -70,6 +70,8 @@ Not every operation has the same consequences. Each action has a class, which de
 ### How the cheats work
 
 The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the DLL holds it on: nothing is added to the save, and a load starts with it off. Movement and more carry weight by an amount are not cheats in this sense: they are [persistent](#operation-classes) values, which the game saves. A game setting is not saved: one the mod changes, a cheat's (infinite carry weight, no fall damage) or a value's (jump height), is put back to the game's value when a save loads.
+
+A flag the game has shows the game's state whoever set it: one the console turned on is listed on the front page too, and Reset and a load turn it off. Each change is made in the game directly, its address checked with devbench, rather than through a console command; the cheats work in a Survival save, but one the engine blocks there. A game setting is the same for every actor, so NPCs and companions get its cheat too.
 
 | Route | Cheats |
 | --- | --- |
