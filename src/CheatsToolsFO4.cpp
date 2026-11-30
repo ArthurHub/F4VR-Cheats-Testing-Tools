@@ -84,11 +84,18 @@ namespace cheats_tools
                     _toolPanel.showResult(areas::items::ADD_EACH, result);
                     return result;
                 },
-            // a session override of the config's [Items] key, never written to the file, which Mods Config shows as one
+            // a session override of the config's [Items] key, never written to the file, which Mods Config shows as one:
+            // set only while it differs from the file's value, so it is cleared first, which loads the file's value
             .setOption =
                 [](const areas::items::BrowserOption option, const bool on) {
-                    const auto key = option == areas::items::BrowserOption::ObtainableOnly ? "bObtainableOnly" : "bCollapseSameNames";
-                    if (const auto set = g_config.setConfigOverride(std::string(Version::PROJECT), "Items", key, on); !set) {
+                    const bool obtainable = option == areas::items::BrowserOption::ObtainableOnly;
+                    const auto key = obtainable ? "bObtainableOnly" : "bCollapseSameNames";
+                    const auto owner = std::string(Version::PROJECT);
+                    g_config.clearConfigOverride(owner, "Items", key);
+                    if ((obtainable ? g_config.obtainableOnly : g_config.collapseSameNames) == on) {
+                        return;
+                    }
+                    if (const auto set = g_config.setConfigOverride(owner, "Items", key, on); !set) {
                         logger::warn("Items: the browser's option {} was not set: {}", key, set.error());
                     }
                 } });
