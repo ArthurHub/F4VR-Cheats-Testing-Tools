@@ -156,9 +156,9 @@ Shown in Survival mode, as in CT.
 
 | Feature | Cheat Terminal | This mod |
 | --- | --- | --- |
-| Places [276] | Map markers in alphabetical groups: Commonwealth (140), Boston (100), Cambridge (17), Glowing Sea (19). DLC places in their own menus | Improved: every map marker of the load order, by worldspace and alphabetical, with search, discovered or not |
+| Places [276] | Map markers in alphabetical groups: Commonwealth (140), Boston (100), Cambridge (17), Glowing Sea (19), curated marker references moved to with Papyrus `MoveTo`. DLC places in their own menus | Improved: every map marker of the load order, by worldspace and alphabetical, with search, discovered or not |
 | Custom [60] | 30 slots: set a slot to here, move to a slot | Improved: named saved places, as many as wanted, kept across saves |
-| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, unused cells; Leave Debug Rooms | As in CT, without Leave Debug Rooms: a Go to a map marker or a bookmark leaves a cell, and keeps the progress. Any interior cell is [added](features.md#navigation) |
+| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, 8 unused cells, each by its COC marker; Leave Debug Rooms | As in CT, with the DLC's debug cells, without Leave Debug Rooms: a Go to a map marker or a bookmark leaves a cell, and keeps the progress. Any interior cell is [added](features.md#navigation) |
 
 ## Downloadable Content
 

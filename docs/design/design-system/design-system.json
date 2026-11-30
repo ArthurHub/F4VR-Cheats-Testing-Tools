@@ -20,6 +20,6 @@
     "at": "2026-11-30T19:40:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "Milestone 5: Map markers' Show and Enable act on the worldspace listed, with no confirmation; Go minimizes the panel; test cells with no fold heading; bookmarks newest first, one whose plugin is not loaded disabled."
+    "note": "Milestone 5: Map markers' From with All worldspaces in folding sections, Show and Enable on the markers listed, flags only, with no confirmation; Go minimizes the panel and refuses in furniture and workshop mode; test cells by their COC markers, with no fold heading for one plugin; bookmarks newest first, names unique, one whose plugin is not loaded disabled."
   }
 }
