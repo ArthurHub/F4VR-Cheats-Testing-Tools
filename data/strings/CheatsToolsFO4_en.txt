@@ -325,6 +325,10 @@ $action.player.addXP.help	Gives experience as is, with no bonus from Intelligenc
 $action.player.addPerkPoints	Perk points
 $action.player.addPerkPoints.button	Add {}
 $action.player.addPerkPoints.help	Adds perk points to spend. A long press on Add types an exact amount.
+$action.player.perkRank	Perk rank
+$player.perk.notFound	Not changed: the perk chart has no perk {} of {}.
+$player.perk.range	Not changed: {} has ranks 0 to {}.
+$player.perk.done	{}: rank {} of {}.
 $player.noGame	Not changed: no game is loaded.
 $player.noSetting	Not changed: the game has no setting {}.
 $player.cheat.on	{} on.

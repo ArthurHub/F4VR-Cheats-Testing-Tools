@@ -127,6 +127,12 @@ namespace cheats_tools::tool
             _player = std::move(read);
         }
 
+        // the perk chart's perks, as `perks` answers them, for its arguments
+        void setPerks(std::function<nlohmann::json(const nlohmann::json&)> read)
+        {
+            _perks = std::move(read);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -152,5 +158,6 @@ namespace cheats_tools::tool
         ConsoleHost _console;
         ItemsHost _items;
         std::function<nlohmann::json()> _player;
+        std::function<nlohmann::json(const nlohmann::json&)> _perks;
     };
 }

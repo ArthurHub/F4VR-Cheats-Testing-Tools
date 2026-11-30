@@ -47,7 +47,7 @@ namespace cheats_tools::tool
             "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every operation "
             "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
             "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
-            "Remove every item keeps; player reads every player cheat and value");
+            "Remove every item keeps; player reads every player cheat and value; perks lists the perk chart, a rank set with run player.perkRank");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
@@ -111,6 +111,21 @@ namespace cheats_tools::tool
                            "holds and its value from before)",
             .handler = [this](const json&) {
                 return _player ? _player() : json{ { "loaded", false } };
+            } });
+        devbench::addAction({ .name = "perks",
+            .description = "the perk chart of the load order (read on the first call), in its order: Strength to Luck, then other. Answers total (how "
+                           "many match), chart (how many perks it has) and perks, each its name, plugin and localId (the form player.perkRank takes), "
+                           "special (its section), needs (the SPECIAL value its first rank needs), level, ranks, and rank (the player's)",
+            .arguments = { { "special", { { "type", "string" }, { "description", "perks: one section, a SPECIAL stat (strength ... luck) or other; none for every one" } } },
+                { "query", { { "type", "string" }, { "description", "perks: words that each start a word of the name; none lists every perk" } } },
+                { "records",
+                    { { "type", "boolean" },
+                        { "description",
+                            "perks: true lists the perk records the chart is built from instead, every one, with formId, playable, hidden, level, next, special "
+                            "and needs, to check a perk the chart leaves out" } } },
+                { "limit", { { "type", "integer" }, { "description", "perks: the most to list, 50 by default, up to 500" } } } },
+            .handler = [this](const json& args) {
+                return _perks ? _perks(args) : json{ { "loaded", false } };
             } });
         devbench::addAction({ .name = "items",
             .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "

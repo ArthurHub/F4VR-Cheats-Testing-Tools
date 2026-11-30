@@ -8,6 +8,7 @@
 #include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
 #include "areas/items/RemoveAll.h"
+#include "areas/player/PerkActions.h"
 #include "areas/player/PlayerActions.h"
 #include "f4vr/Console.h"
 #include "game/GameSettings.h"
@@ -176,6 +177,9 @@ namespace cheats_tools
                 } });
         _devBenchTool.setPlayer([] {
             return areas::player::readPlayer();
+        });
+        _devBenchTool.setPerks([](const nlohmann::json& args) {
+            return areas::player::readPerks(args);
         });
         _devBenchTool.registerTool();
     }

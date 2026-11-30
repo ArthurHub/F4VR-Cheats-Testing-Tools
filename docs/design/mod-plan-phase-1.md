@@ -136,7 +136,8 @@ Done when: each cheat of Player » Cheats turns on and off from its switch and f
 | M24 | Game settings in the session tracker, put back at a load and when their cheat turns off; `ActionClass::Restorable` removed; unit tests | done |
 | M25 | Player » Cheats: the switches, the refills each frame, the held game settings | done |
 | M26 | Player » Character: condition, carry weight and movement, SPECIAL, level | done |
-| M27 | The perk chart, plain std, unit tested; devbench's `perks` | todo |
+| F8 | CommonLibF4VR: the perk functions (`Actor::AddPerk`, `GetPerkRank`, `RemovePerk`) tested on VR; the framework takes it with its next change | done |
+| M27 | The perk chart, plain std, unit tested; `player.perkRank`; devbench's `perks` | done |
 | M28 | Player » Perks: the list folding by SPECIAL, the rank sliders; perks in the search | todo |
 
 ## Milestone 5: Teleport
