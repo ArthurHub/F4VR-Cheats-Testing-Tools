@@ -86,6 +86,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
+  ${SOURCE_DIR}/areas/player/PlayerActions.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp

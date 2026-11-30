@@ -6,6 +6,7 @@
 #include "items/BulkActions.h"
 #include "items/ItemActions.h"
 #include "items/RemoveAll.h"
+#include "player/PlayerActions.h"
 
 namespace cheats_tools::areas
 {
@@ -19,6 +20,7 @@ namespace cheats_tools::areas
         items::registerItemActions(registry);
         items::registerBulkActions(registry, std::filesystem::path(BASE_MOD_PATH) / items::KITS_FILE);
         items::registerRemoveAction(registry);
+        player::registerPlayerActions(registry);
     }
 
     /**

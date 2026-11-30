@@ -121,6 +121,12 @@ namespace cheats_tools::tool
             _items = std::move(items);
         }
 
+        // every player cheat and value at once, as `player` answers them
+        void setPlayer(std::function<nlohmann::json()> read)
+        {
+            _player = std::move(read);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -145,5 +151,6 @@ namespace cheats_tools::tool
         PanelHost _host;
         ConsoleHost _console;
         ItemsHost _items;
+        std::function<nlohmann::json()> _player;
     };
 }

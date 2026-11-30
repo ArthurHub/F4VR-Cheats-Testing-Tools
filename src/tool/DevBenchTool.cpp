@@ -47,7 +47,7 @@ namespace cheats_tools::tool
             "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every operation "
             "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
             "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
-            "Remove every item keeps");
+            "Remove every item keeps; player reads every player cheat and value");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, restorable, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, and on for a temporary one",
@@ -102,6 +102,14 @@ namespace cheats_tools::tool
                            "removes it; with the stacks and items it would remove and keep",
             .handler = [this](const json&) {
                 return inventory();
+            } });
+        devbench::addAction({ .name = "player",
+            .description = "every player cheat and value at once, as the game has them: cheats (each on or off), health, ap and rads (current, max, "
+                           "base), carryWeight (total, bonus, baseSetting), speedMult and animationMult, jumpHeight and fallHeight (their game settings), "
+                           "special (each stat), level, xp, perkPoints, survival, and heldSettings (each setting the mod "
+                           "holds and its value from before)",
+            .handler = [this](const json&) {
+                return _player ? _player() : json{ { "loaded", false } };
             } });
         devbench::addAction({ .name = "items",
             .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "

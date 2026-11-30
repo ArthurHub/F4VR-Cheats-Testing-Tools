@@ -56,9 +56,10 @@ Not every operation has the same consequences. Each action has a class, which de
 | Stealth and locks | Perfect stealth, easy lockpicking, instantly unlocked terminals | CT | 13 |
 | Item cheats | Infinite items, always legendary drops | CT | 13 |
 | Travel | No time passes on fast travel | CT | 16 |
-| Movement | Movement speed, animation speed, jump height (a game setting), height | CT, FCM | 4 |
+| Movement | Movement speed, animation speed, jump height (a game setting) | CT, FCM | 4 |
+| Height | The player's scale: no visible change in VR ([open](open-questions.md#dll-only)) | CT | backlog |
 | SPECIAL | A stepper per stat, to 99 or capped at 11 by a setting (on by default) | CT | 4 |
-| XP and level | Add perk points or XP (the game's level-up); set the level (no perk points) | CT, New | 4 |
+| XP and level | Add perk points or XP; raise the level, the game's level-up with its perk points | CT, New | 4 |
 | Perks | The perk chart from the game data with a rank stepper per perk, a switch for a perk of one rank; companion perks | CT | 4 |
 | Appearance and name | The looks menu; rename | CT | 16 |
 | Chances | Pacify chance, Mysterious Stranger chance | CT | 16 |
@@ -71,12 +72,12 @@ Not every operation has the same consequences. Each action has a class, which de
 
 The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the DLL holds it on: nothing is added to the save, and a load starts with it off. Movement and more carry weight by an amount are not cheats in this sense: they are [persistent](#operation-classes) values, which the game saves. A game setting is not saved: one the mod changes, a cheat's (infinite carry weight, no fall damage) or a value's (jump height), is put back to the game's value when a save loads.
 
-A flag the game has shows the game's state whoever set it: one the console turned on is listed on the front page too, and Reset and a load turn it off. Each change is made in the game directly, its address checked with devbench, rather than through a console command; the cheats work in a Survival save, but one the engine blocks there. A game setting is the same for every actor, so NPCs and companions get its cheat too.
+A flag the game has shows the game's state whoever set it: one the console turned on is listed on the front page too, and Reset and a load turn it off. Each change is made in the game directly, its address checked with devbench, rather than through a console command. The cheats work in a Survival save; the engine ignores the god mode and immortality flags there, so the mod also holds the VR settings that force them (`bForceGodMode:VR`, `bForceImmortal:VR`). A game setting is the same for every actor, so NPCs and companions get its cheat too.
 
 | Route | Cheats |
 | --- | --- |
 | A flag the game has | God mode, immortality, no clip |
-| A game setting held while the cheat is on, the game's value put back when it is off and at a load ([open](open-questions.md#dll-only)) | Infinite carry weight (`fAVDCarryWeightsBase`), no fall damage (`fJumpFallHeightMin`) |
+| A game setting held while the cheat is on, the game's value put back when it is off and at a load ([open](open-questions.md#dll-only)) | Infinite carry weight (`fAVDCarryWeightBase`), no fall damage (`fJumpFallHeightMin`) |
 | One hook on the function that evaluates every perk entry point, `BGSEntryPoint::HandleEntryPoint`: while a cheat is on, the hook overwrites the result of its entry points ([open](open-questions.md#dll-only)) | Always critical, chem strength, easy lockpicking, no sway, no spread, perfect VATS, more stored VATS criticals, the limit on placed mines |
 | The outgoing damage multiplier | One-shot kill |
 | The detection toggle of the [world toggles](#world) | Perfect stealth |

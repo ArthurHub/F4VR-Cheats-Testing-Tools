@@ -8,6 +8,7 @@
 #include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
 #include "areas/items/RemoveAll.h"
+#include "areas/player/PlayerActions.h"
 #include "f4vr/Console.h"
 #include "strings/EmbeddedStrings.h"
 
@@ -171,6 +172,9 @@ namespace cheats_tools
                 [] {
                     return areas::items::playerStacks();
                 } });
+        _devBenchTool.setPlayer([] {
+            return areas::player::readPlayer();
+        });
         _devBenchTool.registerTool();
     }
 
@@ -191,6 +195,7 @@ namespace cheats_tools
     {
         _gamePanel.close();
         _sessionTracker.clear();
+        areas::player::onSessionLoaded();
         {
             std::scoped_lock lock(_savedMutex);
             _savedNames.clear();
@@ -220,6 +225,7 @@ namespace cheats_tools
             logger::sample(3000, "no player data - noop");
             return;
         }
+        areas::player::onFrameUpdate();
         _gamePanel.onFrameUpdate();
     }
 

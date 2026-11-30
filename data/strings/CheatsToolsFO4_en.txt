@@ -255,3 +255,38 @@ $items.removeAll.keptOthers	{} others
 $items.removeAll.keptLast	and
 $items.removeAll.left	{} stacks could not be removed.
 $items.removeAll.noPlayer	Not removed: there is no player loaded.
+$area.player	Player
+$action.player.godMode	God mode
+$action.player.immortal	Immortality
+$action.player.noClip	No clip
+$action.player.noRadiation	No radiation
+$action.player.infiniteAmmo	Infinite ammo
+$action.player.noReload	No reload
+$action.player.infiniteAP	Infinite action points
+$action.player.infiniteCarryWeight	Infinite carry weight
+$action.player.noFallDamage	No fall damage
+$action.player.health	Health
+$action.player.ap	Action points
+$action.player.radiation	Radiation
+$action.player.restore	Restore
+$action.player.carryWeightBonus	More carry weight
+$action.player.speed	Movement speed
+$action.player.animationSpeed	Animation speed
+$action.player.jumpHeight	Jump height
+$action.player.special	SPECIAL
+$action.player.level	Level
+$action.player.addXP	Experience
+$action.player.addPerkPoints	Perk points
+$player.noGame	Not changed: no game is loaded.
+$player.noSetting	Not changed: the game has no setting {}.
+$player.cheat.on	{} on.
+$player.cheat.off	{} off.
+$player.value.set	{} set to {}.
+$player.value.range	Not changed: {} is {} to {}.
+$player.restore.done	Health, action points and radiation restored, and every limb healed.
+$player.special.badStat	Not changed: there is no SPECIAL stat {}.
+$player.special.done	{} set to {}.
+$player.level.done	Level {}.
+$player.level.lower	Not changed: the level only goes up from {}. Load an earlier save to go back.
+$player.addXP.done	Gave {} experience.
+$player.addPerkPoints.done	Added {} perk points: {} to spend.
