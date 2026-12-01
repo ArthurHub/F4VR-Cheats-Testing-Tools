@@ -28,6 +28,8 @@ namespace cheats_tools::ui
         std::function<void()> close;
         // true where the game does not save now, as in a Survival save; none saves
         std::function<bool()> saveBlocked;
+        // a spawn's actors as the game has them now, for the front page's help line; none tells nothing of them
+        std::function<actors::SpawnStates(const actors::Spawn&)> spawnStates;
     };
 
     // what a row does with a result of its action: the run's, the confirmed run's, and a pending run's last
@@ -148,6 +150,8 @@ namespace cheats_tools::ui
         void drawAreaRows(std::size_t areaPlace, const search::AreaFound* found, float rowWidth, Drawn& drawn, std::optional<std::pair<std::size_t, std::size_t>>& pressed);
         Drawn drawContent(float height);
         Drawn drawFrontPage();
+        void drawSpawned(Drawn& drawn);
+        std::string spawnHelp(const actors::Spawn& spawn) const;
         Drawn drawPage(const Area& area, const Page& page);
         std::string drawValueRow(const actions::Action& action, const std::string& name, const std::vector<controls::TextRange>& found);
         void drawConfirmation();

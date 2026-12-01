@@ -12,6 +12,10 @@
 
 namespace cheats_tools::actors
 {
+    // the actions that remove spawns, which the front page's rows run: one spawn (`spawn`, its number), and every one
+    inline constexpr auto REMOVE_SPAWN_ACTION = "actors.removeSpawn";
+    inline constexpr auto REMOVE_SPAWNED_ACTION = "actors.removeSpawned";
+
     /**
      * One Spawn pressed: its number in the session, the NPC record (its form ID in this game, name, plugin and form ID
      * within it), how many were asked and the disposition given, when and where (as the game side words them), and the
@@ -29,6 +33,17 @@ namespace cheats_tools::actors
         std::string when;
         std::string where;
         std::vector<std::uint32_t> references;
+    };
+
+    /**
+     * A spawn's actors as the game has them now, for the front page's help line: how many are dead, how many in combat,
+     * and how far the nearest is in meters, none while none is loaded.
+     */
+    struct SpawnStates
+    {
+        int dead = 0;
+        int inCombat = 0;
+        std::optional<float> nearestMeters;
     };
 
     /**

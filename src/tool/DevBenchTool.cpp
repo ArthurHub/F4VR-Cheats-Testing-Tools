@@ -73,14 +73,15 @@ namespace cheats_tools::tool
                 return run(args);
             } });
         devbench::addAction({ .name = "reset",
-            .description = "Reset all, as the front page's row: turn off every temporary action that is on, and answer the result, its data each id and "
+            .description = "Reset all: turn off every temporary action that is on, and answer the result, its data each id and "
                            "whether it was turned off",
             .handler = [this](const json&) {
                 return reset();
             } });
         devbench::addAction({ .name = "panel",
             .description = "the panel in the world: open or close it, show a page, search the area list, and answer open, minimized, page and search. "
-                           "Targets to press: area (by its id), page (<area>.<page>), row (by its action's id, and frontPage.resetAll), button (a "
+                           "Targets to press: area (by its id), page (<area>.<page>), row (by its action's id, and frontPage.spawn.<n> for "
+                           "a spawn's Remove), button (a "
                            "dialog's by its label: a destructive row opens the confirmation, whose buttons are its verb, Save first and Cancel)",
             .arguments = { { "open",
                                { { "type", "boolean" },

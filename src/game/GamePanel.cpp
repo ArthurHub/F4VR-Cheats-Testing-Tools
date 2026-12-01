@@ -1,6 +1,7 @@
 #include "GamePanel.h"
 
 #include "Config.h"
+#include "areas/actors/ActorActions.h"
 #include "areas/developer/SessionActions.h"
 #include "common/MatrixUtils.h"
 #include "imgui/ImGuiKeyboard.h"
@@ -70,7 +71,8 @@ namespace cheats_tools
                 [this] {
                     _closeRequested = true;
                 },
-            .saveBlocked = areas::developer::isSurvival });
+            .saveBlocked = areas::developer::isSurvival,
+            .spawnStates = areas::actors::spawnStates });
     }
 
     /**

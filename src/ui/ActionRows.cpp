@@ -32,16 +32,32 @@ namespace cheats_tools::ui
     }
 
     /**
-     * A text in the muted color at the cursor, wrapped to the width and set in as a row's text is, as a page's help
-     * or an empty list's line.
+     * A text in a color at the cursor, wrapped to the width and set in as a row's text is.
      */
-    void drawMutedText(const std::string& text, const float width)
+    static void drawTextIn(const std::string& text, const float width, const ImU32 color)
     {
-        const std::array pieces{ controls::TextPiece{ .text = text, .color = colors().muted } };
+        const std::array pieces{ controls::TextPiece{ .text = text, .color = color } };
         const auto pos = ImGui::GetCursorScreenPos();
         const float height =
             controls::drawWrappedText(pieces, controls::TextAlign::Left, ImVec2(pos.x + controls::headingTextInset(), pos.y), width - controls::headingTextInset());
         ImGui::Dummy(ImVec2(width, height));
+    }
+
+    /**
+     * A text in the muted color at the cursor, wrapped as a row's text is, as an empty list's line or a file's error.
+     */
+    void drawMutedText(const std::string& text, const float width)
+    {
+        drawTextIn(text, width, colors().muted);
+    }
+
+    /**
+     * A text in the rows' color at the cursor, wrapped as a row's text is, as the front page's line for a section with
+     * nothing in it.
+     */
+    void drawText(const std::string& text, const float width)
+    {
+        drawTextIn(text, width, colors().accent);
     }
 
     /**

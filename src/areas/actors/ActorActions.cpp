@@ -748,6 +748,37 @@ namespace cheats_tools::areas::actors
     }
 
     /**
+     * A spawn's actors as the game has them now, for the front page's help line: how many are dead (dying or dead),
+     * how many in combat, and how far the nearest is, in meters (a game unit is 1.428 cm).
+     */
+    cheats_tools::actors::SpawnStates spawnStates(const cheats_tools::actors::Spawn& spawn)
+    {
+        constexpr float METERS_PER_UNIT = 0.01428f;
+        cheats_tools::actors::SpawnStates states;
+        const auto player = loadedPlayer();
+        if (!player) {
+            return states;
+        }
+        for (const auto formId : spawn.references) {
+            const auto reference = spawnedReference(formId);
+            const auto actor = reference ? reference->As<RE::Actor>() : nullptr;
+            if (!actor) {
+                continue;
+            }
+            // the actor's life state, 1 dying and 2 dead, as devbench's spawned read them in the game; CommonLibF4VR only
+            // declares the enum
+            if (actor->lifeState == 1 || actor->lifeState == 2) {
+                ++states.dead;
+            } else if (actor->IsInActiveCombat()) {
+                ++states.inCombat;
+            }
+            const float meters = actor->GetPosition().GetDistance(player->GetPosition()) * METERS_PER_UNIT;
+            states.nearestMeters = states.nearestMeters ? (std::min)(*states.nearestMeters, meters) : meters;
+        }
+        return states;
+    }
+
+    /**
      * The spawns of the session for devbench's `spawned`: each its number, record, count asked, disposition, when and
      * where, and its actors as the game has them now: disabled, deleted, dead (life state), hostile to the player,
      * distance and position, Aggression, in combat, and faction ranks.

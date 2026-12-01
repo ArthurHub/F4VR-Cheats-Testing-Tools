@@ -15,11 +15,26 @@ $frontPage.turnOff	Turn off
 $frontPage.onHelp	On {} » {}. Turn off turns it off.
 $frontPage.turnOffHelp	Turn off turns it off.
 $frontPage.resetAll	Reset all
-$frontPage.resetButton	Reset
-$frontPage.resetAllHelp	Turns off all {} listed above. What is in the save stays: a named save is the way back from that.
-$frontPage.resetAllNone	Nothing is on, so there is nothing to reset.
 $frontPage.resetDone	Turned off {}.
 $frontPage.resetFailed	{} not turned off: {}
+$frontPage.spawned	Spawned this session
+$frontPage.nothingSpawned	Nothing spawned this session.
+$frontPage.spawnRow	{} · {} · {}
+$frontPage.spawnLeft	{} of {}
+$frontPage.spawnAs.one.ally	as an ally
+$frontPage.spawnAs.many.ally	as allies
+$frontPage.spawnAs.one.neutral	neutral
+$frontPage.spawnAs.many.neutral	neutral
+$frontPage.spawnAs.one.foe	as a foe
+$frontPage.spawnAs.many.foe	as foes
+$frontPage.remove	Remove
+$frontPage.spawnWhenWhere	Spawned at {} in {}.
+$frontPage.spawnWhen	Spawned at {}.
+$frontPage.spawnDead	{} dead
+$frontPage.spawnInCombat	{} in combat
+$frontPage.spawnStates	{}.
+$frontPage.spawnNearest	The nearest is {} m away.
+$frontPage.spawnRemoveHelp	Remove takes them away, and nothing else.
 $quickLaunch.text	Cheats & Tools
 $quickLaunch.help	Opens the panel for cheats and testing in the running game. This menu closes.
 $quickLaunch.button	Open
@@ -523,7 +538,7 @@ $navigation.goBookmark.noPlace	Not moved: {} is in {}, which no longer has its p
 $navigation.goBookmark.done	Going to {}.
 $navigation.removeBookmark.done	Removed {}.
 $action.actors.spawn	Spawn
-$action.actors.spawn.help	Spawns the NPC in front of you, as an ally, neutral or a foe. Remove spawned on the front page takes the mod's spawns away.
+$action.actors.spawn.help	Spawns the NPC in front of you, as an ally, neutral or a foe. The front page lists each spawn, with Remove.
 $action.actors.removeSpawned	Remove spawned
 $action.actors.removeSpawned.help	Takes away every actor the mod spawned this session, and nothing else.
 $actors.as.ally	an ally
@@ -533,8 +548,8 @@ $actors.spawn.noGame	Not spawned: no game is loaded.
 $actors.spawn.notFound	Not spawned: no NPC {} of {}.
 $actors.spawn.badAs	Not spawned: {} is not ally, neutral or foe.
 $actors.spawn.failed	Not spawned: the game did not place {}.
-$actors.spawn.done	Spawned {} × {}, as {}. Remove spawned takes them away.
-$actors.spawn.doneUnique	Spawned {} × {}, a copy of a unique NPC, as its record has it: its disposition is not changed. Remove spawned takes it away.
+$actors.spawn.done	Spawned {} × {}, as {}. The front page lists them, with Remove.
+$actors.spawn.doneUnique	Spawned {} × {}, a copy of a unique NPC, as its record has it: its disposition is not changed. The front page lists it, with Remove.
 $actors.removeSpawned.done	Removed {} spawned actors.
 $actors.removeSpawned.none	Nothing spawned to remove.
 $action.actors.removeSpawn	Remove

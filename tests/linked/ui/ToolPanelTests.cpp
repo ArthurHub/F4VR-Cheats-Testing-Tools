@@ -85,7 +85,7 @@ TEST_CASE("ToolPanel: opens on the front page, which says nothing is on")
     CHECK(setup.panel.selection().isFrontPage());
     CHECK(setup.panel.helpLine().text() == strings::g_strings.get("panel.idle"));
     CHECK(targetAt("crumb", "CHEATS & TOOLS"));
-    CHECK(targetAt(ROW, "frontPage.resetAll"));
+    CHECK_FALSE(targetAt(ROW, "frontPage.resetAll"));
     CHECK_FALSE(targetAt(ROW, "test.switch"));
 }
 
@@ -164,10 +164,89 @@ TEST_CASE("ToolPanel: Reset all turns off what is on")
     setup.registry.run("test.switch", { { "on", true } });
     drawFrames(setup.panel, 2);
 
-    CHECK(pressTarget(setup.panel, ROW, "frontPage.resetAll"));
+    setup.panel.resetAll();
+    drawFrames(setup.panel, 2);
 
     CHECK_FALSE(setup.switchOn);
     CHECK(setup.panel.helpLine().text().find(strings::g_strings.format("frontPage.resetDone", 1)) != std::string::npos);
+}
+
+namespace
+{
+    /**
+     * The setup with the spawn removals registered as the actor actions have them, over the tracker's registry, and two
+     * spawns: five foe raiders of which three are left, and one allied settler.
+     */
+    struct SpawnSetup : TestSetup
+    {
+        std::vector<int> removed;
+
+        SpawnSetup()
+        {
+            registry.add({ .id = actors::REMOVE_SPAWN_ACTION,
+                .actionClass = actions::ActionClass::Persistent,
+                .params = { { .name = "spawn", .type = actions::ParamType::Int } },
+                .run = [this](const actions::Params& params) {
+                    removed.push_back(params.getInt("spawn"));
+                    tracker.spawns().remove(params.getInt("spawn"));
+                    return actions::ActionResult::done("Removed.");
+                } });
+            tracker.spawns().add({ .npc = 0x100,
+                .name = "Raider",
+                .plugin = "Fallout4.esm",
+                .localId = 0x100,
+                .count = 5,
+                .disposition = actors::Disposition::Foe,
+                .when = "14:56",
+                .where = "Sanctuary Hills",
+                .references = { 0xFF000001, 0xFF000002, 0xFF000003 } });
+            tracker.spawns().add({ .npc = 0x200,
+                .name = "Settler",
+                .plugin = "Fallout4.esm",
+                .localId = 0x200,
+                .count = 1,
+                .disposition = actors::Disposition::Ally,
+                .when = "15:02",
+                .references = { 0xFF000004 } });
+            panel.setActions({ .spawnStates = [](const actors::Spawn& spawn) {
+                return actors::SpawnStates{ .dead = spawn.number == 1 ? 1 : 0, .inCombat = spawn.number == 1 ? 2 : 0, .nearestMeters = 12.4f };
+            } });
+            drawFrames(panel, 2);
+        }
+    };
+}
+
+TEST_CASE("ToolPanel: the front page lists each spawn, how many are left of how many and as what")
+{
+    SpawnSetup setup;
+
+    CHECK(targetAt(ROW, "frontPage.spawn.1"));
+    CHECK(targetAt(ROW, "frontPage.spawn.2"));
+    CHECK_FALSE(targetAt(ROW, actors::REMOVE_SPAWNED_ACTION));
+
+    pointAt(setup.panel, ROW, "frontPage.spawn.1");
+    const auto raiders = setup.panel.helpLine().text();
+    CHECK(raiders.find("Raider · 3 of 5 · as foes") != std::string::npos);
+    CHECK(raiders.find(strings::g_strings.format("frontPage.spawnWhenWhere", "14:56", "Sanctuary Hills")) != std::string::npos);
+    CHECK(raiders.find("1 dead, 2 in combat.") != std::string::npos);
+    CHECK(raiders.find(strings::g_strings.format("frontPage.spawnNearest", 12)) != std::string::npos);
+
+    pointAt(setup.panel, ROW, "frontPage.spawn.2");
+    const auto settler = setup.panel.helpLine().text();
+    CHECK(settler.find("Settler · 1 · as an ally") != std::string::npos);
+    CHECK(settler.find(strings::g_strings.format("frontPage.spawnWhen", "15:02")) != std::string::npos);
+    CHECK(settler.find("dead") == std::string::npos);
+}
+
+TEST_CASE("ToolPanel: a spawn's Remove removes that spawn only")
+{
+    SpawnSetup setup;
+
+    CHECK(pressTarget(setup.panel, ROW, "frontPage.spawn.1"));
+    CHECK(setup.removed == std::vector<int>{ 1 });
+    drawFrames(setup.panel, 2);
+    CHECK_FALSE(targetAt(ROW, "frontPage.spawn.1"));
+    CHECK(targetAt(ROW, "frontPage.spawn.2"));
 }
 
 TEST_CASE("ToolPanel: Back steps to the area's first page, then the front page, then asks to close")

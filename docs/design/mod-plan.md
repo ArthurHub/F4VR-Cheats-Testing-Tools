@@ -36,9 +36,9 @@ The milestones that build the mod, in order. When to release is decided separate
 | 3 | Item browser | An item of a mod's plugin is found by plugin, type and search, and added in any amount; a weapon comes with its ammo; Remove every item asks first and offers Save first | done |
 | 4 | Player | God mode, immortality, infinite ammo, more carry weight, no clip, movement, SPECIAL, XP, level and perks are changed from the panel, and each shows the game's value | done |
 | 5 | Teleport | The player moves to a map marker found by search, to a test cell, and to a bookmark made in another cell, and out of a test cell by a map marker | done |
-| 6 | NPCs | A group of a mod's NPCs is spawned beside the player as allies or foes, and Remove spawned removes them and nothing else | todo |
+| 6 | NPCs | A group of a mod's NPCs is spawned beside the player as allies or foes, and a spawn's Remove removes them and nothing else | todo |
 | 7 | World | The date, time, timescale, weather and difficulty are set and shown | todo |
-| 8 | Workflow | A favorite item, place and cheat each run from Favorites; the last spawn runs again from the front page; the front page lists the cheats and overrides that are on; Reset turns them off | todo |
+| 8 | Workflow | A favorite item, place and cheat each run from Favorites; the last spawn runs again from the front page; the front page lists the cheats and overrides that are on, each turned off by its own row | todo |
 
 What each milestone holds:
 
@@ -47,9 +47,9 @@ What each milestone holds:
 3. **Item browser.** The Spawner's index (plugins in load order, types), the groups the game's keywords mark, search, Add with an amount, a weapon with its ammo, every component, every key, caps, every magazine and bobblehead, ammo for the carried weapons, item kits, Remove. Remove every item is the first destructive action, so the confirmation and Save first are built here. The index and search measured on the long load order.
 4. **Player.** The cheats the game has a flag for (god mode, immortality, no clip), no radiation, the ones the DLL refills (infinite ammo, no reload, infinite AP) and the ones that hold a game setting (infinite carry weight, no fall damage). The values: health, AP and radiation, more carry weight, movement and animation speed, jump height (a game setting, put back at a load) and height, each with the game's default in its help line and no Reset: a value the player set stays. SPECIAL, XP, perk points and level, the perk chart folding by SPECIAL with a rank slider per perk.
 5. **Teleport.** Map markers of the load order by worldspace with search, show and enable all; Cheat Terminal's test cells; bookmarks kept across saves.
-6. **NPCs.** Every NPC of the load order with search, a curated list of the mod's own first; a count and a disposition; spawned beside the player. The spawn registry for the session, and Remove spawned.
+6. **NPCs.** Every NPC of the load order with search, a curated list of the mod's own first; a count and a disposition; spawned beside the player. The spawn registry for the session, each spawn with Remove.
 7. **World.** The date and time as rows, freezing the time of day, the timescale, every weather of the load order (set, hold, release), the difficulty.
-8. **Workflow.** Favorites of every kind, the last action with Run again, and Reset. Each is a view of the action registry, so none needs a change to the features built before it.
+8. **Workflow.** Favorites of every kind, the last action with Run again, and each override's Release on the front page. Each is a view of the action registry, so none needs a change to the features built before it.
 
 ### Phase 2: Sandbox
 

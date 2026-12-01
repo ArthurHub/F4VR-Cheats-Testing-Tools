@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <format>
 #include <utility>
 
 #include <imgui_internal.h>
@@ -322,9 +323,9 @@ namespace cheats_tools::ui
     }
 
     /**
-     * The front page: what the mod has on, each with its own Turn off, then Reset all. With nothing on it says so, and
-     * Reset all is disabled. The other sections (the last action, what was spawned, the saves) come with their
-     * milestones.
+     * The front page: what the mod has on, each with its own Turn off, then what it spawned this session (drawSpawned).
+     * A section with nothing in it says so. The other sections (the last action, the saves) come with their milestones.
+     * Reset all is devbench's `reset`, with no row.
      */
     ToolPanel::Drawn ToolPanel::drawFrontPage()
     {
@@ -335,7 +336,7 @@ namespace cheats_tools::ui
         }
         controls::sectionHeading(g_strings.get("frontPage.changed"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
         if (_onIds.empty()) {
-            ui::drawMutedText(g_strings.get("frontPage.nothingChanged"), controls::rowWidth());
+            ui::drawText(g_strings.get("frontPage.nothingChanged"), controls::rowWidth());
         }
         const auto turnOffText = g_strings.get("frontPage.turnOff");
         std::size_t noStop = 0;
@@ -365,29 +366,81 @@ namespace cheats_tools::ui
             }
         }
 
-        const auto resetName = g_strings.get(RESET_ALL_KEY);
-        const auto resetText = g_strings.get("frontPage.resetButton");
-        const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
-            { .key = RESET_ALL_KEY,
-                .label = resetName,
-                .buttonText =
-                    [&resetText](int) {
-                        return resetText;
-                    },
-                .enabled = !_onIds.empty(),
-                .mark = _rowResults[RESET_ALL_KEY].mark(),
-                .star = false },
-            noStop);
-        _rowResults[RESET_ALL_KEY].follow(row.hovered);
-        if (row.pressed) {
-            _pressActed = true;
-            resetAll();
-        }
-        if (row.hovered) {
-            drawn.pointed =
-                pointedRow(resetName, _onIds.empty() ? g_strings.get("frontPage.resetAllNone") : g_strings.format("frontPage.resetAllHelp", _onIds.size()), RESET_ALL_KEY);
-        }
+        drawSpawned(drawn);
         return drawn;
+    }
+
+    /**
+     * The front page's Spawned this session, the session tracker's spawn registry: a row per spawn, its name, how many
+     * are left of how many and as what ("Raider · 3 of 5 · as foes"), with Remove. A press removes from the list being
+     * drawn, so it runs after the rows.
+     */
+    void ToolPanel::drawSpawned(Drawn& drawn)
+    {
+        controls::sectionHeading(g_strings.get("frontPage.spawned"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
+        const auto& spawns = _tracker.spawns().spawns();
+        if (spawns.empty()) {
+            ui::drawText(g_strings.get("frontPage.nothingSpawned"), controls::rowWidth());
+        }
+        const auto removeText = g_strings.get("frontPage.remove");
+        std::size_t noStop = 0;
+        std::optional<int> removeSpawn;
+        for (const auto& spawn : spawns) {
+            const auto key = std::format("frontPage.spawn.{}", spawn.number);
+            const auto left = static_cast<int>(spawn.references.size());
+            const auto many = left == 1 ? "one" : "many";
+            const auto label = g_strings.format("frontPage.spawnRow",
+                spawn.name,
+                left == spawn.count ? std::to_string(left) : g_strings.format("frontPage.spawnLeft", left, spawn.count),
+                g_strings.get(std::format("frontPage.spawnAs.{}.{}", many, actors::dispositionId(spawn.disposition))));
+            const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
+                { .key = key,
+                    .label = label,
+                    .buttonText =
+                        [&removeText](int) {
+                            return removeText;
+                        },
+                    .mark = _rowResults[key].mark(),
+                    .star = false },
+                noStop);
+            _rowResults[key].follow(row.hovered);
+            if (row.pressed) {
+                removeSpawn = spawn.number;
+            }
+            if (row.hovered) {
+                drawn.pointed = pointedRow(label, spawnHelp(spawn), key);
+            }
+        }
+
+        if (removeSpawn) {
+            runRow(actors::REMOVE_SPAWN_ACTION, { { "spawn", *removeSpawn } });
+        }
+    }
+
+    /**
+     * A spawn's help line: when and where it was spawned, how many of its actors are dead and in combat and how far the
+     * nearest is (the host's, as the game has them now), and what Remove does.
+     */
+    std::string ToolPanel::spawnHelp(const actors::Spawn& spawn) const
+    {
+        auto help = spawn.where.empty() ? g_strings.format("frontPage.spawnWhen", spawn.when) : g_strings.format("frontPage.spawnWhenWhere", spawn.when, spawn.where);
+        if (_actions.spawnStates) {
+            const auto states = _actions.spawnStates(spawn);
+            std::vector<std::string> parts;
+            if (states.dead > 0) {
+                parts.push_back(g_strings.format("frontPage.spawnDead", states.dead));
+            }
+            if (states.inCombat > 0) {
+                parts.push_back(g_strings.format("frontPage.spawnInCombat", states.inCombat));
+            }
+            if (!parts.empty()) {
+                help += " " + g_strings.format("frontPage.spawnStates", parts.size() == 1 ? parts[0] : parts[0] + ", " + parts[1]);
+            }
+            if (states.nearestMeters) {
+                help += " " + g_strings.format("frontPage.spawnNearest", static_cast<int>(*states.nearestMeters + 0.5f));
+            }
+        }
+        return help + " " + g_strings.get("frontPage.spawnRemoveHelp");
     }
 
     /**
@@ -559,7 +612,7 @@ namespace cheats_tools::ui
     }
 
     /**
-     * Reset all, as the front page's row does it: turns off what the tracker has on, and keeps what it did as the row's
+     * Reset all, devbench's `reset`: turns off what the tracker has on, and keeps what it did as the session's last
      * result. Its data have each action's id, and whether it was turned off.
      */
     actions::ActionResult ToolPanel::resetAll()

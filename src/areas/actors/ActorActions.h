@@ -15,8 +15,8 @@ namespace cheats_tools::areas::actors
     inline constexpr auto SPAWN = "actors.spawn";
     // persistent: disables and marks for deletion the actors of one spawn of the session (`spawn`, its number), or of
     // every spawn
-    inline constexpr auto REMOVE_SPAWN = "actors.removeSpawn";
-    inline constexpr auto REMOVE_SPAWNED = "actors.removeSpawned";
+    inline constexpr auto REMOVE_SPAWN = cheats_tools::actors::REMOVE_SPAWN_ACTION;
+    inline constexpr auto REMOVE_SPAWNED = cheats_tools::actors::REMOVE_SPAWNED_ACTION;
 
     void registerActorActions(actions::ActionRegistry& registry, const std::filesystem::path& commonNpcsFile, cheats_tools::actors::SpawnRegistry& spawns);
     void setGameDataLoaded();
@@ -26,4 +26,5 @@ namespace cheats_tools::areas::actors
     void onFrameUpdate();
     nlohmann::json readNpcs(const nlohmann::json& args);
     nlohmann::json readSpawned();
+    cheats_tools::actors::SpawnStates spawnStates(const cheats_tools::actors::Spawn& spawn);
 }
