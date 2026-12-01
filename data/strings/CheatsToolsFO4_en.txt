@@ -365,8 +365,37 @@ $player.level.done	Level {}.
 $player.level.lower	Not changed: the level only goes up from {}. Load an earlier save to go back.
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
+$area.navigation	Navigation
+$area.navigation.help	Every map marker of the load order by worldspace, discovered or not, with Go. A search finds a marker by name.
+$page.navigation.markers	Map markers
+$markers.notReadYet	The map markers are read once a game is loaded.
+$markers.none	No map marker here passes the filter.
+$markers.nothingMatches	No map marker here matches the search and the filter. From All worldspaces searches every worldspace.
+$markers.filters.help	From and Filter. A press folds them, so more of the list fits.
+$markers.filters.helpFolded	From and Filter, folded. A press opens them.
+$markers.from	From
+$markers.from.help	The worldspace of the markers: every one, or one. This one has {} markers.
+$markers.source.all	All worldspaces
+$markers.filter	Filter
+$markers.filter.help	Which markers to list: all, those in the world, those on the map, or those with fast travel. {} here.
+$markers.filter.all	All
+$markers.filter.enabled	Enabled
+$markers.filter.discovered	Discovered
+$markers.filter.visited	Visited
+$markers.filter.all.help	All: every marker of the worldspace.
+$markers.filter.enabled.help	Enabled: the markers whose place is in the world. A disabled one waits for a quest or an event, or never comes.
+$markers.filter.discovered.help	Discovered: the markers shown on the map, visited or not.
+$markers.filter.visited.help	Visited: the markers with fast travel, by a visit or by Visit.
+$markers.section.help	{} markers. A press folds the worldspace.
+$markers.section.helpFolded	{} markers, folded. A press opens the worldspace.
+$markers.row.notDiscovered	Not discovered
+$markers.row.notVisited	Not visited
+$markers.row.help	Go moves you to the marker, in {}, and minimizes the panel.
+$markers.row.helpNotDiscovered	Not discovered: not on the map.
+$markers.row.helpNotVisited	Not visited: on the map, with no fast travel.
+$markers.row.helpDisabled	Disabled in the game: the place may not be there yet.
 $action.navigation.goMarker	Go
-$action.navigation.goMarker.help	Moves you to the map marker, discovered or not. The panel minimizes; Restore on the wrist brings it back.
+$action.navigation.goMarker.help	Moves you to the map marker, discovered or not, and minimizes the panel.
 $action.navigation.goTestCell	Go
 $action.navigation.goTestCell.help	Moves you into the test cell. Bookmark where you are first to come back.
 $action.navigation.goPosition	Go
@@ -387,5 +416,16 @@ $navigation.goTestCell.done	Going to {}.
 $navigation.goPosition.noPlace	Not moved: {} of {} is no interior cell or worldspace.
 $navigation.goPosition.done	Going to {}, at {:.0f}, {:.0f}, {:.0f}.
 $navigation.markers.noWorldspace	Not changed: no worldspace {}.
+$navigation.markers.noFilter	Not changed: no filter {}.
+$action.navigation.discoverMarker	Discover
+$action.navigation.discoverMarker.help	Shows the marker on the map, with no experience or message. The game cannot hide it again.
+$action.navigation.visitMarker	Visit
+$action.navigation.visitMarker.help	Makes the marker a fast travel target, as if you had been there, and shows it on the map. The game cannot undo it.
+$navigation.marker.notFound	Not changed: no map marker {} of {}.
+$navigation.marker.hidden	Not changed: the game hides {} from the map.
+$navigation.discoverMarker.done	Discovered {}: on the map now.
+$navigation.discoverMarker.already	{} is on the map already.
+$navigation.visitMarker.done	Visited {}: a fast travel target now.
+$navigation.visitMarker.already	{} is a fast travel target already.
 $navigation.showMarkers.done	Shown {} of the {} markers listed.
 $navigation.enableMarkers.done	Enabled {} of the {} markers listed.

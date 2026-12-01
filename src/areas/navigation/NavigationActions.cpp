@@ -296,10 +296,82 @@ namespace
     }
 
     /**
-     * Shows each marker listed (a worldspace's or all, and the query) on the map, and with `fastTravel` makes it a
-     * fast travel target too, as the console's tmm does for every marker: the flags set, the change kept for the save
-     * (CHANGE_MAP_MARKER_FLAGS) and the map told (TravelMarkerStateChange::NotifyOfChange). No discovery's message or
-     * experience. A marker the game hides from the map is skipped, as tmm skips it.
+     * What a marker's flag change did: changed, already as asked, hidden from the map by the game, or no reference.
+     */
+    enum class FlagChange : std::uint8_t
+    {
+        Changed,
+        Unchanged,
+        Hidden,
+        Missing,
+    };
+
+    /**
+     * Shows a marker of the list on the map, and with `fastTravel` makes it a fast travel target too, as the console's
+     * tmm does for every marker: the flags set, the change kept for the save (CHANGE_MAP_MARKER_FLAGS) and the map told
+     * (TravelMarkerStateChange::NotifyOfChange). No discovery's message or experience. A marker the game hides from
+     * the map is left, as tmm leaves it. The list keeps the flags set.
+     */
+    FlagChange setMarkerFlags(MarkerList& list, const std::size_t place, const bool fastTravel)
+    {
+        const auto reference = RE::TESForm::GetFormByID<RE::TESObjectREFR>(list.markers()[place].record.formId);
+        const auto data = reference ? reference->GetMapMarkerData() : nullptr;
+        if (!data) {
+            return FlagChange::Missing;
+        }
+        if (data->flags.all(Flag::kHidden)) {
+            return FlagChange::Hidden;
+        }
+        const bool wasShown = data->flags.all(Flag::kVisible);
+        const bool wasTravel = data->flags.all(Flag::kCanTravelTo);
+        if (wasShown && (wasTravel || !fastTravel)) {
+            return FlagChange::Unchanged;
+        }
+        data->flags.set(Flag::kVisible);
+        if (fastTravel) {
+            data->flags.set(Flag::kCanTravelTo);
+        }
+        reference->AddChange(CHANGE_MAP_MARKER_FLAGS);
+        auto handle = reference->GetHandle();
+        RE::TravelMarkerStateChange::NotifyOfChange(handle, data, 0, true);
+        list.setFlags(place, true, data->flags.all(Flag::kCanTravelTo));
+        return FlagChange::Changed;
+    }
+
+    /**
+     * Discovers one marker of the list (`marker`): shows it on the map, and with `fastTravel` (Visit) makes it a fast
+     * travel target too, as if the player had been there.
+     */
+    ActionResult setOneMarkerFlags(const Params& params, const bool fastTravel)
+    {
+        const auto list = cheats_tools::areas::navigation::markerList();
+        if (!loadedPlayer() || !list) {
+            return ActionResult::refused(g_strings.get("navigation.go.noGame"));
+        }
+        const auto& ref = params.getForm("marker");
+        const auto marker = list->findMarker(ref.plugin, ref.localId);
+        const auto notFound = g_strings.format("navigation.marker.notFound", std::format("0x{:X}", ref.localId), ref.plugin);
+        if (!marker) {
+            return ActionResult::refused(notFound);
+        }
+        const auto place = static_cast<std::size_t>(marker - list->markers().data());
+        const auto name = marker->record.name;
+        switch (setMarkerFlags(*list, place, fastTravel)) {
+        case FlagChange::Missing:
+            return ActionResult::refused(notFound);
+        case FlagChange::Hidden:
+            return ActionResult::refused(g_strings.format("navigation.marker.hidden", name));
+        case FlagChange::Unchanged:
+            return ActionResult::done(g_strings.format(fastTravel ? "navigation.visitMarker.already" : "navigation.discoverMarker.already", name));
+        default:
+            logger::info("Navigation: marker {} {}", name, fastTravel ? "visited" : "discovered");
+            return ActionResult::done(g_strings.format(fastTravel ? "navigation.visitMarker.done" : "navigation.discoverMarker.done", name));
+        }
+    }
+
+    /**
+     * Shows each marker listed (a worldspace's or all, the filter and the query) on the map, and with `fastTravel` makes
+     * it a fast travel target too, each as setMarkerFlags does.
      */
     ActionResult setMarkersFlags(const Params& params, const bool fastTravel)
     {
@@ -315,34 +387,19 @@ namespace
         if (!worldspace) {
             return ActionResult::refused(g_strings.format("navigation.markers.noWorldspace", worldspaceId));
         }
+        const auto& filterId = params.getString("filter");
+        const auto filter = cheats_tools::navigation::markerFilterById(filterId);
+        if (!filter) {
+            return ActionResult::refused(g_strings.format("navigation.markers.noFilter", filterId));
+        }
         std::size_t changed = 0;
         std::size_t hidden = 0;
         std::size_t listed = 0;
-        for (const auto place : list->find(*worldspace, cheats_tools::search::SearchQuery(params.getString("query")))) {
+        for (const auto place : list->find(*worldspace, cheats_tools::search::SearchQuery(params.getString("query")), *filter)) {
             ++listed;
-            const auto reference = RE::TESForm::GetFormByID<RE::TESObjectREFR>(list->markers()[place].record.formId);
-            const auto data = reference ? reference->GetMapMarkerData() : nullptr;
-            if (!data) {
-                continue;
-            }
-            if (data->flags.all(Flag::kHidden)) {
-                ++hidden;
-                continue;
-            }
-            const bool wasShown = data->flags.all(Flag::kVisible);
-            const bool wasTravel = data->flags.all(Flag::kCanTravelTo);
-            if (wasShown && (wasTravel || !fastTravel)) {
-                continue;
-            }
-            data->flags.set(Flag::kVisible);
-            if (fastTravel) {
-                data->flags.set(Flag::kCanTravelTo);
-            }
-            reference->AddChange(CHANGE_MAP_MARKER_FLAGS);
-            auto handle = reference->GetHandle();
-            RE::TravelMarkerStateChange::NotifyOfChange(handle, data, 0, true);
-            list->setFlags(place, true, data->flags.all(Flag::kCanTravelTo));
-            ++changed;
+            const auto change = setMarkerFlags(*list, place, fastTravel);
+            changed += change == FlagChange::Changed ? 1 : 0;
+            hidden += change == FlagChange::Hidden ? 1 : 0;
         }
         logger::info("Navigation: {} of {} markers {} ({} hidden skipped)", changed, listed, fastTravel ? "enabled" : "shown", hidden);
         auto result = ActionResult::done(g_strings.format(fastTravel ? "navigation.enableMarkers.done" : "navigation.showMarkers.done", changed, listed));
@@ -383,8 +440,15 @@ namespace cheats_tools::areas::navigation
             .run = goPosition });
         const std::vector<ParamDef> markersParams{
             { .name = "worldspace", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::navigation::ALL_WORLDSPACES)) },
+            { .name = "filter", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::navigation::MARKER_FILTER_IDS[0])) },
             { .name = "query", .type = ParamType::String, .defaultValue = Value(std::string()) }
         };
+        registry.add({ .id = DISCOVER_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = [](const Params& params) {
+                          return setOneMarkerFlags(params, false);
+                      } });
+        registry.add({ .id = VISIT_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = [](const Params& params) {
+                          return setOneMarkerFlags(params, true);
+                      } });
         registry.add({ .id = SHOW_MARKERS, .actionClass = ActionClass::Persistent, .params = markersParams, .run = [](const Params& params) {
                           return setMarkersFlags(params, false);
                       } });
@@ -402,8 +466,17 @@ namespace cheats_tools::areas::navigation
     }
 
     /**
-     * The map markers of the load order, read on the first ask once the game's data is loaded and kept until the game
-     * quits, their flags kept as Show and Enable set them. Null before the data is loaded. Game thread only.
+     * A save was loaded: the markers' flags and whether their references are disabled are the save's, so the list is
+     * read again on the next ask.
+     */
+    void onSessionLoaded()
+    {
+        g_markers.reset();
+    }
+
+    /**
+     * The map markers of the load order, read on the first ask once the game's data is loaded and kept until a save
+     * loads, their flags kept as Show and Enable set them. Null before the data is loaded. Game thread only.
      */
     cheats_tools::navigation::MarkerList* markerList()
     {

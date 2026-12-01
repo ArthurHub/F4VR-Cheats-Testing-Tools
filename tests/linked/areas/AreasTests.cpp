@@ -117,3 +117,26 @@ TEST_CASE("Areas: Player has its Perks page last where it has its view")
     CHECK(shown[0].pages[2].id == "perks");
     CHECK(shown[0].pages[2].view == view);
 }
+
+TEST_CASE("Areas: Navigation comes after Items and before Developer, its Map markers page where it has its view")
+{
+    struct EmptyView : ui::PageView
+    {
+        std::optional<ui::PointedRow> draw(float, float) override
+        {
+            return std::nullopt;
+        }
+    };
+
+    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
+    const auto shown = areas::panelAreas({ .itemBrowser = view, .markers = view });
+
+    REQUIRE(shown.size() == 4);
+    CHECK(shown[1].id == "items");
+    CHECK(shown[2].id == "navigation");
+    REQUIRE(shown[2].pages.size() == 1);
+    CHECK(shown[2].pages[0].id == "markers");
+    CHECK(shown[2].pages[0].view == view);
+    CHECK(shown[3].id == "developer");
+    CHECK(areas::panelAreas({}).size() == 2);
+}

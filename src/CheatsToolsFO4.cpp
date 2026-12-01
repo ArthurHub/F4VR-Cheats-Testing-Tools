@@ -135,7 +135,23 @@ namespace cheats_tools
                 [](const std::uint32_t formId) {
                     return areas::player::perkRankText(formId);
                 } });
-        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView, .perks = _perksView };
+        _markersView = std::make_shared<areas::navigation::MapMarkersView>(areas::navigation::MapMarkersHost{ .markers =
+                                                                                                                  [] {
+                                                                                                                      return areas::navigation::markerList();
+                                                                                                                  },
+            .go =
+                [this](const actions::FormRef& marker) {
+                    auto result = _actionRegistry.run(areas::navigation::GO_MARKER, { { "marker", marker } });
+                    _toolPanel.showResult(areas::navigation::GO_MARKER, result);
+                    return result;
+                },
+            .setFlags =
+                [this](const std::string& actionId, const actions::FormRef& marker) {
+                    auto result = _actionRegistry.run(actionId, { { "marker", marker } });
+                    _toolPanel.showResult(actionId, result);
+                    return result;
+                } });
+        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView, .perks = _perksView, .markers = _markersView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {
@@ -243,6 +259,7 @@ namespace cheats_tools
         _gamePanel.close();
         _sessionTracker.clear();
         areas::player::onSessionLoaded();
+        areas::navigation::onSessionLoaded();
         {
             std::scoped_lock lock(_savedMutex);
             _savedNames.clear();

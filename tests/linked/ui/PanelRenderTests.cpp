@@ -12,6 +12,7 @@
 #include "areas/developer/SessionActions.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/items/ItemBrowserView.h"
+#include "areas/navigation/MapMarkersView.h"
 #include "strings/EmbeddedStrings.h"
 
 // The panel drawn without the game and saved as an image, to look at a change of the UI against the design system's
@@ -213,4 +214,75 @@ TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on it
     }
     WARN("Saved " << test_render::saveRender("session-switch"));
     g_config.showTestSwitch = false;
+}
+
+namespace
+{
+    /**
+     * Navigation » Map markers as the design's preview has it: the Commonwealth's markers, some not discovered, and Far
+     * Harbor's, the panel's other areas after it.
+     */
+    struct MarkersSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        navigation::MarkerList list;
+        std::shared_ptr<areas::navigation::MapMarkersView> view;
+
+        MarkersSetup()
+        {
+            strings::loadEmbeddedStrings();
+            std::vector<navigation::MarkerRecord> markers;
+            std::uint32_t formId = 0x100;
+            for (const auto& [name, shown] : std::initializer_list<std::pair<const char*, bool>>{ { "Abernathy Farm", true },
+                     { "Back Street Apparel", false },
+                     { "Boston Airport", false },
+                     { "Bunker Hill", true },
+                     { "Cambridge Police Station", true },
+                     { "The Castle", false },
+                     { "Concord", true },
+                     { "Corvega Assembly Plant", true },
+                     { "Diamond City", true } }) {
+                markers.push_back(
+                    { .formId = formId, .plugin = "Fallout4.esm", .localId = formId, .name = name, .worldspace = 0x3C, .shown = shown, .fastTravel = shown && formId != 0x400 });
+                formId += 0x100;
+            }
+            markers.push_back({ .formId = 0x03000800, .plugin = "DLCCoast.esm", .localId = 0x800, .name = "Nakano Residence", .worldspace = 0x0300B0F });
+            list = navigation::MarkerList({ { .formId = 0x3C, .plugin = "Fallout4.esm", .localId = 0x3C, .name = "Commonwealth" },
+                                              { .formId = 0x0300B0F, .plugin = "DLCCoast.esm", .localId = 0xB0F, .pluginRank = 3, .name = "Far Harbor" } },
+                std::move(markers));
+            view = std::make_shared<areas::navigation::MapMarkersView>(areas::navigation::MapMarkersHost{ .markers = [this] {
+                return &list;
+            } });
+            panel.setAreas({ { .id = "navigation", .pages = { { .id = "markers", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+            panel.openPage(0, 0);
+            test_panel::drawFrames(panel, 3);
+        }
+    };
+}
+
+TEST_CASE("Panel render: Navigation » Map markers, one worldspace, the ray on a marker not discovered", "[.render]")
+{
+    MarkersSetup setup;
+    setup.view->setFrom(1);
+    test_panel::drawFrames(setup.panel, 2);
+    const auto at = test_panel::targetAt("row", "Fallout4.esm:0x300");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("navigation-markers"));
+}
+
+TEST_CASE("Panel render: Navigation » Map markers, All worldspaces, the ray on a marker's Visit", "[.render]")
+{
+    MarkersSetup setup;
+    const auto at = test_panel::targetAt("button", "Fallout4.esm:0x400/Visit");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("navigation-markers-all"));
 }

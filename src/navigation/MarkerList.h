@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -15,6 +16,21 @@ namespace cheats_tools::navigation
 {
     // the id of From's first choice, every worldspace's markers
     inline constexpr std::string_view ALL_WORLDSPACES = "all";
+
+    /**
+     * Which markers a list keeps: every one, those whose reference is enabled (in the world), those shown on the map
+     * (discovered), or those with fast travel (visited).
+     */
+    enum class MarkerFilter : std::uint8_t
+    {
+        All,
+        Enabled,
+        Discovered,
+        Visited,
+    };
+
+    // the filters' ids, in the enum's order, as the actions and the strings name them
+    inline constexpr std::array<std::string_view, 4> MARKER_FILTER_IDS{ "all", "enabled", "discovered", "visited" };
 
     /**
      * A worldspace as the game's data has it: its form, plugin, local form ID and place in the load order, and its name,
@@ -102,7 +118,7 @@ namespace cheats_tools::navigation
         }
 
         [[nodiscard]] std::optional<std::optional<std::size_t>> worldspaceById(std::string_view id) const;
-        [[nodiscard]] std::vector<std::size_t> find(std::optional<std::size_t> worldspace, const search::SearchQuery& query) const;
+        [[nodiscard]] std::vector<std::size_t> find(std::optional<std::size_t> worldspace, const search::SearchQuery& query, MarkerFilter filter = MarkerFilter::All) const;
         [[nodiscard]] const Marker* findMarker(std::string_view plugin, std::uint32_t localId) const;
         void setFlags(std::size_t place, bool shown, bool fastTravel);
 
@@ -114,6 +130,8 @@ namespace cheats_tools::navigation
         std::size_t _unnamed = 0;
     };
 
+    std::optional<MarkerFilter> markerFilterById(std::string_view id);
+    bool keeps(MarkerFilter filter, const MarkerRecord& record);
     float headingDegrees(float radians);
     float headingRadians(float degrees);
 }

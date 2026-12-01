@@ -91,15 +91,15 @@ namespace cheats_tools::navigation
     }
 
     /**
-     * The places of the markers of a worldspace, or of every worldspace, whose names the query finds; every one of them
-     * for an empty query. In the list's order.
+     * The places of the markers of a worldspace, or of every worldspace, that the filter keeps and whose names the query
+     * finds; every one of them for an empty query. In the list's order.
      */
-    std::vector<std::size_t> MarkerList::find(const std::optional<std::size_t> worldspace, const search::SearchQuery& query) const
+    std::vector<std::size_t> MarkerList::find(const std::optional<std::size_t> worldspace, const search::SearchQuery& query, const MarkerFilter filter) const
     {
         std::vector<std::size_t> places;
         for (std::size_t place = 0; place < _markers.size(); ++place) {
             const auto& marker = _markers[place];
-            if ((!worldspace || marker.worldspace == *worldspace) && (query.empty() || search::matchesName(query, marker.folded))) {
+            if ((!worldspace || marker.worldspace == *worldspace) && keeps(filter, marker.record) && (query.empty() || search::matchesName(query, marker.folded))) {
                 places.push_back(place);
             }
         }
@@ -125,6 +125,37 @@ namespace cheats_tools::navigation
         if (place < _markers.size()) {
             _markers[place].record.shown = shown;
             _markers[place].record.fastTravel = fastTravel;
+        }
+    }
+
+    /**
+     * A filter by its id, none where no filter has it.
+     */
+    std::optional<MarkerFilter> markerFilterById(const std::string_view id)
+    {
+        for (std::size_t place = 0; place < MARKER_FILTER_IDS.size(); ++place) {
+            if (MARKER_FILTER_IDS[place] == id) {
+                return static_cast<MarkerFilter>(place);
+            }
+        }
+        return std::nullopt;
+    }
+
+    /**
+     * Whether a filter keeps a marker: All every one, Enabled one whose reference is not disabled, Discovered one shown
+     * on the map, Visited one with fast travel.
+     */
+    bool keeps(const MarkerFilter filter, const MarkerRecord& record)
+    {
+        switch (filter) {
+        case MarkerFilter::Enabled:
+            return !record.disabled;
+        case MarkerFilter::Discovered:
+            return record.shown;
+        case MarkerFilter::Visited:
+            return record.fastTravel;
+        default:
+            return true;
         }
     }
 

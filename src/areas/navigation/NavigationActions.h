@@ -15,7 +15,12 @@ namespace cheats_tools::areas::navigation
     inline constexpr auto GO_MARKER = "navigation.goMarker";
     inline constexpr auto GO_TEST_CELL = "navigation.goTestCell";
     inline constexpr auto GO_POSITION = "navigation.goPosition";
-    // the markers listed shown on the map, and with Enable for fast travel too, persistent: `worldspace` and `query`
+    // one marker (`marker`, its reference) shown on the map, and with Visit for fast travel too, persistent: a marker
+    // row's Discover and Visit
+    inline constexpr auto DISCOVER_MARKER = "navigation.discoverMarker";
+    inline constexpr auto VISIT_MARKER = "navigation.visitMarker";
+    // the markers listed shown on the map, and with Enable for fast travel too, persistent: `worldspace`, `filter` (all,
+    // enabled, discovered, visited) and `query`
     inline constexpr auto SHOW_MARKERS = "navigation.showMarkers";
     inline constexpr auto ENABLE_MARKERS = "navigation.enableMarkers";
 
@@ -24,6 +29,7 @@ namespace cheats_tools::areas::navigation
 
     void registerNavigationActions(actions::ActionRegistry& registry);
     void setGameDataLoaded();
+    void onSessionLoaded();
     cheats_tools::navigation::MarkerList* markerList();
     nlohmann::json readMarkers(const nlohmann::json& args);
     nlohmann::json readPosition();

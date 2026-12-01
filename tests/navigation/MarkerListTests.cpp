@@ -90,6 +90,24 @@ TEST_CASE("Markers are found by worldspace and query", "[MarkerList]")
     CHECK(list.find(0, search::SearchQuery("harbor")).empty());
 }
 
+TEST_CASE("A filter keeps the markers enabled, discovered or visited, found by its id", "[MarkerList]")
+{
+    auto records = markers();
+    records[0].shown = true;
+    records[0].fastTravel = true;
+    records[2].shown = true;
+    records[4].disabled = true;
+    const MarkerList list(worldspaces(), records);
+    const search::SearchQuery all;
+
+    CHECK(names(list, list.find(0, all, MarkerFilter::All)) == std::vector<std::string>{ "abernathy farm", "Diamond City", "Sanctuary" });
+    CHECK(names(list, list.find(0, all, MarkerFilter::Enabled)) == std::vector<std::string>{ "abernathy farm", "Sanctuary" });
+    CHECK(names(list, list.find(0, all, MarkerFilter::Discovered)) == std::vector<std::string>{ "abernathy farm", "Sanctuary" });
+    CHECK(names(list, list.find(0, all, MarkerFilter::Visited)) == std::vector<std::string>{ "Sanctuary" });
+    CHECK(markerFilterById("discovered") == MarkerFilter::Discovered);
+    CHECK_FALSE(markerFilterById("hidden").has_value());
+}
+
 TEST_CASE("A worldspace is found by its id, all by none", "[MarkerList]")
 {
     const MarkerList list(worldspaces(), markers());

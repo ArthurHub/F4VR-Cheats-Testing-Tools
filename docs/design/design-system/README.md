@@ -24,7 +24,7 @@ The `mc-` classes in `components/bundle.css` are Mods Config's preview style, co
 - **A named save is the way back.** Reset turns off what the mod holds on in this session. Everything else (a value, a persistent or destructive action) is set back by hand or undone by loading a named save, made from the panel or by Save first. The front page shows both ways back.
 - **Point at it.** Whatever acts on a thing in the world acts on the target bar's pick, outlined in `accent` in the panel and in the world.
 - **Nothing moves.** The help line, the control column and each row's slot keep their place whether in use or not. A button that cannot act is disabled, not hidden.
-- **Rows say state, the help line explains.** After a row's name go only marks and tags: the amber dot, the info mark, the warning triangles, and a state tag (`Not discovered`, `Dead`, `Save first`). Defaults, maximums, counts, plugins, requirements and why a row is disabled go in the help line, as Mods Config has it.
+- **Rows say state, the help line explains.** After a row's name go only marks and tags: the amber dot, the info mark, the warning triangles, and a state tag (`Not discovered`, `Not visited`, `Dead`, `Save first`). Defaults, maximums, counts, plugins, requirements and why a row is disabled go in the help line, as Mods Config has it.
 - **Tables are the exception.** A read-only property table (the inspection) puts a short note after a value ("created in game", "exterior -3, -2"): it is read, not operated, and is denser than rows on purpose.
 - **Big enough for a ray.** Every pressable thing is at least `control-height` (48 px, one vrui unit) tall. Read-only lines (an inspection) may be `prop-row` (32 px).
 

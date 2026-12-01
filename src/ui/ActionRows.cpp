@@ -79,7 +79,7 @@ namespace cheats_tools::ui
     /**
      * An action row at a place, as the design system's ActionRow: the framework's `labelledAction` (the amount control
      * or a plain button in the value box's place, a long press typing an exact amount where asked, the amber dot while
-     * changed) with the favorite star in its slot, which only draws, or the slot left empty so the controls line up.
+     * changed, a tag after its name, a second button) with the favorite star in its slot, which only draws, or the slot left empty so the controls line up.
      * `stop` is the slider's place among the stops. Disabled, it draws dimmed and runs nothing, and the help line still
      * tells it.
      */
@@ -91,10 +91,12 @@ namespace cheats_tools::ui
         const float width = controls::rowWidth();
         const auto pressed = controls::labelledAction(spec.label,
             stop,
-            { .stops = spec.stops, .buttonText = spec.buttonText, .exact = spec.exactAmount },
-            { .mark = spec.mark, .tone = spec.tone, .disabled = !spec.enabled, .found = spec.found, .dot = spec.dot, .slot = slotWidth(), .key = spec.key });
+            { .stops = spec.stops, .buttonText = spec.buttonText, .exact = spec.exactAmount, .secondText = spec.secondText, .wholeRow = spec.wholeRow },
+            { .mark = spec.mark, .tone = spec.tone, .disabled = !spec.enabled, .found = spec.found, .dot = spec.dot, .tag = spec.tag, .slot = slotWidth(), .key = spec.key });
         drawn.hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
         drawn.pressed = pressed.amount;
+        drawn.second = pressed.second;
+        drawn.onSecond = pressed.onSecond;
         drawn.typing = pressed.typing;
         if (spec.star) {
             const auto star = slotBox(pos.x + width, pos.y);

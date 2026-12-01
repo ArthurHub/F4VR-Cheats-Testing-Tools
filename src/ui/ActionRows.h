@@ -50,21 +50,26 @@ namespace cheats_tools::ui
     };
 
     /**
-     * What an action row drew: whether the ray is on it, on its favorite star, the amount a press on its button runs
-     * the action with, and whether its exact amount is typed, while its row is drawn wherever it is.
+     * What an action row drew: whether the ray is on it, on its favorite star, on its second button, the amount a press
+     * on its button runs the action with, whether its second button was pressed, and whether its exact amount is typed,
+     * while its row is drawn wherever it is.
      */
     struct ActionRowDrawn
     {
         bool hovered = false;
         bool onStar = false;
+        bool onSecond = false;
         std::optional<int> pressed;
+        bool second = false;
         bool typing = false;
     };
 
     /**
      * How an action row is drawn: its target key and name, its amount's stops (none for a plain button), the button's
      * text for an amount and its tone, whether it can run, whether a long press types an exact amount, the amber dot
-     * while changed and the mark after its name, what of its name a search found, and whether its slot has the star.
+     * while changed and the mark after its name, what of its name a search found, a tag after its name, a second
+     * button's text before a plain button (none where empty), whether a plain button's row is pressed anywhere or only
+     * on the button, and whether its slot has the star.
      */
     struct ActionRowSpec
     {
@@ -78,6 +83,9 @@ namespace cheats_tools::ui
         bool dot = false;
         controls::Mark mark = controls::Mark::None;
         std::span<const controls::TextRange> found = {};
+        std::string_view tag;
+        std::string_view secondText;
+        bool wholeRow = true;
         bool star = true;
     };
 
