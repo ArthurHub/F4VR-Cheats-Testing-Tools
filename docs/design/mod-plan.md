@@ -34,8 +34,8 @@ The milestones that build the mod, in order. When to release is decided separate
 | 1 | Foundation | The panel opens from Mods Config FO4 VR's quick launch, shows the area pages and a help line; an action runs from a row and from devbench, and says what it did; the mod's settings are edited in Mods Config FO4 VR | done |
 | 2 | Console | A command typed on the framework keyboard runs and its output shows; a shortcut from `ConsoleShortcuts.toml` runs its commands | done |
 | 3 | Item browser | An item of a mod's plugin is found by plugin, type and search, and added in any amount; a weapon comes with its ammo; Remove every item asks first and offers Save first | done |
-| 4 | Player | God mode, immortality, infinite ammo, more carry weight, no clip, movement, SPECIAL, XP, level and perks are changed from the panel, and each shows the game's value | todo |
-| 5 | Teleport | The player moves to a map marker found by search, to a test cell, and to a bookmark made in another cell, and out of a test cell by a map marker | todo |
+| 4 | Player | God mode, immortality, infinite ammo, more carry weight, no clip, movement, SPECIAL, XP, level and perks are changed from the panel, and each shows the game's value | done |
+| 5 | Teleport | The player moves to a map marker found by search, to a test cell, and to a bookmark made in another cell, and out of a test cell by a map marker | done |
 | 6 | NPCs | A group of a mod's NPCs is spawned beside the player as allies or foes, and Remove spawned removes them and nothing else | todo |
 | 7 | World | The date, time, timescale, weather and difficulty are set and shown | todo |
 | 8 | Workflow | A favorite item, place and cheat each run from Favorites; the last spawn runs again from the front page; the front page lists the cheats and overrides that are on; Reset turns them off | todo |

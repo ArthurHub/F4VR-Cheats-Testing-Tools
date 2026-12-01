@@ -176,6 +176,6 @@ Done when: a marker of a DLC's worldspace is found by search and its Go moves yo
 | F12 | Framework: a tag after a labelled row's label, for Not discovered and Not visited | done |
 | F13 | Framework: a second button on an action's row, for Discover and Visit before Go, and a row pressed on its buttons only | done |
 | F14 | Framework: a second button kept enabled on a disabled action row, for Remove beside a Go that cannot run | done |
-| M32 | Navigation » Map markers: From with All worldspaces, a Filter, the markers with Discover or Visit and Go; markers in the search; the submodule at F13 | in review |
-| M33 | Navigation » Test cells: the table with its lines, Go; test cells in the search by the words of their editor IDs; a page's help in the area list's help line only | in review |
-| M34 | Bookmarks: the file, Bookmark here, Go, Remove, a missing plugin; bookmarks in the search; the submodule at F14 | in review |
+| M32 | Navigation » Map markers: From with All worldspaces, a Filter, the markers with Discover or Visit and Go; markers in the search; the submodule at F13 | done |
+| M33 | Navigation » Test cells: the table with its lines, Go; test cells in the search by the words of their editor IDs; a page's help in the area list's help line only | done |
+| M34 | Bookmarks: the file, Bookmark here, Go, Remove, a missing plugin; bookmarks in the search; the submodule at F14 | done |
