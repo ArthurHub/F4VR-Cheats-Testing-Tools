@@ -522,3 +522,18 @@ $navigation.goBookmark.notLoaded	Not moved: {} is in {}, which is not loaded.
 $navigation.goBookmark.noPlace	Not moved: {} is in {}, which no longer has its place.
 $navigation.goBookmark.done	Going to {}.
 $navigation.removeBookmark.done	Removed {}.
+$action.actors.spawn	Spawn
+$action.actors.spawn.help	Spawns the NPC in front of you, as an ally, neutral or a foe. Remove spawned on the front page takes the mod's spawns away.
+$action.actors.removeSpawned	Remove spawned
+$action.actors.removeSpawned.help	Takes away every actor the mod spawned this session, and nothing else.
+$actors.as.ally	an ally
+$actors.as.neutral	neutral
+$actors.as.foe	a foe
+$actors.spawn.noGame	Not spawned: no game is loaded.
+$actors.spawn.notFound	Not spawned: no NPC {} of {}.
+$actors.spawn.badAs	Not spawned: {} is not ally, neutral or foe.
+$actors.spawn.failed	Not spawned: the game did not place {}.
+$actors.spawn.done	Spawned {} × {}, as {}. Remove spawned takes them away.
+$actors.spawn.doneUnique	Spawned {} × {}, a copy of a unique NPC, as its record has it: its disposition is not changed. Remove spawned takes it away.
+$actors.removeSpawned.done	Removed {} spawned actors.
+$actors.removeSpawned.none	Nothing spawned to remove.

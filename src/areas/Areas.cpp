@@ -1,6 +1,7 @@
 #include "Areas.h"
 
 #include "Config.h"
+#include "actors/ActorActions.h"
 #include "developer/SessionActions.h"
 #include "developer/console/ConsoleActions.h"
 #include "items/BulkActions.h"
@@ -27,6 +28,7 @@ namespace cheats_tools::areas
         player::registerPlayerActions(registry, settings);
         player::registerPerkActions(registry);
         navigation::registerNavigationActions(registry, std::filesystem::path(BASE_MOD_PATH) / navigation::BOOKMARKS_FILE);
+        actors::registerActorActions(registry);
     }
 
     /**

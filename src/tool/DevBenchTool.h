@@ -79,6 +79,17 @@ namespace cheats_tools::tool
     };
 
     /**
+     * What the tool asks of the game's actors, which the tests give without a game.
+     */
+    struct ActorsHost
+    {
+        // the NPC records of a query, a source and a type, as `npcs` answers them, for its arguments
+        std::function<nlohmann::json(const nlohmann::json&)> npcs;
+        // the actors spawned this session, as `spawned` answers them
+        std::function<nlohmann::json()> spawned;
+    };
+
+    /**
      * The mod's state as the tool's `state` answers it, captured each frame: plain values only.
      */
     struct ToolState
@@ -149,6 +160,11 @@ namespace cheats_tools::tool
             _navigation = std::move(navigation);
         }
 
+        void setActors(ActorsHost actors)
+        {
+            _actors = std::move(actors);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -176,5 +192,6 @@ namespace cheats_tools::tool
         std::function<nlohmann::json()> _player;
         std::function<nlohmann::json(const nlohmann::json&)> _perks;
         NavigationHost _navigation;
+        ActorsHost _actors;
     };
 }

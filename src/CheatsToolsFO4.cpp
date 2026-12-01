@@ -1,6 +1,7 @@
 #include "CheatsToolsFO4.h"
 
 #include "areas/Areas.h"
+#include "areas/actors/ActorActions.h"
 #include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/GameConsole.h"
 #include "areas/items/BulkActions.h"
@@ -266,6 +267,14 @@ namespace cheats_tools
                 [] {
                     return areas::navigation::readPosition();
                 } });
+        _devBenchTool.setActors({ .npcs =
+                                      [](const nlohmann::json& args) {
+                                          return areas::actors::readNpcs(args);
+                                      },
+            .spawned =
+                [] {
+                    return areas::actors::readSpawned();
+                } });
         _devBenchTool.registerTool();
     }
 
@@ -277,6 +286,7 @@ namespace cheats_tools
         areas::items::setGameDataLoaded();
         areas::player::setGameDataLoaded();
         areas::navigation::setGameDataLoaded();
+        areas::actors::setGameDataLoaded();
         _gamePanel.onGameLoaded();
     }
 
@@ -290,6 +300,7 @@ namespace cheats_tools
         _sessionTracker.clear();
         areas::player::onSessionLoaded();
         areas::navigation::onSessionLoaded();
+        areas::actors::onSessionLoaded();
         {
             std::scoped_lock lock(_savedMutex);
             _savedNames.clear();
@@ -320,6 +331,7 @@ namespace cheats_tools
             return;
         }
         areas::player::onFrameUpdate();
+        areas::actors::onFrameUpdate();
         _gamePanel.onFrameUpdate();
     }
 

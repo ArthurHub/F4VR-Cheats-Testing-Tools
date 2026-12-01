@@ -15,6 +15,7 @@ add_executable(${PROJECT_NAME}_tests
   actions/ActionRegistryTests.cpp
   actions/HeldSettingsTests.cpp
   actions/SessionTrackerTests.cpp
+  actors/SpawningTests.cpp
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
   developer/SaveNamesTests.cpp
@@ -32,6 +33,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
   ${SOURCE_DIR}/actions/HeldSettings.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
+  ${SOURCE_DIR}/actors/Spawning.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
@@ -84,7 +86,10 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
   ${SOURCE_DIR}/actions/HeldSettings.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
+  ${SOURCE_DIR}/actors/Spawning.cpp
   ${SOURCE_DIR}/areas/Areas.cpp
+  ${SOURCE_DIR}/areas/GameForms.cpp
+  ${SOURCE_DIR}/areas/actors/ActorActions.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
   ${SOURCE_DIR}/areas/developer/SessionActions.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp

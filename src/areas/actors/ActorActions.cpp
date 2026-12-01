@@ -1,0 +1,640 @@
+#include "ActorActions.h"
+
+#include <algorithm>
+#include <format>
+#include <numbers>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "actors/Spawning.h"
+#include "areas/GameForms.h"
+#include "f4vr/F4VRUtils.h"
+#include "items/GameText.h"
+#include "search/Search.h"
+#include "strings/Strings.h"
+
+using cheats_tools::actors::Disposition;
+using cheats_tools::actors::NpcType;
+using cheats_tools::strings::g_strings;
+using json = nlohmann::json;
+
+namespace
+{
+    using namespace cheats_tools::actions;
+
+    // PlayerFaction, Fallout4.esm 0x1C21C: the faction an ally joins
+    constexpr std::uint32_t PLAYER_FACTION = 0x0001C21C;
+    // RaiderFaction, Fallout4.esm 0x1CBED: the faction a foe joins, hostile to the player and the player's allies
+    constexpr std::uint32_t RAIDER_FACTION = 0x0001CBED;
+    // the player's own record, Fallout4.esm 0x7, left out of the NPCs
+    constexpr std::uint32_t PLAYER_NPC = 0x00000007;
+    // a template chain is followed this deep at most, as a mod's chain may loop
+    constexpr int MAX_TEMPLATE_DEPTH = 16;
+    // Aggressive: attacks the enemies it sees, the least a foe has
+    constexpr float FOE_AGGRESSION = 1.0f;
+    // how many frames a foe waits for its AI process before it is let be, about 10 s at 90 frames a second
+    constexpr int FOE_WAIT_FRAMES = 900;
+
+    // devbench's npcs: how many it lists by default, and at most
+    constexpr std::size_t DEFAULT_LIMIT = 50;
+    constexpr std::size_t MAX_LIMIT = 1000;
+
+    /**
+     * An NPC record of the load order, as the scan reads it.
+     */
+    struct NpcRecord
+    {
+        std::uint32_t formId = 0;
+        std::string plugin;
+        std::uint32_t localId = 0;
+        std::size_t pluginRank = 0;
+        std::string name;
+        cheats_tools::search::FoldedName folded;
+        NpcType type = NpcType::Other;
+        bool unique = false;
+        bool leveled = false;
+        // flagged a character generation face preset, which the game's Unique companions are too
+        bool preset = false;
+        std::uint32_t race = 0;
+    };
+
+    /**
+     * An actor the mod spawned this session, by its handle so a deleted one is not read.
+     */
+    struct Spawned
+    {
+        RE::ObjectRefHandle handle;
+        std::uint32_t npc = 0;
+        Disposition disposition = Disposition::Neutral;
+    };
+
+    /**
+     * A foe waiting for its AI process, which a newly placed actor gets on a later frame, to start combat with the
+     * player.
+     */
+    struct PendingFoe
+    {
+        RE::ObjectRefHandle handle;
+        int framesLeft = FOE_WAIT_FRAMES;
+    };
+
+    bool g_gameDataLoaded = false;
+    std::optional<std::vector<NpcRecord>> g_npcs;
+    std::vector<Spawned> g_spawned;
+    std::vector<PendingFoe> g_pendingFoes;
+
+    RE::PlayerCharacter* loadedPlayer()
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        return player && player->loadedData ? player : nullptr;
+    }
+
+    /**
+     * The editor IDs of a form's keywords.
+     */
+    std::vector<std::string> keywordIds(RE::TESForm& form)
+    {
+        std::vector<std::string> ids;
+        if (const auto keywords = form.As<RE::BGSKeywordForm>()) {
+            keywords->ForEachKeyword([&](RE::BGSKeyword* keyword) {
+                ids.emplace_back(keyword->formEditorID.c_str());
+                return RE::BSContainer::ForEachResult::kContinue;
+            });
+        }
+        return ids;
+    }
+
+    /**
+     * An NPC's kind by its race's actor type keywords.
+     */
+    NpcType typeOf(RE::TESRace* race)
+    {
+        if (!race) {
+            return NpcType::Other;
+        }
+        const auto ids = keywordIds(*race);
+        return cheats_tools::actors::npcTypeOf(std::vector<std::string_view>(ids.begin(), ids.end()));
+    }
+
+    /**
+     * What an NPC's template chain gives it: whether it is leveled (the chain reaches a leveled list, from which the
+     * game picks the variant for the player's level) and its race (the record's own, or its template's while the
+     * template gives its traits, a leveled list's first NPC standing for the list).
+     */
+    struct TemplateFacts
+    {
+        bool leveled = false;
+        RE::TESRace* race = nullptr;
+    };
+
+    /**
+     * A template form as an NPC: itself, or a leveled list's first NPC entry, lists followed into lists.
+     */
+    RE::TESNPC* templateNpc(RE::TESForm* form, int depth = 0)
+    {
+        if (!form || depth >= MAX_TEMPLATE_DEPTH) {
+            return nullptr;
+        }
+        if (const auto npc = form->As<RE::TESNPC>()) {
+            return npc;
+        }
+        if (!form->Is(RE::ENUM_FORM_ID::kLVLN)) {
+            return nullptr;
+        }
+        const auto list = static_cast<RE::TESLevCharacter*>(form);
+        for (std::int32_t i = 0; list->leveledLists && i < list->baseListCount; ++i) {
+            if (const auto npc = templateNpc(list->leveledLists[i].form, depth + 1)) {
+                return npc;
+            }
+        }
+        return nullptr;
+    }
+
+    TemplateFacts templateFacts(RE::TESNPC& npc)
+    {
+        using UseFlag = RE::ACTOR_BASE_DATA::TEMPLATE_USE_FLAG;
+        TemplateFacts facts{ .race = npc.formRace };
+        bool traitsFromTemplate = true;
+        RE::TESNPC* current = &npc;
+        for (int depth = 0; depth < MAX_TEMPLATE_DEPTH && current; ++depth) {
+            const auto next = current->baseTemplateForm;
+            if (!next || current->actorData.templateUseFlags.underlying() == 0) {
+                break;
+            }
+            traitsFromTemplate = traitsFromTemplate && current->actorData.templateUseFlags.all(UseFlag::kTraits);
+            facts.leveled = facts.leveled || next->Is(RE::ENUM_FORM_ID::kLVLN);
+            current = templateNpc(next);
+            if (current && traitsFromTemplate && current->formRace) {
+                facts.race = current->formRace;
+            }
+        }
+        return facts;
+    }
+
+    /**
+     * Reads the load order's NPC records from the data handler, leaving out runtime forms, records with no name or no
+     * file, the player, and the character generation face presets (PresetFemale1...): a record flagged a preset and
+     * not Unique. A Unique one is kept and marked, as the game's companions (Piper, Preston Garvey) carry the flag.
+     */
+    std::vector<NpcRecord> scanNpcs()
+    {
+        const auto dataHandler = RE::TESDataHandler::GetSingleton();
+        if (!dataHandler) {
+            logger::warn("NPCs: no data handler, no NPCs read");
+            return {};
+        }
+        const auto ranks = cheats_tools::areas::pluginRanks(*dataHandler);
+        std::vector<NpcRecord> npcs;
+        std::size_t presets = 0;
+        std::size_t unnamed = 0;
+        for (const auto npc : dataHandler->GetFormArray<RE::TESNPC>()) {
+            if (!npc || npc->formID == PLAYER_NPC) {
+                continue;
+            }
+            if (npc->IsPreset() && !npc->IsUnique()) {
+                ++presets;
+                continue;
+            }
+            const auto plugin = cheats_tools::areas::pluginOf(*npc);
+            if (!plugin) {
+                continue;
+            }
+            auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*npc, false));
+            if (name.empty()) {
+                ++unnamed;
+                continue;
+            }
+            const auto rank = ranks.find(plugin->first);
+            const auto facts = templateFacts(*npc);
+            npcs.push_back({ .formId = npc->formID,
+                .plugin = plugin->first,
+                .localId = plugin->second,
+                .pluginRank = rank == ranks.end() ? ranks.size() : rank->second,
+                .folded = cheats_tools::search::FoldedName(name),
+                .type = typeOf(facts.race),
+                .unique = npc->IsUnique(),
+                .leveled = facts.leveled,
+                .preset = npc->IsPreset(),
+                .race = facts.race ? facts.race->formID : 0 });
+            npcs.back().name = std::move(name);
+        }
+        std::ranges::stable_sort(npcs, [](const NpcRecord& a, const NpcRecord& b) {
+            return a.name != b.name ? a.name < b.name : a.pluginRank != b.pluginRank ? a.pluginRank < b.pluginRank : a.localId < b.localId;
+        });
+        logger::info("NPCs: {} NPCs read, {} face presets and {} with no name left out", npcs.size(), presets, unnamed);
+        return npcs;
+    }
+
+    /**
+     * The NPC records, read on the first ask once the game's data is loaded; null before.
+     */
+    const std::vector<NpcRecord>* npcRecords()
+    {
+        if (!g_npcs && g_gameDataLoaded) {
+            g_npcs = scanNpcs();
+        }
+        return g_npcs ? &*g_npcs : nullptr;
+    }
+
+    const NpcRecord* findNpc(const FormRef& ref)
+    {
+        const auto records = npcRecords();
+        if (!records) {
+            return nullptr;
+        }
+        const auto found = std::ranges::find_if(*records, [&](const NpcRecord& record) {
+            return record.localId == ref.localId && _stricmp(record.plugin.c_str(), ref.plugin.c_str()) == 0;
+        });
+        return found == records->end() ? nullptr : &*found;
+    }
+
+    /**
+     * Adds the factions an NPC record gives its actors: its own, and while it takes its factions from its template,
+     * the template's, a leveled list's every NPC standing for the variant the game may pick.
+     */
+    void collectFactions(RE::TESForm* form, std::vector<RE::TESFaction*>& factions, std::vector<RE::TESForm*>& visited, const int depth = 0)
+    {
+        if (!form || depth >= MAX_TEMPLATE_DEPTH || std::ranges::find(visited, form) != visited.end()) {
+            return;
+        }
+        visited.push_back(form);
+        if (form->Is(RE::ENUM_FORM_ID::kLVLN)) {
+            const auto list = static_cast<RE::TESLevCharacter*>(form);
+            for (std::int32_t i = 0; list->leveledLists && i < list->baseListCount; ++i) {
+                collectFactions(list->leveledLists[i].form, factions, visited, depth + 1);
+            }
+            return;
+        }
+        const auto npc = form->As<RE::TESNPC>();
+        if (!npc) {
+            return;
+        }
+        for (const auto& rank : npc->factions) {
+            if (rank.faction && std::ranges::find(factions, rank.faction) == factions.end()) {
+                factions.push_back(rank.faction);
+            }
+        }
+        if (npc->actorData.templateUseFlags.all(RE::ACTOR_BASE_DATA::TEMPLATE_USE_FLAG::kFactions)) {
+            collectFactions(npc->baseTemplateForm, factions, visited, depth + 1);
+        }
+    }
+
+    /**
+     * Takes a spawned actor out of every faction its record gives it, and puts it in one faction at rank 0: the game
+     * settles a faction conflict for the friendliest relation, so the actor keeps none of its own.
+     */
+    void joinOnly(RE::Actor& actor, const std::uint32_t factionId)
+    {
+        std::vector<RE::TESFaction*> factions;
+        std::vector<RE::TESForm*> visited;
+        collectFactions(actor.GetObjectReference(), factions, visited);
+        for (const auto faction : factions) {
+            if (faction->formID != factionId) {
+                actor.SetFactionRank(faction, -1);
+            }
+        }
+        if (const auto faction = RE::TESForm::GetFormByID<RE::TESFaction>(factionId)) {
+            actor.SetFactionRank(faction, 0);
+        } else {
+            logger::warn("Spawn: no faction {:08X} to join", factionId);
+        }
+    }
+
+    /**
+     * Sets a spawned actor's disposition on the actor alone, never on a base record (the caller leaves a Unique NPC
+     * as it is, whose faction changes the game writes to its record). Ally: out of its record's factions and into
+     * PlayerFaction. Foe: out of its record's factions and into RaiderFaction, hostile to the player and the player's
+     * allies and not to other foes, with Aggression raised to Aggressive so one that would flee comes at the player,
+     * and combat with the player started once its AI process is up (onFrameUpdate). Neutral: nothing.
+     */
+    void applyDisposition(RE::Actor& actor, const Disposition disposition)
+    {
+        if (disposition == Disposition::Ally) {
+            joinOnly(actor, PLAYER_FACTION);
+        } else if (disposition == Disposition::Foe) {
+            joinOnly(actor, RAIDER_FACTION);
+            const auto aggression = RE::ActorValue::GetSingleton()->aggression;
+            if (aggression && actor.GetActorValue(*aggression) < FOE_AGGRESSION) {
+                actor.SetBaseActorValue(*aggression, FOE_AGGRESSION);
+            }
+            g_pendingFoes.push_back({ .handle = actor.GetHandle() });
+        }
+    }
+
+    /**
+     * Spawns `count` of an NPC record in front of the player, in rows facing the player (actors::spawnSpots), each
+     * placed as the console's placeatme places it (ScriptUtil::PlaceAtMeFunctionBase) at its own spot, on the
+     * player's height for the game to set on the ground, and given the disposition. A Unique NPC is a copy, and keeps
+     * its record's disposition.
+     */
+    ActionResult spawn(const Params& params)
+    {
+        const auto player = loadedPlayer();
+        if (!player || !player->GetParentCell()) {
+            return ActionResult::refused(g_strings.get("actors.spawn.noGame"));
+        }
+        const auto& ref = params.getForm("npc");
+        const auto record = findNpc(ref);
+        const auto npc = record ? RE::TESForm::GetFormByID<RE::TESNPC>(record->formId) : nullptr;
+        if (!npc) {
+            return ActionResult::refused(g_strings.format("actors.spawn.notFound", std::format("0x{:X}", ref.localId), ref.plugin));
+        }
+        const auto& asId = params.getString("as");
+        const auto asked = cheats_tools::actors::dispositionById(asId);
+        if (!asked) {
+            return ActionResult::refused(g_strings.format("actors.spawn.badAs", asId));
+        }
+        const bool unique = npc->IsUnique();
+        const auto disposition = unique ? Disposition::Neutral : *asked;
+        const auto count = std::clamp(params.getInt("count"), 1, cheats_tools::actors::MAX_SPAWN_COUNT);
+
+        const auto origin = player->GetPosition();
+        const float heading = player->data.angle.z;
+        RE::NiPoint3 facing(0.0f, 0.0f, heading + std::numbers::pi_v<float>);
+        int placed = 0;
+        std::uint32_t first = 0;
+        for (const auto& spot : cheats_tools::actors::spawnSpots(count)) {
+            const auto offset = cheats_tools::actors::worldOffset(spot, heading);
+            RE::NiPoint3 position(origin.x + offset.x, origin.y + offset.y, origin.z);
+            const auto handle = RE::ScriptUtil::PlaceAtMeFunctionBase(player, npc, 1, position, facing, 1.0f, false, false);
+            const auto reference = handle.get();
+            const auto actor = reference ? reference->As<RE::Actor>() : nullptr;
+            if (!actor) {
+                logger::warn("Spawn: {} not placed at {:.0f}, {:.0f}, {:.0f}", record->name, position.x, position.y, position.z);
+                continue;
+            }
+            if (actor->GetNPC() && actor->GetNPC()->IsUnique() && !unique) {
+                logger::warn("Spawn: {} placed as the Unique {:08X}, its disposition left", record->name, actor->GetNPC()->formID);
+            } else {
+                applyDisposition(*actor, disposition);
+            }
+            g_spawned.push_back({ .handle = handle, .npc = npc->formID, .disposition = disposition });
+            first = first ? first : actor->formID;
+            ++placed;
+        }
+        if (placed == 0) {
+            return ActionResult::failed(g_strings.format("actors.spawn.failed", record->name));
+        }
+        logger::info("Spawn: {} of {} x {} ({} 0x{:X}) as {}", placed, count, record->name, record->plugin, record->localId, cheats_tools::actors::dispositionId(disposition));
+        const auto as = g_strings.get(std::format("actors.as.{}", cheats_tools::actors::dispositionId(disposition)));
+        auto result = ActionResult::done(g_strings.format(unique ? "actors.spawn.doneUnique" : "actors.spawn.done", placed, record->name, as));
+        result.data = { { "placed", placed }, { "first", std::format("0x{:08X}", first) }, { "as", std::string(cheats_tools::actors::dispositionId(disposition)) } };
+        return result;
+    }
+
+    /**
+     * Removes every actor the mod spawned this session, as the console's disable and markfordelete: disabled at once,
+     * and deleted by the game when it can. One already deleted is skipped.
+     */
+    ActionResult removeSpawned(const Params&)
+    {
+        if (!loadedPlayer()) {
+            return ActionResult::refused(g_strings.get("actors.spawn.noGame"));
+        }
+        int removed = 0;
+        for (const auto& spawned : g_spawned) {
+            const auto reference = spawned.handle.get();
+            if (!reference || reference->IsDeleted()) {
+                continue;
+            }
+            reference->Disable();
+            reference->SetWantsDelete(true);
+            ++removed;
+        }
+        g_spawned.clear();
+        g_pendingFoes.clear();
+        logger::info("Spawn: {} spawned actors removed", removed);
+        auto result = ActionResult::done(removed ? g_strings.format("actors.removeSpawned.done", removed) : g_strings.get("actors.removeSpawned.none"));
+        result.data = { { "removed", removed } };
+        return result;
+    }
+
+    /**
+     * An actor's faction ranks as the game reads them for devbench: each faction its record gives it, PlayerFaction
+     * and RaiderFaction, with the actor's rank, negative for not a member.
+     */
+    json factionsJson(RE::Actor& actor)
+    {
+        std::vector<RE::TESFaction*> factions;
+        std::vector<RE::TESForm*> visited;
+        collectFactions(actor.GetObjectReference(), factions, visited);
+        for (const auto id : { PLAYER_FACTION, RAIDER_FACTION }) {
+            const auto faction = RE::TESForm::GetFormByID<RE::TESFaction>(id);
+            if (faction && std::ranges::find(factions, faction) == factions.end()) {
+                factions.push_back(faction);
+            }
+        }
+        auto answer = json::array();
+        for (const auto faction : factions) {
+            answer.push_back({ { "faction", std::format("0x{:08X}", faction->formID) },
+                { "name", cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*faction, false)) },
+                { "rank", actor.GetFactionRank(faction, false) } });
+        }
+        return answer;
+    }
+
+    /**
+     * One NPC record as the game has it, for devbench's `npcs` with `form`, to see why the scan leaves a record out
+     * or how it reads it: its name through the record's own read and as stored, its flags, its template and what the
+     * template chain gives it.
+     */
+    json recordJson(const std::uint32_t formId)
+    {
+        const auto form = RE::TESForm::GetFormByID(formId);
+        const auto npc = form ? form->As<RE::TESNPC>() : nullptr;
+        if (!npc) {
+            return { { "found", false } };
+        }
+        const auto plugin = cheats_tools::areas::pluginOf(*npc);
+        const auto facts = templateFacts(*npc);
+        const auto stored = npc->fullName.c_str();
+        const auto templateForm = npc->baseTemplateForm;
+        return { { "found", true },
+            { "formId", std::format("0x{:08X}", npc->formID) },
+            { "plugin", plugin ? json(plugin->first) : json() },
+            { "name", cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*npc, false)) },
+            { "storedName", stored ? cheats_tools::items::gameTextToUtf8(stored) : std::string() },
+            { "flags", std::format("0x{:08X}", npc->actorData.actorBaseFlags.underlying()) },
+            { "templateUseFlags", std::format("0x{:04X}", npc->actorData.templateUseFlags.underlying()) },
+            { "template", templateForm ? std::format("0x{:08X}", templateForm->formID) : std::string() },
+            { "templateType", templateForm ? std::string(templateForm->GetFormTypeString()) : std::string() },
+            { "preset", npc->IsPreset() },
+            { "unique", npc->IsUnique() },
+            { "leveled", facts.leveled },
+            { "race", facts.race ? cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*facts.race, false)) : std::string() } };
+    }
+}
+
+namespace cheats_tools::areas::actors
+{
+    /**
+     * Registers the actor actions, each persistent: a spawn puts actors in the world, which the save keeps, and Remove
+     * spawned takes away the mod's own.
+     */
+    void registerActorActions(ActionRegistry& registry)
+    {
+        registry.add({ .id = SPAWN,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "npc", .type = ParamType::Form },
+                { .name = "count", .type = ParamType::Int, .defaultValue = Value(1) },
+                { .name = "as", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::actors::dispositionId(Disposition::Neutral))) } },
+            .run = spawn });
+        registry.add({ .id = REMOVE_SPAWNED, .actionClass = ActionClass::Persistent, .run = removeSpawned });
+    }
+
+    /**
+     * The game's data is loaded, so the NPCs can be read from now.
+     */
+    void setGameDataLoaded()
+    {
+        g_gameDataLoaded = true;
+    }
+
+    /**
+     * A save was loaded: the actors spawned before are the game's own now, so the mod forgets them.
+     */
+    void onSessionLoaded()
+    {
+        g_spawned.clear();
+        g_pendingFoes.clear();
+    }
+
+    /**
+     * Every frame: a foe whose AI process is up starts combat with the player; one gone, or waiting too long, is let be.
+     */
+    void onFrameUpdate()
+    {
+        const auto player = loadedPlayer();
+        if (g_pendingFoes.empty() || !player) {
+            return;
+        }
+        std::erase_if(g_pendingFoes, [&](PendingFoe& foe) {
+            const auto reference = foe.handle.get();
+            const auto actor = reference ? reference->As<RE::Actor>() : nullptr;
+            if (!actor || actor->IsDeleted() || actor->IsDisabled()) {
+                return true;
+            }
+            if (actor->currentProcess && actor->currentProcess->high) {
+                f4vr::startCombat(actor, player);
+                logger::info("Spawn: foe {:08X} attacks the player", actor->formID);
+                return true;
+            }
+            if (--foe.framesLeft <= 0) {
+                logger::warn("Spawn: foe {:08X} got no AI process, no combat started", actor->formID);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /**
+     * The NPCs for devbench's `npcs`: those of a source (all, or a plugin) and a type whose names match `query`, at most
+     * `limit`, each with its plugin and local form ID, type, Unique and leveled flags, race, and how many records share
+     * its name; with `keywords`, its race's keywords. Every record, whatever the page will list.
+     */
+    json readNpcs(const json& args)
+    {
+        const auto records = npcRecords();
+        if (!records) {
+            return { { "loaded", false } };
+        }
+        if (args.contains("form") && args["form"].is_string()) {
+            return recordJson(static_cast<std::uint32_t>(std::stoul(args["form"].get<std::string>(), nullptr, 16)));
+        }
+        const auto text = [&](const char* key) {
+            return args.contains(key) && args[key].is_string() ? args[key].get<std::string>() : std::string();
+        };
+        const auto source = text("source");
+        const auto type = text("type");
+        if (!type.empty() && type != "all" && std::ranges::find(cheats_tools::actors::NPC_TYPE_IDS, type) == cheats_tools::actors::NPC_TYPE_IDS.end()) {
+            throw std::invalid_argument(std::format("no type {}: all, or one of humans, ghouls, superMutants, synths, robots, creatures, other", type));
+        }
+        const auto query = search::SearchQuery(text("query"));
+        const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
+        const bool withKeywords = args.contains("keywords") && args["keywords"].is_boolean() && args["keywords"].get<bool>();
+
+        std::unordered_map<std::string, int> byName;
+        for (const auto& record : *records) {
+            ++byName[record.name];
+        }
+        const auto shared = std::ranges::count_if(*records, [&](const NpcRecord& record) {
+            return byName[record.name] > 1;
+        });
+
+        std::size_t total = 0;
+        auto npcs = json::array();
+        for (const auto& record : *records) {
+            if (!source.empty() && source != "all" && _stricmp(source.c_str(), record.plugin.c_str()) != 0) {
+                continue;
+            }
+            if (!type.empty() && type != "all" && cheats_tools::actors::npcTypeId(record.type) != type) {
+                continue;
+            }
+            if (!query.empty() && !search::matchesName(query, record.folded)) {
+                continue;
+            }
+            ++total;
+            if (npcs.size() >= limit) {
+                continue;
+            }
+            const auto race = RE::TESForm::GetFormByID(record.race);
+            json entry{ { "name", record.name },
+                { "plugin", record.plugin },
+                { "localId", std::format("0x{:X}", record.localId) },
+                { "formId", std::format("0x{:08X}", record.formId) },
+                { "type", cheats_tools::actors::npcTypeId(record.type) },
+                { "unique", record.unique },
+                { "leveled", record.leveled },
+                { "preset", record.preset },
+                { "sameName", byName[record.name] },
+                { "race", race ? items::gameTextToUtf8(RE::TESFullName::GetFullName(*race, false)) : std::string() } };
+            if (withKeywords && race) {
+                entry["raceKeywords"] = keywordIds(*race);
+            }
+            npcs.push_back(std::move(entry));
+        }
+        return { { "loaded", true }, { "records", records->size() }, { "names", byName.size() }, { "sharedName", shared }, { "total", total }, { "npcs", std::move(npcs) } };
+    }
+
+    /**
+     * The actors spawned this session for devbench's `spawned`: each its reference, record, disposition asked, and as
+     * the game has it now: disabled, deleted, dead (life state), distance from the player, Aggression, in combat, and
+     * its faction ranks.
+     */
+    json readSpawned()
+    {
+        const auto player = loadedPlayer();
+        if (!player) {
+            return { { "loaded", false } };
+        }
+        const auto aggression = RE::ActorValue::GetSingleton()->aggression;
+        auto actors = json::array();
+        for (const auto& spawned : g_spawned) {
+            json entry{ { "npc", std::format("0x{:08X}", spawned.npc) }, { "as", cheats_tools::actors::dispositionId(spawned.disposition) } };
+            const auto reference = spawned.handle.get();
+            const auto actor = reference ? reference->As<RE::Actor>() : nullptr;
+            if (!actor) {
+                entry["gone"] = true;
+                actors.push_back(std::move(entry));
+                continue;
+            }
+            entry["reference"] = std::format("0x{:08X}", actor->formID);
+            entry["base"] = actor->GetNPC() ? std::format("0x{:08X}", actor->GetNPC()->formID) : std::string();
+            entry["name"] = items::gameTextToUtf8(RE::TESFullName::GetFullName(*actor->GetObjectReference(), false));
+            entry["disabled"] = actor->IsDisabled();
+            entry["deleted"] = actor->IsDeleted();
+            entry["lifeState"] = static_cast<int>(actor->lifeState);
+            entry["hostileToPlayer"] = actor->GetHostileToActor(player);
+            entry["distance"] = actor->GetPosition().GetDistance(player->GetPosition());
+            entry["position"] = { actor->GetPosition().x, actor->GetPosition().y, actor->GetPosition().z };
+            entry["aggression"] = aggression ? actor->GetActorValue(*aggression) : -1.0f;
+            entry["inCombat"] = actor->IsInActiveCombat();
+            entry["hasHighProcess"] = actor->currentProcess && actor->currentProcess->high;
+            entry["factions"] = factionsJson(*actor);
+            actors.push_back(std::move(entry));
+        }
+        return { { "loaded", true }, { "spawned", std::move(actors) }, { "pendingFoes", g_pendingFoes.size() } };
+    }
+}
