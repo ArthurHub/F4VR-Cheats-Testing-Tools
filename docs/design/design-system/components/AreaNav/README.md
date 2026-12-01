@@ -19,6 +19,6 @@ The pages, from Features:
 | Inspect | (one page: the picked reference) |
 | Quests | (one page: the quest browser) |
 | Developer | Console, Debug views, Globals, Game settings (and INI settings, events) |
-| Testing | Spawned (the registry), Checkpoints |
+| Checkpoints | (one page: the named saves) |
 
-Milestones decide what shows: a phase 1 build has Favorites, Player (Cheats, Character, Perks), Items (Browser, Bulk adds), Actors (Spawn), World (Time, Weather, Difficulty), Navigation (Map markers, Bookmarks, Test cells), Developer (Console) and Testing (Spawned). The rest comes with its milestone in the mod work plan.
+Milestones decide what shows: a phase 1 build has Favorites, Player (Cheats, Character, Perks), Items (Browser, Bulk adds), Actors (Spawn), World (Time, Weather, Difficulty), Navigation (Map markers, Bookmarks, Test cells), and Developer (Console); the spawns of the session are on the front page. The rest comes with its milestone in the mod work plan.

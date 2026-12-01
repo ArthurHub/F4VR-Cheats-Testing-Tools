@@ -179,3 +179,34 @@ Done when: a marker of a DLC's worldspace is found by search and its Go moves yo
 | M32 | Navigation » Map markers: From with All worldspaces, a Filter, the markers with Discover or Visit and Go; markers in the search; the submodule at F13 | done |
 | M33 | Navigation » Test cells: the table with its lines, Go; test cells in the search by the words of their editor IDs; a page's help in the area list's help line only | done |
 | M34 | Bookmarks: the file, Bookmark here, Go, Remove, a missing plugin; bookmarks in the search; the submodule at F14 | done |
+
+
+## Milestone 6: NPCs
+
+Done when: a group of a mod's NPCs is spawned beside the player as allies or foes, found by plugin, type and search; the front page lists the spawn, and its Remove, and Remove spawned, take away what the mod spawned and nothing else.
+
+### How it is built
+
+- **Checked first, from devbench.** Before any page, each route below is tried in the game, and what is not settled is in [Open questions](open-questions.md#dll-only): spawning a base record beside the player, a leveled NPC's variant, the three dispositions, removing a spawned reference, the Unique flag and the actor type keywords.
+- **The NPC index is plain std**, as the item index: an entry is an NPC's plugin, local form ID, name, type and flags (unique, leveled); the sources are Common NPCs, All plugins, then each plugin with NPCs in load order, with the counts by source and type, and the query, unit tested. A thin game scan fills it from the data handler's NPC records, leaving out runtime forms, records with no name or no file, the character generation presets and the player, read once, when the page first opens.
+- **Type** is the actor type keyword of the NPC's race (`ActorTypeNPC` Humans, `ActorTypeGhoul`, `ActorTypeSuperMutant`, `ActorTypeSynth`, `ActorTypeRobot`, and the creature and animal ones), so a mod's race joins its kind; Other for a race with none of them.
+- **Common NPCs** are `CommonNpcs.toml` in the mod's folder, as `ItemKits.toml`: each `[[group]]` a `name` and its `npcs` (`plugin`, `form` the local form ID), the defaults embedded and written on the first run, their form IDs checked in the game with devbench's `npcs`. An NPC whose plugin is not loaded is left out.
+- **Spawning** places the base record beside the player, as the console's `placeatme` does, through the engine's own call found from devbench, a count at a time up to 25; a leveled NPC takes the variant the game picks for the player's level. **Spawn as** sets the disposition on each spawned actor: Ally and Foe through the game's own factions and relations, Neutral as the record has it. A unique NPC is spawned as a copy, and the help line says so.
+- **The spawn registry** is plain std in the session tracker: each spawn its base record, count, time, place, disposition and its references, by handle, so a removed or deleted one drops out. It lasts for the session: a save load empties it, as the spawns saved with the game are the game's own.
+- **Remove** disables a spawned reference and marks it for deletion, as the console's `disable` and `markfordelete`; a spawn's Remove does its references, Remove spawned every spawn's. Persistent, with no confirmation: it takes away what the mod spawned and nothing else.
+- **Pages:** Actors » Spawn as the design system has it (`NpcSpawnPage`); the spawns on the front page, a row per spawn with Remove, then All n with Remove spawned (`FrontPage`). No page of the registry's own.
+- **Search:** NPCs by name, as items are found.
+- **Actions.** Persistent: `actors.spawn` (`npc`, a form; `count`; `as`: `ally`, `neutral` or `foe`), `actors.removeSpawn` (`spawn`, its number in the session), `actors.removeSpawned`.
+- **devbench:** `npcs` finds NPCs by a query, a source and a type, with each one's name, plugin, local form ID, type and flags; `spawned` lists the registry with each reference's state and distance.
+- **Layers.** `src/actors/`: the NPC index and its query, and the spawn registry, plain std, unit tested. `src/areas/actors/`: the scan, the actions and the page.
+
+### Commits
+
+| # | Commit | Status |
+| --- | --- | --- |
+| M35 | This plan, and its decisions in the design docs | in review |
+| M36 | The game side checked from devbench: spawning beside the player, a leveled variant, the dispositions, Remove, the Unique flag and the actor types; devbench's `npcs` | todo |
+| M37 | The NPC index, plain std: sources, types, the query; `CommonNpcs.toml` with its embedded defaults; unit tests | todo |
+| M38 | The spawn registry in the session tracker, `actors.removeSpawn` and `actors.removeSpawned`; devbench's `spawned`; unit tests | todo |
+| M39 | The front page's Spawned this session: a row per spawn with Remove, All n with Remove spawned | todo |
+| M40 | Actors » Spawn: From, Type, Spawn as, the rows with the Unique tag and the amount; NPCs in the search | todo |

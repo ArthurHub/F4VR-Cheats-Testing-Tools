@@ -125,7 +125,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Spawn an NPC | Any NPC of the load order, a curated list of the mod's own first, with a count | CT | 6 |
+| Spawn an NPC | Any NPC of the load order, by plugin and type, a curated list of the mod's own first (`CommonNpcs.toml`), with a count; a unique NPC is a copy, tagged | CT | 6 |
 | Where | Beside the player | CT | 6 |
 | Where, pointed | At the pointed spot, or beside the pointed actor | New | 9 |
 | Disposition | Temporary ally, neutral, foe; companion if the game allows it without a quest of the mod ([open](open-questions.md#dll-only)) | CT | 6 |
@@ -253,8 +253,8 @@ The mod knows what it created and what it changed in this session, so a test can
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how | New | 6 |
-| Remove spawned | Remove all spawned actors or objects, or one | New | 6 |
+| Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how; on the front page, a row per spawn | New | 6 |
+| Remove spawned | Remove all spawned actors or objects, or one spawn, from the front page; one reference with the target actions (9) | New | 6 |
 | Reset | Every temporary change off: the cheats, the overrides released ([classes](#operation-classes)) | New | 8 |
 | Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo. Named after the action and the time, so one does not overwrite another; disabled in Survival | New | 3 |
 | Checkpoints | The named saves, listed and loaded from the panel. A test is set up by hand once and saved; loading the save starts it again, and is its cleanup | New | 11 |
