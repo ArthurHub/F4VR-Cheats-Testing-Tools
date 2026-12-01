@@ -47,7 +47,8 @@ namespace cheats_tools::tool
             "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every operation "
             "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
             "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
-            "Remove every item keeps; player reads every player cheat and value; perks lists the perk chart, a rank set with run player.perkRank");
+            "Remove every item keeps; player reads every player cheat and value; perks lists the perk chart, a rank set with run player.perkRank; "
+            "markers lists the map markers by worldspace, gone to with run navigation.goMarker; position reads where the player is");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
@@ -127,6 +128,26 @@ namespace cheats_tools::tool
                 { "limit", { { "type", "integer" }, { "description", "perks: the most to list, 50 by default, up to 500" } } } },
             .handler = [this](const json& args) {
                 return _perks ? _perks(args) : json{ { "loaded", false } };
+            } });
+        devbench::addAction({ .name = "markers",
+            .description = "the load order's map markers (read on the first call), by worldspace in load order, then by name: those of a worldspace whose "
+                           "names match a query. Answers total (how many match), unnamed (how many have no name and are left out), worldspaces (each "
+                           "its id, name and count) and markers, each its name, plugin and localId (the form navigation.goMarker takes), worldspace "
+                           "(its id), position, heading (degrees), shown, fastTravel and hidden (its flags now), raw (the bytes at 0x10 to 0x13 of its "
+                           "map marker data) and disabled (its reference)",
+            .arguments = { { "worldspace",
+                               { { "type", "string" }, { "description", "markers: all (the default), or a worldspace's id as worldspaces lists it (Fallout4.esm:0x3C)" } } },
+                { "query", { { "type", "string" }, { "description", "markers: words that each start a word of the name; none lists every marker" } } },
+                { "limit", { { "type", "integer" }, { "description", "markers: the most to list, 50 by default, up to 1000" } } } },
+            .handler = [this](const json& args) {
+                return _navigation.markers ? _navigation.markers(args) : json{ { "loaded", false } };
+            } });
+        devbench::addAction({ .name = "position",
+            .description = "where the player is: cell (name, formId, plugin, localId), interior, worldspace (the same, for an exterior), location "
+                           "(its name), position, heading (degrees, 0 north), furniture (the reference the player sits in, null for none), "
+                           "goBlocked (why Go refuses now, empty where it moves) and queuedMove (a move the game has yet to make)",
+            .handler = [this](const json&) {
+                return _navigation.position ? _navigation.position() : json{ { "loaded", false } };
             } });
         devbench::addAction({ .name = "items",
             .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "

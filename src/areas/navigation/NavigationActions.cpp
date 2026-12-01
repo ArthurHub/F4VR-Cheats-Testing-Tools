@@ -1,0 +1,498 @@
+#include "NavigationActions.h"
+
+#include <algorithm>
+#include <cstring>
+#include <format>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "f4vr/F4VRUtils.h"
+#include "items/GameText.h"
+#include "navigation/TestCells.h"
+#include "strings/Strings.h"
+
+using cheats_tools::navigation::headingDegrees;
+using cheats_tools::navigation::headingRadians;
+using cheats_tools::navigation::MarkerList;
+using cheats_tools::navigation::MarkerRecord;
+using cheats_tools::navigation::TEST_CELLS;
+using cheats_tools::navigation::WorldspaceRecord;
+using cheats_tools::strings::g_strings;
+using json = nlohmann::json;
+
+namespace
+{
+    using namespace cheats_tools::actions;
+    using Flag = RE::MapMarkerData::Flag;
+
+    // a light plugin's forms start with FE, then its 12-bit index; runtime forms start with FF and have no plugin
+    constexpr std::uint32_t LIGHT_PREFIX = 0xFE000000;
+    constexpr std::uint32_t RUNTIME_PREFIX = 0xFF000000;
+
+    // the change flag that has the save keep a marker's flags, as the console's tmm and AddToMap set it after they
+    // change them (Fallout4VR.exe 0x500BF3, 0x4E3333)
+    constexpr std::uint32_t CHANGE_MAP_MARKER_FLAGS = 0x80000000;
+
+    // devbench's markers: how many it lists by default, and at most
+    constexpr std::size_t DEFAULT_LIMIT = 50;
+    constexpr std::size_t MAX_LIMIT = 1000;
+
+    bool g_gameDataLoaded = false;
+    std::optional<MarkerList> g_markers;
+
+    RE::PlayerCharacter* loadedPlayer()
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        return player && player->loadedData ? player : nullptr;
+    }
+
+    /**
+     * A form's plugin and local form ID, from the file that defines it; none for a runtime form or one with no file.
+     */
+    std::optional<std::pair<std::string, std::uint32_t>> pluginOf(RE::TESForm& form)
+    {
+        if ((form.formID & 0xFF000000) == RUNTIME_PREFIX) {
+            return std::nullopt;
+        }
+        const auto owner = form.GetFile(0);
+        if (!owner || owner->filename[0] == '\0') {
+            return std::nullopt;
+        }
+        const bool light = (form.formID & 0xFF000000) == LIGHT_PREFIX;
+        return std::pair{ cheats_tools::items::gameTextToUtf8(owner->filename), form.formID & (light ? 0x00000FFFu : 0x00FFFFFFu) };
+    }
+
+    /**
+     * Each plugin's place in the load order by its file name, ranked by the data handler's file list as the item scan
+     * ranks its plugins.
+     */
+    std::unordered_map<std::string, std::size_t> pluginRanks(RE::TESDataHandler& dataHandler)
+    {
+        std::unordered_map<std::string, std::size_t> rankByName;
+        for (const auto file : dataHandler.files) {
+            if (file && file != dataHandler.activeFile && file->filename[0] != '\0') {
+                rankByName.try_emplace(cheats_tools::items::gameTextToUtf8(file->filename), rankByName.size());
+            }
+        }
+        if (const auto active = dataHandler.activeFile; active && active->filename[0] != '\0') {
+            rankByName.insert_or_assign(cheats_tools::items::gameTextToUtf8(active->filename), rankByName.size());
+        }
+        return rankByName;
+    }
+
+    /**
+     * A form by its plugin and local form ID, as the load order numbers it now: the plugin found in the data handler's
+     * file list by name, as Windows compares file names, and its form ID from the plugin's compile index (a light
+     * plugin's FE and its own index). Null where the plugin is not loaded. CommonLibF4VR's LookupForm is not used, as
+     * on VR it reads the data handler's runtime data at an offset not checked.
+     */
+    RE::TESForm* formOf(const FormRef& ref)
+    {
+        const auto dataHandler = RE::TESDataHandler::GetSingleton();
+        if (!dataHandler) {
+            return nullptr;
+        }
+        for (const auto file : dataHandler->files) {
+            if (!file || ref.plugin.size() != std::strlen(file->filename) || _strnicmp(file->filename, ref.plugin.c_str(), ref.plugin.size()) != 0) {
+                continue;
+            }
+            const auto formId = file->IsLight() ? LIGHT_PREFIX | static_cast<std::uint32_t>(file->GetSmallFileCompileIndex()) << 12 | (ref.localId & 0xFFF)
+                                                : static_cast<std::uint32_t>(file->GetCompileIndex()) << 24 | (ref.localId & 0xFFFFFF);
+            return RE::TESForm::GetFormByID(formId);
+        }
+        return nullptr;
+    }
+
+    /**
+     * Reads every map marker of the load order: each worldspace's persistent references that have map marker data, as
+     * the game's own list of a worldspace's markers walks them (TESObjectCELL::AddMapMarkersToList), its references
+     * locked meanwhile. A marker is kept under the worldspace whose persistent cell holds it.
+     */
+    MarkerList scanMarkers()
+    {
+        const auto dataHandler = RE::TESDataHandler::GetSingleton();
+        if (!dataHandler) {
+            logger::warn("Markers: no data handler, no markers read");
+            return {};
+        }
+        const auto ranks = pluginRanks(*dataHandler);
+        std::vector<WorldspaceRecord> worldspaces;
+        std::vector<MarkerRecord> markers;
+        for (const auto world : dataHandler->GetFormArray<RE::TESWorldSpace>()) {
+            const auto worldPlugin = world ? pluginOf(*world) : std::nullopt;
+            if (!worldPlugin) {
+                continue;
+            }
+            const auto rank = ranks.find(worldPlugin->first);
+            worldspaces.push_back({ .formId = world->formID,
+                .plugin = worldPlugin->first,
+                .localId = worldPlugin->second,
+                .pluginRank = rank == ranks.end() ? ranks.size() : rank->second,
+                .name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*world, false)) });
+
+            const auto cell = world->persistentCell;
+            if (!cell) {
+                continue;
+            }
+            cell->CellRefLockEnter();
+            for (const auto& ref : cell->references) {
+                const auto data = ref ? ref->GetMapMarkerData() : nullptr;
+                const auto refPlugin = data ? pluginOf(*ref) : std::nullopt;
+                if (!refPlugin) {
+                    continue;
+                }
+                const auto name = data->fullName.c_str();
+                markers.push_back({ .formId = ref->formID,
+                    .plugin = refPlugin->first,
+                    .localId = refPlugin->second,
+                    .name = name ? cheats_tools::items::gameTextToUtf8(name) : std::string(),
+                    .worldspace = world->formID,
+                    .shown = data->flags.all(Flag::kVisible),
+                    .fastTravel = data->flags.all(Flag::kCanTravelTo),
+                    .hidden = data->flags.all(Flag::kHidden),
+                    .disabled = ref->IsDisabled(),
+                    .x = ref->data.location.x,
+                    .y = ref->data.location.y,
+                    .z = ref->data.location.z,
+                    .heading = headingDegrees(ref->data.angle.z) });
+            }
+            cell->CellRefLockLeave();
+        }
+        MarkerList list(worldspaces, std::move(markers));
+        logger::info("Markers: {} markers in {} worldspaces, {} with no name left out", list.markers().size(), list.worldspaces().size(), list.unnamed());
+        return list;
+    }
+
+    /**
+     * Why Go may not move the player now, empty where it may: no game; a game menu taking the controllers, as the
+     * Pip-Boy, while which the game drops the queued move; or the player in furniture (a chair, a terminal, a
+     * vertibird), from which the game's move loads without end (seen with the console's moveto from a chair).
+     * Workshop mode is no reason: a move ends it, near and far.
+     */
+    std::string goBlocked()
+    {
+        const auto player = loadedPlayer();
+        if (!player) {
+            return g_strings.get("navigation.go.noGame");
+        }
+        if (f4vr::isGameMenuTakingInput()) {
+            return g_strings.get("navigation.go.menu");
+        }
+        if (player->currentProcess && player->currentProcess->GetOccupiedFurniture()) {
+            return g_strings.get("navigation.go.furniture");
+        }
+        return {};
+    }
+
+    /**
+     * Queues the player's move to a position in a worldspace or an interior, facing a heading (radians): the player's
+     * queued target (PlayerCharacter::queuedTargetLoc), filled as the game's own moves fill it
+     * (PlayerCharacter::ReturnToLastKnownGoodPosition, CenterOnCell: Fallout4VR.exe 0xF09BEF, 0xF03A4C), the move
+     * made by the game on a later frame, through a loading screen where the place is not loaded.
+     */
+    void queueMove(RE::PlayerCharacter& player, RE::TESWorldSpace* world, RE::TESObjectCELL* interior, const RE::NiPoint3& position, const float heading)
+    {
+        auto& target = player.queuedTargetLoc;
+        target.world = world;
+        target.interior = interior;
+        target.transitionTel = nullptr;
+        target.location = position;
+        target.angle = RE::NiPoint3(0.0f, 0.0f, heading);
+        target.walkThroughDoor = nullptr;
+        target.arrivalFunc = nullptr;
+        target.arrivalFuncData = nullptr;
+        target.furnitureRef = {};
+        target.fastTravelMarker = {};
+        target.fastTravelDist = 0.0f;
+        target.resetWeather = true;
+        target.allowAutoSave = true;
+        target.preventLoadMenu = false;
+        target.skyTransition = false;
+        target.isValid = true;
+    }
+
+    /**
+     * The worldspace of an exterior cell, or none for an interior. Its worldspace shares a union with tempDataOffset,
+     * a pointer only for an exterior cell.
+     */
+    RE::TESWorldSpace* worldOf(const RE::TESObjectCELL& cell)
+    {
+        return cell.IsInterior() ? nullptr : cell.worldSpace;
+    }
+
+    /**
+     * Moves the player to a map marker of the list: to its reference's position, facing its rotation, in the
+     * worldspace whose persistent cell holds it.
+     */
+    ActionResult goMarker(const Params& params)
+    {
+        if (const auto blocked = goBlocked(); !blocked.empty()) {
+            return ActionResult::refused(blocked);
+        }
+        const auto& ref = params.getForm("marker");
+        const auto list = cheats_tools::areas::navigation::markerList();
+        const auto marker = list ? list->findMarker(ref.plugin, ref.localId) : nullptr;
+        const auto reference = marker ? RE::TESForm::GetFormByID<RE::TESObjectREFR>(marker->record.formId) : nullptr;
+        if (!reference) {
+            return ActionResult::refused(g_strings.format("navigation.goMarker.notFound", std::format("0x{:X}", ref.localId), ref.plugin));
+        }
+        const auto& world = list->worldspaces()[marker->worldspace];
+        const auto worldspace = RE::TESForm::GetFormByID<RE::TESWorldSpace>(world.formId);
+        queueMove(*loadedPlayer(), worldspace, nullptr, reference->data.location, reference->data.angle.z);
+        logger::info("Navigation: go to marker {} in {}", marker->record.name, world.name);
+        auto result = ActionResult::done(g_strings.format("navigation.goMarker.done", marker->record.name, world.name));
+        result.data = { { "marker", marker->record.name }, { "worldspace", world.name } };
+        return result;
+    }
+
+    /**
+     * Moves the player into a test cell of the table, as the console's coc does with the cell: at its COC marker
+     * (PlayerCharacter::CenterOnCell). Refused for a cell the table does not have, or whose plugin is not loaded.
+     */
+    ActionResult goTestCell(const Params& params)
+    {
+        if (const auto blocked = goBlocked(); !blocked.empty()) {
+            return ActionResult::refused(blocked);
+        }
+        const auto& editorId = params.getString("cell");
+        const auto entry = std::ranges::find(TEST_CELLS, editorId, &cheats_tools::navigation::TestCell::editorId);
+        if (entry == TEST_CELLS.end()) {
+            return ActionResult::refused(g_strings.format("navigation.goTestCell.unknown", editorId));
+        }
+        const auto cell = formOf({ .plugin = std::string(entry->plugin), .localId = entry->localId });
+        const auto interior = cell ? cell->As<RE::TESObjectCELL>() : nullptr;
+        if (!interior) {
+            return ActionResult::refused(g_strings.format("navigation.goTestCell.notLoaded", editorId, entry->plugin));
+        }
+        if (!loadedPlayer()->CenterOnCell(nullptr, interior)) {
+            return ActionResult::failed(g_strings.format("navigation.goTestCell.failed", editorId));
+        }
+        logger::info("Navigation: go to test cell {}", editorId);
+        return ActionResult::done(g_strings.format("navigation.goTestCell.done", editorId));
+    }
+
+    /**
+     * Moves the player to a position in a cell (an interior) or a worldspace, facing a heading in degrees.
+     */
+    ActionResult goPosition(const Params& params)
+    {
+        if (const auto blocked = goBlocked(); !blocked.empty()) {
+            return ActionResult::refused(blocked);
+        }
+        const auto& ref = params.getForm("place");
+        const auto form = formOf(ref);
+        const auto world = form ? form->As<RE::TESWorldSpace>() : nullptr;
+        const auto cell = form ? form->As<RE::TESObjectCELL>() : nullptr;
+        if (!world && !(cell && cell->IsInterior())) {
+            return ActionResult::refused(g_strings.format("navigation.goPosition.noPlace", std::format("0x{:X}", ref.localId), ref.plugin));
+        }
+        const RE::NiPoint3 position(params.getFloat("x"), params.getFloat("y"), params.getFloat("z"));
+        queueMove(*loadedPlayer(), world, world ? nullptr : cell, position, headingRadians(params.getFloat("heading")));
+        const auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*form, false));
+        logger::info("Navigation: go to {} at {:.0f}, {:.0f}, {:.0f}", name, position.x, position.y, position.z);
+        return ActionResult::done(g_strings.format("navigation.goPosition.done", name.empty() ? std::format("0x{:08X}", form->formID) : name, position.x, position.y, position.z));
+    }
+
+    /**
+     * Shows each marker listed (a worldspace's or all, and the query) on the map, and with `fastTravel` makes it a
+     * fast travel target too, as the console's tmm does for every marker: the flags set, the change kept for the save
+     * (CHANGE_MAP_MARKER_FLAGS) and the map told (TravelMarkerStateChange::NotifyOfChange). No discovery's message or
+     * experience. A marker the game hides from the map is skipped, as tmm skips it.
+     */
+    ActionResult setMarkersFlags(const Params& params, const bool fastTravel)
+    {
+        if (!loadedPlayer()) {
+            return ActionResult::refused(g_strings.get("navigation.go.noGame"));
+        }
+        const auto list = cheats_tools::areas::navigation::markerList();
+        if (!list) {
+            return ActionResult::refused(g_strings.get("navigation.go.noGame"));
+        }
+        const auto& worldspaceId = params.getString("worldspace");
+        const auto worldspace = list->worldspaceById(worldspaceId);
+        if (!worldspace) {
+            return ActionResult::refused(g_strings.format("navigation.markers.noWorldspace", worldspaceId));
+        }
+        std::size_t changed = 0;
+        std::size_t hidden = 0;
+        std::size_t listed = 0;
+        for (const auto place : list->find(*worldspace, cheats_tools::search::SearchQuery(params.getString("query")))) {
+            ++listed;
+            const auto reference = RE::TESForm::GetFormByID<RE::TESObjectREFR>(list->markers()[place].record.formId);
+            const auto data = reference ? reference->GetMapMarkerData() : nullptr;
+            if (!data) {
+                continue;
+            }
+            if (data->flags.all(Flag::kHidden)) {
+                ++hidden;
+                continue;
+            }
+            const bool wasShown = data->flags.all(Flag::kVisible);
+            const bool wasTravel = data->flags.all(Flag::kCanTravelTo);
+            if (wasShown && (wasTravel || !fastTravel)) {
+                continue;
+            }
+            data->flags.set(Flag::kVisible);
+            if (fastTravel) {
+                data->flags.set(Flag::kCanTravelTo);
+            }
+            reference->AddChange(CHANGE_MAP_MARKER_FLAGS);
+            auto handle = reference->GetHandle();
+            RE::TravelMarkerStateChange::NotifyOfChange(handle, data, 0, true);
+            list->setFlags(place, true, data->flags.all(Flag::kCanTravelTo));
+            ++changed;
+        }
+        logger::info("Navigation: {} of {} markers {} ({} hidden skipped)", changed, listed, fastTravel ? "enabled" : "shown", hidden);
+        auto result = ActionResult::done(g_strings.format(fastTravel ? "navigation.enableMarkers.done" : "navigation.showMarkers.done", changed, listed));
+        result.data = { { "changed", static_cast<int>(changed) }, { "listed", static_cast<int>(listed) }, { "hidden", static_cast<int>(hidden) } };
+        return result;
+    }
+
+    /**
+     * A form's place as devbench answers it: its name, plugin and local form ID.
+     */
+    json placeJson(RE::TESForm& form)
+    {
+        const auto plugin = pluginOf(form);
+        return { { "name", cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(form, false)) },
+            { "formId", std::format("0x{:08X}", form.formID) },
+            { "plugin", plugin ? json(plugin->first) : json() },
+            { "localId", plugin ? json(std::format("0x{:X}", plugin->second)) : json() } };
+    }
+}
+
+namespace cheats_tools::areas::navigation
+{
+    /**
+     * Registers the navigation actions, each persistent: the moves change where the player is, and Show and Enable
+     * change flags the save keeps.
+     */
+    void registerNavigationActions(ActionRegistry& registry)
+    {
+        registry.add({ .id = GO_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = goMarker });
+        registry.add({ .id = GO_TEST_CELL, .actionClass = ActionClass::Persistent, .params = { { .name = "cell", .type = ParamType::String } }, .run = goTestCell });
+        registry.add({ .id = GO_POSITION,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "place", .type = ParamType::Form },
+                { .name = "x", .type = ParamType::Float },
+                { .name = "y", .type = ParamType::Float },
+                { .name = "z", .type = ParamType::Float },
+                { .name = "heading", .type = ParamType::Float, .defaultValue = Value(0.0f) } },
+            .run = goPosition });
+        const std::vector<ParamDef> markersParams{
+            { .name = "worldspace", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::navigation::ALL_WORLDSPACES)) },
+            { .name = "query", .type = ParamType::String, .defaultValue = Value(std::string()) }
+        };
+        registry.add({ .id = SHOW_MARKERS, .actionClass = ActionClass::Persistent, .params = markersParams, .run = [](const Params& params) {
+                          return setMarkersFlags(params, false);
+                      } });
+        registry.add({ .id = ENABLE_MARKERS, .actionClass = ActionClass::Persistent, .params = markersParams, .run = [](const Params& params) {
+                          return setMarkersFlags(params, true);
+                      } });
+    }
+
+    /**
+     * The game's data is loaded, so the markers can be read from now.
+     */
+    void setGameDataLoaded()
+    {
+        g_gameDataLoaded = true;
+    }
+
+    /**
+     * The map markers of the load order, read on the first ask once the game's data is loaded and kept until the game
+     * quits, their flags kept as Show and Enable set them. Null before the data is loaded. Game thread only.
+     */
+    cheats_tools::navigation::MarkerList* markerList()
+    {
+        if (!g_markers && g_gameDataLoaded) {
+            g_markers = scanMarkers();
+        }
+        return g_markers ? &*g_markers : nullptr;
+    }
+
+    /**
+     * The markers for devbench's `markers`: those of a worldspace (its id, or all) whose names match `query`, at most
+     * `limit`, each with its reference, worldspace, position and heading, whether its reference is disabled, and its
+     * flags as the game has them now, decoded and as the raw bytes at 0x10 to 0x13 of its map marker data.
+     */
+    json readMarkers(const json& args)
+    {
+        const auto list = markerList();
+        if (!list || !loadedPlayer()) {
+            return { { "loaded", false } };
+        }
+        const auto worldspaceId =
+            args.contains("worldspace") && args["worldspace"].is_string() ? args["worldspace"].get<std::string>() : std::string(cheats_tools::navigation::ALL_WORLDSPACES);
+        const auto worldspace = list->worldspaceById(worldspaceId);
+        if (!worldspace) {
+            throw std::invalid_argument(std::format("no worldspace {}: all, or a worldspace's id as worldspaces lists it", worldspaceId));
+        }
+        const auto query = search::SearchQuery(args.contains("query") && args["query"].is_string() ? args["query"].get<std::string>() : std::string());
+        const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
+
+        auto worldspaces = json::array();
+        for (const auto& world : list->worldspaces()) {
+            worldspaces.push_back({ { "id", world.id }, { "name", world.name }, { "count", world.count } });
+        }
+        const auto places = list->find(*worldspace, query);
+        auto markers = json::array();
+        for (const auto place : places) {
+            if (markers.size() >= limit) {
+                break;
+            }
+            const auto& marker = list->markers()[place];
+            json entry{ { "name", marker.record.name },
+                { "plugin", marker.record.plugin },
+                { "localId", std::format("0x{:X}", marker.record.localId) },
+                { "worldspace", list->worldspaces()[marker.worldspace].id },
+                { "position", { marker.record.x, marker.record.y, marker.record.z } },
+                { "heading", marker.record.heading } };
+            const auto reference = RE::TESForm::GetFormByID<RE::TESObjectREFR>(marker.record.formId);
+            const auto data = reference ? reference->GetMapMarkerData() : nullptr;
+            if (data) {
+                const auto bytes = reinterpret_cast<const std::uint8_t*>(data) + 0x10;
+                entry["shown"] = data->flags.all(Flag::kVisible);
+                entry["fastTravel"] = data->flags.all(Flag::kCanTravelTo);
+                entry["hidden"] = data->flags.all(Flag::kHidden);
+                entry["raw"] = std::format("{:02X} {:02X} {:02X} {:02X}", bytes[0], bytes[1], bytes[2], bytes[3]);
+                entry["disabled"] = reference->IsDisabled();
+            }
+            markers.push_back(std::move(entry));
+        }
+        return { { "loaded", true }, { "total", places.size() }, { "unnamed", list->unnamed() }, { "worldspaces", std::move(worldspaces) }, { "markers", std::move(markers) } };
+    }
+
+    /**
+     * Where the player is, for devbench's `position` and Developer » Session's Where am I: the cell (and its worldspace
+     * for an exterior), whether it is an interior, the location, the position and heading (degrees), the furniture the
+     * player sits in, why Go refuses now, and the queued move's state.
+     */
+    json readPosition()
+    {
+        const auto player = loadedPlayer();
+        const auto cell = player ? player->GetParentCell() : nullptr;
+        if (!cell) {
+            return { { "loaded", false } };
+        }
+        const auto position = player->GetPosition();
+        json answer{ { "loaded", true },
+            { "cell", placeJson(*cell) },
+            { "interior", cell->IsInterior() },
+            { "position", { position.x, position.y, position.z } },
+            { "heading", headingDegrees(player->data.angle.z) } };
+        if (const auto world = worldOf(*cell)) {
+            answer["worldspace"] = placeJson(*world);
+        }
+        if (const auto location = player->GetCurrentLocation()) {
+            answer["location"] = items::gameTextToUtf8(RE::TESFullName::GetFullName(*location, false));
+        }
+        const auto furniture = player->currentProcess ? player->currentProcess->GetOccupiedFurniture().get() : nullptr;
+        answer["furniture"] = furniture ? placeJson(*furniture) : json();
+        answer["goBlocked"] = goBlocked();
+        answer["queuedMove"] = player->queuedTargetLoc.isValid;
+        return answer;
+    }
+}

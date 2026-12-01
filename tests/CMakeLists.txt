@@ -22,6 +22,7 @@ add_executable(${PROJECT_NAME}_tests
   items/GameTextTests.cpp
   items/ItemIndexTests.cpp
   items/KeepRuleTests.cpp
+  navigation/MarkerListTests.cpp
   player/PerkChartTests.cpp
   search/SearchTests.cpp
   strings/StringsTests.cpp
@@ -37,6 +38,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
+  ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
@@ -92,6 +94,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
+  ${SOURCE_DIR}/areas/navigation/NavigationActions.cpp
   ${SOURCE_DIR}/areas/player/PerkActions.cpp
   ${SOURCE_DIR}/areas/player/PerksView.cpp
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp
@@ -100,6 +103,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
+  ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/EmbeddedStrings.cpp

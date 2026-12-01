@@ -189,7 +189,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
 | Map markers | Every map marker of the load order by worldspace, with search; show, or enable for fast travel, each marker listed, the map's flags only. Go minimizes the panel and moves the player alone, in Survival too | CT | 5 |
-| Test cells | Cheat Terminal's debug cells and the DLC's, by their COC markers. Left by a Go to a map marker or a bookmark, or by loading a save | CT | 5 |
+| Test cells | Cheat Terminal's debug cells and five of the DLC's, gone to with the game's coc. Left by a Go to a map marker or a bookmark, or by loading a save | CT | 5 |
 | Test range | Targets spawned at measured distances, in a test cell or in front of the player, for weapon and lighting tests. One action, not a cell of the mod's own | SR | backlog |
 | Workshops | Go to any settlement's workbench, from a list | F4S | 16 |
 | Bookmarks | Named places with their cell or worldspace, position and facing, kept across saves; names unique; one whose plugin is not loaded is disabled | CT | 5 |

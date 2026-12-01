@@ -5,6 +5,7 @@
 #include <format>
 
 #include "SaveNames.h"
+#include "areas/navigation/NavigationActions.h"
 #include "f4vr/Console.h"
 #include "strings/Strings.h"
 
@@ -18,35 +19,28 @@ namespace
     bool g_testSwitchOn = false;
 
     /**
-     * A form's name as the player sees it, else its form ID, so a result never has an empty name. Cells and worldspaces
-     * have their name as a TESFullName base, read without the game's sparse name map.
+     * A place's name as devbench's position gives it, else its form ID, so a result never has an empty name.
      */
-    std::string formLabel(const RE::TESForm* form)
+    std::string placeLabel(const nlohmann::json& place)
     {
-        if (const auto name = RE::TESFullName::GetFullName(*form); !name.empty()) {
-            return std::string(name);
-        }
-        return std::format("0x{:08X}", form->GetFormID());
+        const auto name = place.value("name", std::string());
+        return name.empty() ? place.value("formId", std::string()) : name;
     }
 
     /**
-     * Where the player is and when: the cell, the worldspace of an exterior cell, the position, and the game's hour and
-     * days passed. Read as devbench's `inspect scene` reads them on Fallout 4 VR (Modding-Reference: devbench
-     * Tools_Fallout4.cpp, SceneSnapshot): the player's parentCell, the cell's worldSpace, which shares a union with
-     * tempDataOffset and is a pointer only for an exterior cell, and Calendar::GetSingleton's gameHour and
-     * gameDaysPassed globals.
+     * Where the player is and when: the cell, the worldspace of an exterior cell and the position, as devbench's
+     * position reads them (navigation::readPosition), and Calendar::GetSingleton's game hour and days passed.
      */
     ActionResult whereAmI(const Params&)
     {
-        const auto player = RE::PlayerCharacter::GetSingleton();
-        const auto cell = player ? player->GetParentCell() : nullptr;
-        if (!cell) {
+        const auto place = cheats_tools::areas::navigation::readPosition();
+        if (!place.value("loaded", false)) {
             return ActionResult::refused(g_strings.get("developer.whereAmI.noCell"));
         }
-        const auto pos = player->GetPosition();
-        const auto cellName = formLabel(cell);
-        const bool interior = cell->IsInterior();
-        const auto worldspace = !interior && cell->worldSpace ? formLabel(cell->worldSpace) : std::string();
+        const RE::NiPoint3 pos(place["position"][0].get<float>(), place["position"][1].get<float>(), place["position"][2].get<float>());
+        const auto cellName = placeLabel(place["cell"]);
+        const bool interior = place["interior"].get<bool>();
+        const auto worldspace = place.contains("worldspace") ? placeLabel(place["worldspace"]) : std::string();
 
         float hour = 0.0f;
         float daysPassed = 0.0f;
@@ -60,7 +54,7 @@ namespace
         auto result = ActionResult::done(interior ? g_strings.format("developer.whereAmI.interior", cellName, pos.x, pos.y, pos.z, time, daysPassed)
                                                   : g_strings.format("developer.whereAmI.exterior", cellName, worldspace, pos.x, pos.y, pos.z, time, daysPassed));
         result.data = { { "cell", cellName },
-            { "cellFormId", std::format("0x{:08X}", cell->GetFormID()) },
+            { "cellFormId", place["cell"]["formId"].get<std::string>() },
             { "interior", interior },
             { "worldspace", worldspace },
             { "x", pos.x },

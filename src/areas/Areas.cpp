@@ -6,6 +6,7 @@
 #include "items/BulkActions.h"
 #include "items/ItemActions.h"
 #include "items/RemoveAll.h"
+#include "navigation/NavigationActions.h"
 #include "player/PerkActions.h"
 #include "player/PlayerActions.h"
 
@@ -24,6 +25,7 @@ namespace cheats_tools::areas
         items::registerRemoveAction(registry);
         player::registerPlayerActions(registry, settings);
         player::registerPerkActions(registry);
+        navigation::registerNavigationActions(registry);
     }
 
     /**

@@ -8,6 +8,7 @@
 #include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
 #include "areas/items/RemoveAll.h"
+#include "areas/navigation/NavigationActions.h"
 #include "areas/player/PerkActions.h"
 #include "areas/player/PlayerActions.h"
 #include "f4vr/Console.h"
@@ -141,10 +142,11 @@ namespace cheats_tools
             _toolPanel.setAreas(areas::panelAreas(views));
         });
         _gamePanel.registerQuickLaunch();
-        // the items and the perks are read as the panel first opens, so its search finds them from then on
+        // the items, the perks and the map markers are read as the panel first opens, so its search finds them from then on
         _gamePanel.setOpenListener([] {
             areas::items::itemIndex();
             areas::player::perkChart();
+            areas::navigation::markerList();
         });
 
         _devBenchTool.setHost({ .isOpen =
@@ -204,6 +206,14 @@ namespace cheats_tools
         _devBenchTool.setPerks([](const nlohmann::json& args) {
             return areas::player::readPerks(args);
         });
+        _devBenchTool.setNavigation({ .markers =
+                                          [](const nlohmann::json& args) {
+                                              return areas::navigation::readMarkers(args);
+                                          },
+            .position =
+                [] {
+                    return areas::navigation::readPosition();
+                } });
         _devBenchTool.registerTool();
     }
 
@@ -214,6 +224,7 @@ namespace cheats_tools
     {
         areas::items::setGameDataLoaded();
         areas::player::setGameDataLoaded();
+        areas::navigation::setGameDataLoaded();
         _gamePanel.onGameLoaded();
     }
 

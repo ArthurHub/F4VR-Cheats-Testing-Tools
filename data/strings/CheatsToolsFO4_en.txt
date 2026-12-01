@@ -365,3 +365,27 @@ $player.level.done	Level {}.
 $player.level.lower	Not changed: the level only goes up from {}. Load an earlier save to go back.
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
+$action.navigation.goMarker	Go
+$action.navigation.goMarker.help	Moves you to the map marker, discovered or not. The panel minimizes; Restore on the wrist brings it back.
+$action.navigation.goTestCell	Go
+$action.navigation.goTestCell.help	Moves you into the test cell. Bookmark where you are first to come back.
+$action.navigation.goPosition	Go
+$action.navigation.goPosition.help	Moves you to a position in a cell or worldspace.
+$action.navigation.showMarkers	Show
+$action.navigation.showMarkers.help	Shows each marker listed on the map. The game cannot hide them again.
+$action.navigation.enableMarkers	Enable
+$action.navigation.enableMarkers.help	Shows each marker listed on the map and makes it a fast travel target. The game cannot hide them again.
+$navigation.go.noGame	Not moved: no game is loaded.
+$navigation.go.menu	Not moved: close the menu first.
+$navigation.go.furniture	Not moved: get up first. A move from a seat, a terminal or a vertibird can leave you stuck.
+$navigation.goMarker.notFound	Not moved: no map marker {} of {}.
+$navigation.goMarker.done	Going to {}, in {}.
+$navigation.goTestCell.unknown	Not moved: no test cell {}.
+$navigation.goTestCell.notLoaded	Not moved: {} is in {}, which is not loaded.
+$navigation.goTestCell.failed	Not moved: the game did not take {}.
+$navigation.goTestCell.done	Going to {}.
+$navigation.goPosition.noPlace	Not moved: {} of {} is no interior cell or worldspace.
+$navigation.goPosition.done	Going to {}, at {:.0f}, {:.0f}, {:.0f}.
+$navigation.markers.noWorldspace	Not changed: no worldspace {}.
+$navigation.showMarkers.done	Shown {} of the {} markers listed.
+$navigation.enableMarkers.done	Enabled {} of the {} markers listed.

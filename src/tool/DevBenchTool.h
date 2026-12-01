@@ -68,6 +68,17 @@ namespace cheats_tools::tool
     };
 
     /**
+     * What the tool asks of the game's places, which the tests give without a game.
+     */
+    struct NavigationHost
+    {
+        // the map markers of a worldspace and a query, as `markers` answers them, for its arguments
+        std::function<nlohmann::json(const nlohmann::json&)> markers;
+        // where the player is, as `position` answers it
+        std::function<nlohmann::json()> position;
+    };
+
+    /**
      * The mod's state as the tool's `state` answers it, captured each frame: plain values only.
      */
     struct ToolState
@@ -133,6 +144,11 @@ namespace cheats_tools::tool
             _perks = std::move(read);
         }
 
+        void setNavigation(NavigationHost navigation)
+        {
+            _navigation = std::move(navigation);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -159,5 +175,6 @@ namespace cheats_tools::tool
         ItemsHost _items;
         std::function<nlohmann::json()> _player;
         std::function<nlohmann::json(const nlohmann::json&)> _perks;
+        NavigationHost _navigation;
     };
 }
