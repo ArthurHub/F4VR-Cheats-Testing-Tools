@@ -5,6 +5,7 @@
 
 #include "actions/ActionRegistry.h"
 #include "actions/HeldSettings.h"
+#include "actors/SpawnRegistry.h"
 #include "ui/Pages.h"
 
 namespace cheats_tools::areas
@@ -23,6 +24,6 @@ namespace cheats_tools::areas
         std::shared_ptr<ui::PageView> testCells;
     };
 
-    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings);
+    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings, cheats_tools::actors::SpawnRegistry& spawns);
     std::vector<ui::Area> panelAreas(const PanelViews& views);
 }

@@ -86,6 +86,7 @@ namespace cheats_tools::actions
     {
         _turnedOn.clear();
         _settings.putBackAll();
+        _spawns.clear();
     }
 
     /**

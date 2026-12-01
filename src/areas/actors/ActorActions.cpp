@@ -1,6 +1,7 @@
 #include "ActorActions.h"
 
 #include <algorithm>
+#include <ctime>
 #include <format>
 #include <numbers>
 #include <optional>
@@ -11,6 +12,7 @@
 #include "CommonNpcs.h"
 #include "Config.h"
 #include "actors/NpcIndex.h"
+#include "actors/SpawnRegistry.h"
 #include "actors/Spawning.h"
 #include "areas/GameForms.h"
 #include "f4vr/F4VRUtils.h"
@@ -47,16 +49,6 @@ namespace
     constexpr std::size_t MAX_LIMIT = 1000;
 
     /**
-     * An actor the mod spawned this session, by its handle so a deleted one is not read.
-     */
-    struct Spawned
-    {
-        RE::ObjectRefHandle handle;
-        std::uint32_t npc = 0;
-        Disposition disposition = Disposition::Neutral;
-    };
-
-    /**
      * A foe waiting for its AI process, which a newly placed actor gets on a later frame, to start combat with the
      * player.
      */
@@ -69,13 +61,99 @@ namespace
     bool g_gameDataLoaded = false;
     std::optional<NpcIndex> g_npcs;
     std::filesystem::path g_commonNpcsFile;
-    std::vector<Spawned> g_spawned;
+    // the session's spawns, the session tracker's, set at load
+    cheats_tools::actors::SpawnRegistry* g_spawns = nullptr;
+    // a handle for each reference the registry holds, by its form ID: a runtime form ID is given again once its
+    // reference is deleted, so the handle tells whether the form ID still names the reference spawned
+    std::unordered_map<std::uint32_t, RE::ObjectRefHandle> g_handles;
     std::vector<PendingFoe> g_pendingFoes;
 
     RE::PlayerCharacter* loadedPlayer()
     {
         const auto player = RE::PlayerCharacter::GetSingleton();
         return player && player->loadedData ? player : nullptr;
+    }
+
+    /**
+     * A reference the registry holds, by its form ID, while it is the one spawned; null once it is gone.
+     */
+    RE::TESObjectREFR* spawnedReference(const std::uint32_t formId)
+    {
+        const auto found = g_handles.find(formId);
+        const auto reference = found == g_handles.end() ? nullptr : found->second.get().get();
+        return reference && reference->formID == formId ? reference : nullptr;
+    }
+
+    /**
+     * Whether a spawned reference is gone for the registry: no longer there, deleted, or disabled by other means (the
+     * console's disable, a script), as Remove disables it and drops it at once.
+     */
+    bool spawnGone(const std::uint32_t formId)
+    {
+        const auto reference = spawnedReference(formId);
+        return !reference || reference->IsDeleted() || reference->IsDisabled();
+    }
+
+    /**
+     * Where the player is, as a spawn's help line has it: the location's name, else the cell's, else the worldspace's.
+     */
+    std::string placeName(RE::PlayerCharacter& player)
+    {
+        if (const auto location = player.GetCurrentLocation()) {
+            if (auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*location, false)); !name.empty()) {
+                return name;
+            }
+        }
+        const auto cell = player.GetParentCell();
+        if (!cell) {
+            return {};
+        }
+        if (auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*cell, false)); !name.empty() || cell->IsInterior()) {
+            return name;
+        }
+        return cell->worldSpace ? cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*cell->worldSpace, false)) : std::string();
+    }
+
+    /**
+     * The computer's local time now, hours and minutes, as a spawn's help line has it.
+     */
+    std::string timeNow()
+    {
+        const auto now = std::time(nullptr);
+        std::tm local{};
+        localtime_s(&local, &now);
+        return std::format("{:02}:{:02}", local.tm_hour, local.tm_min);
+    }
+
+    /**
+     * Removes spawned references, as the console's disable and markfordelete: disabled at once, and deleted by the game
+     * when it can; one already gone is skipped. Answers how many were removed.
+     */
+    int removeReferences(const std::vector<std::uint32_t>& formIds)
+    {
+        int removed = 0;
+        for (const auto formId : formIds) {
+            const auto reference = spawnedReference(formId);
+            g_handles.erase(formId);
+            if (!reference || reference->IsDeleted()) {
+                continue;
+            }
+            reference->Disable();
+            reference->SetWantsDelete(true);
+            ++removed;
+        }
+        return removed;
+    }
+
+    /**
+     * The result of a removal, a sentence for one actor, one for more, one for none.
+     */
+    ActionResult removedResult(const int removed)
+    {
+        auto result = ActionResult::done(
+            removed > 1 ? g_strings.format("actors.removeSpawned.done", removed) : g_strings.get(removed == 1 ? "actors.removeSpawned.doneOne" : "actors.removeSpawned.none"));
+        result.data = { { "removed", removed } };
+        return result;
     }
 
     /**
@@ -347,6 +425,7 @@ namespace
         RE::NiPoint3 facing(0.0f, 0.0f, heading + std::numbers::pi_v<float>);
         int placed = 0;
         std::uint32_t first = 0;
+        std::vector<std::uint32_t> references;
         for (const auto& spot : cheats_tools::actors::spawnSpots(count)) {
             const auto offset = cheats_tools::actors::worldOffset(spot, heading);
             RE::NiPoint3 position(origin.x + offset.x, origin.y + offset.y, origin.z);
@@ -362,45 +441,67 @@ namespace
             } else {
                 applyDisposition(*actor, disposition);
             }
-            g_spawned.push_back({ .handle = handle, .npc = npc->formID, .disposition = disposition });
+            g_handles.insert_or_assign(actor->formID, handle);
+            references.push_back(actor->formID);
             first = first ? first : actor->formID;
             ++placed;
         }
         if (placed == 0) {
             return ActionResult::failed(g_strings.format("actors.spawn.failed", record->name));
         }
-        logger::info("Spawn: {} of {} x {} ({:08X}) as {}", placed, count, record->name, record->formId, cheats_tools::actors::dispositionId(disposition));
+        const auto index = cheats_tools::areas::actors::npcIndex();
+        const auto number = g_spawns->add({ .npc = record->formId,
+            .name = record->name,
+            .plugin = index->plugins()[record->plugin],
+            .localId = record->localId,
+            .count = count,
+            .disposition = disposition,
+            .when = timeNow(),
+            .where = placeName(*player),
+            .references = std::move(references) });
+        logger::info("Spawn {}: {} of {} x {} ({:08X}) as {}", number, placed, count, record->name, record->formId, cheats_tools::actors::dispositionId(disposition));
         const auto as = g_strings.get(std::format("actors.as.{}", cheats_tools::actors::dispositionId(disposition)));
         auto result = ActionResult::done(g_strings.format(unique ? "actors.spawn.doneUnique" : "actors.spawn.done", placed, record->name, as));
-        result.data = { { "placed", placed }, { "first", std::format("0x{:08X}", first) }, { "as", std::string(cheats_tools::actors::dispositionId(disposition)) } };
+        result.data = { { "spawn", number },
+            { "placed", placed },
+            { "first", std::format("0x{:08X}", first) },
+            { "as", std::string(cheats_tools::actors::dispositionId(disposition)) } };
         return result;
     }
 
     /**
-     * Removes every actor the mod spawned this session, as the console's disable and markfordelete: disabled at once,
-     * and deleted by the game when it can. One already deleted is skipped.
+     * Removes one spawn of the session, by its number: each of its actors still there (removeReferences). Refused for
+     * a number not listed, as one already removed or gone.
+     */
+    ActionResult removeSpawn(const Params& params)
+    {
+        if (!loadedPlayer()) {
+            return ActionResult::refused(g_strings.get("actors.spawn.noGame"));
+        }
+        const auto number = params.getInt("spawn");
+        const auto spawn = g_spawns->find(number);
+        if (!spawn) {
+            return ActionResult::refused(g_strings.format("actors.removeSpawn.notFound", number));
+        }
+        const auto name = spawn->name;
+        const auto removed = removeReferences(*g_spawns->remove(number));
+        logger::info("Spawn {}: {} x {} removed", number, removed, name);
+        return removedResult(removed);
+    }
+
+    /**
+     * Removes every spawn of the session (removeReferences), and nothing the mod did not spawn.
      */
     ActionResult removeSpawned(const Params&)
     {
         if (!loadedPlayer()) {
             return ActionResult::refused(g_strings.get("actors.spawn.noGame"));
         }
-        int removed = 0;
-        for (const auto& spawned : g_spawned) {
-            const auto reference = spawned.handle.get();
-            if (!reference || reference->IsDeleted()) {
-                continue;
-            }
-            reference->Disable();
-            reference->SetWantsDelete(true);
-            ++removed;
-        }
-        g_spawned.clear();
+        const auto removed = removeReferences(g_spawns->removeAll());
+        g_handles.clear();
         g_pendingFoes.clear();
         logger::info("Spawn: {} spawned actors removed", removed);
-        auto result = ActionResult::done(removed ? g_strings.format("actors.removeSpawned.done", removed) : g_strings.get("actors.removeSpawned.none"));
-        result.data = { { "removed", removed } };
-        return result;
+        return removedResult(removed);
     }
 
     /**
@@ -463,17 +564,20 @@ namespace cheats_tools::areas::actors
 {
     /**
      * Registers the actor actions, each persistent: a spawn puts actors in the world, which the save keeps, and Remove
-     * spawned takes away the mod's own. The Common NPCs are read from `commonNpcsFile`.
+     * spawned takes away the mod's own. The Common NPCs are read from `commonNpcsFile`; the spawns are kept in `spawns`,
+     * the session tracker's.
      */
-    void registerActorActions(ActionRegistry& registry, const std::filesystem::path& commonNpcsFile)
+    void registerActorActions(ActionRegistry& registry, const std::filesystem::path& commonNpcsFile, cheats_tools::actors::SpawnRegistry& spawns)
     {
         g_commonNpcsFile = commonNpcsFile;
+        g_spawns = &spawns;
         registry.add({ .id = SPAWN,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "npc", .type = ParamType::Form },
                 { .name = "count", .type = ParamType::Int, .defaultValue = Value(1) },
                 { .name = "as", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::actors::dispositionId(Disposition::Neutral))) } },
             .run = spawn });
+        registry.add({ .id = REMOVE_SPAWN, .actionClass = ActionClass::Persistent, .params = { { .name = "spawn", .type = ParamType::Int } }, .run = removeSpawn });
         registry.add({ .id = REMOVE_SPAWNED, .actionClass = ActionClass::Persistent, .run = removeSpawned });
     }
 
@@ -513,11 +617,12 @@ namespace cheats_tools::areas::actors
     }
 
     /**
-     * A save was loaded: the actors spawned before are the game's own now, so the mod forgets them.
+     * A save was loaded: the actors spawned before are the game's own now, so the mod forgets them (the session
+     * tracker empties the registry).
      */
     void onSessionLoaded()
     {
-        g_spawned.clear();
+        g_handles.clear();
         g_pendingFoes.clear();
     }
 
@@ -527,7 +632,16 @@ namespace cheats_tools::areas::actors
     void onFrameUpdate()
     {
         const auto player = loadedPlayer();
-        if (g_pendingFoes.empty() || !player) {
+        if (!player) {
+            return;
+        }
+        if (g_spawns && !g_handles.empty()) {
+            g_spawns->forgetGone(spawnGone);
+            std::erase_if(g_handles, [](const auto& entry) {
+                return spawnGone(entry.first);
+            });
+        }
+        if (g_pendingFoes.empty()) {
             return;
         }
         std::erase_if(g_pendingFoes, [&](PendingFoe& foe) {
@@ -634,9 +748,9 @@ namespace cheats_tools::areas::actors
     }
 
     /**
-     * The actors spawned this session for devbench's `spawned`: each its reference, record, disposition asked, and as
-     * the game has it now: disabled, deleted, dead (life state), distance from the player, Aggression, in combat, and
-     * its faction ranks.
+     * The spawns of the session for devbench's `spawned`: each its number, record, count asked, disposition, when and
+     * where, and its actors as the game has them now: disabled, deleted, dead (life state), hostile to the player,
+     * distance and position, Aggression, in combat, and faction ranks.
      */
     json readSpawned()
     {
@@ -645,31 +759,43 @@ namespace cheats_tools::areas::actors
             return { { "loaded", false } };
         }
         const auto aggression = RE::ActorValue::GetSingleton()->aggression;
-        auto actors = json::array();
-        for (const auto& spawned : g_spawned) {
-            json entry{ { "npc", std::format("0x{:08X}", spawned.npc) }, { "as", cheats_tools::actors::dispositionId(spawned.disposition) } };
-            const auto reference = spawned.handle.get();
-            const auto actor = reference ? reference->As<RE::Actor>() : nullptr;
-            if (!actor) {
-                entry["gone"] = true;
+        auto spawns = json::array();
+        for (const auto& spawn : g_spawns->spawns()) {
+            auto actors = json::array();
+            for (const auto formId : spawn.references) {
+                json entry{ { "reference", std::format("0x{:08X}", formId) } };
+                const auto reference = spawnedReference(formId);
+                const auto actor = reference ? reference->As<RE::Actor>() : nullptr;
+                if (!actor) {
+                    entry["gone"] = true;
+                    actors.push_back(std::move(entry));
+                    continue;
+                }
+                entry["base"] = actor->GetNPC() ? std::format("0x{:08X}", actor->GetNPC()->formID) : std::string();
+                entry["name"] = items::gameTextToUtf8(RE::TESFullName::GetFullName(*actor->GetObjectReference(), false));
+                entry["disabled"] = actor->IsDisabled();
+                entry["deleted"] = actor->IsDeleted();
+                entry["lifeState"] = static_cast<int>(actor->lifeState);
+                entry["hostileToPlayer"] = actor->GetHostileToActor(player);
+                entry["distance"] = actor->GetPosition().GetDistance(player->GetPosition());
+                entry["position"] = { actor->GetPosition().x, actor->GetPosition().y, actor->GetPosition().z };
+                entry["aggression"] = aggression ? actor->GetActorValue(*aggression) : -1.0f;
+                entry["inCombat"] = actor->IsInActiveCombat();
+                entry["hasHighProcess"] = actor->currentProcess && actor->currentProcess->high;
+                entry["factions"] = factionsJson(*actor);
                 actors.push_back(std::move(entry));
-                continue;
             }
-            entry["reference"] = std::format("0x{:08X}", actor->formID);
-            entry["base"] = actor->GetNPC() ? std::format("0x{:08X}", actor->GetNPC()->formID) : std::string();
-            entry["name"] = items::gameTextToUtf8(RE::TESFullName::GetFullName(*actor->GetObjectReference(), false));
-            entry["disabled"] = actor->IsDisabled();
-            entry["deleted"] = actor->IsDeleted();
-            entry["lifeState"] = static_cast<int>(actor->lifeState);
-            entry["hostileToPlayer"] = actor->GetHostileToActor(player);
-            entry["distance"] = actor->GetPosition().GetDistance(player->GetPosition());
-            entry["position"] = { actor->GetPosition().x, actor->GetPosition().y, actor->GetPosition().z };
-            entry["aggression"] = aggression ? actor->GetActorValue(*aggression) : -1.0f;
-            entry["inCombat"] = actor->IsInActiveCombat();
-            entry["hasHighProcess"] = actor->currentProcess && actor->currentProcess->high;
-            entry["factions"] = factionsJson(*actor);
-            actors.push_back(std::move(entry));
+            spawns.push_back({ { "spawn", spawn.number },
+                { "npc", spawn.name },
+                { "plugin", spawn.plugin },
+                { "localId", std::format("0x{:X}", spawn.localId) },
+                { "count", spawn.count },
+                { "left", spawn.references.size() },
+                { "as", cheats_tools::actors::dispositionId(spawn.disposition) },
+                { "when", spawn.when },
+                { "where", spawn.where },
+                { "actors", std::move(actors) } });
         }
-        return { { "loaded", true }, { "spawned", std::move(actors) }, { "pendingFoes", g_pendingFoes.size() } };
+        return { { "loaded", true }, { "spawns", std::move(spawns) }, { "actors", g_spawns->referenceCount() }, { "pendingFoes", g_pendingFoes.size() } };
     }
 }

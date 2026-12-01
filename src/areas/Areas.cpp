@@ -17,9 +17,9 @@ namespace cheats_tools::areas
 {
     /**
      * Registers the actions of every area that has shipped, once, at load. The game settings an action changes are
-     * held in `settings`, the session tracker's.
+     * held in `settings`, and the spawns kept in `spawns`, both the session tracker's.
      */
-    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings)
+    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings, cheats_tools::actors::SpawnRegistry& spawns)
     {
         developer::registerSessionActions(registry);
         developer::console::registerConsoleActions(registry);
@@ -29,7 +29,7 @@ namespace cheats_tools::areas
         player::registerPlayerActions(registry, settings);
         player::registerPerkActions(registry);
         navigation::registerNavigationActions(registry, std::filesystem::path(BASE_MOD_PATH) / navigation::BOOKMARKS_FILE);
-        actors::registerActorActions(registry, std::filesystem::path(BASE_MOD_PATH) / actors::COMMON_NPCS_FILE);
+        actors::registerActorActions(registry, std::filesystem::path(BASE_MOD_PATH) / actors::COMMON_NPCS_FILE, spawns);
     }
 
     /**

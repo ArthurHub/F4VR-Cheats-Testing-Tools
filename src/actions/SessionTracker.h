@@ -6,6 +6,7 @@
 
 #include "ActionRegistry.h"
 #include "HeldSettings.h"
+#include "actors/SpawnRegistry.h"
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
@@ -13,8 +14,9 @@ namespace cheats_tools::actions
 {
     /**
      * What the mod changed in this session: the temporary actions the mod turned on, which the front page lists and
-     * Reset puts back, and the game settings it holds, which their cheat or a load puts back. Scoped to the mod's own
-     * runs, and emptied when the session ends (a save load or a new game).
+     * Reset puts back, the game settings it holds, which their cheat or a load puts back, and what it spawned, which
+     * Remove spawned takes away. Scoped to the mod's own runs, and emptied when the session ends (a save load or a new
+     * game).
      */
     class SessionTracker
     {
@@ -43,6 +45,11 @@ namespace cheats_tools::actions
             return _settings;
         }
 
+        [[nodiscard]] actors::SpawnRegistry& spawns()
+        {
+            return _spawns;
+        }
+
     private:
         void onRun(const Action& action, const ActionResult& result);
 
@@ -50,5 +57,6 @@ namespace cheats_tools::actions
         // the ids the mod turned on, in that order
         std::vector<std::string> _turnedOn;
         HeldSettings _settings;
+        actors::SpawnRegistry _spawns;
     };
 }

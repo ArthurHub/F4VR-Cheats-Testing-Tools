@@ -537,3 +537,7 @@ $actors.spawn.done	Spawned {} × {}, as {}. Remove spawned takes them away.
 $actors.spawn.doneUnique	Spawned {} × {}, a copy of a unique NPC, as its record has it: its disposition is not changed. Remove spawned takes it away.
 $actors.removeSpawned.done	Removed {} spawned actors.
 $actors.removeSpawned.none	Nothing spawned to remove.
+$action.actors.removeSpawn	Remove
+$action.actors.removeSpawn.help	Takes away this spawn's actors that are still there.
+$actors.removeSpawn.notFound	Not removed: no spawn {} this session.
+$actors.removeSpawned.doneOne	Removed the spawned actor.

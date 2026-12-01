@@ -16,6 +16,7 @@ add_executable(${PROJECT_NAME}_tests
   actions/HeldSettingsTests.cpp
   actions/SessionTrackerTests.cpp
   actors/NpcIndexTests.cpp
+  actors/SpawnRegistryTests.cpp
   actors/SpawningTests.cpp
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
@@ -35,6 +36,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/actions/HeldSettings.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/actors/NpcIndex.cpp
+  ${SOURCE_DIR}/actors/SpawnRegistry.cpp
   ${SOURCE_DIR}/actors/Spawning.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
@@ -90,6 +92,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/actions/HeldSettings.cpp
   ${SOURCE_DIR}/actions/SessionTracker.cpp
   ${SOURCE_DIR}/actors/NpcIndex.cpp
+  ${SOURCE_DIR}/actors/SpawnRegistry.cpp
   ${SOURCE_DIR}/actors/Spawning.cpp
   ${SOURCE_DIR}/areas/Areas.cpp
   ${SOURCE_DIR}/areas/GameForms.cpp

@@ -6,16 +6,19 @@
 
 #include "actions/ActionRegistry.h"
 #include "actors/NpcIndex.h"
+#include "actors/SpawnRegistry.h"
 
 namespace cheats_tools::areas::actors
 {
     // persistent: places `count` (1 to 25) of an NPC (`npc`, its record) in front of the player, `as` ally, neutral or
     // foe; a Unique NPC's copy spawns as its record has it
     inline constexpr auto SPAWN = "actors.spawn";
-    // persistent: disables and marks for deletion every actor the mod spawned this session
+    // persistent: disables and marks for deletion the actors of one spawn of the session (`spawn`, its number), or of
+    // every spawn
+    inline constexpr auto REMOVE_SPAWN = "actors.removeSpawn";
     inline constexpr auto REMOVE_SPAWNED = "actors.removeSpawned";
 
-    void registerActorActions(actions::ActionRegistry& registry, const std::filesystem::path& commonNpcsFile);
+    void registerActorActions(actions::ActionRegistry& registry, const std::filesystem::path& commonNpcsFile, cheats_tools::actors::SpawnRegistry& spawns);
     void setGameDataLoaded();
     void onSessionLoaded();
     cheats_tools::actors::NpcIndex* npcIndex();

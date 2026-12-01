@@ -203,7 +203,7 @@ TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on it
     actions::ActionRegistry registry;
     actions::SessionTracker tracker{ registry };
     ui::ToolPanel panel{ registry, tracker };
-    areas::registerActions(registry, tracker.settings());
+    areas::registerActions(registry, tracker.settings(), tracker.spawns());
     g_config.showTestSwitch = true;
     panel.setAreas(areas::panelAreas({}));
     registry.run(areas::developer::TEST_SWITCH, { { "on", true } });

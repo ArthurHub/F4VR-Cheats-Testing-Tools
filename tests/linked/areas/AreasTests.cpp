@@ -15,7 +15,8 @@ TEST_CASE("Areas: every row of the shipped areas runs a registered action")
 {
     actions::ActionRegistry registry;
     actions::HeldSettings settings;
-    areas::registerActions(registry, settings);
+    actors::SpawnRegistry spawns;
+    areas::registerActions(registry, settings, spawns);
     g_config.showTestSwitch = true;
 
     for (const auto& area : areas::panelAreas({})) {

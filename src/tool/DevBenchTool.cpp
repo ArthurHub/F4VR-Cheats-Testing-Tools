@@ -49,7 +49,8 @@ namespace cheats_tools::tool
             "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
             "Remove every item keeps; player reads every player cheat and value; perks lists the perk chart, a rank set with run player.perkRank; "
             "markers lists the map markers by worldspace, gone to with run navigation.goMarker; position reads where the player is; npcs finds "
-            "the load order's NPCs, spawned with run actors.spawn; spawned lists the actors spawned this session, removed with run actors.removeSpawned");
+            "the load order's NPCs, spawned with run actors.spawn; spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run "
+            "actors.removeSpawned");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
@@ -171,10 +172,11 @@ namespace cheats_tools::tool
                 return _actors.npcs ? _actors.npcs(args) : json{ { "loaded", false } };
             } });
         devbench::addAction({ .name = "spawned",
-            .description = "the actors spawned this session, in order: each its npc (the record), as (the disposition asked), reference, base, name, "
-                           "and as the game has it now: disabled, deleted, lifeState (0 alive), distance and position, aggression, inCombat, "
-                           "hostileToPlayer, hasHighProcess, factions (each faction of its record and PlayerFaction, with its rank, -1 for not a "
-                           "member); gone for one no longer there. pendingFoes: foes waiting for their AI to attack",
+            .description = "the spawns of this session, the front page's list, in order: each its spawn (the number actors.removeSpawn takes), "
+                           "npc, plugin and localId, count (asked), left (still there), as, when and where, and actors, each its reference and as the "
+                           "game has it now: disabled, deleted, lifeState (0 alive), distance and position, aggression, inCombat, hostileToPlayer, "
+                           "hasHighProcess, factions (each faction its record gives it, PlayerFaction and RaiderFaction, with its rank, negative for not "
+                           "a member); gone for one no longer there. actors: how many are left in all; pendingFoes: foes waiting for their AI to attack",
             .handler = [this](const json&) {
                 return _actors.spawned ? _actors.spawned() : json{ { "loaded", false } };
             } });
