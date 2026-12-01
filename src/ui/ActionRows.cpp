@@ -91,7 +91,12 @@ namespace cheats_tools::ui
         const float width = controls::rowWidth();
         const auto pressed = controls::labelledAction(spec.label,
             stop,
-            { .stops = spec.stops, .buttonText = spec.buttonText, .exact = spec.exactAmount, .secondText = spec.secondText, .wholeRow = spec.wholeRow },
+            { .stops = spec.stops,
+                .buttonText = spec.buttonText,
+                .exact = spec.exactAmount,
+                .secondText = spec.secondText,
+                .wholeRow = spec.wholeRow,
+                .secondWhileDisabled = spec.secondWhileDisabled },
             { .mark = spec.mark, .tone = spec.tone, .disabled = !spec.enabled, .found = spec.found, .dot = spec.dot, .tag = spec.tag, .slot = slotWidth(), .key = spec.key });
         drawn.hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
         drawn.pressed = pressed.amount;

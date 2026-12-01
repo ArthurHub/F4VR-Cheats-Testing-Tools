@@ -68,8 +68,8 @@ namespace cheats_tools::ui
      * How an action row is drawn: its target key and name, its amount's stops (none for a plain button), the button's
      * text for an amount and its tone, whether it can run, whether a long press types an exact amount, the amber dot
      * while changed and the mark after its name, what of its name a search found, a tag after its name, a second
-     * button's text before a plain button (none where empty), whether a plain button's row is pressed anywhere or only
-     * on the button, and whether its slot has the star.
+     * button's text before a plain button (none where empty), whether that button stays enabled on a disabled row,
+     * whether a plain button's row is pressed anywhere or only on the button, and whether its slot has the star.
      */
     struct ActionRowSpec
     {
@@ -85,6 +85,7 @@ namespace cheats_tools::ui
         std::span<const controls::TextRange> found = {};
         std::string_view tag;
         std::string_view secondText;
+        bool secondWhileDisabled = false;
         bool wholeRow = true;
         bool star = true;
     };

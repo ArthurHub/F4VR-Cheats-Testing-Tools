@@ -12,6 +12,7 @@
 #include "areas/developer/SessionActions.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/items/ItemBrowserView.h"
+#include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
 #include "strings/EmbeddedStrings.h"
@@ -312,4 +313,36 @@ TEST_CASE("Panel render: Navigation » Test cells, Fallout4.esm folded, the ray 
         test_panel::drawFrame(panel, *at);
     }
     WARN("Saved " << test_render::saveRender("navigation-test-cells"));
+}
+
+TEST_CASE("Panel render: Navigation » Bookmarks, the ray on one whose plugin is not loaded", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    const auto view = std::make_shared<areas::navigation::BookmarksView>(areas::navigation::BookmarksHost{
+        .read =
+            [] {
+                return navigation::BookmarksRead{
+                    .bookmarks = { { .name = "Lighting test", .plugin = "Fallout4.esm", .place = "Sanctuary Hills", .saved = "2026-11-30T21:15:00" },
+                        { .name = "Nuka-Town market", .plugin = "DLCNukaWorld.esm", .place = "Nuka-Town USA", .heading = 90.0f, .saved = "2026-11-28T10:00:00" },
+                        { .name = "Weapons range", .plugin = "Fallout4.esm", .place = "DebugRange", .saved = "2026-11-20T09:41:00" },
+                        { .name = "Corvega roof", .plugin = "Fallout4.esm", .place = "Corvega Assembly Plant", .saved = "2026-11-02T14:05:00" } }
+                };
+            },
+        .place =
+            [](const navigation::Bookmark& bookmark) {
+                return bookmark.plugin == "Fallout4.esm" ? navigation::BookmarkPlace::Available : navigation::BookmarkPlace::PluginMissing;
+            } });
+    panel.setAreas({ { .id = "navigation", .pages = { { .id = "bookmarks", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 0);
+    test_panel::drawFrames(panel, 3);
+    const auto at = test_panel::targetAt("row", "bookmark:Nuka-Town market");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("navigation-bookmarks"));
 }

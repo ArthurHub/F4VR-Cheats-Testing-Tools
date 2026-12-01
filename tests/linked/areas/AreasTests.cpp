@@ -129,15 +129,16 @@ TEST_CASE("Areas: Navigation comes after Items and before Developer, its Map mar
     };
 
     const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
-    const auto shown = areas::panelAreas({ .itemBrowser = view, .markers = view, .testCells = view });
+    const auto shown = areas::panelAreas({ .itemBrowser = view, .markers = view, .bookmarks = view, .testCells = view });
 
     REQUIRE(shown.size() == 4);
     CHECK(shown[1].id == "items");
     CHECK(shown[2].id == "navigation");
-    REQUIRE(shown[2].pages.size() == 2);
+    REQUIRE(shown[2].pages.size() == 3);
     CHECK(shown[2].pages[0].id == "markers");
     CHECK(shown[2].pages[0].view == view);
-    CHECK(shown[2].pages[1].id == "testCells");
+    CHECK(shown[2].pages[1].id == "bookmarks");
+    CHECK(shown[2].pages[2].id == "testCells");
     CHECK(shown[3].id == "developer");
     CHECK(areas::panelAreas({}).size() == 2);
 }

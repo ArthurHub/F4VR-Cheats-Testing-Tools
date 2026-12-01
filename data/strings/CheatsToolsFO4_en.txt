@@ -366,7 +366,7 @@ $player.level.lower	Not changed: the level only goes up from {}. Load an earlier
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
 $area.navigation	Navigation
-$area.navigation.help	Places to go to: every map marker of the load order, and the game's test cells. A search finds them by name.
+$area.navigation.help	Places to go to: every map marker of the load order, your bookmarks, and the game's test cells. A search finds them by name.
 $page.navigation.markers	Map markers
 $page.navigation.markers.help	Every map marker of the load order by worldspace, discovered or not, with Go. A search finds a marker by name.
 $page.navigation.testCells	Test cells
@@ -455,3 +455,70 @@ $navigation.visitMarker.done	Visited {}: a fast travel target now.
 $navigation.visitMarker.already	{} is a fast travel target already.
 $navigation.showMarkers.done	Shown {} of the {} markers listed.
 $navigation.enableMarkers.done	Enabled {} of the {} markers listed.
+$page.navigation.bookmarks	Bookmarks
+$page.navigation.bookmarks.help	Places you saved, kept across saves in the mod's own file, with Go. A search finds a bookmark by name.
+$bookmarks.here	Bookmark here
+$bookmarks.here.placeholder	Place, date and time
+$bookmarks.here.save	Save
+$bookmarks.here.field.help	The bookmark's name, typed on the keyboard; its Enter saves. Left empty, the name is the place, the date and the time.
+$bookmarks.section	Bookmarks
+$bookmarks.none	No bookmarks yet: Bookmark here saves where you stand.
+$bookmarks.nothingMatches	No bookmark matches the search.
+$bookmarks.fileError	Bookmarks.toml has an error, so the mod leaves it as it is until it is fixed: {}
+$bookmarks.skipped	{} bookmarks of the file are left out: each needs a name of its own, a plugin, a form and a position.
+$bookmarks.row.help	{}, facing {}; saved {}, {}.
+$bookmarks.row.helpNoDate	{}, facing {}.
+$bookmarks.row.go	Go moves you there and minimizes the panel.
+$bookmarks.row.pluginMissing	Not available: {} is not loaded.
+$bookmarks.row.placeMissing	Not available: its place is not in {}.
+$bookmarks.facing.north	north
+$bookmarks.facing.northeast	northeast
+$bookmarks.facing.east	east
+$bookmarks.facing.southeast	southeast
+$bookmarks.facing.south	south
+$bookmarks.facing.southwest	southwest
+$bookmarks.facing.west	west
+$bookmarks.facing.northwest	northwest
+$bookmarks.date	{} {}
+$bookmarks.dateYear	{} {} {}
+$bookmarks.dateShort	{} {}
+$bookmarks.month.1	January
+$bookmarks.month.2	February
+$bookmarks.month.3	March
+$bookmarks.month.4	April
+$bookmarks.month.5	May
+$bookmarks.month.6	June
+$bookmarks.month.7	July
+$bookmarks.month.8	August
+$bookmarks.month.9	September
+$bookmarks.month.10	October
+$bookmarks.month.11	November
+$bookmarks.month.12	December
+$bookmarks.monthShort.1	Jan
+$bookmarks.monthShort.2	Feb
+$bookmarks.monthShort.3	Mar
+$bookmarks.monthShort.4	Apr
+$bookmarks.monthShort.5	May
+$bookmarks.monthShort.6	Jun
+$bookmarks.monthShort.7	Jul
+$bookmarks.monthShort.8	Aug
+$bookmarks.monthShort.9	Sep
+$bookmarks.monthShort.10	Oct
+$bookmarks.monthShort.11	Nov
+$bookmarks.monthShort.12	Dec
+$action.navigation.bookmark	Bookmark here
+$action.navigation.bookmark.help	Saves where you stand and the way you face as a bookmark, kept across saves. With no name, it is named for the place, the date and the time.
+$action.navigation.goBookmark	Go
+$action.navigation.goBookmark.help	Moves you to the bookmark and minimizes the panel.
+$action.navigation.removeBookmark	Remove
+$action.navigation.removeBookmark.help	Removes the bookmark at once. It is the mod's own, not the save's: nothing in the game changes.
+$navigation.bookmark.noGame	Not saved: no game is loaded.
+$navigation.bookmark.noPlugin	Not saved: this place belongs to no plugin.
+$navigation.bookmark.done	Bookmarked as {}.
+$navigation.bookmark.notFound	No bookmark {}.
+$navigation.bookmarks.fileError	Not changed: Bookmarks.toml has an error: {}
+$navigation.bookmarks.writeError	Not changed: {}.
+$navigation.goBookmark.notLoaded	Not moved: {} is in {}, which is not loaded.
+$navigation.goBookmark.noPlace	Not moved: {} is in {}, which no longer has its place.
+$navigation.goBookmark.done	Going to {}.
+$navigation.removeBookmark.done	Removed {}.

@@ -4,5 +4,6 @@ What a page says when it has nothing to show. One rule: the page keeps its rows 
 - **Favorites:** how to make one: "The star in a row's slot keeps that action here."
 - **Spawned:** "Nothing spawned this session" with Remove spawned disabled.
 - **Checkpoints:** Save here as always; under Saves, that none are made yet and how.
+- **Bookmarks:** Bookmark here as always; under Bookmarks, "No bookmarks yet: Bookmark here saves where you stand."
 - **Search with no match:** the area list says "Nothing matches “…”" under the field; the open page stays as it was.
 - Nothing hides: the help line, the control column and the slots keep their place.

@@ -8,6 +8,7 @@
 #include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
 #include "areas/items/RemoveAll.h"
+#include "areas/navigation/BookmarksFile.h"
 #include "areas/navigation/NavigationActions.h"
 #include "areas/player/PerkActions.h"
 #include "areas/player/PlayerActions.h"
@@ -151,6 +152,19 @@ namespace cheats_tools
                     _toolPanel.showResult(actionId, result);
                     return result;
                 } });
+        _bookmarksView = std::make_shared<areas::navigation::BookmarksView>(
+            areas::navigation::BookmarksHost{ .read =
+                                                  [] {
+                                                      return areas::navigation::readBookmarks(std::filesystem::path(BASE_MOD_PATH) / areas::navigation::BOOKMARKS_FILE);
+                                                  },
+                .place =
+                    [](const navigation::Bookmark& bookmark) {
+                        return areas::navigation::bookmarkPlace(bookmark);
+                    },
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                        _toolPanel.runRow(actionId, params, std::move(onResult));
+                    } });
         _testCellsView = std::make_shared<areas::navigation::TestCellsView>(areas::navigation::TestCellsHost{ .loaded =
                                                                                                                   [](const navigation::TestCell& cell) {
                                                                                                                       return areas::navigation::testCellLoaded(cell);
@@ -166,6 +180,7 @@ namespace cheats_tools
             .console = _consoleView,
             .perks = _perksView,
             .markers = _markersView,
+            .bookmarks = _bookmarksView,
             .testCells = _testCellsView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it

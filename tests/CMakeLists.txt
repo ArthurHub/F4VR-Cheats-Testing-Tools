@@ -22,6 +22,7 @@ add_executable(${PROJECT_NAME}_tests
   items/GameTextTests.cpp
   items/ItemIndexTests.cpp
   items/KeepRuleTests.cpp
+  navigation/BookmarksTests.cpp
   navigation/MarkerListTests.cpp
   player/PerkChartTests.cpp
   search/SearchTests.cpp
@@ -38,6 +39,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
+  ${SOURCE_DIR}/navigation/Bookmarks.cpp
   ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp
   ${SOURCE_DIR}/search/Search.cpp
@@ -62,6 +64,8 @@ f4cf_discover_tests_by_folder(${PROJECT_NAME}_tests PREFIX ${PROJECT_NAME})
 add_executable(${PROJECT_NAME}_linked_tests
   linked/ConfigTests.cpp
   linked/areas/AreasTests.cpp
+  linked/areas/BookmarksFileTests.cpp
+  linked/areas/BookmarksViewTests.cpp
   linked/areas/BulkAddsViewTests.cpp
   linked/areas/ConsoleShortcutsTests.cpp
   linked/areas/ConsoleViewTests.cpp
@@ -96,6 +100,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
+  ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp
+  ${SOURCE_DIR}/areas/navigation/BookmarksView.cpp
   ${SOURCE_DIR}/areas/navigation/MapMarkersView.cpp
   ${SOURCE_DIR}/areas/navigation/NavigationActions.cpp
   ${SOURCE_DIR}/areas/navigation/TestCellsView.cpp
@@ -107,6 +113,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
+  ${SOURCE_DIR}/navigation/Bookmarks.cpp
   ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp
   ${SOURCE_DIR}/search/Search.cpp
@@ -117,6 +124,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/tool/DevBenchTool.cpp
   ${SOURCE_DIR}/ui/ActionRows.cpp
   ${SOURCE_DIR}/ui/HelpLine.cpp
+  ${SOURCE_DIR}/ui/NameRow.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/ui/Rows.cpp
   ${SOURCE_DIR}/ui/ToolPanel.cpp

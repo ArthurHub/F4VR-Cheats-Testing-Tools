@@ -2,12 +2,15 @@
 
 #include <algorithm>
 #include <cstring>
+#include <ctime>
+#include <filesystem>
 #include <format>
 #include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
+#include "BookmarksFile.h"
 #include "f4vr/F4VRUtils.h"
 #include "items/GameText.h"
 #include "navigation/TestCells.h"
@@ -41,6 +44,7 @@ namespace
 
     bool g_gameDataLoaded = false;
     std::optional<MarkerList> g_markers;
+    std::filesystem::path g_bookmarksFile;
 
     RE::PlayerCharacter* loadedPlayer()
     {
@@ -83,26 +87,48 @@ namespace
     }
 
     /**
-     * A form by its plugin and local form ID, as the load order numbers it now: the plugin found in the data handler's
-     * file list by name, as Windows compares file names, and its form ID from the plugin's compile index (a light
-     * plugin's FE and its own index). Null where the plugin is not loaded. CommonLibF4VR's LookupForm is not used, as
-     * on VR it reads the data handler's runtime data at an offset not checked.
+     * A loaded plugin by its file name, found in the data handler's file list as Windows compares file names. Null where
+     * it is not loaded.
      */
-    RE::TESForm* formOf(const FormRef& ref)
+    RE::TESFile* fileOf(const std::string& plugin)
     {
         const auto dataHandler = RE::TESDataHandler::GetSingleton();
         if (!dataHandler) {
             return nullptr;
         }
         for (const auto file : dataHandler->files) {
-            if (!file || ref.plugin.size() != std::strlen(file->filename) || _strnicmp(file->filename, ref.plugin.c_str(), ref.plugin.size()) != 0) {
-                continue;
+            if (file && plugin.size() == std::strlen(file->filename) && _strnicmp(file->filename, plugin.c_str(), plugin.size()) == 0) {
+                return file;
             }
-            const auto formId = file->IsLight() ? LIGHT_PREFIX | static_cast<std::uint32_t>(file->GetSmallFileCompileIndex()) << 12 | (ref.localId & 0xFFF)
-                                                : static_cast<std::uint32_t>(file->GetCompileIndex()) << 24 | (ref.localId & 0xFFFFFF);
-            return RE::TESForm::GetFormByID(formId);
         }
         return nullptr;
+    }
+
+    /**
+     * A form by its plugin and local form ID, as the load order numbers it now: the plugin found by fileOf, and its form
+     * ID from the plugin's compile index (a light plugin's FE and its own index). Null where the plugin is not loaded.
+     * CommonLibF4VR's LookupForm is not used, as on VR it reads the data handler's runtime data at an offset not
+     * checked.
+     */
+    RE::TESForm* formOf(const FormRef& ref)
+    {
+        const auto file = fileOf(ref.plugin);
+        if (!file) {
+            return nullptr;
+        }
+        const auto formId = file->IsLight() ? LIGHT_PREFIX | static_cast<std::uint32_t>(file->GetSmallFileCompileIndex()) << 12 | (ref.localId & 0xFFF)
+                                            : static_cast<std::uint32_t>(file->GetCompileIndex()) << 24 | (ref.localId & 0xFFFFFF);
+        return RE::TESForm::GetFormByID(formId);
+    }
+
+    /**
+     * A form as a place a move goes to: the worldspace it is, or the interior cell it is; neither for anything else.
+     */
+    std::pair<RE::TESWorldSpace*, RE::TESObjectCELL*> placeOf(RE::TESForm* form)
+    {
+        const auto world = form ? form->As<RE::TESWorldSpace>() : nullptr;
+        const auto cell = form && !world ? form->As<RE::TESObjectCELL>() : nullptr;
+        return { world, cell && cell->IsInterior() ? cell : nullptr };
     }
 
     /**
@@ -283,13 +309,12 @@ namespace
         }
         const auto& ref = params.getForm("place");
         const auto form = formOf(ref);
-        const auto world = form ? form->As<RE::TESWorldSpace>() : nullptr;
-        const auto cell = form ? form->As<RE::TESObjectCELL>() : nullptr;
-        if (!world && !(cell && cell->IsInterior())) {
+        const auto [world, cell] = placeOf(form);
+        if (!world && !cell) {
             return ActionResult::refused(g_strings.format("navigation.goPosition.noPlace", std::format("0x{:X}", ref.localId), ref.plugin));
         }
         const RE::NiPoint3 position(params.getFloat("x"), params.getFloat("y"), params.getFloat("z"));
-        queueMove(*loadedPlayer(), world, world ? nullptr : cell, position, headingRadians(params.getFloat("heading")));
+        queueMove(*loadedPlayer(), world, cell, position, headingRadians(params.getFloat("heading")));
         const auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*form, false));
         logger::info("Navigation: go to {} at {:.0f}, {:.0f}, {:.0f}", name, position.x, position.y, position.z);
         return ActionResult::done(g_strings.format("navigation.goPosition.done", name.empty() ? std::format("0x{:08X}", form->formID) : name, position.x, position.y, position.z));
@@ -418,16 +443,157 @@ namespace
             { "plugin", plugin ? json(plugin->first) : json() },
             { "localId", plugin ? json(std::format("0x{:X}", plugin->second)) : json() } };
     }
+
+    /**
+     * The computer's local time now.
+     */
+    std::tm localNow()
+    {
+        const auto now = std::time(nullptr);
+        std::tm local{};
+        localtime_s(&local, &now);
+        return local;
+    }
+
+    /**
+     * The name of where the player is, as a bookmark saved with no name has it: the location's, else the cell's, else
+     * the worldspace's, else the place's plugin and local form ID.
+     */
+    std::string placeName(RE::PlayerCharacter& player, RE::TESObjectCELL& cell, RE::TESForm& place, const std::pair<std::string, std::uint32_t>& ref)
+    {
+        if (const auto location = player.GetCurrentLocation()) {
+            if (auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*location, false)); !name.empty()) {
+                return name;
+            }
+        }
+        if (auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(cell, false)); !name.empty()) {
+            return name;
+        }
+        if (auto name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(place, false)); !name.empty()) {
+            return name;
+        }
+        return std::format("{} 0x{:X}", ref.first, ref.second);
+    }
+
+    /**
+     * Saves where the player is as a bookmark: the interior cell, or the exterior's worldspace, the position and the
+     * player's heading, and the time. The name given, cleaned, or the place, the date and the time where it is empty, made unique
+     * with " 2", " 3". Refused while the file cannot be read as TOML, so a hand edit is not written over.
+     */
+    ActionResult bookmarkHere(const Params& params)
+    {
+        const auto player = loadedPlayer();
+        const auto cell = player ? player->GetParentCell() : nullptr;
+        if (!cell) {
+            return ActionResult::refused(g_strings.get("navigation.bookmark.noGame"));
+        }
+        auto read = cheats_tools::areas::navigation::readBookmarks(g_bookmarksFile);
+        if (!read.error.empty()) {
+            return ActionResult::refused(g_strings.format("navigation.bookmarks.fileError", read.error));
+        }
+        const auto world = worldOf(*cell);
+        RE::TESForm* place = world ? static_cast<RE::TESForm*>(world) : cell;
+        const auto ref = pluginOf(*place);
+        if (!ref) {
+            return ActionResult::refused(g_strings.get("navigation.bookmark.noPlugin"));
+        }
+        const auto now = localNow();
+        const auto here = placeName(*player, *cell, *place, *ref);
+        const auto given = cheats_tools::navigation::cleanBookmarkName(params.getString("name"));
+        const auto date = g_strings.format("bookmarks.dateShort", now.tm_mday, g_strings.get(std::format("bookmarks.monthShort.{}", now.tm_mon + 1)));
+        const auto name =
+            cheats_tools::navigation::uniqueBookmarkName(read.bookmarks, given.empty() ? cheats_tools::navigation::placeTimeName(here, date, now.tm_hour, now.tm_min) : given);
+        const auto position = player->GetPosition();
+        read.bookmarks.push_back({ .name = name,
+            .plugin = ref->first,
+            .localId = ref->second,
+            .place = here,
+            .x = position.x,
+            .y = position.y,
+            .z = position.z,
+            .heading = headingDegrees(player->data.angle.z),
+            .saved = cheats_tools::navigation::savedText(
+                { .year = now.tm_year + 1900, .month = now.tm_mon + 1, .day = now.tm_mday, .hour = now.tm_hour, .minute = now.tm_min, .second = now.tm_sec }) });
+        if (const auto error = cheats_tools::areas::navigation::writeBookmarks(g_bookmarksFile, read.bookmarks); !error.empty()) {
+            return ActionResult::failed(g_strings.format("navigation.bookmarks.writeError", error));
+        }
+        logger::info("Navigation: bookmark '{}' at {} ({} 0x{:X}) {:.0f}, {:.0f}, {:.0f}", name, here, ref->first, ref->second, position.x, position.y, position.z);
+        auto result = ActionResult::done(g_strings.format("navigation.bookmark.done", name));
+        result.data = { { "name", name } };
+        return result;
+    }
+
+    /**
+     * Moves the player to a bookmark by its name: its cell or worldspace, position and heading. Refused where its plugin
+     * is not loaded, or does not have the place.
+     */
+    ActionResult goBookmark(const Params& params)
+    {
+        if (const auto blocked = goBlocked(); !blocked.empty()) {
+            return ActionResult::refused(blocked);
+        }
+        const auto read = cheats_tools::areas::navigation::readBookmarks(g_bookmarksFile);
+        if (!read.error.empty()) {
+            return ActionResult::refused(g_strings.format("navigation.bookmarks.fileError", read.error));
+        }
+        const auto& name = params.getString("name");
+        const auto found = cheats_tools::navigation::findBookmark(read.bookmarks, name);
+        if (!found) {
+            return ActionResult::refused(g_strings.format("navigation.bookmark.notFound", name));
+        }
+        const auto& bookmark = read.bookmarks[*found];
+        const auto [world, cell] = placeOf(formOf({ .plugin = bookmark.plugin, .localId = bookmark.localId }));
+        if (!world && !cell) {
+            return ActionResult::refused(
+                g_strings.format(fileOf(bookmark.plugin) ? "navigation.goBookmark.noPlace" : "navigation.goBookmark.notLoaded", bookmark.name, bookmark.plugin));
+        }
+        queueMove(*loadedPlayer(), world, cell, RE::NiPoint3(bookmark.x, bookmark.y, bookmark.z), headingRadians(bookmark.heading));
+        logger::info("Navigation: go to bookmark '{}' ({} 0x{:X})", bookmark.name, bookmark.plugin, bookmark.localId);
+        auto result = ActionResult::done(g_strings.format("navigation.goBookmark.done", bookmark.name));
+        result.data = { { "name", bookmark.name } };
+        return result;
+    }
+
+    /**
+     * Removes a bookmark by its name from the file, at once: it is the mod's own, not the game's. Refused while the file
+     * cannot be read as TOML.
+     */
+    ActionResult removeBookmark(const Params& params)
+    {
+        auto read = cheats_tools::areas::navigation::readBookmarks(g_bookmarksFile);
+        if (!read.error.empty()) {
+            return ActionResult::refused(g_strings.format("navigation.bookmarks.fileError", read.error));
+        }
+        const auto& name = params.getString("name");
+        const auto found = cheats_tools::navigation::findBookmark(read.bookmarks, name);
+        if (!found) {
+            return ActionResult::refused(g_strings.format("navigation.bookmark.notFound", name));
+        }
+        const auto removed = read.bookmarks[*found].name;
+        read.bookmarks.erase(read.bookmarks.begin() + static_cast<std::ptrdiff_t>(*found));
+        if (const auto error = cheats_tools::areas::navigation::writeBookmarks(g_bookmarksFile, read.bookmarks); !error.empty()) {
+            return ActionResult::failed(g_strings.format("navigation.bookmarks.writeError", error));
+        }
+        logger::info("Navigation: bookmark '{}' removed", removed);
+        return ActionResult::done(g_strings.format("navigation.removeBookmark.done", removed));
+    }
 }
 
 namespace cheats_tools::areas::navigation
 {
     /**
-     * Registers the navigation actions, each persistent: the moves change where the player is, and Show and Enable
-     * change flags the save keeps.
+     * Registers the navigation actions, each persistent: the moves change where the player is, Show and Enable change
+     * flags the save keeps, and the bookmarks are kept in `bookmarksFile`, read again on each run.
      */
-    void registerNavigationActions(ActionRegistry& registry)
+    void registerNavigationActions(ActionRegistry& registry, const std::filesystem::path& bookmarksFile)
     {
+        g_bookmarksFile = bookmarksFile;
+        registry.add({ .id = BOOKMARK,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string()) } },
+            .run = bookmarkHere });
+        registry.add({ .id = GO_BOOKMARK, .actionClass = ActionClass::Persistent, .params = { { .name = "name", .type = ParamType::String } }, .run = goBookmark });
+        registry.add({ .id = REMOVE_BOOKMARK, .actionClass = ActionClass::Persistent, .params = { { .name = "name", .type = ParamType::String } }, .run = removeBookmark });
         registry.add({ .id = GO_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = goMarker });
         registry.add({ .id = GO_TEST_CELL, .actionClass = ActionClass::Persistent, .params = { { .name = "cell", .type = ParamType::String } }, .run = goTestCell });
         registry.add({ .id = GO_POSITION,
@@ -467,6 +633,20 @@ namespace cheats_tools::areas::navigation
         }
         const auto form = formOf({ .plugin = std::string(cell.plugin), .localId = cell.localId });
         return form && form->As<RE::TESObjectCELL>();
+    }
+
+    /**
+     * Whether a bookmark's Go can run: its place is an interior cell or a worldspace of the load order, its plugin is not
+     * loaded, or the plugin lacks the place. Not available before the game's data is loaded.
+     */
+    cheats_tools::navigation::BookmarkPlace bookmarkPlace(const cheats_tools::navigation::Bookmark& bookmark)
+    {
+        using cheats_tools::navigation::BookmarkPlace;
+        if (!g_gameDataLoaded || !fileOf(bookmark.plugin)) {
+            return BookmarkPlace::PluginMissing;
+        }
+        const auto [world, cell] = placeOf(formOf({ .plugin = bookmark.plugin, .localId = bookmark.localId }));
+        return world || cell ? BookmarkPlace::Available : BookmarkPlace::PlaceMissing;
     }
 
     /**

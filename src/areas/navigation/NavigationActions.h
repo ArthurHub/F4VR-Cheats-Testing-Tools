@@ -1,11 +1,13 @@
 #pragma once
 
 #include <array>
+#include <filesystem>
 #include <string_view>
 
 #include <nlohmann/json.hpp>
 
 #include "actions/ActionRegistry.h"
+#include "navigation/Bookmarks.h"
 #include "navigation/MarkerList.h"
 #include "navigation/TestCells.h"
 
@@ -24,14 +26,20 @@ namespace cheats_tools::areas::navigation
     // enabled, discovered, visited) and `query`
     inline constexpr auto SHOW_MARKERS = "navigation.showMarkers";
     inline constexpr auto ENABLE_MARKERS = "navigation.enableMarkers";
+    // the bookmarks, persistent, the mod's own file: Bookmark here (`name`, empty for the place, the date and the time), and a
+    // bookmark's Go and Remove (`name`)
+    inline constexpr auto BOOKMARK = "navigation.bookmark";
+    inline constexpr auto GO_BOOKMARK = "navigation.goBookmark";
+    inline constexpr auto REMOVE_BOOKMARK = "navigation.removeBookmark";
 
     // the actions that move the player, each of which minimizes the panel as it is done
-    inline constexpr std::array<std::string_view, 3> MOVES{ GO_MARKER, GO_TEST_CELL, GO_POSITION };
+    inline constexpr std::array<std::string_view, 4> MOVES{ GO_MARKER, GO_TEST_CELL, GO_POSITION, GO_BOOKMARK };
 
-    void registerNavigationActions(actions::ActionRegistry& registry);
+    void registerNavigationActions(actions::ActionRegistry& registry, const std::filesystem::path& bookmarksFile);
     void setGameDataLoaded();
     void onSessionLoaded();
     bool testCellLoaded(const cheats_tools::navigation::TestCell& cell);
+    cheats_tools::navigation::BookmarkPlace bookmarkPlace(const cheats_tools::navigation::Bookmark& bookmark);
     cheats_tools::navigation::MarkerList* markerList();
     nlohmann::json readMarkers(const nlohmann::json& args);
     nlohmann::json readPosition();

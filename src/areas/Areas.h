@@ -19,6 +19,7 @@ namespace cheats_tools::areas
         std::shared_ptr<ui::PageView> console;
         std::shared_ptr<ui::PageView> perks;
         std::shared_ptr<ui::PageView> markers;
+        std::shared_ptr<ui::PageView> bookmarks;
         std::shared_ptr<ui::PageView> testCells;
     };
 

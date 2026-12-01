@@ -1,0 +1,252 @@
+#include "BookmarksView.h"
+
+#include <ctime>
+#include <format>
+#include <utility>
+
+#include "NavigationActions.h"
+#include "imgui/controls/Rows.h"
+#include "strings/Strings.h"
+#include "ui/ActionRows.h"
+#include "ui/Drawing.h"
+#include "ui/Rows.h"
+
+using cheats_tools::navigation::Bookmark;
+using cheats_tools::navigation::BookmarkPlace;
+using cheats_tools::strings::g_strings;
+
+namespace
+{
+    namespace controls = f4cf::imgui::controls;
+
+    // the key of Bookmark here's row: its text, and its targets
+    constexpr auto HERE_KEY = "bookmarks.here";
+
+    /**
+     * A bookmark's row key: its name, as Go and Remove take it.
+     */
+    std::string bookmarkKey(const Bookmark& bookmark)
+    {
+        return "bookmark:" + bookmark.name;
+    }
+
+    /**
+     * The computer's year now, which a date of this year is told without.
+     */
+    int currentYear()
+    {
+        const auto now = std::time(nullptr);
+        std::tm local{};
+        localtime_s(&local, &now);
+        return local.tm_year + 1900;
+    }
+}
+
+namespace cheats_tools::areas::navigation
+{
+    BookmarksView::BookmarksView(BookmarksHost host)
+        : _host(std::move(host))
+    {}
+
+    /**
+     * Bookmark here at the top, then under the Bookmarks heading the list, newest first, each a row. Where the file is
+     * not TOML it says what is wrong in place of the list; with no bookmark, that there is none yet or that the search
+     * found none; and where the file left some out, how many.
+     */
+    std::optional<ui::PointedRow> BookmarksView::draw([[maybe_unused]] const float width, [[maybe_unused]] const float height)
+    {
+        if (_stale) {
+            refresh();
+        }
+        auto pointed = drawHere();
+        controls::sectionHeading(g_strings.get("bookmarks.section"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
+        if (!_read.error.empty()) {
+            ui::drawMutedText(g_strings.format("bookmarks.fileError", _read.error), controls::rowWidth());
+        } else if (_shown.empty()) {
+            ui::drawMutedText(g_strings.get(_query.empty() ? "bookmarks.none" : "bookmarks.nothingMatches"), controls::rowWidth());
+        }
+        for (const auto place : _shown) {
+            if (auto rowPointed = drawBookmark(place)) {
+                pointed = std::move(rowPointed);
+            }
+        }
+        if (_read.skipped > 0) {
+            ui::drawMutedText(g_strings.format("bookmarks.skipped", _read.skipped), controls::rowWidth());
+        }
+        // a run's result can change the file as the rows are drawn
+        if (_stale) {
+            refresh();
+        }
+        return pointed;
+    }
+
+    /**
+     * Keeps the panel's query, so the list shows only the bookmarks it finds by name, and answers how many of them match
+     * it, which the area list counts. Asking reads the file the first time.
+     */
+    std::size_t BookmarksView::search(const search::SearchQuery& query)
+    {
+        _query = query;
+        if (_stale) {
+            refresh();
+        } else {
+            _shown = find(_query);
+        }
+        return query.empty() ? 0 : _shown.size();
+    }
+
+    /**
+     * The page is shown: the file is read again, as it may have been edited by hand.
+     */
+    void BookmarksView::shown([[maybe_unused]] const bool searching)
+    {
+        _stale = true;
+    }
+
+    /**
+     * Reads the file again and takes the list's bookmarks.
+     */
+    void BookmarksView::refresh()
+    {
+        _read = _host.read ? _host.read() : cheats_tools::navigation::BookmarksRead{};
+        _shown = find(_query);
+        _stale = false;
+    }
+
+    /**
+     * The places of the bookmarks whose names the query finds, newest first; every one for an empty query.
+     */
+    std::vector<std::size_t> BookmarksView::find(const search::SearchQuery& query) const
+    {
+        std::vector<std::size_t> places;
+        for (const auto place : cheats_tools::navigation::newestFirst(_read.bookmarks)) {
+            if (query.empty() || search::matchesName(query, search::FoldedName(_read.bookmarks[place].name))) {
+                places.push_back(place);
+            }
+        }
+        return places;
+    }
+
+    /**
+     * Bookmark here at the cursor: the Name field and Save, which saves where the player is with the name typed, or the
+     * place, the date and the time with none. A bookmark made clears the field and reads the file again.
+     */
+    std::optional<ui::PointedRow> BookmarksView::drawHere()
+    {
+        const auto label = g_strings.get(HERE_KEY);
+        const auto placeholder = g_strings.get("bookmarks.here.placeholder");
+        const auto button = g_strings.get("bookmarks.here.save");
+        const auto drawn = _here.draw(ImGui::GetCursorScreenPos(),
+            { .key = HERE_KEY,
+                .label = label,
+                .placeholder = placeholder,
+                .buttonText = button,
+                .maxLength = static_cast<int>(cheats_tools::navigation::BOOKMARK_NAME_MAX_LENGTH),
+                .mark = _hereResult.mark() });
+        if (drawn.given && _host.run) {
+            _host.run(BOOKMARK, { { "name", _here.name() } }, [this](const actions::ActionResult& result) {
+                _hereResult.set(result);
+                if (result.isDone()) {
+                    _here.clear();
+                    _stale = true;
+                }
+            });
+        }
+        _hereResult.follow(drawn.hovered);
+        if (!drawn.hovered) {
+            return std::nullopt;
+        }
+        ui::PointedRow pointed{ .text = label, .help = g_strings.get(drawn.onField ? "bookmarks.here.field.help" : std::string("action.") + BOOKMARK + ".help") };
+        _hereResult.tell(pointed);
+        return pointed;
+    }
+
+    /**
+     * A bookmark's row at the cursor, an action row (ui::drawActionRow): its name, Remove before Go, pressed on its
+     * buttons only, as Go goes through a loading screen, and the favorite star in the slot. Disabled where its plugin or
+     * its place is missing, its Remove still pressed. The help line says where it is and when it was saved, or why Go
+     * cannot run, or what Remove does.
+     */
+    std::optional<ui::PointedRow> BookmarksView::drawBookmark(const std::size_t place)
+    {
+        const auto bookmark = _read.bookmarks[place];
+        const auto key = bookmarkKey(bookmark);
+        const auto found = ui::foundIn(_query, bookmark.name);
+        const auto available = _host.place ? _host.place(bookmark) : BookmarkPlace::Available;
+        const auto removeText = g_strings.get(std::string("action.") + REMOVE_BOOKMARK);
+        std::size_t stop = 0;
+        const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
+            { .key = key,
+                .label = bookmark.name,
+                .buttonText =
+                    [](int) {
+                        return g_strings.get(std::string("action.") + GO_BOOKMARK);
+                    },
+                .enabled = available == BookmarkPlace::Available,
+                .mark = _resultName == bookmark.name ? _result.mark() : controls::Mark::None,
+                .found = found,
+                .secondText = removeText,
+                .secondWhileDisabled = true,
+                .wholeRow = false },
+            stop);
+        const auto keep = [this, name = bookmark.name](const bool changesFile) {
+            return [this, name, changesFile](const actions::ActionResult& result) {
+                _result.set(result);
+                _resultName = name;
+                if (changesFile && result.isDone()) {
+                    _stale = true;
+                }
+            };
+        };
+        if (drawn.pressed && _host.run) {
+            _host.run(GO_BOOKMARK, { { "name", bookmark.name } }, keep(false));
+        } else if (drawn.second && _host.run) {
+            _host.run(REMOVE_BOOKMARK, { { "name", bookmark.name } }, keep(true));
+        }
+        if (_resultName == bookmark.name) {
+            _result.follow(drawn.hovered);
+        }
+        if (drawn.onStar) {
+            return ui::favoritePointed();
+        }
+        if (!drawn.hovered) {
+            return std::nullopt;
+        }
+        std::string help;
+        if (drawn.onSecond) {
+            help = g_strings.get(std::string("action.") + REMOVE_BOOKMARK + ".help");
+        } else {
+            help = placeHelp(bookmark);
+            if (available == BookmarkPlace::PluginMissing) {
+                help = g_strings.format("bookmarks.row.pluginMissing", bookmark.plugin) + " " + help;
+            } else if (available == BookmarkPlace::PlaceMissing) {
+                help = g_strings.format("bookmarks.row.placeMissing", bookmark.plugin) + " " + help;
+            } else {
+                help += " " + g_strings.get("bookmarks.row.go");
+            }
+        }
+        ui::PointedRow pointed{ .text = bookmark.name, .help = std::move(help) };
+        if (_resultName == bookmark.name) {
+            _result.tell(pointed);
+        }
+        return pointed;
+    }
+
+    /**
+     * Where a bookmark is and when it was saved: "Nuka-Town USA, facing east; saved 28 November, 09:41.", the year
+     * told where it is not this one, and no date where the file has none that reads.
+     */
+    std::string BookmarksView::placeHelp(const Bookmark& bookmark) const
+    {
+        const auto placeText = bookmark.place.empty() ? std::format("{} 0x{:X}", bookmark.plugin, bookmark.localId) : bookmark.place;
+        const auto facing = g_strings.get(std::format("bookmarks.facing.{}", cheats_tools::navigation::compassPoint(bookmark.heading)));
+        const auto saved = cheats_tools::navigation::parseSaved(bookmark.saved);
+        if (!saved) {
+            return g_strings.format("bookmarks.row.helpNoDate", placeText, facing);
+        }
+        const auto month = g_strings.get(std::format("bookmarks.month.{}", saved->month));
+        const auto date =
+            saved->year == currentYear() ? g_strings.format("bookmarks.date", saved->day, month) : g_strings.format("bookmarks.dateYear", saved->day, month, saved->year);
+        return g_strings.format("bookmarks.row.help", placeText, facing, date, std::format("{:02}:{:02}", saved->hour, saved->minute));
+    }
+}

@@ -11,6 +11,7 @@
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/items/BulkAddsView.h"
 #include "areas/items/ItemBrowserView.h"
+#include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
 #include "areas/player/PerksView.h"
@@ -69,6 +70,7 @@ namespace cheats_tools
         // Player » Perks' view, which keeps its folds while the panel is closed
         std::shared_ptr<areas::player::PerksView> _perksView;
         std::shared_ptr<areas::navigation::MapMarkersView> _markersView;
+        std::shared_ptr<areas::navigation::BookmarksView> _bookmarksView;
         std::shared_ptr<areas::navigation::TestCellsView> _testCellsView;
 
         // the mod's devbench actions, which run the same actions and drive the same panel

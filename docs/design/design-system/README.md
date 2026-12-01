@@ -105,7 +105,7 @@ Mods Config's `ImGuiStyle` and `ImGuiCol_` tables apply unchanged: generate `The
 - **Rows**: the name `space-3` inside the row's frame, with the amber dot after it while changed, then the `control-width` control column: the control right-aligned, then the 48 px slot. The slot holds the favorite star (a cheat, an action); a value's slot is empty. The slot is always reserved, so controls line up.
 - **Help line** (`HelpLine`): Mods Config's help line, `footer-height`, at the foot of every page, the front page's too. "Name: help" for the row under the ray, its result first; the last result when the ray is off the rows. No buttons: Run again and Reset all are on the front page.
 - **Empty** (`EmptyStates`): a page with nothing to show keeps its rows and sections; a row that cannot act is disabled and says why in its name, and an empty section has one line in `green-muted`.
-- **Naming a save or a place**: a row named for what it does ("Save here", "Bookmark here"), a Name field, and **Save**. Left empty, the name is the place and the time.
+- **Naming a save or a place**: a row named for what it does ("Save here", "Bookmark here"), a Name field, and **Save**. Left empty, the name is the place and the time, a bookmark's with the date too.
 - **No two-line rows.** Every row is one line; what it has beyond its name and control is in the help line.
 - **Opening**: only from the mod's entry in Mods Config FO4 VR's quick launch, which closes Mods Config and opens the panel on the front page. No binding or holotape.
 - **Minimized**: the panel is hidden and keeps the open page; Restore brings it back there. The wrist keeps the Restore and Exit buttons, as Mods Config's. Close forgets the page: the next open is the front page.
