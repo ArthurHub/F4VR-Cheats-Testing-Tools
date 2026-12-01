@@ -391,7 +391,8 @@ namespace cheats_tools::ui
     }
 
     /**
-     * A page of an area: its help, then a row for each of its actions that is registered. A switch shows whether its
+     * A page of an area: a row for each of its actions that is registered; its help is in the help line as the ray is on
+     * its name in the area list, not above its rows. A switch shows whether its
      * action is on, in amber with the dot while it is, and a press flips it; an action row runs its action with the
      * defaults of its parameters, or the amount picked where it has stops, a destructive one in red after the
      * confirmation, and each has the favorite star in its slot. A value row is a slider over the game's value, its slot
@@ -402,7 +403,6 @@ namespace cheats_tools::ui
     ToolPanel::Drawn ToolPanel::drawPage(const Area& area, const Page& page)
     {
         Drawn drawn;
-        drawPageHelp(pageKey(area, page) + ".help");
         if (page.view) {
             const float rowsHeight = static_cast<float>(page.rows.size()) * (look().controlHeight + look().space1);
             const float height = ImGui::GetContentRegionAvail().y - rowsHeight;
@@ -526,16 +526,6 @@ namespace cheats_tools::ui
             }
         }
         return spec ? spec->detail : std::string();
-    }
-
-    /**
-     * A page's help, from the strings: a key they do not have draws nothing.
-     */
-    void ToolPanel::drawPageHelp(const std::string& key)
-    {
-        if (g_strings.has(key)) {
-            ui::drawMutedText(g_strings.get(key), controls::rowWidth());
-        }
     }
 
     /**

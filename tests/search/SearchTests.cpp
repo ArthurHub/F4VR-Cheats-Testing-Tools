@@ -25,6 +25,21 @@ TEST_CASE("Search: a word matches the start of a word, in any case and without a
     CHECK(matchRanges(SearchQuery("god"), "God mode") == std::vector<TextRange>{ { 0, 3 } });
     CHECK(matchRanges(SearchQuery("MODE"), "God mode") == std::vector<TextRange>{ { 4, 8 } });
     CHECK(matchRanges(SearchQuery("ode"), "God mode").empty());
+}
+
+TEST_CASE("An editor ID is searched by its words, split at case and digits, its matches in its own bytes")
+{
+    CHECK(identifierWords("DebugRange") == "Debug Range");
+    CHECK(identifierWords("QASmoke") == "QA Smoke");
+    CHECK(identifierWords("zUnusedCellar02") == "z Unused Cellar 02");
+    CHECK(identifierWords("CTEST") == "CTEST");
+    CHECK(identifierWords("testau") == "testau");
+    CHECK(identifierWords("TestCory01") == "Test Cory 01");
+
+    CHECK(matchIdentifierRanges(SearchQuery("range"), "DebugRange") == std::vector<TextRange>{ { 5, 10 } });
+    CHECK(matchIdentifierRanges(SearchQuery("unused cellar"), "zUnusedCellar02") == std::vector<TextRange>{ { 1, 7 }, { 7, 13 } });
+    CHECK(matchIdentifierRanges(SearchQuery("02"), "zUnusedCellar02") == std::vector<TextRange>{ { 13, 15 } });
+    CHECK(matchIdentifierRanges(SearchQuery("ange"), "DebugRange").empty());
     CHECK(matchRanges(SearchQuery("cafe"), "Caf\xC3\xA9 table") == std::vector<TextRange>{ { 0, 5 } });
     CHECK(SearchQuery(" , ").empty());
 }

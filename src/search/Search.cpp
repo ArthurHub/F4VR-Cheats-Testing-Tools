@@ -326,6 +326,65 @@ namespace cheats_tools::search
     }
 
     /**
+     * An editor ID as words, for the search, which matches the start of a word: a space before an upper-case letter after
+     * a lower-case one, before the last of a run of upper-case letters that a lower-case one follows, and between a
+     * letter and a digit. "DebugRange" is "Debug Range", "QASmoke" "QA Smoke", "zUnusedCellar02" "z Unused Cellar 02".
+     * ASCII, as editor IDs are.
+     */
+    std::string identifierWords(const std::string_view id)
+    {
+        const auto isUpper = [](const char c) {
+            return c >= 'A' && c <= 'Z';
+        };
+        const auto isLower = [](const char c) {
+            return c >= 'a' && c <= 'z';
+        };
+        const auto isDigit = [](const char c) {
+            return c >= '0' && c <= '9';
+        };
+        std::string words;
+        for (std::size_t at = 0; at < id.size(); ++at) {
+            const char c = id[at];
+            if (at > 0) {
+                const char before = id[at - 1];
+                const bool next = at + 1 < id.size() && isLower(id[at + 1]);
+                const bool upperStarts = isUpper(c) && (isLower(before) || isDigit(before) || (isUpper(before) && next));
+                const bool digitStarts = isDigit(c) && (isUpper(before) || isLower(before));
+                const bool letterAfterDigit = (isUpper(c) || isLower(c)) && isDigit(before);
+                if (upperStarts || digitStarts || letterAfterDigit) {
+                    words += ' ';
+                }
+            }
+            words += c;
+        }
+        return words;
+    }
+
+    /**
+     * Where a query matched an editor ID by its words (identifierWords), as ranges of the editor ID's own bytes, which
+     * the panel underlines in the editor ID it shows.
+     */
+    std::vector<TextRange> matchIdentifierRanges(const SearchQuery& query, const std::string_view id)
+    {
+        const auto words = identifierWords(id);
+        // each byte of the words at its byte of the editor ID; a space put in at the byte after it
+        std::vector<std::size_t> origin;
+        std::size_t at = 0;
+        for (const char c : words) {
+            origin.push_back(at);
+            if (at < id.size() && c == id[at]) {
+                ++at;
+            }
+        }
+        origin.push_back(id.size());
+        auto ranges = matchRanges(query, words);
+        for (auto& range : ranges) {
+            range = { .begin = origin[range.begin], .end = origin[range.end] };
+        }
+        return ranges;
+    }
+
+    /**
      * What a query finds in the panel's areas: in each, the rows that match, with the names of their area and page as
      * context, the pages they are on, and a page or an area found by its name with all of it. Nothing for an empty query.
      */

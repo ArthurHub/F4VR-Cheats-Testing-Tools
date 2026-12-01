@@ -151,7 +151,22 @@ namespace cheats_tools
                     _toolPanel.showResult(actionId, result);
                     return result;
                 } });
-        const areas::PanelViews views{ .itemBrowser = _itemBrowserView, .bulkAdds = _bulkAddsView, .console = _consoleView, .perks = _perksView, .markers = _markersView };
+        _testCellsView = std::make_shared<areas::navigation::TestCellsView>(areas::navigation::TestCellsHost{ .loaded =
+                                                                                                                  [](const navigation::TestCell& cell) {
+                                                                                                                      return areas::navigation::testCellLoaded(cell);
+                                                                                                                  },
+            .go =
+                [this](const std::string& editorId) {
+                    auto result = _actionRegistry.run(areas::navigation::GO_TEST_CELL, { { "cell", editorId } });
+                    _toolPanel.showResult(areas::navigation::GO_TEST_CELL, result);
+                    return result;
+                } });
+        const areas::PanelViews views{ .itemBrowser = _itemBrowserView,
+            .bulkAdds = _bulkAddsView,
+            .console = _consoleView,
+            .perks = _perksView,
+            .markers = _markersView,
+            .testCells = _testCellsView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {

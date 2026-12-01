@@ -13,6 +13,7 @@
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "areas/navigation/MapMarkersView.h"
+#include "areas/navigation/TestCellsView.h"
 #include "strings/EmbeddedStrings.h"
 
 // The panel drawn without the game and saved as an image, to look at a change of the UI against the design system's
@@ -285,4 +286,30 @@ TEST_CASE("Panel render: Navigation » Map markers, All worldspaces, the ray on 
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("navigation-markers-all"));
+}
+
+TEST_CASE("Panel render: Navigation » Test cells, Fallout4.esm folded, the ray on a cell", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    const auto view = std::make_shared<areas::navigation::TestCellsView>(areas::navigation::TestCellsHost{ .loaded = [](const navigation::TestCell&) {
+        return true;
+    } });
+    const auto markers = std::make_shared<areas::navigation::MapMarkersView>(areas::navigation::MapMarkersHost{ .markers = [] {
+        return static_cast<const navigation::MarkerList*>(nullptr);
+    } });
+    panel.setAreas({ { .id = "navigation", .pages = { { .id = "markers", .view = markers }, { .id = "testCells", .view = view } } },
+        { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 1);
+    test_panel::drawFrames(panel, 3);
+    test_panel::pressTarget(panel, "row", "section:Fallout4.esm");
+    const auto at = test_panel::targetAt("row", "TestTony");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("navigation-test-cells"));
 }

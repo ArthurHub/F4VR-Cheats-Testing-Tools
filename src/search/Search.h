@@ -137,5 +137,7 @@ namespace cheats_tools::search
 
     bool matchesName(const SearchQuery& query, const FoldedName& name);
     std::vector<TextRange> matchRanges(const SearchQuery& query, std::string_view name);
+    std::string identifierWords(std::string_view id);
+    std::vector<TextRange> matchIdentifierRanges(const SearchQuery& query, std::string_view id);
     PanelFound searchAreas(const std::vector<SearchArea>& areas, const SearchQuery& query);
 }

@@ -7,6 +7,7 @@
 
 #include "actions/ActionRegistry.h"
 #include "navigation/MarkerList.h"
+#include "navigation/TestCells.h"
 
 namespace cheats_tools::areas::navigation
 {
@@ -30,6 +31,7 @@ namespace cheats_tools::areas::navigation
     void registerNavigationActions(actions::ActionRegistry& registry);
     void setGameDataLoaded();
     void onSessionLoaded();
+    bool testCellLoaded(const cheats_tools::navigation::TestCell& cell);
     cheats_tools::navigation::MarkerList* markerList();
     nlohmann::json readMarkers(const nlohmann::json& args);
     nlohmann::json readPosition();

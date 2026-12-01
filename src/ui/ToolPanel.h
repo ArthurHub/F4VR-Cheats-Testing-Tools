@@ -150,7 +150,6 @@ namespace cheats_tools::ui
         Drawn drawFrontPage();
         Drawn drawPage(const Area& area, const Page& page);
         std::string drawValueRow(const actions::Action& action, const std::string& name, const std::vector<controls::TextRange>& found);
-        void drawPageHelp(const std::string& key);
         void drawConfirmation();
         void runConfirmed(bool saveFirst);
         void runNow(const std::string& actionId, const actions::ParamValues& params, const RowResultHandler& onResult);

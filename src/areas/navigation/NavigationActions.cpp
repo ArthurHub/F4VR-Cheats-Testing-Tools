@@ -458,6 +458,18 @@ namespace cheats_tools::areas::navigation
     }
 
     /**
+     * Whether the load order has a test cell, an interior of its plugin; false before the game's data is loaded.
+     */
+    bool testCellLoaded(const cheats_tools::navigation::TestCell& cell)
+    {
+        if (!g_gameDataLoaded) {
+            return false;
+        }
+        const auto form = formOf({ .plugin = std::string(cell.plugin), .localId = cell.localId });
+        return form && form->As<RE::TESObjectCELL>();
+    }
+
+    /**
      * The game's data is loaded, so the markers can be read from now.
      */
     void setGameDataLoaded()

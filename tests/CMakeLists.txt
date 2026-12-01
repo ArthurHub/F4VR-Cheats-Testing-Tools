@@ -68,6 +68,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ItemBrowserViewTests.cpp
   linked/areas/ItemKitsTests.cpp
   linked/areas/MapMarkersViewTests.cpp
+  linked/areas/TestCellsViewTests.cpp
   linked/areas/PerksViewTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
@@ -97,6 +98,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/MapMarkersView.cpp
   ${SOURCE_DIR}/areas/navigation/NavigationActions.cpp
+  ${SOURCE_DIR}/areas/navigation/TestCellsView.cpp
   ${SOURCE_DIR}/areas/player/PerkActions.cpp
   ${SOURCE_DIR}/areas/player/PerksView.cpp
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp

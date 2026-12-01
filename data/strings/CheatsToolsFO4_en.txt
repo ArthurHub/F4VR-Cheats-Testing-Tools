@@ -366,8 +366,34 @@ $player.level.lower	Not changed: the level only goes up from {}. Load an earlier
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
 $area.navigation	Navigation
-$area.navigation.help	Every map marker of the load order by worldspace, discovered or not, with Go. A search finds a marker by name.
+$area.navigation.help	Places to go to: every map marker of the load order, and the game's test cells. A search finds them by name.
 $page.navigation.markers	Map markers
+$page.navigation.markers.help	Every map marker of the load order by worldspace, discovered or not, with Go. A search finds a marker by name.
+$page.navigation.testCells	Test cells
+$page.navigation.testCells.help	The game's test and debug cells, gone to as the console's coc does. A map marker's Go takes you out.
+$testCells.none	The load order has none of the test cells.
+$testCells.nothingMatches	No test cell matches the search.
+$testCells.section.help	{} test cells. A press folds the plugin.
+$testCells.section.helpFolded	{} test cells, folded. A press opens the plugin.
+$testCells.row.help	Go moves you into the cell and minimizes the panel. A map marker's Go takes you out.
+$testCell.QASmoke.help	The QA hall: power armor stations, and chests of every consumable, component and scrap.
+$testCell.DebugCompanions.help	Companion tests: their terminals, a vendor, test citizens and boss trunks.
+$testCell.DebugJPSA.help	An office with raiders, feral ghouls and a Mr. Handy, and companion affinity triggers.
+$testCell.DebugRange.help	A firing range: 27 targets standing still, workbenches and the debug pipe guns.
+$testCell.CTEST.help	A small room with a weapons workbench and beds.
+$testCell.zUnusedCave.help	An empty cave.
+$testCell.zUnusedCellar02.help	A cellar with a feral ghoul ambush, an explosives box and a safe.
+$testCell.zUnusedFalloutShelter02.help	A small fallout shelter with a wall safe and kitchen clutter.
+$testCell.zUnusedFinancial23.help	An office tower floor with elevators, raiders and a tripwire.
+$testCell.zUnusedGrenades.help	A raider den with grenadiers, a ghoul ambush and an explosives box.
+$testCell.zUnusedSubwayTerminalShowcase.help	A subway station with raiders, turrets, terminals and a cooking fire.
+$testCell.zUnusedTheater46A.help	Theater offices with desks and file cabinets, empty.
+$testCell.zUnusedTheaterLaundromat.help	A laundromat full of washers and dryers.
+$testCell.testau.help	Automatron's robot test: assaultron, sentry bot, eyebot and protectron ambushes, and a terminal.
+$testCell.TestTony.help	Far Harbor's props: fog condensers, banners, Vim machines, coastal trapper armor and Children of Atom gear.
+$testCell.RJAnglerTest.help	One aggressive angler in a room.
+$testCell.TestDrewWorkshop.help	Contraptions' power armor station with two paint jobs, a weapons workbench and beds.
+$testCell.TestCory01.help	Nuka-World's rides and arcade: the Nukacade games, a Ferris wheel, soda machines and Nuka-Cola.
 $markers.notReadYet	The map markers are read once a game is loaded.
 $markers.none	No map marker here passes the filter.
 $markers.nothingMatches	No map marker here matches the search and the filter. From All worldspaces searches every worldspace.
