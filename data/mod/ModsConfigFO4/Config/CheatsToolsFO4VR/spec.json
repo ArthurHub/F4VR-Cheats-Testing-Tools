@@ -223,6 +223,25 @@
     },
     {
       "type": "section",
+      "text": "Actors",
+      "content": [
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "One NPC of each name",
+          "help": "Actors » Spawn lists one NPC of each name: the leveled one, whose variant the game picks for your level, else the first in load order. Off, it lists every record of a name.",
+          "default": true,
+          "storage": {
+            "path": ["Actors", "bOneNpcOfEachName"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
       "text": "Developer",
       "isCollapsible": true,
       "collapsed": true,

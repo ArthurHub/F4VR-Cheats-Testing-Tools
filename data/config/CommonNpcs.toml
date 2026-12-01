@@ -1,0 +1,151 @@
+# Common NPCs: the first source of Actors » Spawn, its NPCs in groups. The file is read again each time the page
+# opens.
+#
+# name - the group's name, as the page shows it
+# npcs - the group's NPCs, each { plugin = "<file name>", form = <form ID within the plugin> }: the form ID without
+#        the plugin's load-order index (0x0D0E2B for one of Fallout4.esm's raiders, 0x800 for a light plugin's first
+#        form), as the Spawn page's help line and devbench's npcs show it
+#
+# The groups are in the order of this file, each NPC in its group's. An NPC of a plugin that is not loaded is left
+# out, and so is a group left with none, so a group may hold a DLC's or a mod's NPCs. A group without a name or an
+# NPC is left out. A leveled NPC is the best pick: the game picks its variant for your level.
+
+[[group]]
+name = "Raiders"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x0D0E2B }, # Raider
+    { plugin = "Fallout4.esm", form = 0x07533E }, # Raider Veteran
+    { plugin = "Fallout4.esm", form = 0x1E7429 }, # Raider Psycho
+    { plugin = "Fallout4.esm", form = 0x1A734A }, # Berserk Raider
+]
+
+[[group]]
+name = "Gunners"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x04AB6C }, # Gunner
+    { plugin = "Fallout4.esm", form = 0x0CE985 }, # Gunner Conscript
+    { plugin = "Fallout4.esm", form = 0x03D646 }, # Gunner Mercenary
+    { plugin = "Fallout4.esm", form = 0x04CE40 }, # Gunner Commander
+    { plugin = "Fallout4.esm", form = 0x1C64A6 }, # Gunner Captain
+]
+
+[[group]]
+name = "Super mutants"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x01A00C }, # Super Mutant
+    { plugin = "Fallout4.esm", form = 0x0EDCC7 }, # Super Mutant Skirmisher
+    { plugin = "Fallout4.esm", form = 0x0EDCC8 }, # Super Mutant Brute
+    { plugin = "Fallout4.esm", form = 0x0EDCC9 }, # Super Mutant Enforcer
+    { plugin = "Fallout4.esm", form = 0x0EDCCA }, # Super Mutant Butcher
+    { plugin = "Fallout4.esm", form = 0x0EDCCB }, # Super Mutant Master
+    { plugin = "Fallout4.esm", form = 0x14AE58 }, # Super Mutant Suicider
+    { plugin = "Fallout4.esm", form = 0x14238B }, # Super Mutant Overlord
+]
+
+[[group]]
+name = "Ghouls"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x0758AD }, # Feral Ghoul
+    { plugin = "Fallout4.esm", form = 0x0D39EA }, # Feral Ghoul Roamer
+    { plugin = "Fallout4.esm", form = 0x07ED07 }, # Rotting Feral Ghoul
+    { plugin = "Fallout4.esm", form = 0x07ED08 }, # Withered Feral Ghoul
+    { plugin = "Fallout4.esm", form = 0x11669E }, # Gangrenous Feral Ghoul
+    { plugin = "Fallout4.esm", form = 0x1166A0 }, # Charred Feral Ghoul
+    { plugin = "Fallout4.esm", form = 0x07ED09 }, # Feral Ghoul Reaver
+]
+
+[[group]]
+name = "Synths"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x03D029 }, # Synth
+    { plugin = "Fallout4.esm", form = 0x09318C }, # Synth Strider
+    { plugin = "Fallout4.esm", form = 0x075342 }, # Synth Leader
+    { plugin = "Fallout4.esm", form = 0x10C4FA }, # Institute Courser
+]
+
+[[group]]
+name = "Robots"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x100D99 }, # Protectron
+    { plugin = "Fallout4.esm", form = 0x179C64 }, # Mr Handy
+    { plugin = "Fallout4.esm", form = 0x179C69 }, # Mr. Gutsy
+    { plugin = "Fallout4.esm", form = 0x0DF64A }, # Assaultron
+    { plugin = "Fallout4.esm", form = 0x0AE0BB }, # Sentry Bot
+    { plugin = "Fallout4.esm", form = 0x03FA5E }, # EyeBot
+]
+
+[[group]]
+name = "Animals"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x01D966 }, # Mole Rat
+    { plugin = "Fallout4.esm", form = 0x01D15A }, # Wild Mongrel
+    { plugin = "Fallout4.esm", form = 0x0B2BF2 }, # Attack Dog
+    { plugin = "Fallout4.esm", form = 0x08CA3C }, # Radstag
+    { plugin = "Fallout4.esm", form = 0x020480 }, # Brahmin
+    { plugin = "Fallout4.esm", form = 0x0A0F33 }, # Yao Guai
+    { plugin = "Fallout4.esm", form = 0x024002 }, # Mirelurk
+    { plugin = "Fallout4.esm", form = 0x0E12AB }, # Mirelurk Queen
+    { plugin = "Fallout4.esm", form = 0x01DB4C }, # Deathclaw
+]
+
+[[group]]
+name = "Insects"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x0475DF }, # Radroach
+    { plugin = "Fallout4.esm", form = 0x029469 }, # Bloatfly
+    { plugin = "Fallout4.esm", form = 0x1423B4 }, # Bloodbug
+    { plugin = "Fallout4.esm", form = 0x05FBB3 }, # Stingwing
+    { plugin = "Fallout4.esm", form = 0x0636AA }, # Radscorpion
+]
+
+[[group]]
+name = "Brotherhood"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x19632A }, # Brotherhood Initiate
+    { plugin = "Fallout4.esm", form = 0x175093 }, # Brotherhood Knight
+    { plugin = "Fallout4.esm", form = 0x15DFF4 }, # Brotherhood Knight-Sergeant
+    { plugin = "Fallout4.esm", form = 0x175092 }, # Brotherhood Knight-Captain
+    { plugin = "Fallout4.esm", form = 0x1F6B06 }, # Brotherhood Paladin
+    { plugin = "Fallout4.esm", form = 0x15DFFA }, # Brotherhood Lancer-Knight
+    { plugin = "Fallout4.esm", form = 0x15E003 }, # Brotherhood Scribe
+]
+
+[[group]]
+name = "Minutemen"
+npcs = [
+    { plugin = "Fallout4.esm", form = 0x0BB873 }, # Minuteman
+]
+
+[[group]]
+name = "Automatron"
+npcs = [
+    { plugin = "DLCRobot.esm", form = 0x004386 }, # Rust Devil
+    { plugin = "DLCRobot.esm", form = 0x001041 }, # Robobrain
+    { plugin = "DLCRobot.esm", form = 0x004E06 }, # Assaultron
+    { plugin = "DLCRobot.esm", form = 0x0103C8 }, # Sentry Bot
+    { plugin = "DLCRobot.esm", form = 0x008068 }, # EyeBot
+]
+
+[[group]]
+name = "Far Harbor"
+npcs = [
+    { plugin = "DLCCoast.esm", form = 0x002DAC }, # Trapper
+    { plugin = "DLCCoast.esm", form = 0x01C85F }, # Fog Ghoul
+    { plugin = "DLCCoast.esm", form = 0x05D6D6 }, # Mirelurk
+    { plugin = "DLCCoast.esm", form = 0x009583 }, # Angler
+    { plugin = "DLCCoast.esm", form = 0x02793B }, # Gulper
+    { plugin = "DLCCoast.esm", form = 0x00A2CA }, # Fog Crawler
+    { plugin = "DLCCoast.esm", form = 0x0180AA }, # Giant Hermit Crab
+]
+
+[[group]]
+name = "Nuka-World"
+npcs = [
+    { plugin = "DLCNukaWorld.esm", form = 0x007CEA }, # Disciple
+    { plugin = "DLCNukaWorld.esm", form = 0x00BE4B }, # Operator
+    { plugin = "DLCNukaWorld.esm", form = 0x00BE4C }, # Pack Member
+    { plugin = "DLCNukaWorld.esm", form = 0x0201E7 }, # Soldier Ant
+    { plugin = "DLCNukaWorld.esm", form = 0x0138B8 }, # Cave Cricket
+    { plugin = "DLCNukaWorld.esm", form = 0x01234C }, # Nukalurk
+    { plugin = "DLCNukaWorld.esm", form = 0x00D357 }, # Gatorclaw
+]

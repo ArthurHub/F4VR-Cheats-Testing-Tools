@@ -20,17 +20,22 @@ namespace
     }
 
     // the actor type keywords by kind, the first that a race has deciding: a synth's and a ghoul's race also have
-    // ActorTypeNPC, a robot's ActorTypeRobot alone; a vertibird's race has no actor type, only isVertibird, and is
-    // a robot's kind
-    constexpr std::array<std::pair<std::string_view, NpcType>, 9> TYPE_KEYWORDS{ { { "ActorTypeSynth", NpcType::Synths },
+    // ActorTypeNPC, a robot's ActorTypeRobot alone. Robots take the machines with a type of their own (turrets, Liberty
+    // Prime) and vertibirds, whose race has only isVertibird; super mutants their behemoths. Far Harbor's creature races
+    // (fog crawlers, hermit crabs) have no actor type, only the DLC's achievement keyword, checked last
+    constexpr std::array<std::pair<std::string_view, NpcType>, 13> TYPE_KEYWORDS{ { { "ActorTypeSynth", NpcType::Synths },
         { "ActorTypeRobot", NpcType::Robots },
+        { "ActorTypeTurret", NpcType::Robots },
+        { "ActorTypeLibertyPrime", NpcType::Robots },
         { "isVertibird", NpcType::Robots },
         { "ActorTypeGhoul", NpcType::Ghouls },
         { "ActorTypeFeralGhoul", NpcType::Ghouls },
         { "ActorTypeSuperMutant", NpcType::SuperMutants },
+        { "ActorTypeSuperMutantBehemoth", NpcType::SuperMutants },
         { "ActorTypeNPC", NpcType::Humans },
         { "ActorTypeCreature", NpcType::Creatures },
-        { "ActorTypeAnimal", NpcType::Creatures } } };
+        { "ActorTypeAnimal", NpcType::Creatures },
+        { "DLC03AchievementCreaturesKeyword", NpcType::Creatures } } };
 }
 
 namespace cheats_tools::actors

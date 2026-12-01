@@ -19,6 +19,10 @@ TEST_CASE("Spawning: a race's kind is the first actor type keyword it has")
     CHECK(npcTypeOf({ "actortypesupermutant" }) == NpcType::SuperMutants);
     CHECK(npcTypeOf({ "ActorTypeRobot" }) == NpcType::Robots);
     CHECK(npcTypeOf({ "ImmuneParalysis", "isVertibird" }) == NpcType::Robots);
+    CHECK(npcTypeOf({ "ActorTypeTurret", "ImmuneParalysis" }) == NpcType::Robots);
+    CHECK(npcTypeOf({ "ActorTypeLibertyPrime" }) == NpcType::Robots);
+    CHECK(npcTypeOf({ "ActorTypeSuperMutantBehemoth" }) == NpcType::SuperMutants);
+    CHECK(npcTypeOf({ "DLC03AchievementCreaturesKeyword", "ImmuneParalysis" }) == NpcType::Creatures);
     CHECK(npcTypeOf({ "ActorTypeAnimal" }) == NpcType::Creatures);
     CHECK(npcTypeOf({ "ActorTypeCreature", "ActorTypeMirelurk" }) == NpcType::Creatures);
     CHECK(npcTypeOf({ "SomeModKeyword" }) == NpcType::Other);

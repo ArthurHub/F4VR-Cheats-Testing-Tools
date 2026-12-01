@@ -1,8 +1,11 @@
 #pragma once
 
+#include <filesystem>
+
 #include <nlohmann/json.hpp>
 
 #include "actions/ActionRegistry.h"
+#include "actors/NpcIndex.h"
 
 namespace cheats_tools::areas::actors
 {
@@ -12,9 +15,11 @@ namespace cheats_tools::areas::actors
     // persistent: disables and marks for deletion every actor the mod spawned this session
     inline constexpr auto REMOVE_SPAWNED = "actors.removeSpawned";
 
-    void registerActorActions(actions::ActionRegistry& registry);
+    void registerActorActions(actions::ActionRegistry& registry, const std::filesystem::path& commonNpcsFile);
     void setGameDataLoaded();
     void onSessionLoaded();
+    cheats_tools::actors::NpcIndex* npcIndex();
+    void reloadCommonNpcs();
     void onFrameUpdate();
     nlohmann::json readNpcs(const nlohmann::json& args);
     nlohmann::json readSpawned();

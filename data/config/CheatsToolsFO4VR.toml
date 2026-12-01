@@ -79,6 +79,14 @@ bHideSortingTags = true
 bObtainableOnly = true
 
 
+[Actors]
+
+# Actors » Spawn lists one NPC of each name: dozens of records share a name ("Raider"), and the game keeps
+# nothing else to tell them apart. The one listed is the leveled one, whose variant the game picks for your
+# level, else the first in load order. Off, it lists every record.
+bOneNpcOfEachName = true
+
+
 [Debug]
 
 # The level of log message to output; 2 - info (basic), 1 - debug (more logs), 0 - trace (A LOT of logs)

@@ -36,6 +36,7 @@ namespace cheats_tools
         hideDataItems = config["Items"]["bHideDataItems"].value_or(true);
         hideSortingTags = config["Items"]["bHideSortingTags"].value_or(true);
         obtainableOnly = config["Items"]["bObtainableOnly"].value_or(true);
+        oneNpcOfEachName = config["Actors"]["bOneNpcOfEachName"].value_or(true);
 
         showTestSwitch = config["Debug"]["bShowTestSwitch"].value_or(false);
 

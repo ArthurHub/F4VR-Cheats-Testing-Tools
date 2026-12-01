@@ -48,6 +48,10 @@ namespace cheats_tools
         // gets them
         bool obtainableOnly = true;
 
+        // [Actors]: Actors » Spawn lists one NPC of each name in a source and a type, the leveled one first, then the first in
+        // load order
+        bool oneNpcOfEachName = true;
+
         // [Debug]: Developer » Session has the test switch, which only writes to the log
         bool showTestSwitch = false;
 

@@ -8,6 +8,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include "CommonNpcs.h"
+#include "Config.h"
+#include "actors/NpcIndex.h"
 #include "actors/Spawning.h"
 #include "areas/GameForms.h"
 #include "f4vr/F4VRUtils.h"
@@ -16,6 +19,8 @@
 #include "strings/Strings.h"
 
 using cheats_tools::actors::Disposition;
+using cheats_tools::actors::NpcEntry;
+using cheats_tools::actors::NpcIndex;
 using cheats_tools::actors::NpcType;
 using cheats_tools::strings::g_strings;
 using json = nlohmann::json;
@@ -42,25 +47,6 @@ namespace
     constexpr std::size_t MAX_LIMIT = 1000;
 
     /**
-     * An NPC record of the load order, as the scan reads it.
-     */
-    struct NpcRecord
-    {
-        std::uint32_t formId = 0;
-        std::string plugin;
-        std::uint32_t localId = 0;
-        std::size_t pluginRank = 0;
-        std::string name;
-        cheats_tools::search::FoldedName folded;
-        NpcType type = NpcType::Other;
-        bool unique = false;
-        bool leveled = false;
-        // flagged a character generation face preset, which the game's Unique companions are too
-        bool preset = false;
-        std::uint32_t race = 0;
-    };
-
-    /**
      * An actor the mod spawned this session, by its handle so a deleted one is not read.
      */
     struct Spawned
@@ -81,7 +67,8 @@ namespace
     };
 
     bool g_gameDataLoaded = false;
-    std::optional<std::vector<NpcRecord>> g_npcs;
+    std::optional<NpcIndex> g_npcs;
+    std::filesystem::path g_commonNpcsFile;
     std::vector<Spawned> g_spawned;
     std::vector<PendingFoe> g_pendingFoes;
 
@@ -178,7 +165,7 @@ namespace
      * file, the player, and the character generation face presets (PresetFemale1...): a record flagged a preset and
      * not Unique. A Unique one is kept and marked, as the game's companions (Piper, Preston Garvey) carry the flag.
      */
-    std::vector<NpcRecord> scanNpcs()
+    NpcIndex scanNpcs()
     {
         const auto dataHandler = RE::TESDataHandler::GetSingleton();
         if (!dataHandler) {
@@ -186,7 +173,11 @@ namespace
             return {};
         }
         const auto ranks = cheats_tools::areas::pluginRanks(*dataHandler);
-        std::vector<NpcRecord> npcs;
+        std::vector<std::string> plugins(ranks.size());
+        for (const auto& [name, rank] : ranks) {
+            plugins[rank] = name;
+        }
+        std::vector<NpcEntry> npcs;
         std::size_t presets = 0;
         std::size_t unnamed = 0;
         for (const auto npc : dataHandler->GetFormArray<RE::TESNPC>()) {
@@ -207,47 +198,38 @@ namespace
                 continue;
             }
             const auto rank = ranks.find(plugin->first);
+            if (rank == ranks.end()) {
+                continue;
+            }
             const auto facts = templateFacts(*npc);
             npcs.push_back({ .formId = npc->formID,
-                .plugin = plugin->first,
+                .plugin = rank->second,
                 .localId = plugin->second,
-                .pluginRank = rank == ranks.end() ? ranks.size() : rank->second,
-                .folded = cheats_tools::search::FoldedName(name),
+                .name = std::move(name),
                 .type = typeOf(facts.race),
                 .unique = npc->IsUnique(),
                 .leveled = facts.leveled,
                 .preset = npc->IsPreset(),
                 .race = facts.race ? facts.race->formID : 0 });
-            npcs.back().name = std::move(name);
         }
-        std::ranges::stable_sort(npcs, [](const NpcRecord& a, const NpcRecord& b) {
-            return a.name != b.name ? a.name < b.name : a.pluginRank != b.pluginRank ? a.pluginRank < b.pluginRank : a.localId < b.localId;
-        });
         logger::info("NPCs: {} NPCs read, {} face presets and {} with no name left out", npcs.size(), presets, unnamed);
-        return npcs;
+        return NpcIndex(std::move(plugins), std::move(npcs), {});
     }
 
     /**
-     * The NPC records, read on the first ask once the game's data is loaded; null before.
+     * Reads the Common NPCs file again into the index's groups, logging what it left out or could not read.
      */
-    const std::vector<NpcRecord>* npcRecords()
+    void readCommonGroups(NpcIndex& index)
     {
-        if (!g_npcs && g_gameDataLoaded) {
-            g_npcs = scanNpcs();
+        const auto read = cheats_tools::areas::actors::readCommonNpcs(g_commonNpcsFile);
+        if (!read.error.empty()) {
+            logger::warn("Common NPCs: {}", read.error);
         }
-        return g_npcs ? &*g_npcs : nullptr;
-    }
-
-    const NpcRecord* findNpc(const FormRef& ref)
-    {
-        const auto records = npcRecords();
-        if (!records) {
-            return nullptr;
-        }
-        const auto found = std::ranges::find_if(*records, [&](const NpcRecord& record) {
-            return record.localId == ref.localId && _stricmp(record.plugin.c_str(), ref.plugin.c_str()) == 0;
-        });
-        return found == records->end() ? nullptr : &*found;
+        index.setCommonGroups(read.groups);
+        logger::info("Common NPCs: {} groups, {} NPCs the load order lacks, {} left out for missing what they need",
+            index.commonGroups().size(),
+            index.commonMissing(),
+            read.skipped);
     }
 
     /**
@@ -300,6 +282,16 @@ namespace
         } else {
             logger::warn("Spawn: no faction {:08X} to join", factionId);
         }
+    }
+
+    /**
+     * A record of the index by its plugin and local form ID; null where the index is not read or lacks it.
+     */
+    const NpcEntry* findNpc(const FormRef& ref)
+    {
+        const auto index = cheats_tools::areas::actors::npcIndex();
+        const auto place = index ? index->findForm(ref.plugin, ref.localId) : std::nullopt;
+        return place ? &index->entries()[*place] : nullptr;
     }
 
     /**
@@ -377,7 +369,7 @@ namespace
         if (placed == 0) {
             return ActionResult::failed(g_strings.format("actors.spawn.failed", record->name));
         }
-        logger::info("Spawn: {} of {} x {} ({} 0x{:X}) as {}", placed, count, record->name, record->plugin, record->localId, cheats_tools::actors::dispositionId(disposition));
+        logger::info("Spawn: {} of {} x {} ({:08X}) as {}", placed, count, record->name, record->formId, cheats_tools::actors::dispositionId(disposition));
         const auto as = g_strings.get(std::format("actors.as.{}", cheats_tools::actors::dispositionId(disposition)));
         auto result = ActionResult::done(g_strings.format(unique ? "actors.spawn.doneUnique" : "actors.spawn.done", placed, record->name, as));
         result.data = { { "placed", placed }, { "first", std::format("0x{:08X}", first) }, { "as", std::string(cheats_tools::actors::dispositionId(disposition)) } };
@@ -471,10 +463,11 @@ namespace cheats_tools::areas::actors
 {
     /**
      * Registers the actor actions, each persistent: a spawn puts actors in the world, which the save keeps, and Remove
-     * spawned takes away the mod's own.
+     * spawned takes away the mod's own. The Common NPCs are read from `commonNpcsFile`.
      */
-    void registerActorActions(ActionRegistry& registry)
+    void registerActorActions(ActionRegistry& registry, const std::filesystem::path& commonNpcsFile)
     {
+        g_commonNpcsFile = commonNpcsFile;
         registry.add({ .id = SPAWN,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "npc", .type = ParamType::Form },
@@ -490,6 +483,33 @@ namespace cheats_tools::areas::actors
     void setGameDataLoaded()
     {
         g_gameDataLoaded = true;
+    }
+
+    /**
+     * The NPC records of the load order, read on the first ask once the game's data is loaded, with the Common NPCs;
+     * its options set from the config at each ask, so a change shows on the next. Null before the data is loaded. Game
+     * thread only.
+     */
+    NpcIndex* npcIndex()
+    {
+        if (!g_npcs && g_gameDataLoaded) {
+            g_npcs = scanNpcs();
+            readCommonGroups(*g_npcs);
+        }
+        if (g_npcs) {
+            g_npcs->setOptions({ .oneOfEachName = g_config.oneNpcOfEachName });
+        }
+        return g_npcs ? &*g_npcs : nullptr;
+    }
+
+    /**
+     * Reads the Common NPCs file again into the index, as the Spawn page opens; nothing before the NPCs are read.
+     */
+    void reloadCommonNpcs()
+    {
+        if (g_npcs) {
+            readCommonGroups(*g_npcs);
+        }
     }
 
     /**
@@ -530,72 +550,87 @@ namespace cheats_tools::areas::actors
     }
 
     /**
-     * The NPCs for devbench's `npcs`: those of a source (all, or a plugin) and a type whose names match `query`, at most
-     * `limit`, each with its plugin and local form ID, type, Unique and leveled flags, race, and how many records share
-     * its name; with `keywords`, its race's keywords. Every record, whatever the page will list.
+     * The NPCs for devbench's `npcs`: those of a source (common, all or a plugin) and a type whose names match `query`,
+     * every record whatever the page lists, at most `limit`, each with its plugin and local form ID, type, flags, race,
+     * how many records share its name and whether the page lists it; with `keywords`, its race's keywords; with the
+     * sources, their counts as the page lists them, and the Common NPCs' groups.
      */
     json readNpcs(const json& args)
     {
-        const auto records = npcRecords();
-        if (!records) {
+        const auto index = npcIndex();
+        if (!index) {
             return { { "loaded", false } };
         }
         if (args.contains("form") && args["form"].is_string()) {
             return recordJson(static_cast<std::uint32_t>(std::stoul(args["form"].get<std::string>(), nullptr, 16)));
         }
-        const auto text = [&](const char* key) {
-            return args.contains(key) && args[key].is_string() ? args[key].get<std::string>() : std::string();
+        const auto text = [&](const char* key, const std::string_view fallback) {
+            return args.contains(key) && args[key].is_string() ? args[key].get<std::string>() : std::string(fallback);
         };
-        const auto source = text("source");
-        const auto type = text("type");
-        if (!type.empty() && type != "all" && std::ranges::find(cheats_tools::actors::NPC_TYPE_IDS, type) == cheats_tools::actors::NPC_TYPE_IDS.end()) {
-            throw std::invalid_argument(std::format("no type {}: all, or one of humans, ghouls, superMutants, synths, robots, creatures, other", type));
+        const auto sourceId = text("source", cheats_tools::actors::ALL_SOURCE);
+        const auto source = index->sourceById(sourceId);
+        if (!source) {
+            throw std::invalid_argument(std::format("no source {}: common, all, or a plugin with NPCs", sourceId));
         }
-        const auto query = search::SearchQuery(text("query"));
+        const auto typeId = text("type", "all");
+        const auto type = cheats_tools::actors::npcTypeById(typeId);
+        if (!type && typeId != "all") {
+            throw std::invalid_argument(std::format("no type {}: all, or one of humans, ghouls, superMutants, synths, robots, creatures, other", typeId));
+        }
+        const auto query = search::SearchQuery(text("query", ""));
         const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
         const bool withKeywords = args.contains("keywords") && args["keywords"].is_boolean() && args["keywords"].get<bool>();
 
-        std::unordered_map<std::string, int> byName;
-        for (const auto& record : *records) {
-            ++byName[record.name];
+        const auto& entries = index->entries();
+        std::size_t names = 0;
+        std::size_t shared = 0;
+        for (std::size_t place = 0; place < entries.size(); ++place) {
+            names += index->isFirstOfName(place) ? 1 : 0;
+            shared += index->sameNameCount(place) > 1 ? 1 : 0;
         }
-        const auto shared = std::ranges::count_if(*records, [&](const NpcRecord& record) {
-            return byName[record.name] > 1;
-        });
-
-        std::size_t total = 0;
+        const bool oneOfEachName = index->options().oneOfEachName;
+        const auto found = index->find(*source, type, query, true);
         auto npcs = json::array();
-        for (const auto& record : *records) {
-            if (!source.empty() && source != "all" && _stricmp(source.c_str(), record.plugin.c_str()) != 0) {
-                continue;
-            }
-            if (!type.empty() && type != "all" && cheats_tools::actors::npcTypeId(record.type) != type) {
-                continue;
-            }
-            if (!query.empty() && !search::matchesName(query, record.folded)) {
-                continue;
-            }
-            ++total;
+        for (const auto place : found) {
             if (npcs.size() >= limit) {
-                continue;
+                break;
             }
-            const auto race = RE::TESForm::GetFormByID(record.race);
-            json entry{ { "name", record.name },
-                { "plugin", record.plugin },
-                { "localId", std::format("0x{:X}", record.localId) },
-                { "formId", std::format("0x{:08X}", record.formId) },
-                { "type", cheats_tools::actors::npcTypeId(record.type) },
-                { "unique", record.unique },
-                { "leveled", record.leveled },
-                { "preset", record.preset },
-                { "sameName", byName[record.name] },
+            const auto& entry = entries[place];
+            const auto race = RE::TESForm::GetFormByID(entry.race);
+            json item{ { "name", entry.name },
+                { "plugin", index->plugins()[entry.plugin] },
+                { "localId", std::format("0x{:X}", entry.localId) },
+                { "formId", std::format("0x{:08X}", entry.formId) },
+                { "type", cheats_tools::actors::npcTypeId(entry.type) },
+                { "unique", entry.unique },
+                { "leveled", entry.leveled },
+                { "preset", entry.preset },
+                { "sameName", index->sameNameCount(place) },
+                { "listed", !oneOfEachName || index->isFirstOfName(place) },
                 { "race", race ? items::gameTextToUtf8(RE::TESFullName::GetFullName(*race, false)) : std::string() } };
             if (withKeywords && race) {
-                entry["raceKeywords"] = keywordIds(*race);
+                item["raceKeywords"] = keywordIds(*race);
             }
-            npcs.push_back(std::move(entry));
+            npcs.push_back(std::move(item));
         }
-        return { { "loaded", true }, { "records", records->size() }, { "names", byName.size() }, { "sharedName", shared }, { "total", total }, { "npcs", std::move(npcs) } };
+        auto sources = json::array();
+        for (std::size_t at = 0; at < index->sources().size(); ++at) {
+            sources.push_back({ { "id", index->sourceId(at) }, { "count", index->count(at, std::nullopt) } });
+        }
+        auto groups = json::array();
+        for (const auto& group : index->commonGroups()) {
+            groups.push_back({ { "name", group.name }, { "count", group.npcs.size() } });
+        }
+        return { { "loaded", true },
+            { "records", entries.size() },
+            { "names", names },
+            { "sharedName", shared },
+            { "oneOfEachName", oneOfEachName },
+            { "sources", std::move(sources) },
+            { "commonGroups", std::move(groups) },
+            { "commonMissing", index->commonMissing() },
+            { "total", found.size() },
+            { "npcs", std::move(npcs) } };
     }
 
     /**
