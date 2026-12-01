@@ -142,6 +142,12 @@ namespace cheats_tools
             _toolPanel.setAreas(areas::panelAreas(views));
         });
         _gamePanel.registerQuickLaunch();
+        // a move minimizes the panel, from its row or from anywhere else, so the player sees where Go took them
+        _actionRegistry.addRunListener([this](const actions::Action& action, const actions::Params&, const actions::ActionResult& result) {
+            if (result.isDone() && std::ranges::contains(areas::navigation::MOVES, action.id)) {
+                _gamePanel.minimizeForMove();
+            }
+        });
         // the items, the perks and the map markers are read as the panel first opens, so its search finds them from then on
         _gamePanel.setOpenListener([] {
             areas::items::itemIndex();

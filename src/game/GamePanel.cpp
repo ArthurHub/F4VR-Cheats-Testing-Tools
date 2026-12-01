@@ -94,16 +94,26 @@ namespace cheats_tools
     }
 
     /**
-     * Once, when the game finished loading: a loading screen and the main menu close the panel, as the world it acts on
-     * is left. The event comes on the game thread, between frames.
+     * Once, when the game finished loading: the main menu closes the panel, as the world it acts on is left, and so does
+     * a loading screen, but for a minimized panel, or one a move asked to minimize: a Go's loading screen leaves it on
+     * the wrist, so Restore brings it back on its page. A save load still closes it (the mod's onGameSessionLoaded). The
+     * event comes on the game thread, between frames.
      */
     void GamePanel::onGameLoaded()
     {
         _gameMenus.init([this](const std::string& menu, const bool opened) {
-            if (opened && (menu == RE::LoadingMenu::MENU_NAME || menu == MAIN_MENU) && isOpen()) {
-                logger::info("{} opened: close the panel", menu);
-                close();
+            if (!opened || !isOpen() || (menu != RE::LoadingMenu::MENU_NAME && menu != MAIN_MENU)) {
+                return;
             }
+            if (menu == RE::LoadingMenu::MENU_NAME && (_minimized || _minimizeRequested)) {
+                if (std::exchange(_minimizeRequested, false)) {
+                    setMinimized(true);
+                }
+                logger::info("{} opened: the panel stays minimized", menu);
+                return;
+            }
+            logger::info("{} opened: close the panel", menu);
+            close();
         });
     }
 
@@ -161,6 +171,18 @@ namespace cheats_tools
             setMinimized(false);
         }
         return true;
+    }
+
+    /**
+     * Asks the frame update to minimize the panel, as a move the player made from it is done: a press of Go runs while
+     * the panel's frame is built. A loading screen that comes first minimizes it at once (onGameLoaded's listener).
+     * Nothing while the panel is closed or already minimized.
+     */
+    void GamePanel::minimizeForMove()
+    {
+        if (isOpen() && !_minimized) {
+            _minimizeRequested = true;
+        }
     }
 
     /**

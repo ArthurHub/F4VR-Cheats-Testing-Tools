@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <string_view>
+
 #include <nlohmann/json.hpp>
 
 #include "actions/ActionRegistry.h"
@@ -15,6 +18,9 @@ namespace cheats_tools::areas::navigation
     // the markers listed shown on the map, and with Enable for fast travel too, persistent: `worldspace` and `query`
     inline constexpr auto SHOW_MARKERS = "navigation.showMarkers";
     inline constexpr auto ENABLE_MARKERS = "navigation.enableMarkers";
+
+    // the actions that move the player, each of which minimizes the panel as it is done
+    inline constexpr std::array<std::string_view, 3> MOVES{ GO_MARKER, GO_TEST_CELL, GO_POSITION };
 
     void registerNavigationActions(actions::ActionRegistry& registry);
     void setGameDataLoaded();

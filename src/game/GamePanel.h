@@ -33,6 +33,7 @@ namespace cheats_tools
         void onFrameUpdate();
         bool show();
         void close();
+        void minimizeForMove();
 
         // told each time the panel opens, on the game thread
         void setOpenListener(std::function<void()> listener)
