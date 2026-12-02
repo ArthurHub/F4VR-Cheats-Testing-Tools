@@ -51,7 +51,8 @@ namespace cheats_tools::tool
             "markers lists the map markers by worldspace, gone to with run navigation.goMarker; position reads where the player is; npcs finds "
             "the load order's NPCs, spawned with run actors.spawn; spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run "
             "actors.removeSpawned; world reads the date, time and timescale, set with run world.hour, world.day, world.month, world.year and "
-            "world.timescale, the time of day frozen with run world.freezeTime; weathers lists the load order's weathers, set with run world.setWeather");
+            "world.timescale, the time of day frozen with run world.freezeTime, and the difficulty with run world.difficulty, world.damageTaken "
+            "and world.damageDealt; weathers lists the load order's weathers, set with run world.setWeather");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
@@ -184,7 +185,9 @@ namespace cheats_tools::tool
             } });
         devbench::addAction({ .name = "world",
             .description = "the game's calendar at once: hour (0 to 24), clock, day, month (1 to 12), year (2287), date, daysPassed (the days the "
-                           "game's timers count), timescale, and frozen (the hour and daysPassed Freeze the time of day holds, null while off)",
+                           "game's timers count), timescale, frozen (the hour and daysPassed Freeze the time of day holds, null while off), and "
+                           "difficulty: level (0 Very Easy to 4 Very Hard, 5 Survival, 6 True Survival), name, survival, damageTaken and "
+                           "damageDealt (percentages of the game's) and settings (each damage setting now and the game's)",
             .handler = [this](const json&) {
                 return _world.world ? _world.world() : json{ { "loaded", false } };
             } });

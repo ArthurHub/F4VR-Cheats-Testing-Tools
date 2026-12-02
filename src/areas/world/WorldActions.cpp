@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 
+#include "DifficultyActions.h"
 #include "strings/Strings.h"
 #include "world/GameDate.h"
 
@@ -333,7 +334,7 @@ namespace cheats_tools::areas::world
     }
 
     /**
-     * The date, time, timescale and freeze at once, for devbench's `world`: a script checks a change against it.
+     * The date, time, timescale, freeze and difficulty at once, for devbench's `world`: a script checks a change against it.
      */
     json readWorld()
     {
@@ -350,6 +351,7 @@ namespace cheats_tools::areas::world
             { "date", dateText(*c) },
             { "daysPassed", c->daysPassed->value },
             { "timescale", c->timeScale->value },
-            { "frozen", g_frozen.on ? json{ { "hour", g_frozen.hour }, { "daysPassed", g_frozen.daysPassed } } : json() } };
+            { "frozen", g_frozen.on ? json{ { "hour", g_frozen.hour }, { "daysPassed", g_frozen.daysPassed } } : json() },
+            { "difficulty", readDifficulty() } };
     }
 }

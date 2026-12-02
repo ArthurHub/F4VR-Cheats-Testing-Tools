@@ -418,12 +418,29 @@ $action.world.setWeather	Set weather
 $action.world.setWeather.help	The weather changes now, or blends in from the one before while Blend in is on. The game's climate changes it again in time unless Hold the weather is on.
 $action.world.holdWeather	Hold the weather
 $action.world.holdWeather.help	The weather showing stays: the game does not change it, and a weather set is held in its place. Off, the game chooses its own again. Reset turns it off; a load starts with it off.
+$action.world.difficulty	Difficulty
+$action.world.difficulty.help	The game's difficulty, Very Easy to Very Hard, as the pause menu sets it. The game saves it. Survival is set from the game's own menu.
+$action.world.damageTaken	Damage taken
+$action.world.damageTaken.help	The damage you take, a percentage of what the difficulty gives. Game settings the game does not save: a load puts them back.
+$action.world.damageDealt	Damage dealt
+$action.world.damageDealt.help	The damage you deal, a percentage of what the difficulty gives. Game settings the game does not save: a load puts them back.
 $world.weather.notFound	Not changed: no weather {} of {:#x} in the load order.
 $world.weather.none	Not held: no weather shows yet.
 $world.weather.set	Weather set to {}.
 $world.weather.blend	{} blending in.
 $world.weather.held	{} held.
 $world.weather.released	The game chooses the weather again.
+$world.difficulty.survival	Not changed: Survival's difficulty is set from the game's own menu.
+$world.difficulty.done	Difficulty set to {}.
+$world.damage.done	{} set to {:.0f}%.
+$world.damage.detail	{}: a multiplier of {:.2f}.
+$world.difficulty.0	Very Easy
+$world.difficulty.1	Easy
+$world.difficulty.2	Normal
+$world.difficulty.3	Hard
+$world.difficulty.4	Very Hard
+$world.difficulty.5	Survival
+$world.difficulty.6	True Survival
 $area.navigation	Navigation
 $area.navigation.help	Places to go to: every map marker of the load order, your bookmarks, and the game's test cells. A search finds them by name.
 $page.navigation.markers	Map markers

@@ -12,6 +12,7 @@
 #include "navigation/NavigationActions.h"
 #include "player/PerkActions.h"
 #include "player/PlayerActions.h"
+#include "world/DifficultyActions.h"
 #include "world/WeatherActions.h"
 #include "world/WorldActions.h"
 
@@ -34,6 +35,7 @@ namespace cheats_tools::areas
         actors::registerActorActions(registry, std::filesystem::path(BASE_MOD_PATH) / actors::COMMON_NPCS_FILE, spawns);
         world::registerWorldActions(registry);
         world::registerWeatherActions(registry);
+        world::registerDifficultyActions(registry, settings);
     }
 
     /**

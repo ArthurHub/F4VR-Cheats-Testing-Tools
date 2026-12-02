@@ -125,6 +125,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/player/PerkActions.cpp
   ${SOURCE_DIR}/areas/player/PerksView.cpp
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp
+  ${SOURCE_DIR}/areas/world/DifficultyActions.cpp
   ${SOURCE_DIR}/areas/world/WeatherActions.cpp
   ${SOURCE_DIR}/areas/world/WorldActions.cpp
   ${SOURCE_DIR}/game/GameSettings.cpp
