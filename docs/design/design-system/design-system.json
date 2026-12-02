@@ -17,9 +17,9 @@
     "sections": []
   },
   "lastChange": {
-    "at": "2026-12-01T19:10:00Z",
+    "at": "2026-12-02T00:35:00Z",
     "by": "Arthur",
     "via": "Claude (chat)",
-    "note": "Milestone 6: Spawn with From, Type and Spawn as (a stepper); a unique NPC tagged; the spawns on the front page, no Spawned page; Checkpoints its own area. A filter is a dropdown, an option a stepper. No page help above the rows."
+    "note": "Milestone 6 as built: no Reset all or Remove spawned rows; the front page's empty sections say so in the rows' color; Spawn amounts 1 to 10 at 1, Options folded on Spawn and the item browser; the Reset icon dropped."
   }
 }

@@ -103,7 +103,7 @@ Mods Config's `ImGuiStyle` and `ImGuiCol_` tables apply unchanged: generate `The
 - **Browser pages** (items, NPCs, map markers), whose whole pane is the list: its filters as standard dropdown rows, From (`SourcePicker`) and Type, pinned above it with a `rule` under them; how many there are is in their help line. A list with no filter (the perks) is one list in folding sections, each with its count. A list that is one section of a page (the weathers) has its filter as a dropdown row at the top of that section instead. No cells or tabs: every choice from a list is a dropdown or Mods Config's choice stepper (the NPCs' disposition). The rows are the same `ActionRow`s as every page: the name, the amount slider with its button, the star in the slot. The area list's search filters them too.
 - **Text** (a search, a name, a console command) is typed on the framework keyboard, or the real one while the game window has focus. The keyboard is CommonFramework's and is not designed here.
 - **Rows**: the name `space-3` inside the row's frame, with the amber dot after it while changed, then the `control-width` control column: the control right-aligned, then the 48 px slot. The slot holds the favorite star (a cheat, an action); a value's slot is empty. The slot is always reserved, so controls line up.
-- **Help line** (`HelpLine`): Mods Config's help line, `footer-height`, at the foot of every page, the front page's too. "Name: help" for the row under the ray, its result first; the last result when the ray is off the rows. No buttons: Run again and Reset all are on the front page.
+- **Help line** (`HelpLine`): Mods Config's help line, `footer-height`, at the foot of every page, the front page's too. "Name: help" for the row under the ray, its result first; the last result when the ray is off the rows. No buttons: Run again and Turn off are on the front page.
 - **Empty** (`EmptyStates`): a page with nothing to show keeps its rows and sections; a row that cannot act is disabled and says why in its name, and an empty section has one line in `green-muted`.
 - **Naming a save or a place**: a row named for what it does ("Save here", "Bookmark here"), a Name field, and **Save**. Left empty, the name is the place and the time, a bookmark's with the date too.
 - **No two-line rows.** Every row is one line; what it has beyond its name and control is in the help line.
@@ -157,7 +157,7 @@ Every page of phase 1 has a component:
 | 5 Teleport | `MapMarkersPage`, `BookmarksPage`, `TestCellsPage` |
 | 6 NPCs | `NpcSpawnPage`; the spawns on the front page (`FrontPage`) |
 | 7 World | `TimePage`, `WeatherPage`, `DifficultyPage` |
-| 8 Workflow | `FavoritesPage`; Last action with Run again and Reset all on `FrontPage` |
+| 8 Workflow | `FavoritesPage`; Last action with Run again on `FrontPage` |
 | 9–11 (phase 2) | `TargetBar`, `InspectList`, `CheckpointsPage` |
 
 ## What this system does not have yet

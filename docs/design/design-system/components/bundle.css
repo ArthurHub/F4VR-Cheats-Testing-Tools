@@ -664,6 +664,8 @@ svg.ct-info .i { fill: var(--green); stroke: none; }
 .mc-btn.is-running svg.mc-ico.spin { width: 18px; height: 18px; }
 /* a page's nothing-to-show line */
 .ct-none { color: var(--green-muted); padding: var(--space-2) var(--space-3); }
+/* the front page's empty sections, in the rows' color */
+.ct-none.is-rows { color: var(--green); }
 /* a read-only progress track: the fill, no grab */
 .ct-progress .mc-track { width: 270px; }
 /* a dropdown with a count: the option's name, then how many, muted, before the arrow */
