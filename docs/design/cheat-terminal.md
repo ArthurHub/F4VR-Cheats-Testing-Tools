@@ -158,7 +158,7 @@ Shown in Survival mode, as in CT.
 | --- | --- | --- |
 | Places [276] | Map markers in alphabetical groups: Commonwealth (140), Boston (100), Cambridge (17), Glowing Sea (19), curated marker references moved to with Papyrus `MoveTo`. DLC places in their own menus | Improved: every map marker of the load order, by worldspace and alphabetical, with search, discovered or not |
 | Custom [60] | 30 slots: set a slot to here, move to a slot | Improved: named saved places, as many as wanted, kept across saves |
-| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, 8 unused cells, each by its COC marker; Leave Debug Rooms | As in CT, with the DLC's debug cells, without Leave Debug Rooms: a Go to a map marker or a bookmark leaves a cell, and keeps the progress. Any interior cell is [added](features.md#navigation) |
+| Debug cells [14] | QASmoke, DebugCompanions, DebugJPSA, DebugRange, CTEST, 8 unused cells, each by its COC marker; Leave Debug Rooms | As in CT, with the DLC's debug cells, without Leave Debug Rooms: a Go to a map marker or a bookmark leaves a cell, and keeps the progress. Any interior cell is [added](backlog.md#navigation) |
 
 ## Downloadable Content
 
@@ -189,7 +189,7 @@ The DLC have no sections of their own. Their items, perks, map markers and NPCs 
 | Spawn grenade | A grenade that spawns the chosen NPC where it lands | Replaced: the NPC spawns at the pointed spot |
 | NPCs [47] | 10 groups: animals, synths, raiders, robots, bugs, Gunners, Brotherhood, Minutemen, ghouls, super mutants; DLC NPCs in DLC menus | Improved: any NPC of the load order, a curated list of the mod's own first; a count per spawn |
 | Fighter grenades [8] | Deathclaw, Liberty Prime, Mr. Gutsy, Sentry Bot, Behemoth, Synth, La Cucaracha, Brotherhood power armor: an ally that fights for a while (5 s to 5 min) | Replaced: any NPC spawned as an ally at the pointed spot, and taken away by Remove spawned. No timer |
-| Affinity | Temporary ally, companion, foe | Ally, neutral or foe, a choice per spawn. Companion is milestone 10's, [open](open-questions.md#dll-only) |
+| Affinity | Temporary ally, companion, foe | Ally, neutral or foe, a choice per spawn. Companion is milestone 18's, [open](open-questions.md#dll-only) |
 | Spawn and leave effects [11] | Teleport, debug, mini nuke, bottlecap mine, smoke screen, plasma ball, kersploosh, bird, sandbags, goop and guts, green boom | Not carried, with the grenades |
 | Dismiss follower | Custom companions only | Not carried, with the custom companions |
 

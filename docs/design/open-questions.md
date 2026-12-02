@@ -6,14 +6,14 @@ The decisions the design leaves open. A recommendation, where there is one, is a
 
 Each is answered by the mod's own DLL in the game, at the milestone named.
 
-- **The entry-point hook.** Whether one detour on `BGSEntryPoint::HandleEntryPoint` holds in Fallout 4 VR, and where each entry point's result lives, for the cheats that are perk entry points ([How the cheats work](features.md#how-the-cheats-work)). The address and a clean prologue are checked; milestone 13 starts by trying the detour.
-- **One-shot kill and perfect stealth without the hook.** Whether the outgoing damage multiplier covers explosions, and whether the detection toggle is close enough: it stops every actor detecting anyone, not only the player. If not, the cheat joins the hook. Milestone 13.
-- **A keyword added at runtime.** Whether the save keeps a keyword the DLL adds to the player, as power armor never breaks does with `PowerArmorPreventArmorDamageKeyword`. If it does, the cheat removes it before a save. Milestone 13.
-- **Re-enabling Survival.** How Cheat Terminal does it: its script sets a global of its own and a quest stage, and the rest is not clear without decompiling it. Checked when milestone 16 starts; a script of Cheat Terminal's own is not carried.
+- **The entry-point hook.** Whether one detour on `BGSEntryPoint::HandleEntryPoint` holds in Fallout 4 VR, and where each entry point's result lives, for the cheats that are perk entry points ([How the cheats work](features.md#how-the-cheats-work)). The address and a clean prologue are checked; milestone 11 starts by trying the detour.
+- **One-shot kill and perfect stealth without the hook.** Whether the outgoing damage multiplier covers explosions, and whether the detection toggle is close enough: it stops every actor detecting anyone, not only the player. If not, the cheat joins the hook. Milestone 11.
+- **A keyword added at runtime.** Whether the save keeps a keyword the DLL adds to the player, as power armor never breaks does with `PowerArmorPreventArmorDamageKeyword`. If it does, the cheat removes it before a save. Milestone 11.
+- **Re-enabling Survival.** How Cheat Terminal does it: its script sets a global of its own and a quest stage, and the rest is not clear without decompiling it. Checked when milestone 14 starts; a script of Cheat Terminal's own is not carried.
 - **The player's height.** Setting the player's scale (`TESObjectREFR::SetScale`) holds and reads back, but in VR the headset drives the view and FRIK's body does not follow it, so milestone 4 leaves Height out. Open: whether FRIK or the engine can scale the body and the eye height together, and whether that is worth a row.
 - **The item browser's checks.** The groups' keywords, the bobbleheads' (`BobbleheadKeyword`), a weapon's ammo and magazine, and the plugin of an item in a light plugin under Daytripper are checked in the game with devbench's items.
 - **The world's checks.** Milestone 7, with devbench before any page: freezing the time of day without a change left in the save (holding `GameHour` each frame, or a timescale of 0); setting a weather at once and blended in, and holding it; telling fog and storms apart, as the game's classification has only pleasant, cloudy, rainy and snow; whether the damage multipliers are the difficulty's game settings (`fDiffMultHPToPC…`, `fDiffMultHPByPC…`), put back at a load, or a route the game saves.
-- **An actor as a companion.** `Actor::SetPlayerTeammate` (VR `0x140DF7E60`) makes any actor a teammate; a full companion goes through the vanilla Followers quest script. Which of them takes any actor without a quest of the mod's own, and what the teammate does (follows, takes commands). Milestone 10, as an action on a pointed or spawned actor; milestone 6's Spawn as has no Companion.
+- **An actor as a companion.** `Actor::SetPlayerTeammate` (VR `0x140DF7E60`) makes any actor a teammate; a full companion goes through the vanilla Followers quest script. Which of them takes any actor without a quest of the mod's own, and what the teammate does (follows, takes commands). Milestone 18, as an action on a picked or spawned actor; milestone 6's Spawn as has no Companion.
 
 ## Survival mode
 
@@ -21,7 +21,7 @@ Each is answered by the mod's own DLL in the game, at the milestone named.
 
 ## Game speed
 
-- The global time multiplier works down to a freeze ([Game speed](features.md#world)). Still to try: whether the player moves while the world is slowed or frozen, and what it does to ROCK's hands, Heisenberg's `HavokTimingFix` and other native mods that read the multiplier.
+- The global time multiplier works down to a freeze ([Game speed](backlog.md#world)). Still to try: whether the player moves while the world is slowed or frozen, and what it does to ROCK's hands, Heisenberg's `HavokTimingFix` and other native mods that read the multiplier.
 
 ## Feasibility
 

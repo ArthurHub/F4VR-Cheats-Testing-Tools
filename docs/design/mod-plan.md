@@ -3,8 +3,9 @@
 The milestones that build the mod, in order. When to release is decided separately, not by this plan.
 
 - **Phase 1, core:** the action model, the console, the item browser, the main cheats, teleporting, NPCs, time and weather, and the workflow that makes a test repeatable.
-- **Phase 2, sandbox:** first what Cheat Terminal does not have: pointing at the world, changing actors, checkpoints and debug views. Then the entry-point cheats, mods and legendary effects, the quest browser and what is carried of the rest of Cheat Terminal.
-- **Phase 3, developer toolkit:** the backlog of [Features](features.md): the developer tools, the extension API and what the milestones of phase 2 did not take. Its milestones are planned when phase 2 ends.
+- **Phase 2, sandbox:** mods and legendary effects, checkpoints, the entry-point cheats and debug views; then the quest browser and what is carried of the rest of Cheat Terminal.
+- **Phase 3, inspection and manipulation:** a thing in the world as the target of actions: picked from a list of what is near, then with the ray; acted on, inspected, spawned at and teleported to; an actor changed; the debug views on it.
+- **Phase 4, developer toolkit:** the [Backlog](backlog.md): the developer tools, the extension API and what the milestones of phases 2 and 3 did not take. Its milestones are planned when phase 3 ends.
 
 [Cheat Terminal parity](cheat-terminal.md) is a reference of what Cheat Terminal has, not a gate: a feature of it comes when its milestone does.
 
@@ -55,21 +56,32 @@ What each milestone holds:
 
 | # | Milestone | Done when | Status |
 | --- | --- | --- | --- |
-| 9 | Pointing | A pointed reference is inspected, killed, resurrected, unlocked, disabled and selected for the console; an item and an NPC spawn at the pointed spot; the player teleports there | todo |
-| 10 | Changing actors | A pointed actor's AI is frozen, its faction changed, its equipment and actor values edited | todo |
-| 11 | Checkpoints | A test set up by hand is saved under a name from the panel; loading it from the panel starts the test again, with its cheats still on | todo |
-| 12 | Debug views | The bounds, axes and names of nearby references and an actor's skeleton are drawn in the world, each a switch listed on the front page while on; the damage of each hit on a target shows as it happens | todo |
-| 13 | Entry-point cheats | No spread, no sway, perfect VATS, easy locks, chem strength, always critical, stored VATS criticals, infinite AP and infinite carry weight work through one hook; one-shot kill, perfect stealth and infinite items work their own way; each is listed on the front page while on ([open](open-questions.md#dll-only)) | todo |
-| 14 | Mods and legendary | A mod of the load order is attached to the held weapon, a legendary effect added; a weapon is added and equipped | todo |
-| 15 | Quest browser | A quest found by name shows its stage and objectives, a stage is set from its own stages, and the player moves to its target | todo |
-| 16 | Cheat Terminal's remainder | Reputation, the vendor and companion teleport lists, the Survival settings, workshop spawns and actions, and personal storage work, as [Cheat Terminal parity](cheat-terminal.md) has them | todo |
+| 9 | Mods and legendary | A mod of the load order is attached to the held weapon, a legendary effect added; a weapon is added and equipped | todo |
+| 10 | Checkpoints | A test set up by hand is saved under a name from the panel; loading it from the panel starts the test again, with its cheats still on | todo |
+| 11 | Entry-point cheats | No spread, no sway, perfect VATS, easy locks, chem strength, always critical, stored VATS criticals, infinite AP and infinite carry weight work through one hook; one-shot kill, perfect stealth and infinite items work their own way; each is listed on the front page while on ([open](open-questions.md#dll-only)) | todo |
+| 12 | Debug views | The bounds, axes and names of nearby references are drawn in the world, each a switch listed on the front page while on; the damage of each hit shows as it happens | todo |
+| 13 | Quest browser | A quest found by name shows its stage and objectives, a stage is set from its own stages, and the player moves to its target | todo |
+| 14 | Cheat Terminal's remainder | Reputation, the vendor and companion teleport lists, the Survival settings, workshop spawns and actions, and personal storage work, as [Cheat Terminal parity](cheat-terminal.md) has them | todo |
 
-- Milestones 9 to 12 are what sets the mod apart, and what the author's own mods need for their tests, so they come before the rest of Cheat Terminal.
-- Milestone 13 starts with the hook and no spread alone, tried in the headset. If the hook does not hold, the cheats that need it are not carried, and the milestone keeps the others.
-- Milestone 16 holds only what general features carry. What Cheat Terminal does with one script per action (the DLC's own actions, the quest and companion fixes, custom companions, workshop clean-up) is not built. The Survival rules, affinity and the workshop actions run through vanilla forms and scripts ([How the cheats work](features.md#how-the-cheats-work)); how it re-enables Survival is checked first ([open](open-questions.md#dll-only)).
+- Milestone 11 starts with the hook and no spread alone, tried in the headset. If the hook does not hold, the cheats that need it are not carried, and the milestone keeps the others.
+- Milestone 14 holds only what general features carry. What Cheat Terminal does with one script per action (the DLC's own actions, the quest and companion fixes, custom companions, workshop clean-up) is not built. The Survival rules, affinity and the workshop actions run through vanilla forms and scripts ([How the cheats work](features.md#how-the-cheats-work)); how it re-enables Survival is checked first ([open](open-questions.md#dll-only)).
+- What phase 2 places in the world (power armor, settlers, workbenches) goes in front of the player; the pointed spot comes with milestone 16.
 
-What each of these milestones holds is the Milestone column of [Features](features.md); its "done when" is a sample of it. A feature marked backlog there is phase 3.
+### Phase 3: Inspection and manipulation
 
-### Phase 3: Developer toolkit
+| # | Milestone | Done when | Status |
+| --- | --- | --- | --- |
+| 15 | Target | A reference picked from the nearby list shows in the target bar, and is killed, resurrected, unlocked, disabled and selected for the console; the player goes to it | todo |
+| 16 | Pointing | A reference is picked with the ray; an item and an NPC spawn at the pointed spot; the player teleports there | todo |
+| 17 | Inspect | A picked reference and its base record are inspected: form IDs, plugin, cell, position, rotation, keywords, flags, lock and owner | todo |
+| 18 | Changing actors | A picked actor's AI is frozen, its faction changed, its equipment and actor values edited | todo |
+| 19 | Views on the target | A picked actor's skeleton is drawn in the world, and the damage of each hit on the target shows as it happens | todo |
 
-Planned when phase 2 ends, from the backlog of [Features](features.md): the weapon and armor inspectors, the form, cell and globals browsers, moving references, game and INI settings, events, the snapshot, sharing bookmarks, and the extension API last.
+- The target comes before the ray: milestone 15 builds the target bar and the actions on a thing over the nearby list, which needs no address of its own. Milestone 16 adds the ray, the one part whose VR address is checked in the game first, and with it the pointed spot.
+- Left to the backlog: the pick's outline in the world (the target bar names it), owner, activate, duplicate and delete, and which plugins change a reference and which records point to a base record.
+
+What each milestone of phases 2 and 3 holds is the Milestone column of [Features](features.md); its "done when" is a sample of it. Phase 4 is the [Backlog](backlog.md).
+
+### Phase 4: Developer toolkit
+
+Planned when phase 3 ends, from the [Backlog](backlog.md): the weapon and armor inspectors, the form, cell and globals browsers, moving references, game and INI settings, events, the snapshot, sharing bookmarks, and the extension API last.

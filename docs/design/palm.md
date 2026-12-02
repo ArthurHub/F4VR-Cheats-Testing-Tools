@@ -31,7 +31,7 @@ In the [Mod work plan](mod-plan.md), the Console is milestone 2; the Spawner is 
 
 | Feature | PALM | This mod |
 | --- | --- | --- |
-| A shared developer wheel | Mods register actions (a mod-qualified id, a label, a callback on the game task thread) through PALM's Developer API; shown while PALM's Developer mode is on; at most 8 actions across all mods | Replaced: mods keep using PALM's Developer wheel. This mod's [extension API](features.md#integrations-and-extensibility), for actions and switches without that limit, comes last, in phase 3 |
+| A shared developer wheel | Mods register actions (a mod-qualified id, a label, a callback on the game task thread) through PALM's Developer API; shown while PALM's Developer mode is on; at most 8 actions across all mods | Replaced: mods keep using PALM's Developer wheel. This mod's [extension API](backlog.md#integrations-and-extensibility), for actions and switches without that limit, comes last, in phase 4 |
 
 ## Opening
 

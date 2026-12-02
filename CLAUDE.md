@@ -9,7 +9,8 @@ Milestones 1 to 6 are built. Foundation: the panel opens from Mods Config FO4 VR
 The design is in [docs/design/](docs/design/README.md), and it decides what gets built:
 
 - [README.md](docs/design/README.md): the purpose, the phases, the design principles, the names, how the mod sits beside Mods Config FO4 VR.
-- [features.md](docs/design/features.md): every feature by area, with its source and milestone; the action model and the operation classes; how the cheats work without a plugin.
+- [features.md](docs/design/features.md): every feature by area, with its source and milestone (✓ once built); the action model and the operation classes; how the cheats work without a plugin.
+- [backlog.md](docs/design/backlog.md): the features with no milestone yet, phase 4, by the same areas.
 - [mod-plan.md](docs/design/mod-plan.md): the milestones, each with its "done when", and how the work is done. A milestone's commits are planned when it starts, in `mod-plan-phase-<n>.md`.
 - [open-questions.md](docs/design/open-questions.md): what is still open. A change that settles one updates the design docs.
 - [cheat-terminal.md](docs/design/cheat-terminal.md) and [palm.md](docs/design/palm.md): what Cheat Terminal and RobCo PALM have, and how this mod handles each. References, not gates.

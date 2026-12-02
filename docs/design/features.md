@@ -2,7 +2,7 @@
 
 Every feature of the mod, by capability area. The areas work together: a weapon found in the item browser, a place, an actor pointed at and a cheat can all be favorites, and a cheat is turned off by a reset.
 
-Each feature has its source, and its milestone in the [Mod work plan](mod-plan.md). **Backlog** is phase 3, which has no milestones yet. The sources:
+Each feature has its source, and its milestone in the [Mod work plan](mod-plan.md), with ✓ once built. What has no milestone yet, phase 4, is in the [Backlog](backlog.md). The sources:
 
 - **CT**: Cheat Terminal has it; how this mod handles each of its menus is in [Cheat Terminal parity](cheat-terminal.md).
 - **PALM**: RobCo PALM (RPS UI Framework) has it; see [PALM parity](palm.md).
@@ -15,7 +15,7 @@ Every operation of the mod is an action: registered once, with an id, its parame
 
 - Favorites keep actions with their parameters, and run them again; the front page keeps the last action, with Rerun.
 - devbench runs them, from the first milestone: a script or an agent drives a test in a running game and reads each result.
-- Other mods register their own in the same registry ([extension API](#integrations-and-extensibility)).
+- Other mods register their own in the same registry ([extension API](backlog.md#integrations-and-extensibility)).
 
 A favorite is what saves an action: one action with its parameters. There are no saved lists of actions: a test's whole setup is kept as a [named save](#testing-sessions).
 
@@ -42,31 +42,28 @@ Not every operation has the same consequences. Each action has a class, which de
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| God mode | No damage, infinite AP and ammo, as the console's god mode | CT | 4 |
-| Immortality | Takes damage, never dies | CT | 4 |
-| Health, AP, radiation | Set; restore all three and the crippled limbs | CT, New | 4 |
-| No radiation | Radiation never builds up | FCM | 4 |
-| No survival needs | No hunger, thirst or sleep in Survival | FCM | 16 |
-| Ammo | Infinite ammo, grenades and mines; no reload, the magazine in hand filled again as it is fired | CT, FCM | 4 |
-| Infinite AP | Action points refilled while on, outside god mode | CT, FCM | 4 |
-| Carry weight | More by an amount, a value; infinite, a cheat that holds the base carry weight game setting | CT, FCM | 4 |
-| Fall damage | None, a cheat that holds the fall height game setting | FCM | 4 |
-| Combat cheats | One-shot kill, always critical, no spread, no sway, perfect VATS, more stored VATS criticals, chem strength, infinite power armor battery, power armor never breaks | CT | 13 |
-| Weapon cheats | No recoil, rapid fire, automatic, on the held weapon | CT | 13 |
-| Stealth and locks | Perfect stealth, easy lockpicking, instantly unlocked terminals | CT | 13 |
-| Item cheats | Infinite items, always legendary drops | CT | 13 |
-| Travel | No time passes on fast travel | CT | 16 |
-| Movement | Movement speed, animation speed, jump height (a game setting) | CT, FCM | 4 |
-| Height | The player's scale: no visible change in VR ([open](open-questions.md#dll-only)) | CT | backlog |
-| SPECIAL | A stepper per stat, to 99 or capped at 11 by a setting (on by default) | CT | 4 |
-| XP and level | Add perk points or XP; raise the level, the game's level-up with its perk points | CT, New | 4 |
-| Perks | The perk chart from the game data with a rank stepper per perk, a switch for a perk of one rank; companion perks | CT | 4 |
-| Appearance and name | The looks menu; rename | CT | 16 |
-| Chances | Pacify chance, Mysterious Stranger chance | CT | 16 |
-| No clip | Walk through everything | PALM | 4 |
-| Fly | No clip that moves where the controller points | New | backlog |
-| Status effects | Cure or give diseases, addictions and other effects | New | backlog |
-| Actor values | Every actor value, a slider each | New | 10 |
+| God mode | No damage, infinite AP and ammo, as the console's god mode | CT | 4 ✓ |
+| Immortality | Takes damage, never dies | CT | 4 ✓ |
+| Health, AP, radiation | Set; restore all three and the crippled limbs | CT, New | 4 ✓ |
+| No radiation | Radiation never builds up | FCM | 4 ✓ |
+| No survival needs | No hunger, thirst or sleep in Survival | FCM | 14 |
+| Ammo | Infinite ammo, grenades and mines; no reload, the magazine in hand filled again as it is fired | CT, FCM | 4 ✓ |
+| Infinite AP | Action points refilled while on, outside god mode | CT, FCM | 4 ✓ |
+| Carry weight | More by an amount; infinite | CT, FCM | 4 ✓ |
+| Fall damage | None | FCM | 4 ✓ |
+| Combat cheats | One-shot kill, always critical, no spread, no sway, perfect VATS, more stored VATS criticals, chem strength, infinite power armor battery, power armor never breaks | CT | 11 |
+| Weapon cheats | No recoil, rapid fire, automatic, on the held weapon | CT | 11 |
+| Stealth and locks | Perfect stealth, easy lockpicking, instantly unlocked terminals | CT | 11 |
+| Item cheats | Infinite items, always legendary drops | CT | 11 |
+| Travel | No time passes on fast travel | CT | 14 |
+| Movement | Movement speed, animation speed, jump height | CT, FCM | 4 ✓ |
+| SPECIAL | Each stat, to 99 or capped at 11 by a setting (on by default) | CT | 4 ✓ |
+| XP and level | Add perk points or XP; raise the level, the game's level-up with its perk points | CT, New | 4 ✓ |
+| Perks | The perk chart from the game data with a rank slider per perk, a switch for a perk of one rank; companion perks | CT | 4 ✓ |
+| Appearance and name | The looks menu; rename | CT | 14 |
+| Chances | Pacify chance, Mysterious Stranger chance | CT | 14 |
+| No clip | Walk through everything | PALM | 4 ✓ |
+| Actor values | Every actor value, a slider each | New | 18 |
 
 ### How the cheats work
 
@@ -94,28 +91,21 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Item browser | Every item of the load order by plugin (in load order) and type, with search; All plugins with the Ammo type is every round | PALM | 3 |
-| Browser filters | Non-playable items, equipment slot, legendary; plugins by load order or by name, either way | MX | backlog |
-| Item preview | A card of the chosen item's stats (damage, armor rating, weight, value, mods) before adding it. No 3D model: the item spawned at the pointed spot or into the hand is the preview | FCM, MX | backlog |
-| Item groups | Groups under a type, from the game's keywords so a mod's items join: weapon kinds, apparel, armor families, power armor, chems, food, drinks, components, magazines (books that teach a perk), bobbleheads. A curated list the mod ships as its own data only where no keyword marks a group. Cheat Terminal's curated misc groups (toys, vases, ...) are not carried | CT | 3 |
-| Obtainable weapons and armor only | A config option, on by default, and a switch in the browser's Options for the session: the browser lists only the weapons and armor the player can get in normal play, those a leveled list gives, a container or an NPC holds, or a recipe makes, as the framework's DebugInventory reads them and the containers too; ones placed in the world or given by a quest are in none. Other types are all listed, as most keys, magazines and bobbleheads are placed in the world | New | 3 |
-| Item subgroups | Subgroups under a group, from the game data so a mod's items join: by an armor's biped slots, apparel in outfits, hats, eyewear, masks, gloves, accessories and other, and other armor, an armor family and power armor in outfits, helmets, chest, arms, legs and other; by a weapon's keywords and type, ballistic and energy guns in pistols, shotguns, rifles and other, melee in one- and two-handed, explosives in grenades and mines. Sections of the list, not entries of the Type list. Cheat Terminal's curated apparel groups (factions, pre-war, wasteland) are not carried: no data marks them | CT | 3 |
-| Add to inventory | Any amount, on round stops or typed exactly; a weapon with its ammo | CT, PALM | 3 |
-| Bulk adds | Every crafting component, every key, caps, every magazine, every vanilla bobblehead with its effect (picked up from the world, as Cheat Terminal does); ammo for the held weapon and for every weapon carried | CT, New | 3 |
-| Item kits | Named sets of items added in one go, kept in `ItemKits.toml` so a mod's items join: shipped with a survival kit, the common weapons, chems, explosives, armor sets and the unique weapons | New | 3 |
-| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way. A kit's item names its mods, added with them attached: a kit of a weapon with each of its scopes | CT | 14 |
-| Remove | Every item but the Pip-Boy and quest items (after a confirmation), or chosen items | CT, New | 3 |
-| Personal storage | Eight containers that open from the panel | CT | 16 |
-| Scratch containers | Two containers to open, purge and copy | CT | 16 |
-| Vanilla containers | Personal storage and the scratch containers are containers that already exist in a vanilla cell the player never visits, known by their form IDs, so nothing of the mod's own is in the save. Which ones is picked when milestone 16 starts | New | 16 |
-| Add and equip | Add, then equip; with ROCK, into the hand | New | 14 |
-| Spawn in the world | At the pointed spot | New | 9 |
-| Objects | Furniture, containers, movable objects and statics, spawned in the world | New | backlog |
-| Duplicate | A copy of the held or pointed item, its mods and legendary effect kept | New, EE | 9 |
-| Power armor, ready to wear | A frame with a full set and a fusion core, placed at the pointed spot | GME | 14 |
-| Condition | Repair the equipped items; set the health of each power armor piece | New | backlog |
-| Weapon inspector | The held weapon's damage, fire rate, reload speed, recoil, spread, range, projectile, ammo and mods; edited live, which changes the base weapon until the game quits. A changed value is amber with the plugin's value beside it, and Reset puts it back | New, PR | backlog |
-| Armor inspector | The chosen armor's rating, resistances, weight and value; edited live, which changes the base armor until the game quits, shown as the weapon inspector's | PR | backlog |
+| Item browser | Every item of the load order by plugin (in load order) and type, with search; All plugins with the Ammo type is every round | PALM | 3 ✓ |
+| Item groups | Groups under a type, from the game's keywords so a mod's items join: weapon kinds, apparel, armor families, power armor, chems, food, drinks, components, magazines, bobbleheads. Cheat Terminal's curated misc groups (toys, vases, ...) are not carried | CT | 3 ✓ |
+| Obtainable weapons and armor only | A config option, on by default, and a switch in the browser's Options for the session: only the weapons and armor the player can get in normal play, from a leveled list, a container, an NPC or a recipe. Other types are all listed, as most keys, magazines and bobbleheads are placed in the world | New | 3 ✓ |
+| Item subgroups | Subgroups under a group, from the game data so a mod's items join: apparel and armor by biped slots, guns by their keywords, melee by its hands, explosives in grenades and mines. Sections of the list, not entries of the Type list. Cheat Terminal's curated apparel groups (factions, pre-war, wasteland) are not carried: no data marks them | CT | 3 ✓ |
+| Add to inventory | Any amount, on round stops or typed exactly; a weapon with its ammo | CT, PALM | 3 ✓ |
+| Bulk adds | Every crafting component, every key, caps, every magazine, every vanilla bobblehead with its effect (picked up from the world, as Cheat Terminal does); ammo for the held weapon and for every weapon carried | CT, New | 3 ✓ |
+| Item kits | Named sets of items added in one go, kept in `ItemKits.toml` so a mod's items join: shipped with a survival kit, the common weapons, chems, explosives, armor sets and the unique weapons | New | 3 ✓ |
+| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way. A kit's item names its mods, added with them attached: a kit of a weapon with each of its scopes | CT | 9 |
+| Remove | Every item but the Pip-Boy and quest items (after a confirmation), or chosen items | CT, New | 3 ✓ |
+| Personal storage | Eight containers that open from the panel | CT | 14 |
+| Scratch containers | Two containers to open, purge and copy | CT | 14 |
+| Vanilla containers | Personal storage and the scratch containers are containers that already exist in a vanilla cell the player never visits, known by their form IDs, so nothing of the mod's own is in the save. Which ones is picked when milestone 14 starts | New | 14 |
+| Add and equip | Add, then equip; with ROCK, into the hand | New | 9 |
+| Spawn in the world | At the pointed spot | New | 16 |
+| Power armor, ready to wear | A frame with a full set and a fusion core, placed in front of the player; at the pointed spot with milestone 16 | GME | 9 |
 
 ## Actors
 
@@ -125,36 +115,34 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Spawn an NPC | Any NPC of the load order, by plugin and type, a curated list of the mod's own first (`CommonNpcs.toml`), with a count; a unique NPC is a copy, tagged | CT | 6 |
-| Where | In front of the player, in rows of five facing the player | CT | 6 |
-| Where, pointed | At the pointed spot, or beside the pointed actor | New | 9 |
-| Disposition | Ally (out of its own factions and in the player's, fights the player's enemies, does not follow), neutral (as the record has it), foe (out of its own factions and in the raiders', hostile and aggressive), on the spawned reference only; a unique NPC's copy as its record has it | CT | 6 |
-| Companion | A spawned or pointed actor as a teammate or a companion, if the game allows it without a quest of the mod ([open](open-questions.md#dll-only)) | CT | 10 |
-| Leveled actors | Through leveled lists | New | backlog |
-| State | Normal, frozen, passive, invulnerable | New | 10 |
+| Spawn an NPC | Any NPC of the load order, by plugin and type, a curated list of the mod's own first (`CommonNpcs.toml`), with a count; a unique NPC is a copy, tagged | CT | 6 ✓ |
+| Where | In front of the player, in rows of five facing the player | CT | 6 ✓ |
+| Where, pointed | At the pointed spot, or beside the pointed actor | New | 16 |
+| Disposition | Ally (fights the player's enemies, does not follow), neutral (as the record has it) or foe (hostile and aggressive), on the spawned reference only; a unique NPC as its record has it | CT | 6 ✓ |
+| Companion | A spawned or pointed actor as a teammate or a companion, if the game allows it without a quest of the mod ([open](open-questions.md#dll-only)) | CT | 18 |
+| State | Normal, frozen, passive, invulnerable | New | 18 |
 
 ### Changing actors
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Reputation | The player's standing with Cheat Terminal's 22 factions | CT | 16 |
-| Health and mortality | Heal, damage, kill, resurrect, essential, invulnerable | New | 9 |
-| AI and combat | Enable, disable or freeze AI; start or stop combat; pacify | New | 10 |
-| Any faction | Relations and membership for any faction of the load order | New | 10 |
-| Equipment | Inspect, add, remove, equip | New | 10 |
-| Idles and animations | Play an idle or an animation on the actor, to pose a target | PR | backlog |
-| Actor values and behavior | Actor values; aggression, confidence, assistance | New | 10 |
-| Scale | Size | CT, New | 10 |
-| Summon and go to | Bring the actor to the player, or the player to it | CT, New | 10 |
+| Reputation | The player's standing with Cheat Terminal's 22 factions | CT | 14 |
+| Health and mortality | Heal, damage, kill, resurrect, essential, invulnerable | New | 15 |
+| AI and combat | Enable, disable or freeze AI; start or stop combat; pacify | New | 18 |
+| Any faction | Relations and membership for any faction of the load order | New | 18 |
+| Equipment | Inspect, add, remove, equip | New | 18 |
+| Actor values and behavior | Actor values; aggression, confidence, assistance | New | 18 |
+| Scale | Size | CT, New | 18 |
+| Summon and go to | Bring the actor to the player, or the player to it | CT, New | 18 |
 
 ### Companions and vendors
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Teleport companions | Each vanilla and DLC companion comes to the player, or the player goes to it; the list as data | CT | 16 |
-| Companion cheats | Infinite ammo, infinite carry weight, power armor never breaks, essential | CT | 16 |
-| Companion values | Affinity (the next dialogue), SPECIAL, height, speed | CT | 16 |
-| Teleport vendors | 67 named vendors, the list as data | CT | 16 |
+| Teleport companions | Each vanilla and DLC companion comes to the player, or the player goes to it; the list as data | CT | 14 |
+| Companion cheats | Infinite ammo, infinite carry weight, power armor never breaks, essential | CT | 14 |
+| Companion values | Affinity (the next dialogue), SPECIAL, height, speed | CT | 14 |
+| Teleport vendors | 67 named vendors, the list as data | CT | 14 |
 
 ## World
 
@@ -164,40 +152,35 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | Timescale | A slider over round stops (1 real time, 20 the default, up to 200) | CT | 7 |
 | Weather | Every weather of the load order, folding by kind (clear, rain, fog, storm, cloudy), the current one shown: set; holding it and blending in are switches. Turning Hold off releases a held weather to the game's own | CT, F4S | 7 |
 | Difficulty and damage | The difficulty; incoming and outgoing damage multipliers, the difficulty's game settings, put back at a load | CT, New | 7 |
-| World toggles | AI, combat AI, detection, grass and the like, with their state shown | New | 10 |
-| Clear the area | Kill, pacify or resurrect every actor near the player | New | 10 |
-| Reset a cell | Respawn its actors and items | New | backlog |
-| Game speed | Slow motion down to a freeze, while the player moves. The engine's global time multiplier, the one VATS uses (`BSTimer::SetGlobalTimeMultiplier`, VR `0x141B96320`; the console's `sgtm`). At 0 the game's time stops while frames go on ([open](open-questions.md#game-speed): the player, ROCK and physics while slowed) | New | backlog |
+| World toggles | AI, combat AI, detection, grass and the like, with their state shown | New | 18 |
+| Clear the area | Kill, pacify or resurrect every actor near the player | New | 18 |
 
 ### Survival
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Saving | Request a save or an autosave; automatic saving on or off | CT | 16 |
-| Survival rules | Fast travel, stimpaks heal limbs, companions heal, encumbrance effects | CT | 16 |
-| Cell respawn | Hours to respawn a cell, and a cleared cell | CT | 16 |
-| Re-enable Survival mode | How Cheat Terminal does it is [open](open-questions.md#dll-only) | CT | 16 |
+| Saving | Request a save or an autosave; automatic saving on or off | CT | 14 |
+| Survival rules | Fast travel, stimpaks heal limbs, companions heal, encumbrance effects | CT | 14 |
+| Cell respawn | Hours to respawn a cell, and a cleared cell | CT | 14 |
+| Re-enable Survival mode | How Cheat Terminal does it is [open](open-questions.md#dll-only) | CT | 14 |
 
 ### Workshops
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Spawn settlers and workbenches | Cheat Terminal's 10 settler types, 5 workbenches and the trade caravan post, at the pointed spot | CT | 16 |
-| Workshop actions | Build size ×2 or ÷2; happiness to 100, repair, every component (current workshop or all); every unlock | CT | 16 |
+| Spawn settlers and workbenches | Cheat Terminal's 10 settler types, 5 workbenches and the trade caravan post, in front of the player; at the pointed spot with milestone 16 | CT | 14 |
+| Workshop actions | Build size ×2 or ÷2; happiness to 100, repair, every component (current workshop or all); every unlock | CT | 14 |
 
 ## Navigation
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Map markers | Every map marker of the load order by worldspace, with search and a filter (enabled, discovered, visited); a marker discovered, or visited for fast travel, by its own button, the map's flags only. Go minimizes the panel and moves the player alone, in Survival too | CT | 5 |
-| Test cells | Cheat Terminal's debug cells and five of the DLC's, gone to with the game's coc. Left by a Go to a map marker or a bookmark, or by loading a save | CT | 5 |
-| Test range | Targets spawned at measured distances, in a test cell or in front of the player, for weapon and lighting tests. One action, not a cell of the mod's own | SR | backlog |
-| Workshops | Go to any settlement's workbench, from a list | F4S | 16 |
-| Bookmarks | Named places with their cell or worldspace, position and facing, kept across saves; names unique; one whose plugin is not loaded is disabled | CT | 5 |
-| Teleport to the pointed spot | A blink to where the ray hits | New | 9 |
-| Cell browser | Every interior, and exteriors by worldspace and grid | New | backlog |
-| Go to an actor or reference | Move the player to it | New | 9 |
-| Unstuck | Out of a wall or under the floor, to the nearest valid spot | New | backlog |
+| Map markers | Every map marker of the load order by worldspace, with search and a filter (enabled, discovered, visited); a marker discovered, or visited for fast travel, by its own button. Go moves the player, in Survival too | CT | 5 ✓ |
+| Test cells | Cheat Terminal's debug cells and five of the DLC's. Left by a Go to a map marker or a bookmark, or by loading a save | CT | 5 ✓ |
+| Workshops | Go to any settlement's workbench, from a list | F4S | 14 |
+| Bookmarks | Named places with their cell or worldspace, position and facing, kept across saves; names unique; one whose plugin is not loaded is disabled | CT | 5 ✓ |
+| Teleport to the pointed spot | A blink to where the ray hits | New | 16 |
+| Go to an actor or reference | Move the player to it | New | 15 |
 
 ## Inspection and manipulation
 
@@ -205,24 +188,14 @@ A **base record** is the definition of a thing (the Combat Rifle), used to find,
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Pick | The ray picks a reference; a nearby list, filtered by type, for what the ray cannot hit | New | 9 |
-| Inspect a reference | Name, reference and base form IDs, the plugin that defines it and those that change it, cell, position, rotation, type, keywords, flags, enabled, destroyed, locked, owner | New | 9 |
-| Inspect a base record | Form ID, plugin, name, type, key stats, keywords, model; the records that point to it (a weapon's ammo, the recipes that make or use it) | New, EE | 9 |
-| Inspect an actor | Actor values, factions, perks, inventory, equipment, AI package, combat target | New | 10 |
-| Form browser | Every record by type, plugin and form ID; by editor ID too, for the types the game keeps ([Editor IDs](#editor-ids)) | New, EE | backlog |
-| Console selection | Make it the console's selected reference | New | 9 |
-| Move, rotate, scale | Grab and move it with the hand, or nudge; its size. The mod's own controls, not ROCK's held placement | New | backlog |
-| Duplicate | Spawn another of its base record | New | 9 |
-| Enable, disable, lock, unlock, activate, owner | | CT, New | 9 |
-| Unlock | What is pointed at, or the nearest door, terminal or container | CT | 9 |
-| Delete | After a confirmation; refused for quest and persistent references | New | 9 |
-| Freeze | Stop its movement and physics | New | backlog |
-| Physics and 3D | Collision, rigid bodies, velocity, mass; loaded 3D, model path, scene graph | New | backlog |
-| Relationships | Linked references, enable parent | New | backlog |
-
-### Editor IDs
-
-Fallout 4 VR keeps an editor ID map (VR `0x59357F0`; 211,531 entries in the test load order). Checked in the game, by editor ID through the console: weapons, armor, aid, misc items, ammo, quests, perks, actor values, factions, races, keywords, weathers, globals and cells are found; NPCs are not (`WorkshopNPCMale` and `CompanionPiper` are in `Fallout4.esm` and are "not found"). So the mod finds by editor ID only those kinds, and shows an NPC by its name, form ID and plugin. The test load order has BakaFramework, which may fill part of the map: run without it before relying on a kind that is not vanilla's own.
+| Nearby | A list of the references near the player, by type and distance, to pick one from; also for what the ray cannot hit. The pick shows in the target bar | New | 15 |
+| Pick | The ray picks a reference | New | 16 |
+| Inspect a reference | Name, reference and base form IDs, the plugin that defines it, cell, position, rotation, type, keywords, flags, enabled, destroyed, locked, owner | New | 17 |
+| Inspect a base record | Form ID, plugin, name, type, key stats, keywords, model | New, EE | 17 |
+| Inspect an actor | Actor values, factions, perks, inventory, equipment, AI package, combat target | New | 18 |
+| Console selection | Make it the console's selected reference | New | 15 |
+| Enable, disable, lock, unlock | | CT, New | 15 |
+| Unlock | What is picked, or the nearest door, terminal or container | CT | 15 |
 
 ## Quests
 
@@ -230,23 +203,18 @@ Setting a stage runs the quest's scripts; their side effects cannot be undone by
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Quest browser | Find quests by name, plugin or form ID; their stage, status and objectives; set a stage from the quest's own stages; move to its target. Replaces Cheat Terminal's quest fixes | New | 15 |
-| Quest lifecycle | Start, stop, complete or reset a quest; complete or fail an objective | New | 15 |
-| Aliases | The references the quest's aliases hold | New | backlog |
+| Quest browser | Find quests by name, plugin or form ID; their stage, status and objectives; set a stage from the quest's own stages; move to its target. Replaces Cheat Terminal's quest fixes | New | 13 |
+| Quest lifecycle | Start, stop, complete or reset a quest; complete or fail an objective | New | 13 |
 
 ## Developer tools
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Console | Everything the console prints; a command line on the framework keyboard or the real one, with history | PALM | 2 |
-| Console shortcuts | Rows from `ConsoleShortcuts.toml`, each running its commands in order | PALM | 2 |
-| Snapshot | A file of the state that matters for a bug report: load order (with any plugin whose masters are missing), position, the active cheats, the target | New, IDT | backlog |
+| Console | Everything the console prints; a command line on the framework keyboard or the real one, with history | PALM | 2 ✓ |
+| Console shortcuts | Rows from `ConsoleShortcuts.toml`, each running its commands in order | PALM | 2 ✓ |
 | Damage readout | Damage dealt and taken, by type, as it happens, from the hit data the hit event carries (`TESHitEvent`: health, total, physical and resisted damage, blocked share, limb) ([open](open-questions.md#feasibility)) | IDT | 12 |
-| Debug views | Bounds, axes and names of nearby references; skeletons and bones; interaction zones; collision (CollisionVisualizerF4VR while installed), drawn with CommonFramework's debug draw | New | 12 |
-| Globals | Search by editor ID or plugin; filters for switches (0 or 1) and non-zero values; steps of 1 and 10; put one back to its value at start | F4S | backlog |
-| Game settings, INI settings | Search and edit live; put one back to its value at start | New | backlog |
-| Events | Watch chosen game events as they happen | New | backlog |
-| Papyrus and animation | Script and animation-graph state ([open](open-questions.md#feasibility)) | New | backlog |
+| Debug views | Bounds, axes and names of nearby references; interaction zones; collision (CollisionVisualizerF4VR while installed), drawn with CommonFramework's debug draw | New | 12 |
+| Views on the target | The picked actor's skeleton and bones; the damage readout narrowed to the hits on the target | New | 19 |
 
 ## Testing sessions
 
@@ -254,11 +222,11 @@ The mod knows what it created and what it changed in this session, so a test can
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how; on the front page, a row per spawn | New | 6 |
-| Remove spawned | Remove one spawn from the front page, or every one with devbench; one reference with the target actions (9) | New | 6 |
+| Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how; on the front page, a row per spawn | New | 6 ✓ |
+| Remove spawned | Remove one spawn from the front page, or every one with devbench; one reference with the target actions (15) | New | 6 ✓ |
 | Reset | Every temporary change off: the cheats, the overrides released ([classes](#operation-classes)) | New | 8 |
-| Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo. Named after the action and the time, so one does not overwrite another; disabled in Survival | New | 3 |
-| Checkpoints | The named saves, listed and loaded from the panel. A test is set up by hand once and saved; loading the save starts it again, and is its cleanup | New | 11 |
+| Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo. Named after the action and the time, so one does not overwrite another; disabled in Survival | New | 3 ✓ |
+| Checkpoints | The named saves, listed and loaded from the panel. A test is set up by hand once and saved; loading the save starts it again, and is its cleanup | New | 10 |
 
 Examples of a test set up once and kept as a checkpoint, from the author's own mods:
 
@@ -276,20 +244,18 @@ They apply across every area, as one system each, and each runs the [actions](#a
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
 | Favorites | Any action with its parameters, kept to run again: a weapon to add, a spawn, a weather, a place, a cheat. A value is no favorite. By area, with the actions on a target apart. Kept in the mod's own file, `Favorites.toml` under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
-| Search | The panel's one search, the area list's header, as Mods Config FO4 VR's search of its tree. It finds the name of every row (an action, a cheat, a value) and the entries of every list (items, NPCs, map markers, perks, weathers, quests): while there is a query, the area list keeps only the pages with a match, each with how many, and the open page shows only its rows that match. Pages have no search field of their own. A list joins the search when its page's milestone ships | New, MX | 1
+| Search | The panel's one search, the area list's header, as Mods Config FO4 VR's. It finds every row's name and every list's entries (items, NPCs, map markers, perks, weathers, quests): the area list keeps the pages with a match, each with how many. Pages have no search field of their own. A list joins the search when its page's milestone ships | New, MX | 1
 | Last action | The last action with its parameters, on the front page, with Rerun and its result in the help line: the last press of an action row's button that is not a switch, a value, a Remove or a destructive action. Only the last one is kept: favorites are for actions to keep | New | 8 |
-| Sharing | Bookmarks are a file, exported and imported | New | backlog |
-| Missing content | A favorite or bookmark whose plugin or record is missing is disabled and says which | New | 5, 8 |
-| Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages. The file format and the fonts are Mods Config FO4 VR's. Names from the game data come from the game, in its own language | FCM, MX | 1; the files when asked for |
+| Missing content | A favorite or bookmark whose plugin or record is missing is disabled and says which | New | 5 ✓, 8 |
+| Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages. The file format and the fonts are Mods Config FO4 VR's. Names from the game data come from the game, in its own language | FCM, MX | 1 ✓; the files when asked for |
 
 ## Integrations and extensibility
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Mods Config FO4 VR | The mod's settings as a config spec page, and its quick launch entry, the only way to open the panel: pressing it closes Mods Config and opens the panel | New | 1 |
-| ROCK | Items into the hand | New | 14 |
-| Extension API | Other mods register actions and switches in the [registry](#actions) the mod's own features use: each gets a row, is listed on the front page while on, and goes off with Reset. Such as FRIK's skeleton view and ROCK's grab zones. Reached the same way as Mods Config FO4 VR's native API, so a mod author learns one pattern. Built last: until then, a mod's debug toggle is a setting in Mods Config FO4 VR | New | backlog |
-| devbench | The mod's actions as a devbench tool: list them, run one with its parameters, read its result. An agent or a script sets up a test in a running game and checks it | New | 1 |
+| Mods Config FO4 VR | The mod's settings as a config spec page, and its quick launch entry, the only way to open the panel: pressing it closes Mods Config and opens the panel | New | 1 ✓ |
+| ROCK | Items into the hand | New | 9 |
+| devbench | The mod's actions as a devbench tool: list them, run one with its parameters, read its result. An agent or a script sets up a test in a running game and checks it | New | 1 ✓ |
 
 ## Other mods
 
