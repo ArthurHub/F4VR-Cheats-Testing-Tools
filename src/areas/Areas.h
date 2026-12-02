@@ -17,6 +17,7 @@ namespace cheats_tools::areas
     {
         std::shared_ptr<ui::PageView> itemBrowser;
         std::shared_ptr<ui::PageView> bulkAdds;
+        std::shared_ptr<ui::PageView> npcSpawn;
         std::shared_ptr<ui::PageView> console;
         std::shared_ptr<ui::PageView> perks;
         std::shared_ptr<ui::PageView> markers;

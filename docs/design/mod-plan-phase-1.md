@@ -213,4 +213,4 @@ Done when: a group of a mod's NPCs is spawned beside the player as allies or foe
 | M37 | The NPC index, plain std: sources, types, the query, one NPC of each name (`[Actors]`); `CommonNpcs.toml` with its embedded defaults, checked in the game; unit tests | in review |
 | M38 | The spawn registry in the session tracker in place of M36's list, `actors.removeSpawn`, and `actors.removeSpawned` and devbench's `spawned` over it; unit tests | in review |
 | M39 | The front page's Spawned this session: a row per spawn with Remove; the front page without its Reset all row, its empty lines in the rows' color | in review |
-| M40 | Actors » Spawn: From, Type, Spawn as, the rows with the Unique tag and the amount; NPCs in the search | todo |
+| M40 | Actors » Spawn: From, Type, Spawn as, the rows with the Unique tag and the amount; NPCs in the search | in review |

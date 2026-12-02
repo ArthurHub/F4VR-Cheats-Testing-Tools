@@ -36,7 +36,7 @@ namespace cheats_tools::areas
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
      * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
-     * left out without one, as Player » Perks and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
+     * left out without one, as Player » Perks, Actors » Spawn and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
      * player's values, each in the design's sections.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
@@ -87,6 +87,10 @@ namespace cheats_tools::areas
         }
         if (!itemPages.empty()) {
             areas.push_back({ .id = "items", .pages = std::move(itemPages) });
+        }
+
+        if (views.npcSpawn) {
+            areas.push_back({ .id = "actors", .pages = { { .id = "spawn", .view = views.npcSpawn } } });
         }
 
         std::vector<ui::Page> navigationPages;

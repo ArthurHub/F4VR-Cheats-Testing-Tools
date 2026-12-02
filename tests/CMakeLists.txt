@@ -79,6 +79,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ItemBrowserViewTests.cpp
   linked/areas/ItemKitsTests.cpp
   linked/areas/MapMarkersViewTests.cpp
+  linked/areas/NpcSpawnViewTests.cpp
   linked/areas/TestCellsViewTests.cpp
   linked/areas/PerksViewTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
@@ -98,6 +99,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/GameForms.cpp
   ${SOURCE_DIR}/areas/actors/ActorActions.cpp
   ${SOURCE_DIR}/areas/actors/CommonNpcs.cpp
+  ${SOURCE_DIR}/areas/actors/NpcSpawnView.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
   ${SOURCE_DIR}/areas/developer/SessionActions.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp

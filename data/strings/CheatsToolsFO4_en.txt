@@ -556,3 +556,48 @@ $action.actors.removeSpawn	Remove
 $action.actors.removeSpawn.help	Takes away this spawn's actors that are still there.
 $actors.removeSpawn.notFound	Not removed: no spawn {} this session.
 $actors.removeSpawned.doneOne	Removed the spawned actor.
+$area.actors	Actors
+$area.actors.help	NPCs of the load order, to spawn beside you as allies, neutral or foes.
+$page.actors.spawn	Spawn
+$page.actors.spawn.help	Any NPC of the load order, the Common NPCs first, spawned in front of you as allies, neutral or foes. The front page lists each spawn, with Remove. A search finds an NPC by name.
+$actors.notReadYet	The NPCs are read once a game is loaded.
+$actors.nothingHere	This source has no NPCs of this type.
+$actors.nothingMatches	Nothing here matches the search. From All plugins searches every plugin.
+$actors.from	From
+$actors.from.help	Where the NPCs come from: the Common NPCs (CommonNpcs.toml, yours to extend), every plugin, or one plugin. This one has {} NPCs.
+$actors.source.common	Common NPCs
+$actors.source.all	All plugins
+$actors.type	Type
+$actors.type.help	The kind of NPC, by its race, so a mod's race joins its kind. {} NPCs here.
+$actors.type.all	All
+$actors.type.humans	Humans
+$actors.type.ghouls	Ghouls
+$actors.type.superMutants	Super mutants
+$actors.type.synths	Synths
+$actors.type.robots	Robots
+$actors.type.creatures	Creatures
+$actors.type.other	Other
+$actors.spawnAs	Spawn as
+$actors.spawnAs.help	How every row of the page spawns, for this game: Ally fights for you and does not follow; Foe comes at you, on the raiders' side; Neutral is the record as it is. A unique NPC spawns as its record has it.
+$actors.spawnAs.ally	Ally
+$actors.spawnAs.neutral	Neutral
+$actors.spawnAs.foe	Foe
+$actors.heading.ally	as allies
+$actors.heading.neutral	neutral
+$actors.heading.foe	as foes
+$actors.filters.help	From, Type, Spawn as and Options. A press folds them, so more of the list fits.
+$actors.filters.helpFolded	From, Type, Spawn as and Options, folded. A press opens them.
+$actors.options	Options
+$actors.options.help	What the list shows, for this session. A press folds them.
+$actors.options.helpFolded	What the list shows, for this session, folded. A press opens them.
+$actors.option.oneOfEachName	One NPC of each name
+$actors.option.oneOfEachName.help	Lists one NPC of each name: the leveled one, else the first in load order. For this session; Mods Config sets it for good.
+$actors.section.help	{} NPCs. A press folds the section.
+$actors.section.helpFolded	{} NPCs, folded. A press opens the section.
+$actors.tag.unique	Unique
+$actors.spawn.button	Spawn {}
+$actors.row.unique	Unique: a spawn is a copy, the real one stays where it is, and a quest may not know the copy. It spawns as its record has it.
+$actors.row.leveled	Leveled: the game picks the variant for your level.
+$actors.row.sameName	{} more records share this name; Options lists every one.
+$actors.row.from	Spawns in front of you, as {}. From {}.
+$actors.row.fromUnique	Spawns in front of you. From {}.

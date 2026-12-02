@@ -115,6 +115,31 @@ namespace cheats_tools
                 [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                     _toolPanel.runRow(actionId, params, std::move(onResult));
                 } });
+        _npcSpawnView = std::make_shared<areas::actors::NpcSpawnView>(areas::actors::NpcSpawnHost{ .index = []() -> const cheats_tools::actors::NpcIndex* {
+                                                                                                      return areas::actors::npcIndex();
+                                                                                                  },
+            .spawn =
+                [this](const actions::FormRef& npc, const int count, const cheats_tools::actors::Disposition as) {
+                    auto result = _actionRegistry.run(areas::actors::SPAWN, { { "npc", npc }, { "count", count }, { "as", std::string(cheats_tools::actors::dispositionId(as)) } });
+                    _toolPanel.showResult(areas::actors::SPAWN, result);
+                    return result;
+                },
+            // a session override of the config's [Actors] key, as the item browser's options
+            .setOneOfEachName =
+                [](const bool on) {
+                    const auto owner = std::string(Version::PROJECT);
+                    g_config.clearConfigOverride(owner, "Actors", "bOneNpcOfEachName");
+                    if (g_config.oneNpcOfEachName == on) {
+                        return;
+                    }
+                    if (const auto set = g_config.setConfigOverride(owner, "Actors", "bOneNpcOfEachName", on); !set) {
+                        logger::warn("Actors: One NPC of each name was not set: {}", set.error());
+                    }
+                },
+            .reloadCommon =
+                [] {
+                    areas::actors::reloadCommonNpcs();
+                } });
         _perksView = std::make_shared<areas::player::PerksView>(areas::player::PerksHost{ .chart =
                                                                                               [] {
                                                                                                   return areas::player::perkChart();
@@ -178,6 +203,7 @@ namespace cheats_tools
                 } });
         const areas::PanelViews views{ .itemBrowser = _itemBrowserView,
             .bulkAdds = _bulkAddsView,
+            .npcSpawn = _npcSpawnView,
             .console = _consoleView,
             .perks = _perksView,
             .markers = _markersView,
@@ -195,9 +221,10 @@ namespace cheats_tools
                 _gamePanel.minimizeForMove();
             }
         });
-        // the items, the perks and the map markers are read as the panel first opens, so its search finds them from then on
+        // the items, the NPCs, the perks and the map markers are read as the panel first opens, so its search finds them from then on
         _gamePanel.setOpenListener([] {
             areas::items::itemIndex();
+            areas::actors::npcIndex();
             areas::player::perkChart();
             areas::navigation::markerList();
         });

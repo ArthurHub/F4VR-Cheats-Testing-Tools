@@ -8,6 +8,7 @@
 #include "ModBase.h"
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
+#include "areas/actors/NpcSpawnView.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/items/BulkAddsView.h"
 #include "areas/items/ItemBrowserView.h"
@@ -66,6 +67,9 @@ namespace cheats_tools
 
         // Items » Bulk adds' view, which keeps its amounts and plugin while the panel is closed
         std::shared_ptr<areas::items::BulkAddsView> _bulkAddsView;
+
+        // Actors » Spawn's view, which keeps its From, Type, Spawn as and amounts while the panel is closed
+        std::shared_ptr<areas::actors::NpcSpawnView> _npcSpawnView;
 
         // Player » Perks' view, which keeps its folds while the panel is closed
         std::shared_ptr<areas::player::PerksView> _perksView;
