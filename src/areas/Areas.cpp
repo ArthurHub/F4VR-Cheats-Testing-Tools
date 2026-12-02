@@ -43,7 +43,7 @@ namespace cheats_tools::areas
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
      * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
      * left out without one, as Player » Perks, Actors » Spawn and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
-     * player's values, each in the design's sections, and World » Time the date and time, then the time's flow.
+     * player's values, each in the design's sections, and World » Time the date and time, then the time's flow, before World » Weather where it has its view.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
@@ -107,6 +107,9 @@ namespace cheats_tools::areas
                     value(world::YEAR, "date"),
                     cheat(world::FREEZE_TIME, "flow"),
                     value(world::TIMESCALE, "flow") } } } });
+        if (views.weather) {
+            areas.back().pages.push_back({ .id = "weather", .view = views.weather });
+        }
 
         std::vector<ui::Page> navigationPages;
         if (views.markers) {

@@ -1,7 +1,11 @@
 #include "WeatherActions.h"
 
+#include <algorithm>
 #include <format>
+#include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "areas/GameForms.h"
 #include "strings/Strings.h"
@@ -25,6 +29,14 @@ namespace
     };
 
     Hold g_hold;
+
+    // the classification flags' byte in a weather's data, and the day fog's far distance in its fog data
+    constexpr std::size_t CLASSIFICATION_BYTE = 11;
+    constexpr std::size_t DAY_FOG_FAR = 1;
+
+    // the load order's weathers, read on the first ask once the game's data is loaded
+    std::optional<cheats_tools::world::WeatherList> g_list;
+    bool g_dataLoaded = false;
 
     /**
      * The sky while a game is loaded, null otherwise.
@@ -60,6 +72,32 @@ namespace
         return entry;
     }
 
+    /**
+     * Reads the load order's weather records into the list: each one's plugin and form, editor ID, classification flags
+     * and how far its day fog reaches. A runtime form, with no plugin, is left out.
+     */
+    cheats_tools::world::WeatherList scanWeathers()
+    {
+        std::vector<cheats_tools::world::WeatherRecord> records;
+        if (const auto dataHandler = RE::TESDataHandler::GetSingleton()) {
+            for (const auto weather : dataHandler->GetFormArray<RE::TESWeather>()) {
+                const auto place = weather ? cheats_tools::areas::pluginOf(*weather) : std::nullopt;
+                if (!place) {
+                    continue;
+                }
+                const auto editorId = weather->GetFormEditorID();
+                records.push_back({ .plugin = place->first,
+                    .localId = place->second,
+                    .formId = weather->GetFormID(),
+                    .editorId = editorId ? editorId : "",
+                    .classification = static_cast<std::uint8_t>(weather->weatherData[CLASSIFICATION_BYTE]),
+                    .dayFogFar = weather->fogData[DAY_FOG_FAR] });
+            }
+        }
+        logger::info("World: {} weathers read", records.size());
+        return cheats_tools::world::WeatherList(std::move(records));
+    }
+
     ActionResult noGame()
     {
         return ActionResult::refused(g_strings.get("world.noGame"));
@@ -88,8 +126,17 @@ namespace
             g_hold.weather = weather;
         }
         const auto name = weatherName(*weather);
-        logger::info("World: weather {} ({:08X}) {}{}", name, weather->GetFormID(), blend ? "blending in" : "set", g_hold.on ? ", held" : "");
-        auto result = ActionResult::done(g_strings.format(blend ? "world.weather.blend" : "world.weather.set", name));
+        // a blend asked for during another is kept by the game as its next weather, and comes in once that one is done
+        const bool queued = blend && sky->currentWeather != weather;
+        logger::info("World: weather {} ({:08X}) {}{}",
+            name,
+            weather->GetFormID(),
+            queued  ? "next, after the blend under way"
+            : blend ? "blending in"
+                    : "set",
+            g_hold.on ? ", held" : "");
+        auto result = ActionResult::done(queued && sky->currentWeather ? g_strings.format("world.weather.blendAfter", name, weatherName(*sky->currentWeather))
+                                                                       : g_strings.format(blend ? "world.weather.blend" : "world.weather.set", name));
         result.data = { { "weather", name }, { "blend", blend } };
         return result;
     }
@@ -167,6 +214,55 @@ namespace cheats_tools::areas::world
     }
 
     /**
+     * The game's data is loaded, so the weather records can be read from now.
+     */
+    void setWeatherDataLoaded()
+    {
+        g_dataLoaded = true;
+    }
+
+    /**
+     * The load order's weathers by kind, read on the first ask once the game's data is loaded and kept until the game
+     * quits. Null before the data is loaded. Game thread only.
+     */
+    const cheats_tools::world::WeatherList* weatherList()
+    {
+        if (!g_list && g_dataLoaded) {
+            g_list = scanWeathers();
+        }
+        return g_list ? &*g_list : nullptr;
+    }
+
+    /**
+     * The weather the sky shows now, and while it blends in, the one it comes from; none while no game is loaded or no
+     * weather shows yet.
+     */
+    std::optional<WeatherNow> weatherNow()
+    {
+        const auto sky = loadedSky();
+        if (!sky || !sky->currentWeather) {
+            return std::nullopt;
+        }
+        WeatherNow now{ .formId = sky->currentWeather->GetFormID(), .name = weatherName(*sky->currentWeather), .blended = std::clamp(sky->currentWeatherPct, 0.0f, 1.0f) };
+        if (const auto place = cheats_tools::areas::pluginOf(*sky->currentWeather)) {
+            now.plugin = place->first;
+        }
+        if (sky->lastWeather && now.blended < 1.0f) {
+            now.blendingFrom = weatherName(*sky->lastWeather);
+            // a blended Set during a blend is kept as the sky's default weather, which comes in once the blend is done
+            if (sky->defaultWeather && sky->defaultWeather != sky->currentWeather) {
+                now.next = weatherName(*sky->defaultWeather);
+            }
+        }
+        return now;
+    }
+
+    bool weatherHeld()
+    {
+        return g_hold.on;
+    }
+
+    /**
      * On a new game and each save load: Hold the weather starts off.
      */
     void onWeatherSessionLoaded()
@@ -175,9 +271,10 @@ namespace cheats_tools::areas::world
     }
 
     /**
-     * The load order's weathers and the sky's, for devbench's `weathers`: each weather's name, plugin and form, its
-     * raw data bytes, which hold its classification, and its fog data (its distances, day and night); the sky's current, last, default and override weathers, how far
-     * the current one has come in, its flags, and what the mod holds.
+     * The load order's weathers and the sky's, for devbench's `weathers`: each weather's name, plugin and form, its kind
+     * as the page has it, its raw data bytes, which hold its classification, and its fog data (its distances, day and
+     * night); how many weathers each kind has; the sky's current, last, default and override weathers, how far the
+     * current one has come in, its flags, and what the mod holds.
      */
     json readWeathers(const json& args)
     {
@@ -186,6 +283,7 @@ namespace cheats_tools::areas::world
             return { { "loaded", false } };
         }
         const auto query = args.value("query", std::string());
+        const auto list = weatherList();
         json weathers = json::array();
         for (const auto weather : dataHandler->GetFormArray<RE::TESWeather>()) {
             if (!weather) {
@@ -203,9 +301,20 @@ namespace cheats_tools::areas::world
             entry["fog"] = weather->fogData;
             entry["precipitation"] = weather->precipitationData != nullptr;
             entry["spells"] = weather->weatherSpellData[0].spell != nullptr || weather->weatherSpellData[1].spell != nullptr;
+            if (const auto place = list ? list->byForm(weather->GetFormID()) : std::nullopt) {
+                entry["kind"] = cheats_tools::world::KIND_IDS[static_cast<std::size_t>(list->weathers()[*place].kind)];
+            }
             weathers.push_back(std::move(entry));
         }
         json result{ { "loaded", true }, { "total", weathers.size() }, { "weathers", weathers } };
+        if (list) {
+            json kinds = json::object();
+            const auto counts = list->counts();
+            for (std::size_t kind = 0; kind < cheats_tools::world::KIND_COUNT; ++kind) {
+                kinds[std::string(cheats_tools::world::KIND_IDS[kind])] = counts[kind];
+            }
+            result["kinds"] = kinds;
+        }
         if (const auto sky = loadedSky()) {
             result["sky"] = { { "current", weatherJson(sky->currentWeather) },
                 { "last", weatherJson(sky->lastWeather) },

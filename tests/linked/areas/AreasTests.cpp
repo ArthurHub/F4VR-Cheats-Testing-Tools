@@ -189,3 +189,23 @@ TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the t
         CHECK(time.rows[place].section == std::get<2>(expected[place]));
     }
 }
+
+TEST_CASE("Areas: World has its Weather page after Time where it has its view")
+{
+    struct EmptyView : ui::PageView
+    {
+        std::optional<ui::PointedRow> draw(float, float) override
+        {
+            return std::nullopt;
+        }
+    };
+
+    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
+    const auto shown = areas::panelAreas({ .weather = view });
+
+    REQUIRE(shown[1].id == "world");
+    REQUIRE(shown[1].pages.size() == 2);
+    CHECK(shown[1].pages[0].id == "time");
+    CHECK(shown[1].pages[1].id == "weather");
+    CHECK(shown[1].pages[1].view == view);
+}

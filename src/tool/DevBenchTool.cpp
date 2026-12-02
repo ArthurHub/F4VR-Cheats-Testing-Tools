@@ -193,10 +193,12 @@ namespace cheats_tools::tool
             } });
         devbench::addAction({ .name = "weathers",
             .description = "the load order's weathers, set with run world.setWeather and held with run world.holdWeather: total and weathers, "
-                           "each its name (editor ID), formId, plugin and localId (the form world.setWeather takes), data (its raw data bytes, the classification "
+                           "each its name (editor ID), formId, plugin and localId (the form world.setWeather takes), kind (its section of World » Weather: "
+                           "clear, rain, fog, storm, cloudy, other), data (its raw data bytes, the classification "
                            "flags in byte 11: 1 pleasant, 2 cloudy, 4 rainy, 8 snow), fog (its raw fog data: the distances, day and night), "
                            "precipitation and spells (whether it has them); sky: the current, last, default and override weathers, currentPct "
-                           "(how far the current one has blended in, 0 to 1) and flags; held: the weather the mod holds, null for none",
+                           "(how far the current one has blended in, 0 to 1) and flags; held: the weather the mod holds, null for none; kinds: how many "
+                           "weathers each kind has",
             .arguments = { { "query", { { "type", "string" }, { "description", "weathers: a part of the editor ID, case as written; none lists every weather" } } } },
             .handler = [this](const json& args) {
                 return _world.weathers ? _world.weathers(args) : json{ { "loaded", false } };

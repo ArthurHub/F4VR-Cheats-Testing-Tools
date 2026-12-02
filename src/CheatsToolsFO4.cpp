@@ -203,6 +203,31 @@ namespace cheats_tools
                     _toolPanel.showResult(areas::navigation::GO_TEST_CELL, result);
                     return result;
                 } });
+        _weatherView = std::make_shared<areas::world::WeatherView>(areas::world::WeatherHost{ .list =
+                                                                                                  [] {
+                                                                                                      return areas::world::weatherList();
+                                                                                                  },
+            .now =
+                [] {
+                    return areas::world::weatherNow();
+                },
+            .held =
+                [] {
+                    return areas::world::weatherHeld();
+                },
+            .hold =
+                [this](const bool on) {
+                    auto result = _actionRegistry.run(areas::world::HOLD_WEATHER, { { "on", on } });
+                    _toolPanel.showResult(areas::world::HOLD_WEATHER, result);
+                    return result;
+                },
+            .set =
+                [this](const world::Weather& weather, const bool blend) {
+                    auto result = _actionRegistry.run(areas::world::SET_WEATHER,
+                        { { "weather", actions::FormRef{ .plugin = weather.record.plugin, .localId = weather.record.localId } }, { "blend", blend } });
+                    _toolPanel.showResult(areas::world::SET_WEATHER, result);
+                    return result;
+                } });
         const areas::PanelViews views{ .itemBrowser = _itemBrowserView,
             .bulkAdds = _bulkAddsView,
             .npcSpawn = _npcSpawnView,
@@ -210,7 +235,8 @@ namespace cheats_tools
             .perks = _perksView,
             .markers = _markersView,
             .bookmarks = _bookmarksView,
-            .testCells = _testCellsView };
+            .testCells = _testCellsView,
+            .weather = _weatherView };
         _toolPanel.setAreas(areas::panelAreas(views));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
         g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {
@@ -223,12 +249,13 @@ namespace cheats_tools
                 _gamePanel.minimizeForMove();
             }
         });
-        // the items, the NPCs, the perks and the map markers are read as the panel first opens, so its search finds them from then on
+        // the items, the NPCs, the perks, the map markers and the weathers are read as the panel first opens, so its search finds them from then on
         _gamePanel.setOpenListener([] {
             areas::items::itemIndex();
             areas::actors::npcIndex();
             areas::player::perkChart();
             areas::navigation::markerList();
+            areas::world::weatherList();
         });
 
         _devBenchTool.setHost({ .isOpen =
@@ -324,6 +351,7 @@ namespace cheats_tools
         areas::player::setGameDataLoaded();
         areas::navigation::setGameDataLoaded();
         areas::actors::setGameDataLoaded();
+        areas::world::setWeatherDataLoaded();
         _gamePanel.onGameLoaded();
     }
 

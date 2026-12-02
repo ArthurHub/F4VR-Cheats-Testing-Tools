@@ -16,6 +16,7 @@
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
 #include "areas/player/PerksView.h"
+#include "areas/world/WeatherView.h"
 #include "game/GamePanel.h"
 #include "tool/DevBenchTool.h"
 #include "ui/ToolPanel.h"
@@ -76,6 +77,7 @@ namespace cheats_tools
         std::shared_ptr<areas::navigation::MapMarkersView> _markersView;
         std::shared_ptr<areas::navigation::BookmarksView> _bookmarksView;
         std::shared_ptr<areas::navigation::TestCellsView> _testCellsView;
+        std::shared_ptr<areas::world::WeatherView> _weatherView;
 
         // the mod's devbench actions, which run the same actions and drive the same panel
         tool::DevBenchTool _devBenchTool{ _actionRegistry, _sessionTracker, _toolPanel };

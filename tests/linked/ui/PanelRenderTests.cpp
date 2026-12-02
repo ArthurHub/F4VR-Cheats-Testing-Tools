@@ -15,6 +15,7 @@
 #include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
+#include "areas/world/WeatherView.h"
 #include "strings/EmbeddedStrings.h"
 
 // The panel drawn without the game and saved as an image, to look at a change of the UI against the design system's
@@ -345,4 +346,83 @@ TEST_CASE("Panel render: Navigation » Bookmarks, the ray on one whose plugin is
         test_panel::drawFrame(panel, *at);
     }
     WARN("Saved " << test_render::saveRender("navigation-bookmarks"));
+}
+
+namespace
+{
+    /**
+     * World » Weather as the design's preview has it: a weather of each kind and more, DLC03FarHarborFog showing, the
+     * Time page before it.
+     */
+    struct WeatherSetup
+    {
+        test_panel::PanelContext context;
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        world::WeatherList list{
+            { { .plugin = "Fallout4.esm", .localId = 0x2B52A, .formId = 0x2B52A, .editorId = "CommonwealthClear", .classification = 1, .dayFogFar = 100000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1D670E, .formId = 0x1D670E, .editorId = "CommonwealthSunny", .classification = 1, .dayFogFar = 125000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1CA7E4, .formId = 0x1CA7E4, .editorId = "CommonwealthRain", .classification = 4, .dayFogFar = 100000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1CD096, .formId = 0x1CD096, .editorId = "CommonwealthMistyRain", .classification = 6, .dayFogFar = 38000.0f },
+                { .plugin = "DLCCoast.esm", .localId = 0x1A3AC, .formId = 0x0301A3AC, .editorId = "DLC03FarHarborFog", .classification = 2, .dayFogFar = 9000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1C3473, .formId = 0x1C3473, .editorId = "CommonwealthFoggy", .classification = 2, .dayFogFar = 10000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1C3D5E, .formId = 0x1C3D5E, .editorId = "CommonwealthRadstorm", .classification = 0x18, .dayFogFar = 50000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1C8556, .formId = 0x1C8556, .editorId = "CommonwealthOvercast", .classification = 2, .dayFogFar = 150000.0f },
+                { .plugin = "Fallout4.esm", .localId = 0x1F61A1, .formId = 0x1F61A1, .editorId = "CommonwealthDusty", .classification = 1, .dayFogFar = 20000.0f } }
+        };
+        bool held = true;
+        std::shared_ptr<areas::world::WeatherView> view;
+
+        WeatherSetup()
+        {
+            strings::loadEmbeddedStrings();
+            view = std::make_shared<areas::world::WeatherView>(areas::world::WeatherHost{ .list =
+                                                                                              [this] {
+                                                                                                  return &list;
+                                                                                              },
+                .now =
+                    [] {
+                        return std::optional(areas::world::WeatherNow{ .formId = 0x0301A3AC, .name = "DLC03FarHarborFog", .plugin = "DLCCoast.esm" });
+                    },
+                .held =
+                    [this] {
+                        return held;
+                    },
+                .hold =
+                    [](bool) {
+                        return actions::ActionResult::done("Held.");
+                    },
+                .set =
+                    [](const world::Weather&, bool) {
+                        return actions::ActionResult::done("Set.");
+                    } });
+            panel.setAreas({ { .id = "world", .pages = { { .id = "time" }, { .id = "weather", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+            panel.openPage(0, 1);
+            test_panel::drawFrames(panel, 3);
+        }
+    };
+}
+
+TEST_CASE("Panel render: World » Weather, Hold on, the ray on a clear weather", "[.render]")
+{
+    WeatherSetup setup;
+    const auto at = test_panel::targetAt("row", "Fallout4.esm:0x2B52A");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("world-weather"));
+}
+
+TEST_CASE("Panel render: World » Weather, the Weather section folded, the ray on its heading", "[.render]")
+{
+    WeatherSetup setup;
+    test_panel::pressTarget(setup.panel, "row", "section:weather");
+    const auto at = test_panel::targetAt("row", "section:weather");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("world-weather-folded"));
 }

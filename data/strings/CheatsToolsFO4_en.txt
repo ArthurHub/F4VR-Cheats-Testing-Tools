@@ -381,7 +381,7 @@ $player.level.lower	Not changed: the level only goes up from {}. Load an earlier
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
 $area.world	World
-$area.world.help	The game's date and time, and how fast its clock runs.
+$area.world.help	The game's date and time, how fast its clock runs, and the weather.
 $page.world.time	Time
 $page.world.time.help	The date and time of day, set at once, the clock frozen, and the timescale.
 $page.world.time.date	Date and time
@@ -434,8 +434,42 @@ $world.weather.notFound	Not changed: no weather {} of {:#x} in the load order.
 $world.weather.none	Not held: no weather shows yet.
 $world.weather.set	Weather set to {}.
 $world.weather.blend	{} blending in.
+$world.weather.blendAfter	{} comes in after the blend under way to {}.
 $world.weather.held	{} held.
 $world.weather.released	The game chooses the weather again.
+$page.world.weather	Weather
+$page.world.weather.help	Every weather of the load order by kind, set at once or blended in, and held. A search finds a weather by its editor ID.
+$weather.section	Weather
+$weather.section.weather.help	The weather showing, Hold the weather and Blend in. A press folds the section.
+$weather.section.weather.helpFolded	The weather showing, Hold the weather and Blend in, folded. A press opens the section.
+$weather.now	Now
+$weather.now.help	The weather showing.
+$weather.now.none	None
+$weather.now.blending	Blending in from {}, {}%.
+$weather.now.next	Next: {}, after the blend under way.
+$weather.from	From {}.
+$weather.blend	Blend in
+$weather.blend.help	How Set changes the weather: on, it blends in from the weather showing, as the game changes weather; off, at once.
+$weather.set	Set
+$weather.tag.now	Now
+$weather.row.help	From {}, {}. Set changes the weather to it; with Hold the weather on, it stays until Hold is turned off.
+$weather.section.help	{} weathers. A press folds the section.
+$weather.section.helpFolded	{} weathers, folded. A press opens the section.
+$weather.notReadYet	The weathers are read once a game is loaded.
+$weather.none	The load order has no weathers to show.
+$weather.nothingMatches	No weather matches the search.
+$weather.kind.clear	Clear
+$weather.kind.clear.a	a clear weather
+$weather.kind.rain	Rain
+$weather.kind.rain.a	a rain
+$weather.kind.fog	Fog
+$weather.kind.fog.a	a fog
+$weather.kind.storm	Storm
+$weather.kind.storm.a	a storm
+$weather.kind.cloudy	Cloudy
+$weather.kind.cloudy.a	a cloudy weather
+$weather.kind.other	Other
+$weather.kind.other.a	a weather of no kind
 $world.difficulty.survival	Not changed: Survival's difficulty is set from the game's own menu.
 $world.difficulty.done	Difficulty set to {}.
 $world.damage.done	{} set to {:.0f}%.

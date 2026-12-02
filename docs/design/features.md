@@ -150,7 +150,7 @@ NPCs, creatures, companions and factions. An action on an actor acts on the one 
 | --- | --- | --- | --- |
 | Date and time | Time of day, day, month and year, each a row as any value; freeze the time of day | CT, New | 7 ✓ |
 | Timescale | A slider over round stops (1 real time, 20 the default, up to 500) | CT | 7 ✓ |
-| Weather | Every weather of the load order, folding by kind (clear, rain, fog, storm, cloudy), the current one shown: set; holding it and blending in are switches. Turning Hold off releases a held weather to the game's own | CT, F4S | 7 |
+| Weather | Every weather of the load order, folding by kind (clear, rain, fog, storm, cloudy), the current one shown: set; holding it and blending in are switches. Turning Hold off releases a held weather to the game's own | CT, F4S | 7 ✓ |
 | Difficulty and damage | The difficulty; incoming and outgoing damage multipliers, the difficulty's game settings, put back at a load | CT, New | 7 |
 | World toggles | AI, combat AI, detection, grass and the like, with their state shown | New | 18 |
 | Clear the area | Kill, pacify or resurrect every actor near the player | New | 18 |

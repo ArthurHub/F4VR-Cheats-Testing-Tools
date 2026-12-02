@@ -32,6 +32,7 @@ add_executable(${PROJECT_NAME}_tests
   strings/StringsTests.cpp
   ui/NavigationTests.cpp
   world/GameDateTests.cpp
+  world/WeatherListTests.cpp
   # the plain-std sources under test, as ${SOURCE_DIR}/<area>/<file>.cpp
   ${SOURCE_DIR}/actions/ActionRegistry.cpp
   ${SOURCE_DIR}/actions/HeldSettings.cpp
@@ -54,6 +55,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/strings/Translations.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
+  ${SOURCE_DIR}/world/WeatherList.cpp
 )
 
 # No link-time optimization, which the framework's test pieces are not compiled for
@@ -83,6 +85,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/MapMarkersViewTests.cpp
   linked/areas/NpcSpawnViewTests.cpp
   linked/areas/TestCellsViewTests.cpp
+  linked/areas/WeatherViewTests.cpp
   linked/areas/PerksViewTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
@@ -127,6 +130,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp
   ${SOURCE_DIR}/areas/world/DifficultyActions.cpp
   ${SOURCE_DIR}/areas/world/WeatherActions.cpp
+  ${SOURCE_DIR}/areas/world/WeatherView.cpp
   ${SOURCE_DIR}/areas/world/WorldActions.cpp
   ${SOURCE_DIR}/game/GameSettings.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
@@ -149,6 +153,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/ui/Rows.cpp
   ${SOURCE_DIR}/ui/ToolPanel.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
+  ${SOURCE_DIR}/world/WeatherList.cpp
   # the mod's embedded resources, which the tests read from the executable as the mod does from its DLL
   ${BUILD_DIR}/resources.rc
 )
