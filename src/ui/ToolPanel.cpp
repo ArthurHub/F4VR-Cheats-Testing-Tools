@@ -2,8 +2,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <format>
+#include <optional>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include <imgui_internal.h>
 
@@ -12,6 +16,7 @@
 #include "PageView.h"
 #include "Rows.h"
 #include "Theme.h"
+#include "common/CommonUtils.h"
 #include "imgui/controls/Dialogs.h"
 #include "imgui/controls/Footers.h"
 #include "imgui/controls/Icons.h"
@@ -28,6 +33,7 @@
 namespace
 {
     using cheats_tools::strings::g_strings;
+    namespace controls = cheats_tools::controls;
 
     // the kinds of the area list's targets, for devbench: an area by its id, a page by `<area>.<page>`
     constexpr std::string_view AREA_TARGET = "area";
@@ -48,6 +54,67 @@ namespace
     std::string optionalText(const std::string& key)
     {
         return g_strings.has(key) ? g_strings.get(key) : std::string();
+    }
+
+    /**
+     * A value's text as its row writes it: the spec's own `text`, else the number with its decimals and unit.
+     */
+    std::string valueText(const cheats_tools::actions::ValueSpec& spec, const float value)
+    {
+        return spec.text ? spec.text(value) : std::format("{:.{}f}", value, (std::max)(spec.decimals, 0)) + spec.unit;
+    }
+
+    /**
+     * The place of the stop nearest a value, the first of two as near.
+     */
+    std::size_t nearestStop(const std::vector<float>& stops, const float value)
+    {
+        std::size_t nearest = 0;
+        for (std::size_t place = 1; place < stops.size(); ++place) {
+            if (std::abs(stops[place] - value) < std::abs(stops[nearest] - value)) {
+                nearest = place;
+            }
+        }
+        return nearest;
+    }
+
+    /**
+     * A value row over its spec's choices: a stepper, each choice worth the spec's `min` and its place. Returns the
+     * value picked.
+     */
+    std::optional<float> drawChoiceRow(const std::string& name, const cheats_tools::actions::ValueSpec& spec, const controls::Labelled& row)
+    {
+        const std::vector<std::string_view> options(spec.choices.begin(), spec.choices.end());
+        const auto place = std::clamp(std::lround(spec.value - spec.min), 0L, static_cast<long>(options.size()) - 1);
+        auto chosen = static_cast<std::size_t>(place);
+        if (controls::labelledStepper(name, chosen, options, row)) {
+            return spec.min + static_cast<float>(chosen);
+        }
+        return std::nullopt;
+    }
+
+    /**
+     * A value row over its spec's stops: a slider over their places, its box the stop's value. A value off the stops sits
+     * at the nearest one, and the box shows the value itself there until the slider is moved off it. Returns the stop
+     * picked.
+     */
+    std::optional<float> drawStopsRow(const std::string& name, const cheats_tools::actions::ValueSpec& spec, const controls::Labelled& row)
+    {
+        const auto nearest = nearestStop(spec.stops, spec.value);
+        const bool offStops = !common::fEqual(spec.stops[nearest], spec.value);
+        const auto last = static_cast<long>(spec.stops.size()) - 1;
+        const auto stopAt = [&](const float place) {
+            return static_cast<std::size_t>(std::clamp(std::lround(place), 0L, last));
+        };
+        const auto text = [&](const float place) {
+            const auto at = stopAt(place);
+            return valueText(spec, at == nearest && offStops ? spec.value : spec.stops[at]);
+        };
+        float place = static_cast<float>(nearest);
+        if (controls::labelledSlider(name, place, { .min = 0.0f, .max = static_cast<float>(last), .step = 1.0f }, { .format = text }, row)) {
+            return spec.stops[stopAt(place)];
+        }
+        return std::nullopt;
     }
 }
 
@@ -551,23 +618,35 @@ namespace cheats_tools::ui
     }
 
     /**
-     * A value row: the slider over the value the game has now, disabled while it has none, its slot left empty as a
-     * value has no Reset. A change runs the action with `value`, rounded where the action takes a whole number. A done
-     * change tells nothing, as the row shows it; a refused or failed one stays with the row for the help line. Returns
-     * the detail the help line tells after the row's help.
+     * A value row over the value the game has now, disabled while it has none, its slot left empty as a value has no
+     * Reset: a stepper over the spec's choices, a slider over its stops, else a slider over its range, each value's text
+     * the spec's own where it has one. A change runs the action with `value`, rounded where the action takes a whole
+     * number. A done change tells nothing, as the row shows it; a refused or failed one stays with the row for the help
+     * line. Returns the detail the help line tells after the row's help.
      */
     std::string ToolPanel::drawValueRow(const actions::Action& action, const std::string& name, const std::vector<controls::TextRange>& found)
     {
         const auto spec = action.readValue ? action.readValue() : std::nullopt;
-        float value = spec ? spec->value : 0.0f;
-        const controls::SliderRange range = spec ? controls::SliderRange{ .min = spec->min, .max = spec->max, .step = spec->step } : controls::SliderRange{};
-        const bool changed = controls::labelledSlider(name,
-            value,
-            range,
-            { .decimals = spec ? spec->decimals : 0, .unit = spec ? std::string_view(spec->unit) : std::string_view() },
-            { .mark = _rowResults[action.id].mark(), .disabled = !spec, .found = found, .slot = slotWidth(), .key = action.id });
+        const controls::Labelled row{ .mark = _rowResults[action.id].mark(), .disabled = !spec, .found = found, .slot = slotWidth(), .key = action.id };
+        std::optional<float> picked;
+        if (spec && !spec->choices.empty()) {
+            picked = drawChoiceRow(name, *spec, row);
+        } else if (spec && !spec->stops.empty()) {
+            picked = drawStopsRow(name, *spec, row);
+        } else {
+            float value = spec ? spec->value : 0.0f;
+            const controls::SliderRange range = spec ? controls::SliderRange{ .min = spec->min, .max = spec->max, .step = spec->step } : controls::SliderRange{};
+            controls::SliderText text;
+            if (spec) {
+                text = { .decimals = spec->decimals, .unit = spec->unit, .format = spec->text };
+            }
+            if (controls::labelledSlider(name, value, range, text, row)) {
+                picked = value;
+            }
+        }
         _rowResults[action.id].follow(ImGui::IsItemHovered());
-        if (changed && spec) {
+        if (picked && spec) {
+            const float value = *picked;
             _pressActed = true;
             const auto param = std::ranges::find(action.params, std::string("value"), &actions::ParamDef::name);
             const bool whole = param != action.params.end() && param->type == actions::ParamType::Int;

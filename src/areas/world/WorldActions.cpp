@@ -1,11 +1,13 @@
 #include "WorldActions.h"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
 #include <functional>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "DifficultyActions.h"
 #include "strings/Strings.h"
@@ -31,8 +33,14 @@ namespace
 
     // the timescale's limits and the game's own; 0 is left to Freeze the time of day
     constexpr float MIN_TIMESCALE = 1.0f;
-    constexpr float MAX_TIMESCALE = 1000.0f;
+    constexpr float MAX_TIMESCALE = 500.0f;
     constexpr float DEFAULT_TIMESCALE = 20.0f;
+
+    // the timescale row's round stops, the game's own among them
+    const std::vector<float> TIMESCALE_STOPS{ 1.0f, 2.0f, 5.0f, 10.0f, 20.0f, 30.0f, 60.0f, 120.0f, 200.0f, 300.0f, 400.0f, 500.0f };
+
+    // the year row's last, unless the calendar is later
+    constexpr int YEAR_ROW_MAX = 2300;
 
     // the last hour an action takes, 23:59, short of the 24 at which the calendar turns the day; the hour's row moves by
     // a quarter of an hour, to its last quarter
@@ -109,11 +117,23 @@ namespace
     }
 
     /**
-     * The calendar's time and date, for the help line: "13:30, 23 October 2287".
+     * The calendar's date and time, for the help line: "23 October 2287, 13:30".
      */
     std::string nowText(const Calendar& c)
     {
-        return g_strings.format("world.now", date::clockText(c.hour->value), dateText(c));
+        return g_strings.format("world.now", dateText(c), date::clockText(c.hour->value));
+    }
+
+    /**
+     * The months' names, January first, as the month row's choices.
+     */
+    std::vector<std::string> monthNames()
+    {
+        std::vector<std::string> names;
+        for (int month = 1; month <= date::MONTHS; ++month) {
+            names.push_back(g_strings.get(std::format("world.month.{}", month)));
+        }
+        return names;
     }
 
     std::string actionName(const std::string& id)
@@ -229,7 +249,14 @@ namespace cheats_tools::areas::world
                 return g_strings.format("world.hour.done", date::clockText(value));
             },
             [](const Calendar& c) {
-                return ValueSpec{ .value = c.hour->value, .min = 0.0f, .max = date::HOURS_PER_DAY - HOUR_STEP, .step = HOUR_STEP, .decimals = 2, .detail = nowText(c) };
+                return ValueSpec{ .value = c.hour->value,
+                    .min = 0.0f,
+                    .max = date::HOURS_PER_DAY - HOUR_STEP,
+                    .step = HOUR_STEP,
+                    .detail = nowText(c),
+                    .text = [](const float hour) {
+                        return date::clockText(hour);
+                    } };
             }));
         registry.add(calendarAction(
             DAY,
@@ -257,7 +284,9 @@ namespace cheats_tools::areas::world
                 return dateSet(c);
             },
             [](const Calendar& c) {
-                return dateSpec(c, c.month->value, 1.0f, static_cast<float>(date::MONTHS));
+                auto spec = dateSpec(c, c.month->value, 1.0f, static_cast<float>(date::MONTHS));
+                spec.choices = monthNames();
+                return spec;
             }));
         registry.add(calendarAction(
             YEAR,
@@ -270,7 +299,8 @@ namespace cheats_tools::areas::world
                 return dateSet(c);
             },
             [](const Calendar& c) {
-                return dateSpec(c, c.year->value + static_cast<float>(date::YEAR_OFFSET), static_cast<float>(date::MIN_YEAR), static_cast<float>(date::MAX_YEAR));
+                const int year = wholeValue(*c.year) + date::YEAR_OFFSET;
+                return dateSpec(c, static_cast<float>(year), static_cast<float>(date::MIN_YEAR), static_cast<float>((std::max)(YEAR_ROW_MAX, year)));
             }));
         registry.add(calendarAction(
             TIMESCALE,
@@ -286,7 +316,8 @@ namespace cheats_tools::areas::world
                 return ValueSpec{ .value = c.timeScale->value,
                     .min = MIN_TIMESCALE,
                     .max = MAX_TIMESCALE,
-                    .detail = g_strings.format("world.value.default", std::format("{:.0f}", DEFAULT_TIMESCALE)) };
+                    .detail = g_strings.format("world.value.default", std::format("{:.0f}", DEFAULT_TIMESCALE)),
+                    .stops = TIMESCALE_STOPS };
             }));
         registry.add({ .id = FREEZE_TIME,
             .actionClass = ActionClass::Temporary,

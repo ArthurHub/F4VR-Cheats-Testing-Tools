@@ -43,7 +43,7 @@ namespace cheats_tools::areas
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
      * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
      * left out without one, as Player » Perks, Actors » Spawn and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
-     * player's values, each in the design's sections.
+     * player's values, each in the design's sections, and World » Time the date and time, then the time's flow.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
@@ -98,6 +98,15 @@ namespace cheats_tools::areas
         if (views.npcSpawn) {
             areas.push_back({ .id = "actors", .pages = { { .id = "spawn", .view = views.npcSpawn } } });
         }
+
+        areas.push_back({ .id = "world",
+            .pages = { { .id = "time",
+                .rows = { value(world::HOUR, "date"),
+                    value(world::DAY, "date"),
+                    value(world::MONTH, "date"),
+                    value(world::YEAR, "date"),
+                    cheat(world::FREEZE_TIME, "flow"),
+                    value(world::TIMESCALE, "flow") } } } });
 
         std::vector<ui::Page> navigationPages;
         if (views.markers) {

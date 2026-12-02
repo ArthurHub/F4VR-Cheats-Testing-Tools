@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <format>
 #include <optional>
 
 #include <stdexcept>
@@ -83,6 +84,13 @@ TEST_CASE("ActionJson: a value action with the value its row shows, null while i
             } };
 
     CHECK(tool::toJson(action)["value"] == json{ { "value", 6.0f }, { "min", 1.0f }, { "max", 11.0f }, { "detail", "Up to 11." } });
+    spec = actions::ValueSpec{ .value = 2.0f, .min = 1.0f, .max = 3.0f, .choices = { "A", "B", "C" }, .stops = { 1.0f, 3.0f }, .text = [](const float value) {
+                                  return std::format("#{:.0f}", value);
+                              } };
+    const auto value = tool::toJson(action)["value"];
+    CHECK(value["text"] == "#2");
+    CHECK(value["choices"] == json{ "A", "B", "C" });
+    CHECK(value["stops"] == json{ 1.0f, 3.0f });
     spec.reset();
     CHECK(tool::toJson(action)["value"].is_null());
 }

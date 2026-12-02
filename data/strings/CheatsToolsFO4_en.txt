@@ -380,6 +380,12 @@ $player.level.done	Level {}.
 $player.level.lower	Not changed: the level only goes up from {}. Load an earlier save to go back.
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
+$area.world	World
+$area.world.help	The game's date and time, and how fast its clock runs.
+$page.world.time	Time
+$page.world.time.help	The date and time of day, set at once, the clock frozen, and the timescale.
+$page.world.time.date	Date and time
+$page.world.time.flow	Time flow
 $action.world.hour	Time of day
 $action.world.hour.help	The hour of the day. A time set moves the clock on the same day, earlier or later, and the game saves it.
 $action.world.day	Day
@@ -389,7 +395,7 @@ $action.world.month.help	The month. A day past the month's last becomes its last
 $action.world.year	Year
 $action.world.year.help	The year.
 $action.world.timescale	Timescale
-$action.world.timescale.help	How many times faster than real time the game's clock runs. The game saves it.
+$action.world.timescale.help	How many times faster than real time the game's clock runs: 1 is real time. The game saves it.
 $action.world.freezeTime	Freeze the time of day
 $action.world.freezeTime.help	The clock stops where it is: waiting, sleeping and fast travel pass no time. Reset turns it off; a load starts with it off.
 $world.noGame	Not changed: no game is loaded.

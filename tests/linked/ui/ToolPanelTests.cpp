@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "TestPanel.h"
+#include "common/CommonUtils.h"
 #include "imgui/controls/Labelled.h"
 #include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
@@ -464,8 +465,9 @@ TEST_CASE("ToolPanel: Save first is disabled where the game does not save now")
 namespace
 {
     /**
-     * A page of a value row over a value the test holds, a whole number from 0 to 100 while it reads one, and an action
-     * row with amounts; each run recorded.
+     * A page of a value row over a value the test holds, a whole number from 0 to 100 while it reads one, an action row
+     * with amounts, a value row over three choices worth 1 to 3, and one over round stops whose value is off them; each
+     * run recorded.
      */
     struct ValueSetup
     {
@@ -501,8 +503,34 @@ namespace
                     runs.push_back(params.values());
                     return actions::ActionResult::done("Added.");
                 } });
+            registry.add({ .id = "test.choice",
+                .actionClass = actions::ActionClass::Persistent,
+                .params = { { .name = "value", .type = actions::ParamType::Int } },
+                .run =
+                    [this](const actions::Params& params) {
+                        runs.push_back(params.values());
+                        return actions::ActionResult::done("Set.");
+                    },
+                .readValue = []() -> std::optional<actions::ValueSpec> {
+                    return actions::ValueSpec{ .value = 1.0f, .min = 1.0f, .max = 3.0f, .choices = { "First", "Second", "Third" } };
+                } });
+            registry.add({ .id = "test.stops",
+                .actionClass = actions::ActionClass::Persistent,
+                .params = { { .name = "value", .type = actions::ParamType::Float } },
+                .run =
+                    [this](const actions::Params& params) {
+                        runs.push_back(params.values());
+                        return actions::ActionResult::done("Set.");
+                    },
+                .readValue = []() -> std::optional<actions::ValueSpec> {
+                    return actions::ValueSpec{ .value = 1000.0f, .min = 1.0f, .max = 1000.0f, .stops = { 1.0f, 2.0f, 5.0f, 10.0f, 20.0f } };
+                } });
             panel.setAreas({ { .id = "testing",
-                .pages = { { .id = "values", .rows = { { .actionId = "test.value", .kind = ui::RowKind::Value }, { .actionId = "test.amount", .stops = { 5, 10, 50 } } } } } } });
+                .pages = { { .id = "values",
+                    .rows = { { .actionId = "test.value", .kind = ui::RowKind::Value },
+                        { .actionId = "test.amount", .stops = { 5, 10, 50 } },
+                        { .actionId = "test.choice", .kind = ui::RowKind::Value },
+                        { .actionId = "test.stops", .kind = ui::RowKind::Value } } } } } });
             panel.openPage(0, 0);
             drawFrames(panel, 2);
         }
@@ -567,4 +595,25 @@ TEST_CASE("ToolPanel: an action row with amounts runs its action with the amount
 
     REQUIRE(setup.runs.size() == 1);
     CHECK(setup.runs[0] == actions::ParamValues{ { "count", 5 } });
+}
+
+TEST_CASE("ToolPanel: a value row with choices is a stepper, a press on its label running its action with the next choice's value")
+{
+    ValueSetup setup;
+
+    setup.pressControl("test.choice", controls::CONTROL_COLUMN_WIDTH + 100.0f);
+
+    REQUIRE(setup.runs.size() == 1);
+    CHECK(setup.runs[0] == actions::ParamValues{ { "value", 2 } });
+}
+
+TEST_CASE("ToolPanel: a value row with stops is a slider over them, a value off them at the nearest, and runs its action with a stop")
+{
+    ValueSetup setup;
+
+    const controls::SliderLayout layout;
+    setup.pressControl("test.stops", (controls::CONTROL_COLUMN_WIDTH - layout.valueWidth) * 0.5f);
+
+    REQUIRE(setup.runs.size() == 1);
+    CHECK(common::fEqual(std::get<float>(setup.runs[0].at("value")), 5.0f));
 }

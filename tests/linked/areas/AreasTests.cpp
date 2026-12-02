@@ -7,6 +7,7 @@
 #include "areas/Areas.h"
 #include "areas/developer/SessionActions.h"
 #include "areas/player/PlayerActions.h"
+#include "areas/world/WorldActions.h"
 #include "ui/PageView.h"
 
 using namespace cheats_tools;
@@ -34,17 +35,17 @@ TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch onl
 {
     g_config.showTestSwitch = false;
     auto shown = areas::panelAreas({});
-    REQUIRE(shown.size() == 2);
-    REQUIRE(shown[1].id == "developer");
-    REQUIRE(shown[1].pages[0].rows.size() == 2);
-    CHECK(shown[1].pages[0].rows[0].actionId == areas::developer::WHERE_AM_I);
-    CHECK(shown[1].pages[0].rows[1].actionId == areas::developer::SAVE);
+    REQUIRE(shown.size() == 3);
+    REQUIRE(shown[2].id == "developer");
+    REQUIRE(shown[2].pages[0].rows.size() == 2);
+    CHECK(shown[2].pages[0].rows[0].actionId == areas::developer::WHERE_AM_I);
+    CHECK(shown[2].pages[0].rows[1].actionId == areas::developer::SAVE);
 
     g_config.showTestSwitch = true;
     shown = areas::panelAreas({});
-    REQUIRE(shown[1].pages[0].rows.size() == 3);
-    CHECK(shown[1].pages[0].rows[2].actionId == areas::developer::TEST_SWITCH);
-    CHECK(shown[1].pages[0].rows[2].kind == ui::RowKind::Switch);
+    REQUIRE(shown[2].pages[0].rows.size() == 3);
+    CHECK(shown[2].pages[0].rows[2].actionId == areas::developer::TEST_SWITCH);
+    CHECK(shown[2].pages[0].rows[2].kind == ui::RowKind::Switch);
     g_config.showTestSwitch = false;
 }
 
@@ -119,7 +120,7 @@ TEST_CASE("Areas: Player has its Perks page last where it has its view")
     CHECK(shown[0].pages[2].view == view);
 }
 
-TEST_CASE("Areas: Navigation comes after Items and before Developer, its Map markers and Test cells pages where it has their views")
+TEST_CASE("Areas: Navigation comes after Items and World and before Developer, its Map markers and Test cells pages where it has their views")
 {
     struct EmptyView : ui::PageView
     {
@@ -132,19 +133,20 @@ TEST_CASE("Areas: Navigation comes after Items and before Developer, its Map mar
     const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
     const auto shown = areas::panelAreas({ .itemBrowser = view, .markers = view, .bookmarks = view, .testCells = view });
 
-    REQUIRE(shown.size() == 4);
+    REQUIRE(shown.size() == 5);
     CHECK(shown[1].id == "items");
-    CHECK(shown[2].id == "navigation");
-    REQUIRE(shown[2].pages.size() == 3);
-    CHECK(shown[2].pages[0].id == "markers");
-    CHECK(shown[2].pages[0].view == view);
-    CHECK(shown[2].pages[1].id == "bookmarks");
-    CHECK(shown[2].pages[2].id == "testCells");
-    CHECK(shown[3].id == "developer");
-    CHECK(areas::panelAreas({}).size() == 2);
+    CHECK(shown[2].id == "world");
+    CHECK(shown[3].id == "navigation");
+    REQUIRE(shown[3].pages.size() == 3);
+    CHECK(shown[3].pages[0].id == "markers");
+    CHECK(shown[3].pages[0].view == view);
+    CHECK(shown[3].pages[1].id == "bookmarks");
+    CHECK(shown[3].pages[2].id == "testCells");
+    CHECK(shown[4].id == "developer");
+    CHECK(areas::panelAreas({}).size() == 3);
 }
 
-TEST_CASE("Areas: Actors comes after Items and before Navigation, with its Spawn page where it has its view")
+TEST_CASE("Areas: Actors comes after Items and before World, with its Spawn page where it has its view")
 {
     struct EmptyView : ui::PageView
     {
@@ -157,11 +159,33 @@ TEST_CASE("Areas: Actors comes after Items and before Navigation, with its Spawn
     const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
     const auto shown = areas::panelAreas({ .itemBrowser = view, .npcSpawn = view, .markers = view });
 
-    REQUIRE(shown.size() == 5);
+    REQUIRE(shown.size() == 6);
     CHECK(shown[1].id == "items");
     CHECK(shown[2].id == "actors");
     REQUIRE(shown[2].pages.size() == 1);
     CHECK(shown[2].pages[0].id == "spawn");
     CHECK(shown[2].pages[0].view == view);
-    CHECK(shown[3].id == "navigation");
+    CHECK(shown[3].id == "world");
+    CHECK(shown[4].id == "navigation");
+}
+
+TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the timescale")
+{
+    const auto shown = areas::panelAreas({});
+    REQUIRE(shown[1].id == "world");
+    REQUIRE(shown[1].pages.size() == 1);
+    const auto& time = shown[1].pages[0];
+    CHECK(time.id == "time");
+    const std::vector<std::tuple<std::string, ui::RowKind, std::string>> expected{ { areas::world::HOUR, ui::RowKind::Value, "date" },
+        { areas::world::DAY, ui::RowKind::Value, "date" },
+        { areas::world::MONTH, ui::RowKind::Value, "date" },
+        { areas::world::YEAR, ui::RowKind::Value, "date" },
+        { areas::world::FREEZE_TIME, ui::RowKind::Switch, "flow" },
+        { areas::world::TIMESCALE, ui::RowKind::Value, "flow" } };
+    REQUIRE(time.rows.size() == expected.size());
+    for (std::size_t place = 0; place < expected.size(); ++place) {
+        CHECK(time.rows[place].actionId == std::get<0>(expected[place]));
+        CHECK(time.rows[place].kind == std::get<1>(expected[place]));
+        CHECK(time.rows[place].section == std::get<2>(expected[place]));
+    }
 }
