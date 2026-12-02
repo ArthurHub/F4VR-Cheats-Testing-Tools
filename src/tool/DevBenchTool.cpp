@@ -51,7 +51,7 @@ namespace cheats_tools::tool
             "markers lists the map markers by worldspace, gone to with run navigation.goMarker; position reads where the player is; npcs finds "
             "the load order's NPCs, spawned with run actors.spawn; spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run "
             "actors.removeSpawned; world reads the date, time and timescale, set with run world.hour, world.day, world.month, world.year and "
-            "world.timescale, the time of day frozen with run world.freezeTime");
+            "world.timescale, the time of day frozen with run world.freezeTime; weathers lists the load order's weathers, set with run world.setWeather");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
@@ -186,7 +186,17 @@ namespace cheats_tools::tool
             .description = "the game's calendar at once: hour (0 to 24), clock, day, month (1 to 12), year (2287), date, daysPassed (the days the "
                            "game's timers count), timescale, and frozen (the hour and daysPassed Freeze the time of day holds, null while off)",
             .handler = [this](const json&) {
-                return _world ? _world() : json{ { "loaded", false } };
+                return _world.world ? _world.world() : json{ { "loaded", false } };
+            } });
+        devbench::addAction({ .name = "weathers",
+            .description = "the load order's weathers, set with run world.setWeather and held with run world.holdWeather: total and weathers, "
+                           "each its name (editor ID), formId, plugin and localId (the form world.setWeather takes), data (its raw data bytes, the classification "
+                           "flags in byte 11: 1 pleasant, 2 cloudy, 4 rainy, 8 snow), fog (its raw fog data: the distances, day and night), "
+                           "precipitation and spells (whether it has them); sky: the current, last, default and override weathers, currentPct "
+                           "(how far the current one has blended in, 0 to 1) and flags; held: the weather the mod holds, null for none",
+            .arguments = { { "query", { { "type", "string" }, { "description", "weathers: a part of the editor ID, case as written; none lists every weather" } } } },
+            .handler = [this](const json& args) {
+                return _world.weathers ? _world.weathers(args) : json{ { "loaded", false } };
             } });
         devbench::addAction({ .name = "items",
             .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "

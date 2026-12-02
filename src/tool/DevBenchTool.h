@@ -90,6 +90,17 @@ namespace cheats_tools::tool
     };
 
     /**
+     * What the World area reads for the tool.
+     */
+    struct WorldHost
+    {
+        // the date, time, timescale, freeze and difficulty at once, as `world` answers them
+        std::function<nlohmann::json()> world;
+        // the load order's weathers and the sky's, as `weathers` answers them, for its arguments
+        std::function<nlohmann::json(const nlohmann::json&)> weathers;
+    };
+
+    /**
      * The mod's state as the tool's `state` answers it, captured each frame: plain values only.
      */
     struct ToolState
@@ -165,10 +176,9 @@ namespace cheats_tools::tool
             _actors = std::move(actors);
         }
 
-        // the date, time, timescale and freeze at once, as `world` answers them
-        void setWorld(std::function<nlohmann::json()> read)
+        void setWorld(WorldHost world)
         {
-            _world = std::move(read);
+            _world = std::move(world);
         }
 
         void registerTool();
@@ -199,6 +209,6 @@ namespace cheats_tools::tool
         std::function<nlohmann::json(const nlohmann::json&)> _perks;
         NavigationHost _navigation;
         ActorsHost _actors;
-        std::function<nlohmann::json()> _world;
+        WorldHost _world;
     };
 }

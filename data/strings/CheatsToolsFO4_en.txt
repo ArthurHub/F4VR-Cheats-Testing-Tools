@@ -414,6 +414,16 @@ $world.month.9	September
 $world.month.10	October
 $world.month.11	November
 $world.month.12	December
+$action.world.setWeather	Set weather
+$action.world.setWeather.help	The weather changes now, or blends in from the one before while Blend in is on. The game's climate changes it again in time unless Hold the weather is on.
+$action.world.holdWeather	Hold the weather
+$action.world.holdWeather.help	The weather showing stays: the game does not change it, and a weather set is held in its place. Off, the game chooses its own again. Reset turns it off; a load starts with it off.
+$world.weather.notFound	Not changed: no weather {} of {:#x} in the load order.
+$world.weather.none	Not held: no weather shows yet.
+$world.weather.set	Weather set to {}.
+$world.weather.blend	{} blending in.
+$world.weather.held	{} held.
+$world.weather.released	The game chooses the weather again.
 $area.navigation	Navigation
 $area.navigation.help	Places to go to: every map marker of the load order, your bookmarks, and the game's test cells. A search finds them by name.
 $page.navigation.markers	Map markers

@@ -13,6 +13,7 @@
 #include "areas/navigation/NavigationActions.h"
 #include "areas/player/PerkActions.h"
 #include "areas/player/PlayerActions.h"
+#include "areas/world/WeatherActions.h"
 #include "areas/world/WorldActions.h"
 #include "f4vr/Console.h"
 #include "game/GameSettings.h"
@@ -303,9 +304,14 @@ namespace cheats_tools
                 [] {
                     return areas::actors::readSpawned();
                 } });
-        _devBenchTool.setWorld([] {
-            return areas::world::readWorld();
-        });
+        _devBenchTool.setWorld({ .world =
+                                     [] {
+                                         return areas::world::readWorld();
+                                     },
+            .weathers =
+                [](const nlohmann::json& args) {
+                    return areas::world::readWeathers(args);
+                } });
         _devBenchTool.registerTool();
     }
 
@@ -333,6 +339,7 @@ namespace cheats_tools
         areas::navigation::onSessionLoaded();
         areas::actors::onSessionLoaded();
         areas::world::onSessionLoaded();
+        areas::world::onWeatherSessionLoaded();
         {
             std::scoped_lock lock(_savedMutex);
             _savedNames.clear();
@@ -364,6 +371,7 @@ namespace cheats_tools
         }
         areas::player::onFrameUpdate();
         areas::world::onFrameUpdate();
+        areas::world::onWeatherFrameUpdate();
         areas::actors::onFrameUpdate();
         _gamePanel.onFrameUpdate();
     }
