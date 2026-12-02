@@ -602,7 +602,8 @@ svg.ct-info .i { fill: var(--green); stroke: none; }
 
 /* the front page: what the session changed, and the actions on all of it */
 .mc-crumb.is-selected { background: var(--green); color: var(--on-green); }
-.mc-row .ctl .ct-now { color: var(--amber); font-variant-numeric: tabular-nums; padding-right: var(--space-2); }
+/* a read-only value in a row's control column, as the weather now */
+.mc-row .ctl .ct-now { color: var(--green); font-variant-numeric: tabular-nums; padding-right: var(--space-2); }
 .mc-row .ctl .mc-btn.ct-wide { min-width: 160px; }
 .mc-row.is-wide .name { min-width: 0; }
 .mc-row.is-wide { grid-template-columns: minmax(0, 1fr) auto; }
@@ -646,8 +647,6 @@ svg.ct-info .i { fill: var(--green); stroke: none; }
 /* the amount control: Mods Config's slider over round stops (1, 2, 5, 10, 25, 50, 100, 250, 500, 1000), and in the value box's place the action's button, which says the amount */
 .mc-btn.ct-amtbtn { width: var(--value-width); min-width: 0; padding: 0 var(--space-2); }
 
-/* browser pages: the source as a dropdown above standard rows */
-.mc-row .ctl .ct-now.is-plain { color: var(--green); }
 .mc-option .idx { flex: none; width: 24px; color: var(--green-muted); font-variant-numeric: tabular-nums; }
 .mc-option .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-option .n { flex: none; color: var(--green-muted); font-variant-numeric: tabular-nums; }

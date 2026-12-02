@@ -12,7 +12,7 @@ The milestones that build the mod, in order. When to release is decided separate
 
 - One commit at a time, reviewed and tried in the game before it is committed. Each milestone ends with its "done when", tried in the headset.
 - A milestone's commits are planned when it starts, in `mod-plan-phase-<n>.md` ([phase 1](mod-plan-phase-1.md)). Numbering: mod commits `M`, framework commits `F`. A new commit takes the next free number; a commit keeps its number when it moves to another milestone.
-- Every feature is built as [actions](features.md#actions) of the registry, from the first one: the panel's rows, favorites, Run again and devbench run the same action.
+- Every feature is built as [actions](features.md#actions) of the registry, from the first one: the panel's rows, favorites, Rerun and devbench run the same action.
 - devbench runs any action from milestone 1 on, so a milestone's "done when" is checked from a script before it is tried in the headset.
 - Game-free code (the action registry, the item index, search, the spawn registry, favorites, value rules) is unit tested, linking the framework and CommonLibF4 with `REL::NO_GAME`.
 - A commit that settles an [open question](open-questions.md) updates the design docs.
@@ -49,7 +49,7 @@ What each milestone holds:
 5. **Teleport.** Map markers of the load order by worldspace with search, show and enable all; Cheat Terminal's test cells; bookmarks kept across saves.
 6. **NPCs.** Every NPC of the load order with search, a curated list of the mod's own first; a count and a disposition; spawned beside the player. The spawn registry for the session, each spawn with Remove.
 7. **World.** The date and time as rows, freezing the time of day, the timescale, every weather of the load order (set, hold, release), the difficulty.
-8. **Workflow.** Favorites of every kind, the last action with Run again, and each override's Release on the front page. Each is a view of the action registry, so none needs a change to the features built before it.
+8. **Workflow.** Favorites of every kind, the last action with Rerun, and each override's Release on the front page. Each is a view of the action registry, so none needs a change to the features built before it.
 
 ### Phase 2: Sandbox
 

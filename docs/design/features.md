@@ -13,13 +13,13 @@ Each feature has its source, and its milestone in the [Mod work plan](mod-plan.m
 
 Every operation of the mod is an action: registered once, with an id, its parameters, its [class](#operation-classes) and a result that says what it did. A row of the panel runs an action, and so does everything else:
 
-- Favorites keep actions with their parameters, and run them again; the front page keeps the last action, with Run again.
+- Favorites keep actions with their parameters, and run them again; the front page keeps the last action, with Rerun.
 - devbench runs them, from the first milestone: a script or an agent drives a test in a running game and reads each result.
 - Other mods register their own in the same registry ([extension API](#integrations-and-extensibility)).
 
 A favorite is what saves an action: one action with its parameters. There are no saved lists of actions: a test's whole setup is kept as a [named save](#testing-sessions).
 
-An action on a target (kill, freeze AI, inspect) does not keep its target: run from Favorites or by Run again, it acts on what is picked now, and is disabled while nothing is picked.
+An action on a target (kill, freeze AI, inspect) does not keep its target: run from Favorites or by Rerun, it acts on what is picked now, and is disabled while nothing is picked.
 
 ## Operation classes
 
@@ -275,11 +275,11 @@ They apply across every area, as one system each, and each runs the [actions](#a
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Favorites | Any action with its parameters, kept to run again: a weapon to add, a weather, a place, an actor-value change. All favorites of one kind. Kept in the mod's own file under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
+| Favorites | Any action with its parameters, kept to run again: a weapon to add, a spawn, a weather, a place, a cheat. A value is no favorite. By area, with the actions on a target apart. Kept in the mod's own file, `Favorites.toml` under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
 | Search | The panel's one search, the area list's header, as Mods Config FO4 VR's search of its tree. It finds the name of every row (an action, a cheat, a value) and the entries of every list (items, NPCs, map markers, perks, weathers, quests): while there is a query, the area list keeps only the pages with a match, each with how many, and the open page shows only its rows that match. Pages have no search field of their own. A list joins the search when its page's milestone ships | New, MX | 1
-| Last action | The last action with its parameters, on the front page, with Run again and its result in the help line. Only the last one is kept: favorites are for actions to keep | New | 8 |
+| Last action | The last action with its parameters, on the front page, with Rerun and its result in the help line: the last press of an action row's button that is not a switch, a value, a Remove or a destructive action. Only the last one is kept: favorites are for actions to keep | New | 8 |
 | Sharing | Bookmarks are a file, exported and imported | New | backlog |
-| Missing content | A favorite or bookmark whose plugin or record is missing says which | New | backlog |
+| Missing content | A favorite or bookmark whose plugin or record is missing is disabled and says which | New | 5, 8 |
 | Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages. The file format and the fonts are Mods Config FO4 VR's. Names from the game data come from the game, in its own language | FCM, MX | 1; the files when asked for |
 
 ## Integrations and extensibility

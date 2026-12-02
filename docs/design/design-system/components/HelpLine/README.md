@@ -1,6 +1,6 @@
 The help line: the foot of every page, Mods Config FO4 VR's help line (`DescriptionArea`), with an action's result before the help.
 
-- `footer-height`, 72 px, under a `rule`, the width of the panel. No buttons: Run again and Turn off are on the front page. Nothing in it is pressable.
+- `footer-height`, 72 px, under a `rule`, the width of the panel. No buttons: Rerun and Turn off are on the front page. Nothing in it is pressable.
 - Format, as Mods Config: "Name: help". The name and colon in `green`, the help in `green-muted`. Two lines at `t-body`; help that needs a third line is drawn at `t-detail`; past three lines it ends in an ellipsis.
 - **What it shows**, first that applies:
   1. **The row under the ray**, a disabled row too: its name, then its result if it has one (below), then its help. The help holds what a row does not show: the default ("(Default: 20)"), a maximum ("185 of 245"), how many are in the inventory, the plugin, why the row is disabled ("Needs DLCCoast.esm, which is not loaded."), a perk's requirement and text.

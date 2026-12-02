@@ -243,3 +243,29 @@ Done when: the date and the time of day are set from their rows and frozen, and 
 | M43 | World » Time: date and time rows, Freeze the time of day, Timescale | todo |
 | M44 | The weather list, plain std, unit tested; World » Weather: Now, Hold, Blend in, the weathers folding by kind with Set; weathers in the search | todo |
 | M45 | World » Difficulty: the difficulty, the damage multipliers in the session tracker, put back at a load | todo |
+
+## Milestone 8: Workflow
+
+Done when: a favorite item, place, spawn and cheat each run from Favorites, kept across a restart, and one whose plugin is not loaded is disabled and says which; the last spawn runs again from the front page; the front page lists the cheats and overrides that are on, each turned off by its own row.
+
+### How it is built
+
+- **Each is a view of the action registry**, as milestone 1 left room for: a favorite and the last action are an action's id with its parameters, run through the registry as a row runs it, so no feature built before needs a change.
+- **Favorites** are the mod's own file, `Mods_Config\CheatsToolsFO4VR\Favorites.toml`, as `Bookmarks.toml`: each `[[favorite]]` the action's id, its parameters (a form by plugin name and local form ID) and the time it was kept, read at start and written on each change. Plain std, unit tested: the file, the order, and the name a favorite is shown by, made from its action's row name and parameters ("Spawn 5 × Raider Waster, as foes").
+- **The star** is in the slot of every action row and switch the pages draw, and on the front page's last action; a value has none. Pressed, it keeps the action with the parameters the row has now (the amount, Spawn as, Blend in). On Favorites, pressing it off removes the favorite and leaves its row, hollow, until the page is left.
+- **The Favorites page** folds by the area of the action, in the area list's order, then On the target: an action that takes a target is disabled while nothing is picked (milestone 9 adds the pick). A favorite whose plugin is not loaded, or whose record is gone, is disabled and says which plugin. A cheat's switch shows its state as on its own page. The search does not look in Favorites.
+- **The last action** is kept by the registry's run listener: the last run of an action row's button that is not a switch, a value, a Remove or a destructive action, with its parameters. The front page shows it with Rerun and the star; its result is in the help line with the info mark until read. It lasts for the session.
+- **Pages:** Favorites and the front page's Last action as the design system has them (`FavoritesPage`, `FrontPage`).
+- **Actions.** Persistent: `favorites.add` (`action`, `params`), `favorites.remove` (`favorite`, its place), `session.rerun`.
+- **devbench:** `favorites` lists the favorites with their actions, parameters and whether each can run; `state` has the last action.
+- **Layers.** `src/favorites/`: the favorites file and list, plain std, unit tested. `src/ui/`: the star in the slot and the Favorites page.
+
+### Commits
+
+| # | Commit | Status |
+| --- | --- | --- |
+| M46 | This plan, and its decisions in the design docs | in review |
+| M47 | Favorites, plain std: the file, the list, a favorite's name; `favorites.add` and `favorites.remove`; devbench's `favorites`; unit tests | todo |
+| M48 | The star in the slot of every action row and switch, kept with the row's parameters now | todo |
+| M49 | The Favorites page: folding by area, On the target, the star pressed off, a missing plugin | todo |
+| M50 | The last action: kept by the run listener, Rerun and the star on the front page; `session.rerun`; devbench's `state` | todo |

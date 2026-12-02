@@ -46,7 +46,7 @@ A proposed order, not dates or releases; when to release is decided separately. 
 | Reversible where it can be | The mod tracks what it spawned and changed in the session, and cleans up; scoped to its own changes, not a rollback of the game. The rollback is a named save |
 | Visible | Every action says what it did. What the mod has on or changed is listed on the front page, where the panel opens |
 | Non-intrusive | Nothing changes until the player acts, and the mod writes nothing of its own to the save. Cheats do not come back after a load unless the player asks |
-| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, Run again, devbench and other mods' tools all run the same action |
+| One action model | Every operation is a registered action with parameters, a class and a result. The panel, favorites, Rerun, devbench and other mods' tools all run the same action |
 | Extensible | Other mods add their own test tools |
 | DLL only | No plugin. A cheat is not a perk, and a feature that rests on a plugin's forms is built another way or not carried ([open](open-questions.md#dll-only)) |
 
