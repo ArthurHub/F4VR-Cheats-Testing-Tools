@@ -165,6 +165,12 @@ namespace cheats_tools::tool
             _actors = std::move(actors);
         }
 
+        // the date, time, timescale and freeze at once, as `world` answers them
+        void setWorld(std::function<nlohmann::json()> read)
+        {
+            _world = std::move(read);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -193,5 +199,6 @@ namespace cheats_tools::tool
         std::function<nlohmann::json(const nlohmann::json&)> _perks;
         NavigationHost _navigation;
         ActorsHost _actors;
+        std::function<nlohmann::json()> _world;
     };
 }

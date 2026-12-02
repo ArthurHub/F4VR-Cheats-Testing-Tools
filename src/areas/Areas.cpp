@@ -12,6 +12,7 @@
 #include "navigation/NavigationActions.h"
 #include "player/PerkActions.h"
 #include "player/PlayerActions.h"
+#include "world/WorldActions.h"
 
 namespace cheats_tools::areas
 {
@@ -30,6 +31,7 @@ namespace cheats_tools::areas
         player::registerPerkActions(registry);
         navigation::registerNavigationActions(registry, std::filesystem::path(BASE_MOD_PATH) / navigation::BOOKMARKS_FILE);
         actors::registerActorActions(registry, std::filesystem::path(BASE_MOD_PATH) / actors::COMMON_NPCS_FILE, spawns);
+        world::registerWorldActions(registry);
     }
 
     /**

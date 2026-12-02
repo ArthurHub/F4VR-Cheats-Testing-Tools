@@ -13,6 +13,7 @@
 #include "areas/navigation/NavigationActions.h"
 #include "areas/player/PerkActions.h"
 #include "areas/player/PlayerActions.h"
+#include "areas/world/WorldActions.h"
 #include "f4vr/Console.h"
 #include "game/GameSettings.h"
 #include "strings/EmbeddedStrings.h"
@@ -302,6 +303,9 @@ namespace cheats_tools
                 [] {
                     return areas::actors::readSpawned();
                 } });
+        _devBenchTool.setWorld([] {
+            return areas::world::readWorld();
+        });
         _devBenchTool.registerTool();
     }
 
@@ -328,6 +332,7 @@ namespace cheats_tools
         areas::player::onSessionLoaded();
         areas::navigation::onSessionLoaded();
         areas::actors::onSessionLoaded();
+        areas::world::onSessionLoaded();
         {
             std::scoped_lock lock(_savedMutex);
             _savedNames.clear();
@@ -358,6 +363,7 @@ namespace cheats_tools
             return;
         }
         areas::player::onFrameUpdate();
+        areas::world::onFrameUpdate();
         areas::actors::onFrameUpdate();
         _gamePanel.onFrameUpdate();
     }

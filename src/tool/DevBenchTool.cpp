@@ -50,7 +50,8 @@ namespace cheats_tools::tool
             "Remove every item keeps; player reads every player cheat and value; perks lists the perk chart, a rank set with run player.perkRank; "
             "markers lists the map markers by worldspace, gone to with run navigation.goMarker; position reads where the player is; npcs finds "
             "the load order's NPCs, spawned with run actors.spawn; spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run "
-            "actors.removeSpawned");
+            "actors.removeSpawned; world reads the date, time and timescale, set with run world.hour, world.day, world.month, world.year and "
+            "world.timescale, the time of day frozen with run world.freezeTime");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
@@ -180,6 +181,12 @@ namespace cheats_tools::tool
                            "a member); gone for one no longer there. actors: how many are left in all; pendingFoes: foes waiting for their AI to attack",
             .handler = [this](const json&) {
                 return _actors.spawned ? _actors.spawned() : json{ { "loaded", false } };
+            } });
+        devbench::addAction({ .name = "world",
+            .description = "the game's calendar at once: hour (0 to 24), clock, day, month (1 to 12), year (2287), date, daysPassed (the days the "
+                           "game's timers count), timescale, and frozen (the hour and daysPassed Freeze the time of day holds, null while off)",
+            .handler = [this](const json&) {
+                return _world ? _world() : json{ { "loaded", false } };
             } });
         devbench::addAction({ .name = "items",
             .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "

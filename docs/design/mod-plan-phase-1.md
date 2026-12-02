@@ -223,14 +223,14 @@ Done when: the date and the time of day are set from their rows and frozen, and 
 ### How it is built
 
 - **Checked first, from devbench.** Before any page, each route below is tried in the game, and what is not settled is in [Open questions](open-questions.md#dll-only): setting the date and time, freezing the time of day, setting and holding a weather, telling fog and storms apart, and the damage settings of a difficulty.
-- **Date and time** are the game's own globals (`GameHour`, `GameDay`, `GameMonth`, `GameYear`), set as a value and saved by the game; the day's slider runs to the month's length. **Timescale** is the `TimeScale` global, over round stops (1, 2, 5, 10, 20, 30, 60, 120, 200), 20 the default.
-- **Freeze the time of day** is an override held in the session tracker: while it is on, the mod holds the time of day where it was turned on, and turning it off, Reset or a load releases it. Holding `GameHour` each frame or a timescale of 0 is chosen from devbench, whichever leaves no change in the save.
+- **Date and time** are the game's own globals (`GameHour`, `GameDay`, `GameMonth`, `GameYear`, Fallout4.esm 0x38 to 0x35, the ones the game's calendar points to), set as a value and saved by the game: `GameMonth` runs 1 to 12, `GameYear` is the year less 2000, and the calendar has no leap years. A set hour moves the clock on the same day, either way, and the game keeps `GameDaysPassed` with it; a set date leaves the days passed, which the game's timers count. The day's slider runs to the month's length, and a month set brings the day into it. **Timescale** is the `TimeScale` global, over round stops (1, 2, 5, 10, 20, 30, 60, 120, 200), 20 the default.
+- **Freeze the time of day** is an override held in the session tracker: while it is on, the mod holds the time of day where it was turned on, and turning it off, Reset or a load releases it. It writes the calendar's globals back each frame, so the game's clock and a timescale of 0 stay out of the save; waiting, sleeping and fast travel pass no time, and a midnight crossed is taken back before the day turns.
 - **The weathers** are the load order's weather records, read once when the page first opens: by editor ID, as Fallout 4 VR keeps them, and their plugin; a kind each from the game's classification (pleasant as Clear, cloudy, rainy as Rain), with fog and storms told apart from devbench, and Other for none. The list is plain std, unit tested.
 - **Set** applies a weather, at once or blended in as the Blend in switch says (the sky's force-weather and set-weather calls). **Hold the weather** is an override: while it is on, the weather set last is held and the game does not change it; off, Reset or a load releases it to the game's own.
 - **Difficulty** is the player's difficulty, Very Easy to Very Hard, saved by the game; Survival is left to the game's own menu. **The damage multipliers** scale the game settings of the current difficulty's damage (`fDiffMultHPToPC…`, `fDiffMultHPByPC…`), which the game does not save: the session tracker keeps their values and a load puts them back, as it does jump height.
 - **Pages:** World » Time, Weather and Difficulty as the design system has them (`TimePage`, `WeatherPage`, `DifficultyPage`).
 - **Search:** weathers by editor ID.
-- **Actions.** Temporary: `world.freezeTime` (`on`), `world.holdWeather` (`on`). Persistent: `world.time` (`hour`), `world.date` (`day`, `month`, `year`), `world.timescale` (`value`), `world.setWeather` (`weather`, a form; `blend`), `world.difficulty` (`value`), `world.damageTaken` and `world.damageDealt` (`value`), the last two put back at a load.
+- **Actions.** Temporary: `world.freezeTime` (`on`), `world.holdWeather` (`on`). Persistent, a value row each with `value`: `world.hour`, `world.day`, `world.month`, `world.year`, `world.timescale`; then `world.setWeather` (`weather`, a form; `blend`), `world.difficulty` (`value`), `world.damageTaken` and `world.damageDealt` (`value`), the last two put back at a load.
 - **devbench:** `weathers` lists the weathers with their kind, plugin and form ID, and the current one; `world` reads the date, time, timescale, difficulty and damage multipliers at once.
 - **Layers.** `src/world/`: the weather list, plain std, unit tested. `src/areas/world/`: the game side, the actions and the pages.
 
@@ -238,8 +238,11 @@ Done when: the date and the time of day are set from their rows and frozen, and 
 
 | # | Commit | Status |
 | --- | --- | --- |
-| M41 | This plan, and its decisions in the design docs | in review |
-| M42 | The game side checked from devbench: the date and time globals, the freeze, the weathers and their kinds, set and held, the difficulty and its damage settings; devbench's `weathers` and `world` | todo |
+| M41 | This plan, and its decisions in the design docs | done |
+| M42 | The time checked from devbench: the date and time globals, the timescale and the freeze, as actions with no rows; devbench's `world` | in review |
+| F17 | CommonLibF4VR: the sky's weather calls and the player's difficulty, their VR addresses tested; the blended set weather and the difficulty's setter added | todo |
+| M51 | The weather checked from devbench: set at once and blended in, held, the kinds' flags; devbench's `weathers` | todo |
+| M52 | The difficulty checked from devbench: the difficulty, refused in Survival, and the damage multipliers held in the session tracker | todo |
 | M43 | World » Time: date and time rows, Freeze the time of day, Timescale | todo |
 | M44 | The weather list, plain std, unit tested; World » Weather: Now, Hold, Blend in, the weathers folding by kind with Set; weathers in the search | todo |
 | M45 | World » Difficulty: the difficulty, the damage multipliers in the session tracker, put back at a load | todo |
@@ -264,7 +267,7 @@ Done when: a favorite item, place, spawn and cheat each run from Favorites, kept
 
 | # | Commit | Status |
 | --- | --- | --- |
-| M46 | This plan, and its decisions in the design docs | in review |
+| M46 | This plan, and its decisions in the design docs | done |
 | M47 | Favorites, plain std: the file, the list, a favorite's name; `favorites.add` and `favorites.remove`; devbench's `favorites`; unit tests | todo |
 | M48 | The star in the slot of every action row and switch, kept with the row's parameters now | todo |
 | M49 | The Favorites page: folding by area, On the target, the star pressed off, a missing plugin | todo |

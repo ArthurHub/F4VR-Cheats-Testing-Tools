@@ -380,6 +380,40 @@ $player.level.done	Level {}.
 $player.level.lower	Not changed: the level only goes up from {}. Load an earlier save to go back.
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
+$action.world.hour	Time of day
+$action.world.hour.help	The hour of the day. A time set moves the clock on the same day, earlier or later, and the game saves it.
+$action.world.day	Day
+$action.world.day.help	The day of the month. The date changes only the calendar: the game's timers count the days that pass, which stay.
+$action.world.month	Month
+$action.world.month.help	The month. A day past the month's last becomes its last.
+$action.world.year	Year
+$action.world.year.help	The year.
+$action.world.timescale	Timescale
+$action.world.timescale.help	How many times faster than real time the game's clock runs. The game saves it.
+$action.world.freezeTime	Freeze the time of day
+$action.world.freezeTime.help	The clock stops where it is: waiting, sleeping and fast travel pass no time. Reset turns it off; a load starts with it off.
+$world.noGame	Not changed: no game is loaded.
+$world.value.range	Not changed: {} is {} to {}.
+$world.value.default	(Default: {})
+$world.date	{} {} {}
+$world.now	{}, {}.
+$world.hour.done	Time set to {}.
+$world.date.done	Date set to {}.
+$world.timescale.done	Timescale set to {}.
+$world.freeze.on	Time of day frozen at {}.
+$world.freeze.off	The time of day runs again.
+$world.month.1	January
+$world.month.2	February
+$world.month.3	March
+$world.month.4	April
+$world.month.5	May
+$world.month.6	June
+$world.month.7	July
+$world.month.8	August
+$world.month.9	September
+$world.month.10	October
+$world.month.11	November
+$world.month.12	December
 $area.navigation	Navigation
 $area.navigation.help	Places to go to: every map marker of the load order, your bookmarks, and the game's test cells. A search finds them by name.
 $page.navigation.markers	Map markers
