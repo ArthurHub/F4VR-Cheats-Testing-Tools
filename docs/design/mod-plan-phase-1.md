@@ -209,8 +209,8 @@ Done when: a group of a mod's NPCs is spawned beside the player as allies or foe
 | M35 | This plan, and its decisions in the design docs | done |
 | F15 | CommonLibF4VR: placeatme at a position (`ScriptUtil::PlaceAtMeFunctionBase`), an actor's faction rank set and read, `GetHostileToActor` and `SetWantsDelete`, tested on VR | done |
 | F16 | Framework: CommonLibF4VR at F15 | done |
-| M36 | The game side checked from devbench: spawning in front of the player, a leveled variant, the dispositions, Remove spawned, the Unique flag and the actor types; devbench's `npcs` and `spawned`; the submodule at F16 | in review |
-| M37 | The NPC index, plain std: sources, types, the query, one NPC of each name (`[Actors]`); `CommonNpcs.toml` with its embedded defaults, checked in the game; unit tests | in review |
-| M38 | The spawn registry in the session tracker in place of M36's list, `actors.removeSpawn`, and `actors.removeSpawned` and devbench's `spawned` over it; unit tests | in review |
-| M39 | The front page's Spawned this session: a row per spawn with Remove; the front page without its Reset all row, its empty lines in the rows' color | in review |
-| M40 | Actors » Spawn: From, Type, Spawn as, the rows with the Unique tag and the amount; NPCs in the search | in review |
+| M36 | The game side checked from devbench: spawning in front of the player, a leveled variant, the dispositions, Remove spawned, the Unique flag and the actor types; devbench's `npcs` and `spawned`; the submodule at F16 | done |
+| M37 | The NPC index, plain std: sources, types, the query, one NPC of each name (`[Actors]`); `CommonNpcs.toml` with its embedded defaults, checked in the game; unit tests | done |
+| M38 | The spawn registry in the session tracker in place of M36's list, `actors.removeSpawn`, and `actors.removeSpawned` and devbench's `spawned` over it; unit tests | done |
+| M39 | The front page's Spawned this session: a row per spawn with Remove; the front page without its Reset all row, its empty lines in the rows' color | done |
+| M40 | Actors » Spawn: From, Type, Spawn as, the rows with the Unique tag and the amount; NPCs in the search | done |
