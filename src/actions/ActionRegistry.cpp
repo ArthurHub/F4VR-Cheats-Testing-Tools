@@ -57,16 +57,16 @@ namespace cheats_tools::actions
         }
 
         /**
-         * Checks the given parameters against the action's and fills in the defaults: the handler's parameters, or the
-         * refusal that names the first that is unknown, missing or of another type.
+         * Checks the given parameters against the action's and fills in the defaults: the handler's parameters, or why
+         * not, naming the first that is unknown, missing or of another type.
          */
-        std::variant<Params, ActionResult> checkParams(const Action& action, const ParamValues& given)
+        std::variant<Params, std::string> checkParams(const Action& action, const ParamValues& given)
         {
             for (const auto& name : given | std::views::keys) {
                 if (std::ranges::none_of(action.params, [&](const ParamDef& def) {
                         return def.name == name;
                     })) {
-                    return ActionResult::refused(std::format("Not run: {} has no parameter {}.", action.id, name));
+                    return std::format("{} has no parameter {}.", action.id, name);
                 }
             }
             ParamValues values;
@@ -74,19 +74,28 @@ namespace cheats_tools::actions
                 const auto it = given.find(def.name);
                 if (it == given.end()) {
                     if (!def.defaultValue) {
-                        return ActionResult::refused(std::format("Not run: {} needs {}.", action.id, def.name));
+                        return std::format("{} needs {}.", action.id, def.name);
                     }
                     values.emplace(def.name, *def.defaultValue);
                     continue;
                 }
                 auto value = toParamType(it->second, def.type);
                 if (!value) {
-                    return ActionResult::refused(std::format("Not run: {} of {} must be {}.", def.name, action.id, typeName(def.type)));
+                    return std::format("{} of {} must be {}.", def.name, action.id, typeName(def.type));
                 }
                 values.emplace(def.name, std::move(*value));
             }
             return Params(std::move(values));
         }
+    }
+
+    /**
+     * Whether a favorite can keep the action: not a value, which the player sets once and it stays, nor a destructive
+     * action, nor one that is not `favorite` (a Remove, the favorites' own, Rerun). The star and `favorites.add` both ask.
+     */
+    bool canFavorite(const Action& action)
+    {
+        return action.favorite && !action.readValue && action.actionClass != ActionClass::Destructive;
     }
 
     /**
@@ -147,6 +156,70 @@ namespace cheats_tools::actions
     }
 
     /**
+     * The given parameters checked against the action of the id with the defaults filled in, as a run would get them, or
+     * why not: no such action, or the parameter that is unknown, missing or of another type.
+     */
+    std::variant<Params, std::string> ActionRegistry::paramsFor(const std::string_view id, const ParamValues& given) const
+    {
+        const auto action = find(id);
+        if (!action) {
+            return std::format("There is no action {} in this version of the mod.", id);
+        }
+        return checkParams(*action, given);
+    }
+
+    /**
+     * The parameters a favorite of the action keeps of those given: checked, with the defaults filled in, and a
+     * switch's `on` left out, as its favorite is its switch; or why not.
+     */
+    std::variant<ParamValues, std::string> ActionRegistry::favoriteParams(const std::string_view id, ParamValues given) const
+    {
+        const auto action = find(id);
+        const bool isSwitch = action && action->actionClass == ActionClass::Temporary;
+        if (isSwitch) {
+            given.insert_or_assign("on", Value(true));
+        }
+        auto checked = paramsFor(id, given);
+        if (const auto why = std::get_if<std::string>(&checked)) {
+            return std::move(*why);
+        }
+        auto values = std::get<Params>(checked).values();
+        if (isSwitch) {
+            values.erase("on");
+        }
+        return values;
+    }
+
+    /**
+     * Why a run of the action of the id with these parameters cannot run now, as a favorite or Rerun would: no such
+     * action or bad parameters, a form not in the game (the form check, naming its plugin), or the action's own check.
+     * A switch's favorite has no `on`, so it is checked as turned on. Empty where it can run.
+     */
+    std::string ActionRegistry::whyNot(const std::string_view id, const ParamValues& given) const
+    {
+        const auto found = find(id);
+        auto withOn = given;
+        if (found && found->actionClass == ActionClass::Temporary) {
+            withOn.try_emplace("on", Value(true));
+        }
+        auto checked = paramsFor(id, withOn);
+        if (const auto why = std::get_if<std::string>(&checked)) {
+            return std::move(*why);
+        }
+        const auto& params = std::get<Params>(checked);
+        if (_formCheck) {
+            for (const auto& value : params.values() | std::views::values) {
+                if (const auto form = std::get_if<FormRef>(&value)) {
+                    if (auto why = _formCheck(*form); !why.empty()) {
+                        return why;
+                    }
+                }
+            }
+        }
+        return found->check ? found->check(params) : std::string();
+    }
+
+    /**
      * Runs the action of the id with the given parameters, and tells the listeners. An unknown id or a bad parameter is
      * refused before the handler, as is a destructive action without `confirm`, and a run that saves while another
      * waits for its save. With `saveFirst`, a destructive action saves first and runs once the save is done. A handler
@@ -159,8 +232,8 @@ namespace cheats_tools::actions
             return ActionResult::refused(std::format("Not run: there is no action {}.", id));
         }
         auto checked = checkParams(*action, given);
-        if (const auto refusal = std::get_if<ActionResult>(&checked)) {
-            return std::move(*refusal);
+        if (const auto why = std::get_if<std::string>(&checked)) {
+            return ActionResult::refused("Not run: " + *why);
         }
         const auto& params = std::get<Params>(checked);
 

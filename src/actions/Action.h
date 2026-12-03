@@ -196,6 +196,9 @@ namespace cheats_tools::actions
      * what it holds with `onName` for the front page ("Weather held: CommonwealthRadstorm").
      * One that saves the game answers Pending until the save is done, and says so with `awaitsSave`.
      * A value action takes `value` and reads the game's with `readValue`, empty while there is none to show.
+     * A favorite keeps an action with its parameters unless it is not `favorite` (a Remove, the favorites' own, Rerun)
+     * or `canFavorite` refuses it. `describe` names what its parameters pick ("Raider Waster, as foes"), empty to use
+     * the action's own name, and `check` says why its parameters cannot run now (a bookmark gone), empty where they can.
      */
     struct Action
     {
@@ -204,6 +207,9 @@ namespace cheats_tools::actions
         std::vector<ParamDef> params;
         std::function<ActionResult(const Params&)> run;
         bool awaitsSave = false;
+        bool favorite = true;
+        std::function<std::string(const Params&)> describe;
+        std::function<std::string(const Params&)> check;
 
         // Temporary only
         std::function<bool()> isOn;

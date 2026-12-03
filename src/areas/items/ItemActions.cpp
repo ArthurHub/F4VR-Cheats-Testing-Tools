@@ -8,6 +8,7 @@
 #include "Config.h"
 #include "Inventory.h"
 #include "ItemScan.h"
+#include "areas/GameForms.h"
 #include "items/GameText.h"
 #include "search/Search.h"
 #include "strings/Strings.h"
@@ -65,6 +66,20 @@ namespace
     }
 
     /**
+     * The item Add adds, as the browser names it (no sorting tag), else as the game does; empty where it is not in the game.
+     */
+    std::string describeItem(const Params& params)
+    {
+        const auto& ref = params.getForm("item");
+        const auto index = cheats_tools::areas::items::itemIndex();
+        if (const auto place = index ? index->findForm(ref.plugin, ref.localId) : std::nullopt) {
+            return std::string(index->name(*place));
+        }
+        const auto form = cheats_tools::areas::formOf(ref);
+        return form ? cheats_tools::areas::items::itemName(*form) : std::string();
+    }
+
+    /**
      * Adds an amount of every item the item browser lists for a source, a type and a query, as its Each of the n listed
      * row does, a weapon with its ammo as Add gives it. Refused for nothing listed and for more than MAX_ADD_EACH.
      */
@@ -116,7 +131,8 @@ namespace cheats_tools::areas::items
         registry.add({ .id = ADD,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "item", .type = ParamType::Form }, { .name = "count", .type = ParamType::Int, .defaultValue = 1 } },
-            .run = add });
+            .run = add,
+            .describe = describeItem });
         registry.add({ .id = ADD_EACH,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "source", .type = ParamType::String, .defaultValue = std::string("all") },

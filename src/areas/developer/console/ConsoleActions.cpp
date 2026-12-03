@@ -22,6 +22,18 @@ namespace
     constexpr auto CONSOLE_IN_SURVIVAL_SETTING = "bEnableConsoleMenuDuringSurvival:General";
 
     /**
+     * A run's commands as one line, "; " between them, as the console takes several.
+     */
+    std::string describeCommand(const Params& params)
+    {
+        std::string text;
+        for (const auto& line : commandLines(params.getString("command"))) {
+            text += text.empty() ? line : "; " + line;
+        }
+        return text;
+    }
+
+    /**
      * Gives a command to the game, one or more lines in order, as typed into the console. The game runs each on a later
      * frame, so what it prints comes then, in the console's lines after `fromLine`. In a Survival save it is refused
      * unless bConsoleInSurvival is on, which also allows the console there, as Cheat Terminal does.
@@ -65,6 +77,10 @@ namespace cheats_tools::areas::developer::console
      */
     void registerConsoleActions(ActionRegistry& registry)
     {
-        registry.add({ .id = RUN_COMMAND, .actionClass = ActionClass::Persistent, .params = { { .name = "command", .type = ParamType::String } }, .run = runCommand });
+        registry.add({ .id = RUN_COMMAND,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "command", .type = ParamType::String } },
+            .run = runCommand,
+            .describe = describeCommand });
     }
 }

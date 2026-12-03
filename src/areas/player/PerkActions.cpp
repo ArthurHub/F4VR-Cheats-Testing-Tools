@@ -215,6 +215,17 @@ namespace
     }
 
     /**
+     * A perk at the rank a run sets, as its row's slider reads, "Toughness 3 / 5"; empty where the chart lacks the perk.
+     */
+    std::string describePerkRank(const Params& params)
+    {
+        const auto& form = params.getForm("perk");
+        const auto chart = cheats_tools::areas::player::perkChart();
+        const auto perk = chart ? chart->findPerk(form.plugin, form.localId) : nullptr;
+        return perk ? g_strings.format("favorites.describe.perkRank", perk->name, params.getInt("rank"), perk->ranks.size()) : std::string();
+    }
+
+    /**
      * Sets a perk's rank, from 0 to its ranks: the ranks above it removed, the highest first, then the ranks up to it
      * added, at no perk points (Actor::RemovePerk, Actor::AddPerk). Refused for a perk the chart does not have. A
      * removal takes effect on a later frame (seen in the game: GetPerkRank still has the rank right after), so the
@@ -265,7 +276,8 @@ namespace cheats_tools::areas::player
         registry.add({ .id = PERK_RANK,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "perk", .type = ParamType::Form }, { .name = "rank", .type = ParamType::Int } },
-            .run = setPerkRank });
+            .run = setPerkRank,
+            .describe = describePerkRank });
     }
 
     /**

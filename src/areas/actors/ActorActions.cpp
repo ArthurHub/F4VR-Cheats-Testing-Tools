@@ -373,6 +373,27 @@ namespace
     }
 
     /**
+     * What a spawn spawns, its NPC and how, as the front page names a spawn: "Raider Waster, as foes", a neutral one by
+     * its name alone; empty where the NPC is not in the game.
+     */
+    std::string describeSpawn(const Params& params)
+    {
+        const auto& ref = params.getForm("npc");
+        std::string name;
+        if (const auto record = findNpc(ref)) {
+            name = record->name;
+        } else if (const auto npc = cheats_tools::areas::formOf(ref)) {
+            name = cheats_tools::items::gameTextToUtf8(RE::TESFullName::GetFullName(*npc, false));
+        }
+        const auto& as = params.getString("as");
+        if (name.empty() || as == cheats_tools::actors::dispositionId(Disposition::Neutral) || !cheats_tools::actors::dispositionById(as)) {
+            return name;
+        }
+        const auto key = std::format("frontPage.spawnAs.{}.{}", params.getInt("count") == 1 ? "one" : "many", as);
+        return g_strings.format("favorites.describe.spawn", name, g_strings.get(key));
+    }
+
+    /**
      * Sets a spawned actor's disposition on the actor alone, never on a base record (the caller leaves a Unique NPC
      * as it is, whose faction changes the game writes to its record). Ally: out of its record's factions and into
      * PlayerFaction. Foe: out of its record's factions and into RaiderFaction, hostile to the player and the player's
@@ -576,9 +597,11 @@ namespace cheats_tools::areas::actors
             .params = { { .name = "npc", .type = ParamType::Form },
                 { .name = "count", .type = ParamType::Int, .defaultValue = Value(1) },
                 { .name = "as", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::actors::dispositionId(Disposition::Neutral))) } },
-            .run = spawn });
-        registry.add({ .id = REMOVE_SPAWN, .actionClass = ActionClass::Persistent, .params = { { .name = "spawn", .type = ParamType::Int } }, .run = removeSpawn });
-        registry.add({ .id = REMOVE_SPAWNED, .actionClass = ActionClass::Persistent, .run = removeSpawned });
+            .run = spawn,
+            .describe = describeSpawn });
+        registry.add(
+            { .id = REMOVE_SPAWN, .actionClass = ActionClass::Persistent, .params = { { .name = "spawn", .type = ParamType::Int } }, .run = removeSpawn, .favorite = false });
+        registry.add({ .id = REMOVE_SPAWNED, .actionClass = ActionClass::Persistent, .run = removeSpawned, .favorite = false });
     }
 
     /**

@@ -509,6 +509,53 @@ namespace
         logger::info("Navigation: bookmark '{}' removed", removed);
         return ActionResult::done(g_strings.format("navigation.removeBookmark.done", removed));
     }
+
+    /**
+     * The map marker of a run, by its name; empty where the markers are not read or lack it.
+     */
+    std::string describeMarker(const Params& params)
+    {
+        const auto& ref = params.getForm("marker");
+        const auto list = cheats_tools::areas::navigation::markerList();
+        const auto marker = list ? list->findMarker(ref.plugin, ref.localId) : nullptr;
+        return marker ? marker->record.name : std::string();
+    }
+
+    /**
+     * Why a test cell's Go cannot run now, as a favorite asks: no such cell in the table, or its plugin not loaded.
+     */
+    std::string checkTestCell(const Params& params)
+    {
+        const auto& editorId = params.getString("cell");
+        const auto entry = std::ranges::find(TEST_CELLS, editorId, &cheats_tools::navigation::TestCell::editorId);
+        if (entry == TEST_CELLS.end()) {
+            return g_strings.format("favorites.check.testCellUnknown", editorId);
+        }
+        return cheats_tools::areas::navigation::testCellLoaded(*entry) ? std::string() : g_strings.format("favorites.check.notLoaded", editorId, entry->plugin);
+    }
+
+    /**
+     * Why a bookmark's Go cannot run now, as a favorite asks: Bookmarks.toml no longer has it or cannot be read, or its
+     * plugin or place is not loaded.
+     */
+    std::string checkBookmark(const Params& params)
+    {
+        const auto read = cheats_tools::areas::navigation::readBookmarks(g_bookmarksFile);
+        if (!read.error.empty()) {
+            return g_strings.format("favorites.check.bookmarksFile", read.error);
+        }
+        const auto& name = params.getString("name");
+        const auto found = cheats_tools::navigation::findBookmark(read.bookmarks, name);
+        if (!found) {
+            return g_strings.format("favorites.check.bookmarkGone", name);
+        }
+        const auto& bookmark = read.bookmarks[*found];
+        const auto [world, cell] = placeOf(formOf({ .plugin = bookmark.plugin, .localId = bookmark.localId }));
+        if (!world && !cell) {
+            return g_strings.format(fileOf(bookmark.plugin) ? "favorites.check.noPlace" : "favorites.check.notLoaded", bookmark.name, bookmark.plugin);
+        }
+        return {};
+    }
 }
 
 namespace cheats_tools::areas::navigation
@@ -524,10 +571,31 @@ namespace cheats_tools::areas::navigation
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string()) } },
             .run = bookmarkHere });
-        registry.add({ .id = GO_BOOKMARK, .actionClass = ActionClass::Persistent, .params = { { .name = "name", .type = ParamType::String } }, .run = goBookmark });
-        registry.add({ .id = REMOVE_BOOKMARK, .actionClass = ActionClass::Persistent, .params = { { .name = "name", .type = ParamType::String } }, .run = removeBookmark });
-        registry.add({ .id = GO_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = goMarker });
-        registry.add({ .id = GO_TEST_CELL, .actionClass = ActionClass::Persistent, .params = { { .name = "cell", .type = ParamType::String } }, .run = goTestCell });
+        registry.add({ .id = GO_BOOKMARK,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "name", .type = ParamType::String } },
+            .run = goBookmark,
+            .describe =
+                [](const Params& params) {
+                    return params.getString("name");
+                },
+            .check = checkBookmark });
+        registry.add({ .id = REMOVE_BOOKMARK,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "name", .type = ParamType::String } },
+            .run = removeBookmark,
+            .favorite = false });
+        registry.add(
+            { .id = GO_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = goMarker, .describe = describeMarker });
+        registry.add({ .id = GO_TEST_CELL,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "cell", .type = ParamType::String } },
+            .run = goTestCell,
+            .describe =
+                [](const Params& params) {
+                    return params.getString("cell");
+                },
+            .check = checkTestCell });
         registry.add({ .id = GO_POSITION,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "place", .type = ParamType::Form },
@@ -541,12 +609,22 @@ namespace cheats_tools::areas::navigation
             { .name = "filter", .type = ParamType::String, .defaultValue = Value(std::string(cheats_tools::navigation::MARKER_FILTER_IDS[0])) },
             { .name = "query", .type = ParamType::String, .defaultValue = Value(std::string()) }
         };
-        registry.add({ .id = DISCOVER_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = [](const Params& params) {
-                          return setOneMarkerFlags(params, false);
-                      } });
-        registry.add({ .id = VISIT_MARKER, .actionClass = ActionClass::Persistent, .params = { { .name = "marker", .type = ParamType::Form } }, .run = [](const Params& params) {
-                          return setOneMarkerFlags(params, true);
-                      } });
+        registry.add({ .id = DISCOVER_MARKER,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "marker", .type = ParamType::Form } },
+            .run =
+                [](const Params& params) {
+                    return setOneMarkerFlags(params, false);
+                },
+            .describe = describeMarker });
+        registry.add({ .id = VISIT_MARKER,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "marker", .type = ParamType::Form } },
+            .run =
+                [](const Params& params) {
+                    return setOneMarkerFlags(params, true);
+                },
+            .describe = describeMarker });
         registry.add({ .id = SHOW_MARKERS, .actionClass = ActionClass::Persistent, .params = markersParams, .run = [](const Params& params) {
                           return setMarkersFlags(params, false);
                       } });

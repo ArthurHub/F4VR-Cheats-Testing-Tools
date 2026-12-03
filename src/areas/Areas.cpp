@@ -5,6 +5,7 @@
 #include "actors/CommonNpcs.h"
 #include "developer/SessionActions.h"
 #include "developer/console/ConsoleActions.h"
+#include "favorites/FavoriteActions.h"
 #include "items/BulkActions.h"
 #include "items/ItemActions.h"
 #include "items/RemoveAll.h"
@@ -19,11 +20,14 @@
 namespace cheats_tools::areas
 {
     /**
-     * Registers the actions of every area that has shipped, once, at load. The game settings an action changes are
-     * held in `settings`, and the spawns kept in `spawns`, both the session tracker's.
+     * Registers the actions of every area that has shipped, once, at load, and the favorites' own, with the check of a
+     * favorite's forms. The game settings an action changes are held in `settings`, and the spawns kept in `spawns`,
+     * both the session tracker's.
      */
     void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings, cheats_tools::actors::SpawnRegistry& spawns)
     {
+        favorites::registerFavoriteActions(registry, std::filesystem::path(BASE_MOD_PATH) / cheats_tools::favorites::FAVORITES_FILE);
+        favorites::setFormCheck(registry);
         developer::registerSessionActions(registry);
         developer::console::registerConsoleActions(registry);
         items::registerItemActions(registry);

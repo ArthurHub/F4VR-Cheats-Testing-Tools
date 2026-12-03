@@ -21,6 +21,7 @@ add_executable(${PROJECT_NAME}_tests
   console/CommandHistoryTests.cpp
   console/ConsoleCommandsTests.cpp
   developer/SaveNamesTests.cpp
+  favorites/FavoritesTests.cpp
   items/ItemPartsTests.cpp
   items/GameTextTests.cpp
   items/ItemIndexTests.cpp
@@ -43,6 +44,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
+  ${SOURCE_DIR}/favorites/Favorites.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
@@ -76,6 +78,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/AreasTests.cpp
   linked/areas/BookmarksFileTests.cpp
   linked/areas/CommonNpcsTests.cpp
+  linked/areas/FavoriteActionsTests.cpp
   linked/areas/BookmarksViewTests.cpp
   linked/areas/BulkAddsViewTests.cpp
   linked/areas/ConsoleShortcutsTests.cpp
@@ -87,6 +90,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/TestCellsViewTests.cpp
   linked/areas/WeatherViewTests.cpp
   linked/areas/PerksViewTests.cpp
+  linked/favorites/FavoritesFileTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
@@ -112,6 +116,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
+  ${SOURCE_DIR}/areas/favorites/FavoriteActions.cpp
   ${SOURCE_DIR}/areas/items/BulkActions.cpp
   ${SOURCE_DIR}/areas/items/BulkAddsView.cpp
   ${SOURCE_DIR}/areas/items/Inventory.cpp
@@ -132,6 +137,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/world/WeatherActions.cpp
   ${SOURCE_DIR}/areas/world/WeatherView.cpp
   ${SOURCE_DIR}/areas/world/WorldActions.cpp
+  ${SOURCE_DIR}/favorites/Favorites.cpp
+  ${SOURCE_DIR}/favorites/FavoritesFile.cpp
   ${SOURCE_DIR}/game/GameSettings.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp

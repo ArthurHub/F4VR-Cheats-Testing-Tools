@@ -4,6 +4,7 @@
 #include "areas/actors/ActorActions.h"
 #include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/GameConsole.h"
+#include "areas/favorites/FavoriteActions.h"
 #include "areas/items/BulkActions.h"
 #include "areas/items/ItemActions.h"
 #include "areas/items/ItemKits.h"
@@ -314,6 +315,9 @@ namespace cheats_tools
         });
         _devBenchTool.setPerks([](const nlohmann::json& args) {
             return areas::player::readPerks(args);
+        });
+        _devBenchTool.setFavorites([] {
+            return areas::favorites::readFavoritesFile();
         });
         _devBenchTool.setNavigation({ .markers =
                                           [](const nlohmann::json& args) {

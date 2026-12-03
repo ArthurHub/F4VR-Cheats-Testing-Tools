@@ -59,6 +59,20 @@ namespace
         return place ? std::format("{}:{:#x}", place->first, place->second) : std::format("{:08X}", weather.GetFormID());
     }
 
+    /**
+     * The weather a Set sets, by its name, "blended in" where it blends; empty where it is not in the game.
+     */
+    std::string describeWeather(const Params& params)
+    {
+        const auto form = cheats_tools::areas::formOf(params.getForm("weather"));
+        const auto weather = form ? form->As<RE::TESWeather>() : nullptr;
+        if (!weather) {
+            return {};
+        }
+        const auto name = weatherName(*weather);
+        return params.getBool("blend") ? g_strings.format("favorites.describe.weatherBlended", name) : name;
+    }
+
     json weatherJson(RE::TESWeather* weather)
     {
         if (!weather) {
@@ -179,7 +193,8 @@ namespace cheats_tools::areas::world
         registry.add({ .id = SET_WEATHER,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "weather", .type = ParamType::Form }, { .name = "blend", .type = ParamType::Bool, .defaultValue = false } },
-            .run = setWeather });
+            .run = setWeather,
+            .describe = describeWeather });
         registry.add({ .id = HOLD_WEATHER,
             .actionClass = ActionClass::Temporary,
             .params = { { .name = "on", .type = ParamType::Bool } },

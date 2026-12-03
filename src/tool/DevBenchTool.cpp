@@ -135,6 +135,15 @@ namespace cheats_tools::tool
             .handler = [this](const json& args) {
                 return _perks ? _perks(args) : json{ { "loaded", false } };
             } });
+        devbench::addAction({ .name = "favorites",
+            .description = "the favorites of Favorites.toml, in the file's order: each its favorite (its place from 1, which favorites.remove takes), action, "
+                           "params (as run gets them), name, kept (local time), and canRun with why where it cannot (the plugin not loaded, the record "
+                           "or bookmark gone); error where the file is not TOML, skipped for entries left out. Keep one with run favorites.add: action, "
+                           "params as a TOML inline table, as the file has them ({ count = 25, item = { plugin = \"Fallout4.esm\", form = 0x023736 } }), "
+                           "and optionally name",
+            .handler = [this](const json&) {
+                return listFavorites();
+            } });
         devbench::addAction({ .name = "markers",
             .description = "the load order's map markers (read on the first call), by worldspace in load order, then by name: those of a worldspace whose "
                            "names match a query. Answers total (how many match), unnamed (how many have no name and are left out), worldspaces (each "
@@ -261,6 +270,38 @@ namespace cheats_tools::tool
             list.push_back(std::move(entry));
         }
         return { { "actions", std::move(list) } };
+    }
+
+    /**
+     * The favorites as the file has them now, each with whether it can run and why not, as the Favorites page shows them.
+     */
+    json DevBenchTool::listFavorites() const
+    {
+        if (!_favorites) {
+            return { { "loaded", false } };
+        }
+        const auto read = _favorites();
+        auto list = json::array();
+        for (std::size_t i = 0; i < read.favorites.size(); ++i) {
+            const auto& favorite = read.favorites[i];
+            auto params = json::object();
+            for (const auto& [name, value] : favorite.params) {
+                params[name] = toJson(value);
+            }
+            const auto why = _registry.whyNot(favorite.action, favorite.params);
+            list.push_back({ { "favorite", i + 1 },
+                { "action", favorite.action },
+                { "params", std::move(params) },
+                { "name", favorite.name },
+                { "kept", favorite.kept },
+                { "canRun", why.empty() },
+                { "why", why.empty() ? json() : json(why) } });
+        }
+        json result{ { "favorites", std::move(list) }, { "skipped", read.skipped } };
+        if (!read.error.empty()) {
+            result["error"] = read.error;
+        }
+        return result;
     }
 
     /**

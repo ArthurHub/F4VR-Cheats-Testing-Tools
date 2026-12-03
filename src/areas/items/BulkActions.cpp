@@ -376,6 +376,19 @@ namespace
         result.data = { { "kit", name }, { "items", added }, { "missing", missing } };
         return result;
     }
+
+    /**
+     * Why a kit's Add cannot run now, as a favorite asks: ItemKits.toml no longer has a kit of the name, or cannot be read.
+     */
+    std::string checkKit(const Params& params)
+    {
+        const auto& name = params.getString("kit");
+        const auto read = readKits(g_kitsFile);
+        if (!read.error.empty()) {
+            return g_strings.format("favorites.check.kitsFile", read.error);
+        }
+        return std::ranges::contains(read.kits, name, &ItemKit::name) ? std::string() : g_strings.format("favorites.check.kitGone", name);
+    }
 }
 
 namespace cheats_tools::areas::items
@@ -398,6 +411,14 @@ namespace cheats_tools::areas::items
             .params = { { .name = "weapons", .type = ParamType::String, .defaultValue = std::string(AMMO_HELD) },
                 { .name = "magazines", .type = ParamType::Int, .defaultValue = 5 } },
             .run = addAmmo });
-        registry.add({ .id = ADD_KIT, .actionClass = ActionClass::Persistent, .params = { { .name = "kit", .type = ParamType::String } }, .run = addKit });
+        registry.add({ .id = ADD_KIT,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "kit", .type = ParamType::String } },
+            .run = addKit,
+            .describe =
+                [](const Params& params) {
+                    return params.getString("kit");
+                },
+            .check = checkKit });
     }
 }

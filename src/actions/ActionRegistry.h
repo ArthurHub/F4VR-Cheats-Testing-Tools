@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 #include "Action.h"
@@ -51,6 +52,8 @@ namespace cheats_tools::actions
         ActionResult result;
     };
 
+    bool canFavorite(const Action& action);
+
     /**
      * Every action of the mod, by id, in the order registered, and the one way to run them.
      * Game thread only: the handlers reach the game, so a run from another thread is queued to it first.
@@ -65,11 +68,24 @@ namespace cheats_tools::actions
         using RunListener = std::function<void(const Action&, const Params&, const ActionResult&)>;
         using Clock = std::function<std::chrono::steady_clock::time_point()>;
 
+        /**
+         * Why a form of a run's parameters is not in the game now (its plugin not loaded, its record gone), empty where it is.
+         */
+        using FormCheck = std::function<std::string(const FormRef&)>;
+
         void add(Action action);
         [[nodiscard]] const Action* find(std::string_view id) const;
         [[nodiscard]] std::vector<const Action*> actions() const;
         ActionResult run(std::string_view id, const ParamValues& given = {});
         void addRunListener(RunListener listener);
+        [[nodiscard]] std::variant<Params, std::string> paramsFor(std::string_view id, const ParamValues& given) const;
+        [[nodiscard]] std::variant<ParamValues, std::string> favoriteParams(std::string_view id, ParamValues given) const;
+        [[nodiscard]] std::string whyNot(std::string_view id, const ParamValues& given) const;
+
+        void setFormCheck(FormCheck check)
+        {
+            _formCheck = std::move(check);
+        }
 
         void setSaveFirst(SaveFirst saveFirst)
         {
@@ -110,6 +126,7 @@ namespace cheats_tools::actions
         // owned one by one, so a pointer to an action stays valid as more are added
         std::vector<std::unique_ptr<Action>> _actions;
         std::vector<RunListener> _listeners;
+        FormCheck _formCheck;
         SaveFirst _saveFirst;
         Clock _clock = [] {
             return std::chrono::steady_clock::now();

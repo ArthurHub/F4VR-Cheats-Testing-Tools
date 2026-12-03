@@ -9,6 +9,31 @@ $row.on	On
 $row.run	Run
 $row.favorite	Favorite
 $row.favorite.help	Will keep this in Favorites, which come in a later version.
+$action.favorites.add	Keep in Favorites
+$action.favorites.add.help	Keeps an action with its parameters in Favorites, to run again in one press.
+$action.favorites.remove	Remove from Favorites
+$action.favorites.remove.help	Removes a favorite. Its row on its own page stays.
+$favorites.add.done	Kept in Favorites: {}.
+$favorites.add.already	{} is a favorite already.
+$favorites.add.noAction	Not kept: there is no action {}.
+$favorites.add.cannot	Not kept: {} cannot be a favorite.
+$favorites.add.badParams	Not kept: {}
+$favorites.remove.done	{} is no longer a favorite.
+$favorites.remove.notFound	No favorite {}.
+$favorites.fileError	Not changed: Favorites.toml has an error: {}
+$favorites.writeError	Not changed: {}
+$favorites.pluginMissing	{} is not loaded.
+$favorites.recordMissing	Its record {} is gone from {}.
+$favorites.check.kitGone	ItemKits.toml has no kit {} now.
+$favorites.check.kitsFile	ItemKits.toml has an error: {}
+$favorites.check.bookmarkGone	Bookmarks.toml has no bookmark {} now.
+$favorites.check.bookmarksFile	Bookmarks.toml has an error: {}
+$favorites.check.notLoaded	{} is in {}, which is not loaded.
+$favorites.check.noPlace	{} is in {}, which no longer has its place.
+$favorites.check.testCellUnknown	There is no test cell {}.
+$favorites.describe.spawn	{}, {}
+$favorites.describe.weatherBlended	{}, blended in
+$favorites.describe.perkRank	{} {} / {}
 $frontPage.onNow	On now
 $frontPage.nothingOn	Nothing is on.
 $frontPage.turnOff	Turn off

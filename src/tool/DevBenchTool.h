@@ -10,6 +10,7 @@
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "f4vr/ConsoleLines.h"
+#include "favorites/Favorites.h"
 #include "items/ItemIndex.h"
 #include "items/KeepRule.h"
 #include "ui/ToolPanel.h"
@@ -181,6 +182,12 @@ namespace cheats_tools::tool
             _world = std::move(world);
         }
 
+        // the favorites as the file has them now, as `favorites` lists them
+        void setFavorites(std::function<favorites::FavoritesRead()> read)
+        {
+            _favorites = std::move(read);
+        }
+
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -190,6 +197,7 @@ namespace cheats_tools::tool
         nlohmann::json console(const nlohmann::json& args);
         nlohmann::json items(const nlohmann::json& args) const;
         nlohmann::json inventory() const;
+        nlohmann::json listFavorites() const;
 
         void captureState(ToolState& state) const;
         static nlohmann::json stateToJson(const ToolState& state);
@@ -210,5 +218,6 @@ namespace cheats_tools::tool
         NavigationHost _navigation;
         ActorsHost _actors;
         WorldHost _world;
+        std::function<favorites::FavoritesRead()> _favorites;
     };
 }

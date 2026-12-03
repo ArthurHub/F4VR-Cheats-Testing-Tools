@@ -290,3 +290,34 @@ TEST_CASE("DevBenchTool: the state has the confirmation while it is open")
     setup.tool.captureState(after);
     CHECK(tool::DevBenchTool::stateToJson(after)["confirmation"].is_null());
 }
+
+TEST_CASE("DevBenchTool: favorites lists the file's favorites, each with whether it can run and why not")
+{
+    TestSetup setup;
+    CHECK(setup.tool.listFavorites() == json{ { "loaded", false } });
+
+    setup.registry.setFormCheck([](const actions::FormRef& form) {
+        return form.plugin == "DLCCoast.esm" ? std::string("DLCCoast.esm is not loaded.") : std::string();
+    });
+    setup.tool.setFavorites([] {
+        return favorites::FavoritesRead{ .favorites = { { .action = "test.add", .params = { { "count", 5 } }, .name = "Add 5", .kept = "2026-12-01T10:00:00" },
+                                             { .action = "test.gone", .name = "Gone" } },
+            .skipped = 1 };
+    });
+
+    const auto listed = setup.tool.listFavorites();
+
+    CHECK(listed["skipped"] == 1);
+    CHECK_FALSE(listed.contains("error"));
+    REQUIRE(listed["favorites"].size() == 2);
+    const auto& first = listed["favorites"][0];
+    CHECK(first["favorite"] == 1);
+    CHECK(first["action"] == "test.add");
+    CHECK(first["params"] == json{ { "count", 5 } });
+    CHECK(first["name"] == "Add 5");
+    CHECK(first["kept"] == "2026-12-01T10:00:00");
+    CHECK(first["canRun"] == true);
+    CHECK(first["why"].is_null());
+    CHECK(listed["favorites"][1]["canRun"] == false);
+    CHECK(listed["favorites"][1]["why"] == "There is no action test.gone in this version of the mod.");
+}

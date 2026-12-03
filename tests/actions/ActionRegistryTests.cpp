@@ -3,8 +3,10 @@
 
 #include <chrono>
 #include <format>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "actions/ActionRegistry.h"
@@ -347,4 +349,89 @@ TEST_CASE("ActionRegistry: a pending result from an action that does not save ha
 
     CHECK(registry.run("test.notSaving").status == ResultStatus::Failed);
     CHECK_FALSE(registry.pending());
+}
+
+TEST_CASE("ActionRegistry: a favorite keeps any action but a value, a destructive one and one that is no favorite")
+{
+    CHECK(canFavorite(amountAction()));
+    CHECK(canFavorite({ .id = "test.switch", .actionClass = ActionClass::Temporary }));
+    CHECK_FALSE(canFavorite({ .id = "test.value", .actionClass = ActionClass::Persistent, .readValue = [] {
+                                 return std::optional<ValueSpec>();
+                             } }));
+    CHECK_FALSE(canFavorite({ .id = "test.removeAll", .actionClass = ActionClass::Destructive }));
+    CHECK_FALSE(canFavorite({ .id = "test.remove", .actionClass = ActionClass::Persistent, .favorite = false }));
+}
+
+TEST_CASE("ActionRegistry: parameters for a run have their defaults filled in, or say why not")
+{
+    ActionRegistry registry;
+    registry.add(amountAction());
+
+    const auto filled = registry.paramsFor("test.amount", { { "scale", 2 } });
+    REQUIRE(std::holds_alternative<Params>(filled));
+    CHECK(std::get<Params>(filled).getInt("amount") == 1);
+    CHECK_THAT(std::get<Params>(filled).getFloat("scale"), Catch::Matchers::WithinAbs(2.0, 0.0001));
+
+    CHECK(std::get<std::string>(registry.paramsFor("test.amount", {})) == "test.amount needs scale.");
+    CHECK(std::get<std::string>(registry.paramsFor("test.none", {})) == "There is no action test.none in this version of the mod.");
+}
+
+TEST_CASE("ActionRegistry: why a run cannot run now: no action, bad parameters, a form not in the game, the action's own check")
+{
+    ActionRegistry registry;
+    registry.add(amountAction());
+    bool bookmarkThere = true;
+    registry.add({ .id = "test.go",
+        .actionClass = ActionClass::Persistent,
+        .params = { { .name = "place", .type = ParamType::Form, .defaultValue = Value(FormRef{ .plugin = "Fallout4.esm", .localId = 0x3C }) },
+            { .name = "name", .type = ParamType::String } },
+        .run =
+            [](const Params&) {
+                return ActionResult::done("Gone.");
+            },
+        .check =
+            [&bookmarkThere](const Params& params) {
+                return bookmarkThere ? std::string() : std::format("No bookmark {}.", params.getString("name"));
+            } });
+    registry.setFormCheck([](const FormRef& form) {
+        return form.plugin == "DLCCoast.esm" ? std::string("DLCCoast.esm is not loaded.") : std::string();
+    });
+
+    CHECK(registry.whyNot("test.go", { { "name", std::string("Home") } }).empty());
+    CHECK(registry.whyNot("test.go", { { "name", std::string("Home") }, { "place", FormRef{ .plugin = "DLCCoast.esm", .localId = 0x1 } } }) == "DLCCoast.esm is not loaded.");
+    CHECK(registry.whyNot("test.go", {}) == "test.go needs name.");
+    CHECK(registry.whyNot("test.gone", {}) == "There is no action test.gone in this version of the mod.");
+    bookmarkThere = false;
+    CHECK(registry.whyNot("test.go", { { "name", std::string("Home") } }) == "No bookmark Home.");
+    CHECK(registry.whyNot("test.amount", { { "scale", 1.0f } }).empty());
+}
+
+TEST_CASE("ActionRegistry: a switch's favorite keeps no on, and is checked as turned on")
+{
+    ActionRegistry registry;
+    bool on = false;
+    registry.add({ .id = "test.switch",
+        .actionClass = ActionClass::Temporary,
+        .params = { { .name = "on", .type = ParamType::Bool } },
+        .run =
+            [](const Params&) {
+                return ActionResult::done("Done.");
+            },
+        .isOn =
+            [&on] {
+                return on;
+            },
+        .turnOff =
+            [] {
+                return ActionResult::done("Off.");
+            } });
+    registry.add(amountAction());
+
+    CHECK(std::get<ParamValues>(registry.favoriteParams("test.switch", { { "on", false } })).empty());
+    CHECK(std::get<ParamValues>(registry.favoriteParams("test.switch", {})).empty());
+    CHECK(registry.whyNot("test.switch", {}).empty());
+
+    const auto amount = std::get<ParamValues>(registry.favoriteParams("test.amount", { { "scale", 2.0f } }));
+    CHECK(std::get<int>(amount.at("amount")) == 1);
+    CHECK(std::get<std::string>(registry.favoriteParams("test.amount", { { "on", true } })) == "test.amount has no parameter on.");
 }
