@@ -31,6 +31,7 @@ add_executable(${PROJECT_NAME}_tests
   player/PerkChartTests.cpp
   search/SearchTests.cpp
   strings/StringsTests.cpp
+  ui/FavoriteStarsTests.cpp
   ui/NavigationTests.cpp
   world/GameDateTests.cpp
   world/WeatherListTests.cpp
@@ -55,6 +56,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/search/Search.cpp
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
+  ${SOURCE_DIR}/ui/FavoriteStars.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
   ${SOURCE_DIR}/world/WeatherList.cpp
@@ -154,6 +156,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/tool/ActionJson.cpp
   ${SOURCE_DIR}/tool/DevBenchTool.cpp
   ${SOURCE_DIR}/ui/ActionRows.cpp
+  ${SOURCE_DIR}/ui/FavoriteStars.cpp
   ${SOURCE_DIR}/ui/HelpLine.cpp
   ${SOURCE_DIR}/ui/NameRow.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp

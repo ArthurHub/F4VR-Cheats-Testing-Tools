@@ -2,6 +2,7 @@
 
 #include <imgui_internal.h>
 
+#include "ConsoleActions.h"
 #include "ConsoleCommands.h"
 #include "imgui/controls/Buttons.h"
 #include "imgui/controls/Frames.h"
@@ -226,19 +227,21 @@ namespace cheats_tools::areas::developer::console
             for (std::size_t i = 0; i < _shortcuts.size(); ++i) {
                 std::size_t noStop = 0;
                 const auto key = "shortcut:" + _shortcuts[i].name;
+                std::string lines;
+                for (const auto& command : _shortcuts[i].commands) {
+                    lines += lines.empty() ? command : "\n" + command;
+                }
+                const ui::RowFavorite favorite{ .action = RUN_COMMAND, .params = { { "command", lines } }, .name = _shortcuts[i].name };
                 const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
                     { .key = key,
                         .label = _shortcuts[i].name,
                         .buttonText =
                             [&runText](int) {
                                 return runText;
-                            } },
+                            },
+                        .favorite = &favorite },
                     noStop);
                 if (drawn.pressed) {
-                    std::string lines;
-                    for (const auto& command : _shortcuts[i].commands) {
-                        lines += lines.empty() ? command : "\n" + command;
-                    }
                     runCommand(lines);
                 }
                 if (drawn.onStar) {

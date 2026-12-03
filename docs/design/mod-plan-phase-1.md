@@ -277,7 +277,7 @@ Done when: a favorite item, place, spawn and cheat each run from Favorites, kept
 | M46 | This plan, and its decisions in the design docs | done |
 | M54 | The decisions of the milestone's start in the design docs: On now, what can be a favorite, its name, whether it can run, the last action | done |
 | M53 | The front page's On now: a cheat with Turn off, an override named by what it holds, with Release | done |
-| M47 | Favorites, plain std: the file, the list, the match of a row's parameters; `canFavorite`, `describe` and `check` in the registry; `favorites.add` and `favorites.remove`; devbench's `favorites`; unit tests | in review |
-| M48 | The star in the slot of every action row and switch `canFavorite` allows, kept with the row's parameters now; none on a destructive row or a Remove | todo |
+| M47 | Favorites, plain std: the file, the list, the match of a row's parameters; `canFavorite`, `describe` and `check` in the registry; `favorites.add` and `favorites.remove`; devbench's `favorites`; unit tests | done |
+| M48 | The star in the slot of every action row and switch `canFavorite` allows, kept with the row's parameters now; none on a destructive row or a Remove | in review |
 | M49 | The Favorites page: the area of one page, folding by area, the star pressed off and back, a favorite that cannot run | todo |
 | M50 | The last action: kept by the run listener, Rerun and the star on the front page; `session.rerun`; devbench's `state` | todo |

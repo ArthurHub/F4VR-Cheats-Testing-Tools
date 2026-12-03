@@ -267,9 +267,8 @@ namespace cheats_tools::areas::world
             offText.c_str(),
             onText.c_str());
         const bool holdHovered = ImGui::IsItemHovered();
-        const auto star = ui::slotBox(holdPos.x + rowWidth, holdPos.y);
-        const bool onStar = holdHovered && star.Contains(ImGui::GetIO().MousePos);
-        ui::drawFavoriteStar(star, onStar);
+        const ui::RowFavorite holdFavorite{ .action = HOLD_WEATHER };
+        const bool onStar = ui::drawFavoriteStar(ui::slotBox(holdPos.x + rowWidth, holdPos.y), holdHovered, holdFavorite, HOLD_WEATHER);
         if (_resultHold) {
             _result.follow(holdHovered);
         }
@@ -344,6 +343,8 @@ namespace cheats_tools::areas::world
         const auto nowTag = g_strings.get("weather.tag.now");
         const bool showing = now && now->formId == weather.record.formId;
         std::size_t stop = 0;
+        const ui::RowFavorite favorite{ .action = SET_WEATHER,
+            .params = { { "weather", actions::FormRef{ .plugin = weather.record.plugin, .localId = weather.record.localId } }, { "blend", _blend } } };
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             { .key = key,
                 .label = weather.name,
@@ -354,7 +355,8 @@ namespace cheats_tools::areas::world
                 .enabled = now.has_value(),
                 .mark = _resultWeather == place ? _result.mark() : controls::Mark::None,
                 .found = found,
-                .tag = showing ? std::string_view(nowTag) : std::string_view() },
+                .tag = showing ? std::string_view(nowTag) : std::string_view(),
+                .favorite = &favorite },
             stop);
         if (drawn.pressed) {
             _result.set(_host.set(weather, _blend));

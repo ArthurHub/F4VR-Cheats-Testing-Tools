@@ -10,6 +10,8 @@
 #include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
+#include "ui/FavoriteStars.h"
+#include "ui/Rows.h"
 #include "ui/Theme.h"
 #include "ui/ToolPanel.h"
 
@@ -674,4 +676,55 @@ TEST_CASE("ToolPanel: a value row whose spec is not enabled shows its value and 
     setup.pressControl("test.value", (controls::CONTROL_COLUMN_WIDTH - layout.valueWidth) * 0.5f);
 
     CHECK(setup.runs.empty());
+}
+
+TEST_CASE("ToolPanel: a row's star keeps its action with the amount picked, and pressed again removes it")
+{
+    TestSetup setup;
+    std::vector<favorites::Favorite> kept;
+    setup.registry.add({ .id = favorites::ADD_FAVORITE,
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "action", .type = actions::ParamType::String },
+            { .name = "params", .type = actions::ParamType::String },
+            { .name = "name", .type = actions::ParamType::String } },
+        .run =
+            [&kept](const actions::Params& params) {
+                kept.push_back({ .action = params.getString("action"), .name = params.getString("params") });
+                return actions::ActionResult::done("Kept in Favorites: Ping.");
+            },
+        .favorite = false });
+    setup.registry.add({ .id = favorites::REMOVE_FAVORITE,
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "favorite", .type = actions::ParamType::Int } },
+        .run =
+            [&kept](const actions::Params& params) {
+                kept.erase(kept.begin() + (params.getInt("favorite") - 1));
+                return actions::ActionResult::done("Ping is no longer a favorite.");
+            },
+        .favorite = false });
+    ui::FavoriteStars stars{ setup.registry, [&kept] {
+                                return favorites::FavoritesRead{ .favorites = kept };
+                            } };
+    ui::setFavoriteStars(&stars);
+    setup.panel.openPage(0, 1);
+    drawFrames(setup.panel, 2);
+
+    CHECK(pressTarget(setup.panel, ui::STAR_TARGET, "test.ping"));
+    REQUIRE(kept.size() == 1);
+    CHECK(kept[0].action == "test.ping");
+    CHECK(kept[0].name == "{}");
+    CHECK(setup.pings == 0);
+    CHECK(setup.panel.helpLine().text().find("Kept in Favorites: Ping.") != std::string::npos);
+
+    pressTarget(setup.panel, ui::STAR_TARGET, "test.ping");
+    CHECK(kept.empty());
+
+    // a switch's star keeps the switch, which it does not flip
+    setup.panel.openPage(0, 0);
+    drawFrames(setup.panel, 2);
+    pressTarget(setup.panel, ui::STAR_TARGET, "test.switch");
+    REQUIRE(kept.size() == 1);
+    CHECK(kept[0].action == "test.switch");
+    CHECK_FALSE(setup.switchOn);
+    ui::setFavoriteStars(nullptr);
 }

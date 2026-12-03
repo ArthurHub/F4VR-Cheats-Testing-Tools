@@ -15,6 +15,10 @@ namespace cheats_tools::favorites
     // the favorites file's name, in the mod's folder under Mods_Config
     inline constexpr auto FAVORITES_FILE = "Favorites.toml";
 
+    // the ids of the favorites' actions
+    inline constexpr auto ADD_FAVORITE = "favorites.add";
+    inline constexpr auto REMOVE_FAVORITE = "favorites.remove";
+
     /**
      * An action kept to run again: its id, its parameters as a run gets them (the defaults filled in, a form by plugin
      * and local form ID), the name it had when kept, and when it was kept, local time as "2026-12-02T09:41:05".

@@ -398,6 +398,7 @@ namespace cheats_tools::areas::navigation
         const char* button = !record.shown ? DISCOVER_MARKER : !record.fastTravel ? VISIT_MARKER : nullptr;
         const auto buttonText = button ? g_strings.get(std::string("action.") + button) : std::string();
         std::size_t stop = 0;
+        const ui::RowFavorite favorite{ .action = GO_MARKER, .params = { { "marker", actions::FormRef{ .plugin = record.plugin, .localId = record.localId } } } };
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             { .key = key,
                 .label = record.name,
@@ -409,7 +410,8 @@ namespace cheats_tools::areas::navigation
                 .found = found,
                 .tag = tag,
                 .secondText = buttonText,
-                .wholeRow = false },
+                .wholeRow = false,
+                .favorite = &favorite },
             stop);
         std::optional<actions::ActionResult> result;
         if (drawn.pressed) {

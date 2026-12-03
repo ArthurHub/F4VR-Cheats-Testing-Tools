@@ -57,6 +57,7 @@ namespace cheats_tools
         strings::loadEmbeddedStrings();
         _sessionTracker.settings().setAccess(game::settingAccess());
         areas::registerActions(_actionRegistry, _sessionTracker.settings(), _sessionTracker.spawns());
+        ui::setFavoriteStars(&_favoriteStars);
         _consoleView = std::make_shared<areas::developer::console::ConsoleView>(areas::developer::console::ConsoleViewHost{ .startCapture =
                                                                                                                                 [] {
                                                                                                                                     return f4vr::console::startCapture();

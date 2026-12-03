@@ -1,0 +1,149 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <string>
+#include <vector>
+
+#include "ui/FavoriteStars.h"
+
+using namespace cheats_tools;
+using actions::ActionClass;
+using actions::ActionResult;
+using actions::Params;
+using actions::ParamType;
+using actions::Value;
+
+namespace
+{
+    /**
+     * A registry with an action that takes an amount, a switch and a destructive action, and the favorites' own as a
+     * list in memory: add keeps the action and its params' text as given, remove takes a place from 1.
+     */
+    struct StarsSetup
+    {
+        actions::ActionRegistry registry;
+        std::vector<favorites::Favorite> kept;
+        std::vector<std::string> addedParams;
+        int reads = 0;
+        ui::FavoriteStars stars{ registry, [this] {
+                                    ++reads;
+                                    return favorites::FavoritesRead{ .favorites = kept };
+                                } };
+
+        StarsSetup()
+        {
+            registry.add({ .id = "test.add",
+                .actionClass = ActionClass::Persistent,
+                .params = { { .name = "count", .type = ParamType::Int, .defaultValue = Value(1) } },
+                .run = [](const Params&) {
+                    return ActionResult::done("Added.");
+                } });
+            registry.add({ .id = "test.switch",
+                .actionClass = ActionClass::Temporary,
+                .params = { { .name = "on", .type = ParamType::Bool } },
+                .run =
+                    [](const Params&) {
+                        return ActionResult::done("Done.");
+                    },
+                .isOn =
+                    [] {
+                        return false;
+                    },
+                .turnOff =
+                    [] {
+                        return ActionResult::done("Off.");
+                    } });
+            registry.add({ .id = "test.removeAll", .actionClass = ActionClass::Destructive, .run = [](const Params&) {
+                              return ActionResult::done("Removed.");
+                          } });
+            registry.add({ .id = favorites::ADD_FAVORITE,
+                .actionClass = ActionClass::Persistent,
+                .params = { { .name = "action", .type = ParamType::String }, { .name = "params", .type = ParamType::String }, { .name = "name", .type = ParamType::String } },
+                .run =
+                    [this](const Params& params) {
+                        addedParams.push_back(params.getString("params"));
+                        const auto& action = params.getString("action");
+                        auto filled =
+                            registry.favoriteParams(action, params.getString("params") == "{ count = 25 }" ? actions::ParamValues{ { "count", 25 } } : actions::ParamValues{});
+                        kept.push_back({ .action = action, .params = std::get<actions::ParamValues>(filled), .name = params.getString("name") });
+                        return ActionResult::done("Kept.");
+                    },
+                .favorite = false });
+            registry.add({ .id = favorites::REMOVE_FAVORITE,
+                .actionClass = ActionClass::Persistent,
+                .params = { { .name = "favorite", .type = ParamType::Int } },
+                .run =
+                    [this](const Params& params) {
+                        kept.erase(kept.begin() + (params.getInt("favorite") - 1));
+                        return ActionResult::done("Removed.");
+                    },
+                .favorite = false });
+        }
+    };
+}
+
+TEST_CASE("FavoriteStars: a row's star keeps its parameters now, is filled while they are kept, and a press again removes them")
+{
+    StarsSetup s;
+    const ui::RowFavorite twentyFive{ .action = "test.add", .params = { { "count", 25 } }, .name = "Stimpak" };
+
+    CHECK_FALSE(s.stars.isKept(twentyFive));
+    CHECK(s.stars.toggle(twentyFive).message == "Kept.");
+    CHECK(s.addedParams.back() == "{ count = 25 }");
+    CHECK(s.kept.back().name == "Stimpak");
+    CHECK(s.stars.isKept(twentyFive));
+    CHECK_FALSE(s.stars.isKept({ .action = "test.add", .params = { { "count", 100 } } }));
+
+    CHECK(s.stars.toggle(twentyFive).message == "Removed.");
+    CHECK(s.kept.empty());
+    CHECK_FALSE(s.stars.isKept(twentyFive));
+}
+
+TEST_CASE("FavoriteStars: a default left out is the same favorite, and a switch's star is its action alone")
+{
+    StarsSetup s;
+    s.kept.push_back({ .action = "test.add", .params = { { "count", 1 } } });
+    s.kept.push_back({ .action = "test.switch" });
+
+    CHECK(s.stars.isKept({ .action = "test.add" }));
+    CHECK(s.stars.isKept({ .action = "test.switch" }));
+    CHECK(s.stars.isKept({ .action = "test.switch", .params = { { "on", true } } }));
+}
+
+TEST_CASE("FavoriteStars: the favorites are read again after a favorites' run or a refresh, not on every ask")
+{
+    StarsSetup s;
+    const ui::RowFavorite one{ .action = "test.add" };
+
+    CHECK_FALSE(s.stars.isKept(one));
+    CHECK_FALSE(s.stars.isKept(one));
+    CHECK(s.reads == 1);
+
+    // a hand edit shows once the page is shown again
+    s.kept.push_back({ .action = "test.add", .params = { { "count", 1 } } });
+    CHECK_FALSE(s.stars.isKept(one));
+    s.stars.refresh();
+    CHECK(s.stars.isKept(one));
+    CHECK(s.reads == 2);
+
+    // a favorites' run from anywhere, as devbench's
+    s.registry.run(favorites::REMOVE_FAVORITE, { { "favorite", 1 } });
+    CHECK_FALSE(s.stars.isKept(one));
+    CHECK(s.reads == 3);
+}
+
+TEST_CASE("FavoriteStars: a row has a star where a favorite can keep its action, every row while no stars are set")
+{
+    StarsSetup s;
+
+    CHECK(s.stars.canKeep("test.add"));
+    CHECK(s.stars.canKeep("test.switch"));
+    CHECK_FALSE(s.stars.canKeep("test.removeAll"));
+    CHECK_FALSE(s.stars.canKeep(favorites::REMOVE_FAVORITE));
+    CHECK_FALSE(s.stars.canKeep("test.none"));
+
+    const ui::RowFavorite removeAll{ .action = "test.removeAll" };
+    CHECK(ui::starOf(removeAll) == &removeAll);
+    ui::setFavoriteStars(&s.stars);
+    CHECK(ui::starOf(removeAll) == nullptr);
+    ui::setFavoriteStars(nullptr);
+}

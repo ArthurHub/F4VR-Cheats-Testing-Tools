@@ -19,6 +19,8 @@
 #include "areas/world/WeatherView.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
+#include "ui/FavoriteStars.h"
+#include "ui/Rows.h"
 
 // The panel drawn without the game and saved as an image, to look at a change of the UI against the design system's
 // previews before it is tried in the headset. They check nothing, so they are not run with the other tests. Run them
@@ -85,6 +87,32 @@ TEST_CASE("Panel render: Items » Browser, the ray on a row", "[.render]")
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("items-browser"));
+}
+
+TEST_CASE("Panel render: Items » Browser, 10mm Pistol × 1 kept, the ray on Combat Rifle's star", "[.render]")
+{
+    BrowserSetup setup;
+    setup.registry.add({ .id = "items.add",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "item", .type = actions::ParamType::Form }, { .name = "count", .type = actions::ParamType::Int, .defaultValue = actions::Value(1) } },
+        .run = [](const actions::Params&) {
+            return actions::ActionResult::done("Added.");
+        } });
+    ui::FavoriteStars stars{ setup.registry,
+        [] {
+            return favorites::FavoritesRead{
+                .favorites = { { .action = "items.add", .params = { { "item", actions::FormRef{ .plugin = "Fallout4.esm", .localId = 0x004822 } }, { "count", 1 } } } }
+            };
+        } };
+    ui::setFavoriteStars(&stars);
+    test_panel::drawFrames(setup.panel, 2);
+    const auto at = test_panel::targetAt(ui::STAR_TARGET, "Fallout4.esm:0xDF42E");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(setup.panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("items-browser-stars"));
+    ui::setFavoriteStars(nullptr);
 }
 
 TEST_CASE("Panel render: Items » Browser, the Type list open", "[.render]")

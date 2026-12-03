@@ -8,7 +8,8 @@ $row.off	Off
 $row.on	On
 $row.run	Run
 $row.favorite	Favorite
-$row.favorite.help	Will keep this in Favorites, which come in a later version.
+$row.favorite.help	Keeps this in Favorites, with the amount and the options it has now.
+$row.favorite.helpKept	In Favorites, with the amount and the options it has now. The star removes it.
 $action.favorites.add	Keep in Favorites
 $action.favorites.add.help	Keeps an action with its parameters in Favorites, to run again in one press.
 $action.favorites.remove	Remove from Favorites
@@ -32,6 +33,9 @@ $favorites.check.notLoaded	{} is in {}, which is not loaded.
 $favorites.check.noPlace	{} is in {}, which no longer has its place.
 $favorites.check.testCellUnknown	There is no test cell {}.
 $favorites.describe.spawn	{}, {}
+$favorites.describe.each	Each of {} from {}
+$favorites.describe.eachAll	Each item from {}
+$favorites.describe.query	{}, “{}”
 $favorites.describe.weatherBlended	{}, blended in
 $favorites.describe.perkRank	{} {} / {}
 $frontPage.onNow	On now

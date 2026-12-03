@@ -7,9 +7,8 @@
 
 namespace cheats_tools::areas::favorites
 {
-    // the ids of the favorites' actions
-    inline constexpr auto ADD_FAVORITE = "favorites.add";
-    inline constexpr auto REMOVE_FAVORITE = "favorites.remove";
+    using cheats_tools::favorites::ADD_FAVORITE;
+    using cheats_tools::favorites::REMOVE_FAVORITE;
 
     void registerFavoriteActions(actions::ActionRegistry& registry, const std::filesystem::path& favoritesFile);
     void setFormCheck(actions::ActionRegistry& registry);

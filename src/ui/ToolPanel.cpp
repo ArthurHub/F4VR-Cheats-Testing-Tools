@@ -157,6 +157,7 @@ namespace cheats_tools::ui
         auto areaList = drawAreaList(bodyHeight);
         ImGui::SameLine(0.0f, look().space4);
         auto content = drawContent(bodyHeight);
+        _pressActed = takeStarPressed() || _pressActed;
 
         auto pointed = content.pointed ? std::move(content.pointed) : areaList.pointed ? std::move(areaList.pointed) : std::move(title.pointed);
         if (pointed) {
@@ -418,8 +419,7 @@ namespace cheats_tools::ui
                         },
                     .tone = controls::Tone::Warning,
                     .dot = true,
-                    .mark = _rowResults[on.id].mark(),
-                    .star = false },
+                    .mark = _rowResults[on.id].mark() },
                 noStop);
             _rowResults[on.id].follow(row.hovered);
             if (row.pressed) {
@@ -468,8 +468,7 @@ namespace cheats_tools::ui
                         [&removeText](int) {
                             return removeText;
                         },
-                    .mark = _rowResults[key].mark(),
-                    .star = false },
+                    .mark = _rowResults[key].mark() },
                 noStop);
             _rowResults[key].follow(row.hovered);
             if (row.pressed) {
@@ -565,9 +564,8 @@ namespace cheats_tools::ui
                     offText.c_str(),
                     onText.c_str());
                 const bool hovered = ImGui::IsItemHovered();
-                const auto star = slotBox(rowPos.x + controls::rowWidth(), rowPos.y);
-                const bool onStar = hovered && star.Contains(ImGui::GetIO().MousePos);
-                drawFavoriteStar(star, onStar);
+                const RowFavorite favorite{ .action = action->id };
+                const bool onStar = drawFavoriteStar(slotBox(rowPos.x + controls::rowWidth(), rowPos.y), hovered, favorite, action->id);
                 _rowResults[action->id].follow(hovered);
                 if (pressed) {
                     keepResult(action->id, name, _registry.run(action->id, { { "on", !on } }));
@@ -590,6 +588,9 @@ namespace cheats_tools::ui
                 const auto buttonKey = key + ".button";
                 const auto buttonText = g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText;
                 const bool hasAmount = !pageRow.stops.empty();
+                auto& stop = _rowStops[action->id];
+                const RowFavorite favorite{ .action = action->id,
+                    .params = hasAmount ? actions::ParamValues{ { "count", pageRow.stops[(std::min)(stop, pageRow.stops.size() - 1)] } } : actions::ParamValues{} };
                 const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
                     { .key = action->id,
                         .label = name,
@@ -601,8 +602,9 @@ namespace cheats_tools::ui
                         .tone = action->actionClass == actions::ActionClass::Destructive ? controls::Tone::Error : controls::Tone::Normal,
                         .exactAmount = hasAmount,
                         .mark = _rowResults[action->id].mark(),
-                        .found = nameFound },
-                    _rowStops[action->id]);
+                        .found = nameFound,
+                        .favorite = actions::canFavorite(*action) ? &favorite : nullptr },
+                    stop);
                 _rowResults[action->id].follow(row.hovered);
                 if (row.pressed) {
                     runRow(action->id, hasAmount ? actions::ParamValues{ { "count", *row.pressed } } : actions::ParamValues{});
@@ -941,12 +943,16 @@ namespace cheats_tools::ui
     }
 
     /**
-     * Another page is shown: the results of the rows before are dropped, and it starts at its top.
+     * Another page is shown: the results of the rows before are dropped, it starts at its top, and the stars read the
+     * favorites again, so a hand edit of the file shows.
      */
     void ToolPanel::pageShown()
     {
         _rowResults.clear();
         _pageChanged = true;
+        if (const auto stars = favoriteStars()) {
+            stars->refresh();
+        }
         const auto& selection = _navigation.selection();
         if (!selection.isFrontPage() && *selection.area < _areas.size() && selection.page < _areas[*selection.area].pages.size()) {
             if (const auto& view = _areas[*selection.area].pages[selection.page].view) {

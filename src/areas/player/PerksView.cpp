@@ -8,6 +8,8 @@
 
 #include <imgui_internal.h>
 
+#include "PerkActions.h"
+
 #include "imgui/controls/Labelled.h"
 #include "imgui/controls/Rows.h"
 #include "imgui/controls/Sliders.h"
@@ -252,9 +254,9 @@ namespace cheats_tools::areas::player
             }
         }
         const bool hovered = ImGui::IsItemHovered();
-        const auto star = ui::slotBox(rowPos.x + width, rowPos.y);
-        const bool onStar = hovered && star.Contains(ImGui::GetIO().MousePos);
-        ui::drawFavoriteStar(star, onStar);
+        const ui::RowFavorite favorite{ .action = PERK_RANK,
+            .params = { { "perk", actions::FormRef{ .plugin = perk.plugin, .localId = perk.localId } }, { "rank", rank.value_or(0) } } };
+        const bool onStar = ui::drawFavoriteStar(ui::slotBox(rowPos.x + width, rowPos.y), hovered, favorite, key);
         if (_resultPerk == place) {
             _result.follow(hovered);
         }

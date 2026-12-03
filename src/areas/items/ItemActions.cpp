@@ -80,6 +80,21 @@ namespace
     }
 
     /**
+     * What Add each adds, by its type or group, its source and its query: "Each of Weapons from Fallout4.esm, “pipe”".
+     */
+    std::string describeEach(const Params& params)
+    {
+        const auto& sourceId = params.getString("source");
+        const auto source = sourceId == "all" ? g_strings.get("items.source.all") : sourceId;
+        const auto& typeId = params.getString("type");
+        const auto typeKey = (typeId.find('.') != std::string::npos ? "items.group." : "items.type.") + typeId;
+        auto text = typeId == "all" ? g_strings.format("favorites.describe.eachAll", source)
+                                    : g_strings.format("favorites.describe.each", g_strings.has(typeKey) ? g_strings.get(typeKey) : typeId, source);
+        const auto& query = params.getString("query");
+        return query.empty() ? text : g_strings.format("favorites.describe.query", text, query);
+    }
+
+    /**
      * Adds an amount of every item the item browser lists for a source, a type and a query, as its Each of the n listed
      * row does, a weapon with its ammo as Add gives it. Refused for nothing listed and for more than MAX_ADD_EACH.
      */
@@ -139,7 +154,8 @@ namespace cheats_tools::areas::items
                 { .name = "type", .type = ParamType::String, .defaultValue = std::string("all") },
                 { .name = "query", .type = ParamType::String, .defaultValue = std::string() },
                 { .name = "count", .type = ParamType::Int, .defaultValue = 1 } },
-            .run = addEach });
+            .run = addEach,
+            .describe = describeEach });
     }
 
     /**

@@ -309,6 +309,12 @@ namespace cheats_tools::areas::items
         const auto listed = _shown.size();
         const bool enabled = listed > 0 && listed <= MAX_ADD_EACH;
         const auto label = g_strings.format("items.each.name", listed);
+        const auto sourceId = _source == 0 ? std::string("all") : index.plugins()[index.sources()[_source].plugin].name;
+        const ui::RowFavorite favorite{ .action = ADD_EACH,
+            .params = { { "source", sourceId },
+                { "type", index.filterId(_filter) },
+                { "query", _query.text() },
+                { "count", EACH_STOPS[(std::min)(_eachStop, EACH_STOPS.size() - 1)] } } };
         const auto drawn = ui::drawActionRow(pos,
             { .key = EACH_KEY,
                 .label = label,
@@ -318,10 +324,10 @@ namespace cheats_tools::areas::items
                         return g_strings.format("items.each.button", amount);
                     },
                 .enabled = enabled,
-                .mark = _eachResult.mark() },
+                .mark = _eachResult.mark(),
+                .favorite = &favorite },
             _eachStop);
         if (drawn.pressed) {
-            const auto sourceId = _source == 0 ? std::string("all") : index.plugins()[index.sources()[_source].plugin].name;
             _eachResult.set(_host.addEach(sourceId, index.filterId(_filter), _query.text(), *drawn.pressed));
         }
         _eachResult.follow(drawn.hovered);
@@ -659,6 +665,10 @@ namespace cheats_tools::areas::items
         const auto& entry = index.entries()[item];
         const auto key = itemKey(index, entry);
         const auto found = ui::foundIn(_query, index.name(item));
+        auto& amount = _amounts[item];
+        const ui::RowFavorite favorite{ .action = ADD,
+            .params = { { "item", actions::FormRef{ .plugin = index.plugins()[entry.plugin].name, .localId = index.localId(entry) } },
+                { "count", AMOUNT_STOPS[(std::min)(amount, AMOUNT_STOPS.size() - 1)] } } };
         // an item in two sections is two rows
         ImGui::PushID(static_cast<int>(section));
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
@@ -671,8 +681,9 @@ namespace cheats_tools::areas::items
                     },
                 .exactAmount = true,
                 .mark = _resultItem == item ? _result.mark() : controls::Mark::None,
-                .found = found },
-            _amounts[item]);
+                .found = found,
+                .favorite = &favorite },
+            amount);
         ImGui::PopID();
         if (drawn.typing) {
             _typedSection = section;

@@ -6,6 +6,7 @@
 
 #include <imgui_internal.h>
 
+#include "ActorActions.h"
 #include "imgui/controls/Choices.h"
 #include "imgui/controls/Frames.h"
 #include "imgui/controls/Labelled.h"
@@ -519,6 +520,10 @@ namespace cheats_tools::areas::actors
         const auto found = ui::foundIn(_query, entry.name);
         const auto tag = entry.unique ? g_strings.get("actors.tag.unique") : std::string();
         auto& stop = _amounts[npc];
+        const ui::RowFavorite favorite{ .action = SPAWN,
+            .params = { { "npc", actions::FormRef{ .plugin = index.plugins()[entry.plugin], .localId = entry.localId } },
+                { "count", SPAWN_STOPS[(std::min)(stop, SPAWN_STOPS.size() - 1)] },
+                { "as", std::string(cheats_tools::actors::dispositionId(_disposition)) } } };
         // an NPC in two groups is two rows
         ImGui::PushID(static_cast<int>(section));
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
@@ -531,7 +536,8 @@ namespace cheats_tools::areas::actors
                     },
                 .mark = _resultNpc == npc ? _result.mark() : controls::Mark::None,
                 .found = found,
-                .tag = tag },
+                .tag = tag,
+                .favorite = &favorite },
             stop);
         ImGui::PopID();
         if (_resultNpc == npc) {

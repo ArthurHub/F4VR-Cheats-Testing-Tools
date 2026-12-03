@@ -10,6 +10,7 @@
 #include "actions/SessionTracker.h"
 #include "areas/actors/NpcSpawnView.h"
 #include "areas/developer/console/ConsoleView.h"
+#include "areas/favorites/FavoriteActions.h"
 #include "areas/items/BulkAddsView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "areas/navigation/BookmarksView.h"
@@ -19,6 +20,7 @@
 #include "areas/world/WeatherView.h"
 #include "game/GamePanel.h"
 #include "tool/DevBenchTool.h"
+#include "ui/FavoriteStars.h"
 #include "ui/ToolPanel.h"
 
 namespace cheats_tools
@@ -55,6 +57,11 @@ namespace cheats_tools
         // every operation of the mod, which the panel and devbench run; the tracker follows its runs, so it comes after
         actions::ActionRegistry _actionRegistry;
         actions::SessionTracker _sessionTracker{ _actionRegistry };
+
+        // the rows' favorite stars over the favorites file, which follow every run of the favorites' actions
+        ui::FavoriteStars _favoriteStars{ _actionRegistry, [] {
+                                             return areas::favorites::readFavoritesFile();
+                                         } };
 
         // the panel, game-free, and the host that puts it in the world
         ui::ToolPanel _toolPanel{ _actionRegistry, _sessionTracker };

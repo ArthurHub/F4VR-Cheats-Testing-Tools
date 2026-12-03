@@ -198,6 +198,7 @@ namespace cheats_tools::areas::navigation
             ranges.push_back({ .begin = range.begin, .end = range.end });
         }
         std::size_t stop = 0;
+        const ui::RowFavorite favorite{ .action = GO_TEST_CELL, .params = { { "cell", std::string(editorId) } } };
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             { .key = editorId,
                 .label = editorId,
@@ -207,7 +208,8 @@ namespace cheats_tools::areas::navigation
                     },
                 .mark = _resultCell == place ? _result.mark() : controls::Mark::None,
                 .found = ranges,
-                .wholeRow = false },
+                .wholeRow = false,
+                .favorite = &favorite },
             stop);
         if (drawn.pressed) {
             _result.set(_host.go(editorId));

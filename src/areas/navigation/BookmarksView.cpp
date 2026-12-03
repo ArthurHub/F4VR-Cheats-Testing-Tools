@@ -174,6 +174,7 @@ namespace cheats_tools::areas::navigation
         const auto found = ui::foundIn(_query, bookmark.name);
         const auto available = _host.place ? _host.place(bookmark) : BookmarkPlace::Available;
         const auto removeText = g_strings.get(std::string("action.") + REMOVE_BOOKMARK);
+        const ui::RowFavorite favorite{ .action = GO_BOOKMARK, .params = { { "name", bookmark.name } } };
         std::size_t stop = 0;
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             { .key = key,
@@ -187,7 +188,8 @@ namespace cheats_tools::areas::navigation
                 .found = found,
                 .secondText = removeText,
                 .secondWhileDisabled = true,
-                .wholeRow = false },
+                .wholeRow = false,
+                .favorite = &favorite },
             stop);
         const auto keep = [this, name = bookmark.name](const bool changesFile) {
             return [this, name, changesFile](const actions::ActionResult& result) {

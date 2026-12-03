@@ -95,7 +95,8 @@ namespace cheats_tools::ui
     /**
      * An action row at a place, as the design system's ActionRow: the framework's `labelledAction` (the amount control
      * or a plain button in the value box's place, a long press typing an exact amount where asked, the amber dot while
-     * changed, a tag after its name, a second button) with the favorite star in its slot, which only draws, or the slot left empty so the controls line up.
+     * changed, a tag after its name, a second button) with the favorite star in its slot, which keeps what the row runs
+     * now (drawFavoriteStar), or the slot left empty so the controls line up.
      * `stop` is the slider's place among the stops. Disabled, it draws dimmed and runs nothing, and the help line still
      * tells it.
      */
@@ -119,10 +120,8 @@ namespace cheats_tools::ui
         drawn.second = pressed.second;
         drawn.onSecond = pressed.onSecond;
         drawn.typing = pressed.typing;
-        if (spec.star) {
-            const auto star = slotBox(pos.x + width, pos.y);
-            drawn.onStar = drawn.hovered && star.Contains(ImGui::GetIO().MousePos);
-            drawFavoriteStar(star, drawn.onStar);
+        if (spec.favorite) {
+            drawn.onStar = drawFavoriteStar(slotBox(pos.x + width, pos.y), drawn.hovered, *spec.favorite, spec.key);
         }
         return drawn;
     }

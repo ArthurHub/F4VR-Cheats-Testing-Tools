@@ -1,10 +1,31 @@
 #include "Rows.h"
 
+#include <utility>
+
 #include <imgui_internal.h>
 
 #include "imgui/controls/Frames.h"
 #include "imgui/controls/Icons.h"
+#include "imgui/controls/Targets.h"
 #include "strings/Strings.h"
+
+namespace
+{
+    // the star under the ray as it was last drawn, whether it is filled, and the last press's result while the ray stays
+    // on its star, for the help line
+    struct PointedStar
+    {
+        std::string key;
+        bool kept = false;
+        std::string pressedKey;
+        std::string result;
+    };
+
+    PointedStar g_pointedStar;
+
+    // a star was pressed in the frame being drawn, for the panel's pulse
+    bool g_starPressed = false;
+}
 
 namespace cheats_tools::ui
 {
@@ -26,20 +47,51 @@ namespace cheats_tools::ui
     }
 
     /**
-     * The favorite star in a slot, in a button's frame: its outline muted, in the accent under the ray. It only draws:
-     * Favorites come with milestone 8, so a press does nothing yet.
+     * A row's favorite star in its slot, in a button's frame, a `star` target by the row's key: filled while a favorite
+     * has the row's parameters now, an outline muted, or in the accent under the ray. A press, started and ended on it,
+     * keeps the favorite or removes it (FavoriteStars::toggle). Without the stars, as in a test that gives none, it is
+     * hollow and does nothing. Returns whether the ray is on it.
      */
-    void drawFavoriteStar(const ImRect& box, const bool pointed)
+    bool drawFavoriteStar(const ImRect& box, const bool rowHovered, const RowFavorite& favorite, const std::string_view key)
     {
-        controls::drawButtonFrame(box, pointed, false);
-        controls::drawIcon(controls::Icon::Star, box.GetCenter(), pointed ? colors().accent : colors().muted);
+        const auto& io = ImGui::GetIO();
+        const bool pointed = rowHovered && box.Contains(io.MousePos);
+        const auto stars = favoriteStars();
+        if (stars && pointed && ImGui::IsMouseReleased(ImGuiMouseButton_Left) && box.Contains(io.MouseClickedPos[ImGuiMouseButton_Left])) {
+            const auto result = stars->toggle(favorite);
+            g_pointedStar.pressedKey = std::string(key);
+            g_pointedStar.result = result.message;
+            g_starPressed = true;
+        }
+        const bool kept = stars && stars->isKept(favorite);
+        controls::drawButtonFrame(box, pointed, pointed && ImGui::IsMouseDown(ImGuiMouseButton_Left));
+        controls::drawIcon(kept ? controls::Icon::StarFilled : controls::Icon::Star, box.GetCenter(), kept || pointed ? colors().accent : colors().muted);
+        controls::targets().add(STAR_TARGET, key, box);
+        if (pointed) {
+            g_pointedStar.key = std::string(key);
+            g_pointedStar.kept = kept;
+        } else if (g_pointedStar.pressedKey == key) {
+            g_pointedStar.pressedKey.clear();
+        }
+        return pointed;
     }
 
     /**
-     * What the help line says while the ray is on a favorite star.
+     * Whether a star was pressed since the last ask, so the panel gives the hand its pulse as for any press.
+     */
+    bool takeStarPressed()
+    {
+        return std::exchange(g_starPressed, false);
+    }
+
+    /**
+     * What the help line says while the ray is on a favorite star: the last press's result while the ray stays on it,
+     * else what a press does, as the star is filled or not.
      */
     PointedRow favoritePointed()
     {
-        return { .text = strings::g_strings.get("row.favorite"), .help = strings::g_strings.get("row.favorite.help") };
+        const auto& star = g_pointedStar;
+        const auto help = star.pressedKey == star.key && !star.result.empty() ? star.result : strings::g_strings.get(star.kept ? "row.favorite.helpKept" : "row.favorite.help");
+        return { .text = strings::g_strings.get("row.favorite"), .help = help };
     }
 }
