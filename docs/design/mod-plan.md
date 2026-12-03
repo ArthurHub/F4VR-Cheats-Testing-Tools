@@ -39,7 +39,7 @@ The milestones that build the mod, in order. When to release is decided separate
 | 5 | Teleport | The player moves to a map marker found by search, to a test cell, and to a bookmark made in another cell, and out of a test cell by a map marker | done |
 | 6 | NPCs | A group of a mod's NPCs is spawned beside the player as allies or foes, and a spawn's Remove removes them and nothing else | done |
 | 7 | World | The date, time, timescale, weather and difficulty are set and shown | done |
-| 8 | Workflow | A favorite item, place and cheat each run from Favorites; the last spawn runs again from the front page; the front page lists the cheats and overrides that are on, each turned off by its own row | todo |
+| 8 | Workflow | A favorite item, place and cheat each run from Favorites; the last spawn runs again from the front page; the front page lists the cheats and overrides that are on, each turned off by its own row | done |
 
 What each milestone holds:
 

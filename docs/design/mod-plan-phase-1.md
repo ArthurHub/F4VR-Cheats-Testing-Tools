@@ -280,4 +280,4 @@ Done when: a favorite item, place, spawn and cheat each run from Favorites, kept
 | M47 | Favorites, plain std: the file, the list, the match of a row's parameters; `canFavorite`, `describe` and `check` in the registry; `favorites.add` and `favorites.remove`; devbench's `favorites`; unit tests | done |
 | M48 | The star in the slot of every action row and switch `canFavorite` allows, kept with the row's parameters now; none on a destructive row or a Remove | done |
 | M49 | The Favorites page: the area of one page, folding by area, the star pressed off and back, a favorite that cannot run | done |
-| M50 | The last action: kept by the run listener, Rerun and the star on the front page; `session.rerun`; devbench's `state` | in review |
+| M50 | The last action: kept by the run listener, Rerun and the star on the front page; `session.rerun`; devbench's `state` | done |
