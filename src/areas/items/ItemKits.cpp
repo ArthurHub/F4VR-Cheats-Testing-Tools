@@ -1,13 +1,13 @@
 #include "ItemKits.h"
 
 #include <format>
-#include <fstream>
-#include <sstream>
 
 #include <toml++/toml.hpp>
 
 #include "Resources.h"
 #include "common/CommonUtils.h"
+#include "files/ModFiles.h"
+#include "files/Toml.h"
 
 namespace
 {
@@ -26,13 +26,12 @@ namespace cheats_tools::areas::items
     KitsRead parseKits(const std::string_view text)
     {
         KitsRead read;
-        toml::table table;
-        try {
-            table = toml::parse(text);
-        } catch (const toml::parse_error& e) {
-            read.error = std::format("line {}: {}", e.source().begin.line, e.description());
+        auto fileTable = files::parseToml(text);
+        if (const auto error = std::get_if<std::string>(&fileTable)) {
+            read.error = *error;
             return read;
         }
+        auto& table = std::get<toml::table>(fileTable);
         const auto* entries = table["kit"].as_array();
         if (!entries) {
             return read;
@@ -70,20 +69,13 @@ namespace cheats_tools::areas::items
      */
     KitsRead readKits(const std::filesystem::path& file)
     {
-        if (!std::filesystem::exists(file)) {
-            if (const auto defaults = f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_KITS)) {
-                std::error_code ignored;
-                std::filesystem::create_directories(file.parent_path(), ignored);
-                std::ofstream(file, std::ios::binary) << *defaults;
-                logger::info("Wrote the default item kits to '{}'", file.string());
-            }
+        const auto read = files::readModFile(file, f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_KITS));
+        if (read.wroteDefaults) {
+            logger::info("Wrote the default item kits to '{}'", file.string());
         }
-        std::ifstream stream(file, std::ios::binary);
-        if (!stream) {
-            return { .error = std::format("{} cannot be read", file.string()) };
+        if (!read.error.empty()) {
+            return { .error = read.error };
         }
-        std::stringstream text;
-        text << stream.rdbuf();
-        return parseKits(text.str());
+        return parseKits(read.text);
     }
 }

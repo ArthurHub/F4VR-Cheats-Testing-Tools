@@ -50,15 +50,6 @@ commands = ["tcl", ""]
     CHECK(read.shortcuts[0].commands == std::vector<std::string>{ "tcl" });
 }
 
-TEST_CASE("ConsoleShortcuts: a file that is not TOML says where, with no shortcuts")
-{
-    const auto read = parseShortcuts("[[shortcut]\nname = ");
-    CHECK_FALSE(read.error.empty());
-    CHECK(read.error.starts_with("line "));
-    CHECK(read.shortcuts.empty());
-    CHECK(parseShortcuts("").shortcuts.empty());
-}
-
 TEST_CASE("ConsoleShortcuts: the embedded defaults are read whole, God mode first")
 {
     const auto defaults = f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_SHORTCUTS);

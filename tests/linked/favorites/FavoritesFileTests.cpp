@@ -67,36 +67,16 @@ params = { item = [1] }
     CHECK(read.favorites[1].name.empty());
 }
 
-TEST_CASE("FavoritesFile: a file that is not TOML says where, with no favorites")
+TEST_CASE("FavoritesFile: written, favorites read back whole")
 {
-    const auto read = parseFavorites("[[favorite]]\naction = \"items.add\nname = 1\n");
-
-    CHECK(read.favorites.empty());
-    CHECK(read.error.starts_with("line 2"));
-}
-
-TEST_CASE("FavoritesFile: a missing file is no favorites, and a write reads back whole, with no file left beside it")
-{
-    const auto folder = std::filesystem::temp_directory_path() / "CheatsToolsFO4VR-tests" / "favorites-file";
-    std::filesystem::remove_all(folder);
-    const auto file = folder / FAVORITES_FILE;
-
-    const auto none = readFavorites(file);
-    CHECK(none.favorites.empty());
-    CHECK(none.error.empty());
-
     const std::vector<Favorite> favorites{ { .action = "items.add", .params = { { "item", STIMPAK }, { "count", 25 } }, .name = "Stimpak \"25\"", .kept = "2026-12-01T10:00:00" },
         { .action = "developer.console", .params = { { "command", std::string("tgm\ntcl") } }, .name = "God and clip", .kept = "2026-12-01T11:00:00" } };
-    CHECK(writeFavorites(file, favorites).empty());
 
-    const auto read = readFavorites(file);
+    const auto read = parseFavorites(favoritesText(favorites));
+
     CHECK(read.error.empty());
     REQUIRE(read.favorites.size() == 2);
     CHECK(read.favorites[0].name == "Stimpak \"25\"");
     CHECK(sameParams(read.favorites[0].params, favorites[0].params));
     CHECK(std::get<std::string>(read.favorites[1].params.at("command")) == "tgm\ntcl");
-    CHECK_FALSE(std::filesystem::exists(folder / "Favorites.toml.tmp"));
-
-    std::error_code ignored;
-    std::filesystem::remove_all(folder, ignored);
 }

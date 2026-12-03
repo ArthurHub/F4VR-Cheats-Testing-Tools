@@ -22,6 +22,7 @@ add_executable(${PROJECT_NAME}_tests
   console/ConsoleCommandsTests.cpp
   developer/SaveNamesTests.cpp
   favorites/FavoritesTests.cpp
+  files/ModFilesTests.cpp
   items/ItemPartsTests.cpp
   items/GameTextTests.cpp
   items/ItemIndexTests.cpp
@@ -47,6 +48,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
   ${SOURCE_DIR}/favorites/Favorites.cpp
+  ${SOURCE_DIR}/files/ModFiles.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
@@ -97,6 +99,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/WeatherViewTests.cpp
   linked/areas/PerksViewTests.cpp
   linked/favorites/FavoritesFileTests.cpp
+  linked/files/TomlTests.cpp
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
@@ -156,6 +159,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/world/WorldModule.cpp
   ${SOURCE_DIR}/favorites/Favorites.cpp
   ${SOURCE_DIR}/favorites/FavoritesFile.cpp
+  ${SOURCE_DIR}/files/ModFiles.cpp
   ${SOURCE_DIR}/game/GameSettings.cpp
   ${SOURCE_DIR}/items/ItemParts.cpp
   ${SOURCE_DIR}/items/GameText.cpp

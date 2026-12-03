@@ -61,14 +61,6 @@ items = [{ plugin = "Fallout4.esm", form = 0x0F }]
     CHECK(read.skipped == 7);
 }
 
-TEST_CASE("ItemKits: a file that is not TOML gives its error and no kits")
-{
-    const auto read = parseKits("[[kit]\nname = ");
-
-    CHECK_FALSE(read.error.empty());
-    CHECK(read.kits.empty());
-}
-
 TEST_CASE("ItemKits: the shipped kits all read")
 {
     const auto defaults = f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_KITS);

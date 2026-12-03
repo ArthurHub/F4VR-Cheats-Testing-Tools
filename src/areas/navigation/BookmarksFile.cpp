@@ -2,10 +2,11 @@
 
 #include <cmath>
 #include <format>
-#include <fstream>
-#include <sstream>
 
 #include <toml++/toml.hpp>
+
+#include "files/ModFiles.h"
+#include "files/Toml.h"
 
 using cheats_tools::navigation::Bookmark;
 using cheats_tools::navigation::BookmarksRead;
@@ -80,13 +81,12 @@ namespace cheats_tools::areas::navigation
     BookmarksRead parseBookmarks(const std::string_view text)
     {
         BookmarksRead read;
-        toml::table table;
-        try {
-            table = toml::parse(text);
-        } catch (const toml::parse_error& e) {
-            read.error = std::format("line {}: {}", e.source().begin.line, e.description());
+        auto fileTable = files::parseToml(text);
+        if (const auto error = std::get_if<std::string>(&fileTable)) {
+            read.error = *error;
             return read;
         }
+        auto& table = std::get<toml::table>(fileTable);
         const auto* entries = table["bookmark"].as_array();
         if (!entries) {
             return read;
@@ -145,17 +145,11 @@ namespace cheats_tools::areas::navigation
      */
     BookmarksRead readBookmarks(const std::filesystem::path& file)
     {
-        std::error_code error;
-        if (!std::filesystem::exists(file, error)) {
-            return {};
+        const auto read = files::readModFile(file);
+        if (!read.error.empty()) {
+            return { .error = read.error };
         }
-        std::ifstream stream(file, std::ios::binary);
-        if (!stream) {
-            return { .error = std::format("{} cannot be read", file.filename().string()) };
-        }
-        std::stringstream text;
-        text << stream.rdbuf();
-        return parseBookmarks(text.str());
+        return parseBookmarks(read.text);
     }
 
     /**
@@ -164,22 +158,6 @@ namespace cheats_tools::areas::navigation
      */
     std::string writeBookmarks(const std::filesystem::path& file, const std::vector<Bookmark>& bookmarks)
     {
-        std::error_code error;
-        std::filesystem::create_directories(file.parent_path(), error);
-        auto temporary = file;
-        temporary += ".tmp";
-        {
-            std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
-            stream << bookmarksText(bookmarks);
-            if (!stream.flush()) {
-                return std::format("{} cannot be written", temporary.filename().string());
-            }
-        }
-        std::filesystem::rename(temporary, file, error);
-        if (error) {
-            std::filesystem::remove(temporary, error);
-            return std::format("{} cannot be replaced", file.filename().string());
-        }
-        return {};
+        return files::writeModFile(file, bookmarksText(bookmarks));
     }
 }

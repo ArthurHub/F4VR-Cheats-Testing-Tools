@@ -59,14 +59,6 @@ npcs = [{ plugin = "Fallout4.esm", form = 0x0F }]
     CHECK(read.skipped == 7);
 }
 
-TEST_CASE("CommonNpcs: a file that is not TOML says where, with no groups")
-{
-    const auto read = parseCommonNpcs("[[group]\nname = ");
-    CHECK_FALSE(read.error.empty());
-    CHECK(read.error.starts_with("line "));
-    CHECK(read.groups.empty());
-}
-
 TEST_CASE("CommonNpcs: the embedded defaults are TOML, every group with a name and NPCs")
 {
     const auto defaults = f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_COMMON_NPCS);
