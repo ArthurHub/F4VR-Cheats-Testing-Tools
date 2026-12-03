@@ -13,6 +13,7 @@
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 #include "ui/SectionedList.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::navigation
 {
@@ -23,10 +24,8 @@ namespace cheats_tools::areas::navigation
     {
         // the load order's map markers, read on the first call; null before the game's data is loaded
         std::function<const cheats_tools::navigation::MarkerList*()> markers;
-        // runs Go with a marker, as a press does, and has its result told
-        std::function<actions::ActionResult(const actions::FormRef& marker)> go;
-        // runs a marker row's Discover or Visit (the action's id) with its marker, and has its result told
-        std::function<actions::ActionResult(const std::string& actionId, const actions::FormRef& marker)> setFlags;
+        // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
+        ui::RowRunner run;
     };
 
     /**

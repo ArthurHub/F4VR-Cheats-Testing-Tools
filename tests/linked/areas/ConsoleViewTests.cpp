@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../ui/TestPanel.h"
+#include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
@@ -46,13 +47,16 @@ namespace
                         return std::string("Piper (0x0002F1F4)");
                     },
                 .run =
-                    [this](const std::string& command) {
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        CHECK(actionId == areas::developer::console::RUN_COMMAND);
+                        const auto command = std::get<std::string>(params.at("command"));
                         if (command == "bad") {
-                            return actions::ActionResult::refused("Not run: refused.");
+                            onResult(actions::ActionResult::refused("Not run: refused."));
+                            return;
                         }
                         ran.push_back(command);
                         lines.add(command + "\n");
-                        return actions::ActionResult::done("Ran " + command + ".");
+                        onResult(actions::ActionResult::done("Ran " + command + "."));
                     },
                 .lines = &lines });
             panel.setAreas({ { .id = "developer", .pages = { { .id = "console", .view = view } } } });
@@ -126,9 +130,9 @@ TEST_CASE("ConsoleView: the shortcuts start folded with their count, and a press
                 return std::string();
             },
         .run =
-            [&setup](const std::string& command) {
-                setup.ran.push_back(command);
-                return actions::ActionResult::done("Ran.");
+            [&setup](const std::string&, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                setup.ran.push_back(std::get<std::string>(params.at("command")));
+                onResult(actions::ActionResult::done("Ran."));
             },
         .lines = &setup.lines,
         .shortcutsFile = file };

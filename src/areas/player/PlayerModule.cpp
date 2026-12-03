@@ -22,14 +22,10 @@ namespace cheats_tools::areas::player
                 [](const cheats_tools::player::Perk& perk) {
                     return perkRank(perk);
                 },
-            // a rank set tells nothing, as a value row's change: the row shows it
-            .setRank =
-                [this](const cheats_tools::player::Perk& perk, const int rank) {
-                    auto result = _context.registry.run(PERK_RANK, { { "perk", actions::FormRef{ .plugin = perk.plugin, .localId = perk.localId } }, { "rank", rank } });
-                    if (!result.isDone()) {
-                        _context.panel.showResult(PERK_RANK, result);
-                    }
-                    return result;
+            // a rank set tells nothing when done, as a value row's change: the row shows it
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runValue(actionId, params, std::move(onResult));
                 },
             .rankText =
                 [](const std::uint32_t formId) {

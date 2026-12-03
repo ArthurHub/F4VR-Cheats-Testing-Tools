@@ -26,10 +26,8 @@ namespace cheats_tools::areas::developer
                     return console::selectedReference();
                 },
             .run =
-                [this](const std::string& command) {
-                    auto result = _context.registry.run(console::RUN_COMMAND, { { "command", command } });
-                    _context.panel.showResult(console::RUN_COMMAND, result);
-                    return result;
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
                 },
             .lines = &f4vr::console::lines(),
             .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt",

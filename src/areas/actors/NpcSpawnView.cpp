@@ -451,8 +451,12 @@ namespace cheats_tools::areas::actors
             _result.follow(drawn.hovered);
         }
         if (drawn.pressed) {
-            _result.set(_host.spawn({ .plugin = index.plugins()[entry.plugin], .localId = entry.localId }, *drawn.pressed, _disposition));
-            _resultNpc = npc;
+            auto params = favorite.params;
+            params["count"] = *drawn.pressed;
+            _host.run(SPAWN, params, [this, npc](const actions::ActionResult& result) {
+                _result.set(result);
+                _resultNpc = npc;
+            });
         }
         if (drawn.onStar) {
             pointed = ui::favoritePointed();

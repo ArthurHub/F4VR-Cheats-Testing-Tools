@@ -29,17 +29,9 @@ namespace cheats_tools::areas::items
                 [](const std::uint32_t formId) {
                     return inventoryCount(formId);
                 },
-            .add =
-                [this](const actions::FormRef& item, const int count) {
-                    auto result = _context.registry.run(ADD, { { "item", item }, { "count", count } });
-                    _context.panel.showResult(ADD, result);
-                    return result;
-                },
-            .addEach =
-                [this](const std::string& source, const std::string& type, const std::string& query, const int count) {
-                    auto result = _context.registry.run(ADD_EACH, { { "source", source }, { "type", type }, { "query", query }, { "count", count } });
-                    _context.panel.showResult(ADD_EACH, result);
-                    return result;
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
                 },
             // a session override of the config's [Items] key, never written to the file, which Mods Config shows as one:
             // set only while it differs from the file's value, so it is cleared first, which loads the file's value

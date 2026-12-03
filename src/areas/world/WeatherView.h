@@ -13,6 +13,7 @@
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 #include "ui/SectionedList.h"
+#include "ui/ToolPanel.h"
 #include "world/WeatherList.h"
 
 namespace cheats_tools::areas::world
@@ -28,10 +29,8 @@ namespace cheats_tools::areas::world
         std::function<std::optional<WeatherNow>()> now;
         // whether Hold the weather is on
         std::function<bool()> held;
-        // runs Hold the weather, on or off, as its switch does, and has its result told
-        std::function<actions::ActionResult(bool on)> hold;
-        // runs Set with a weather, blended in or at once, as its row does, and has its result told
-        std::function<actions::ActionResult(const cheats_tools::world::Weather& weather, bool blend)> set;
+        // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
+        ui::RowRunner run;
     };
 
     /**

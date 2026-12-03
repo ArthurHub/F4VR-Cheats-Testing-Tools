@@ -28,18 +28,9 @@ namespace cheats_tools::areas::world
                 [] {
                     return weatherHeld();
                 },
-            .hold =
-                [this](const bool on) {
-                    auto result = _context.registry.run(HOLD_WEATHER, { { "on", on } });
-                    _context.panel.showResult(HOLD_WEATHER, result);
-                    return result;
-                },
-            .set =
-                [this](const cheats_tools::world::Weather& weather, const bool blend) {
-                    auto result = _context.registry.run(SET_WEATHER,
-                        { { "weather", actions::FormRef{ .plugin = weather.record.plugin, .localId = weather.record.localId } }, { "blend", blend } });
-                    _context.panel.showResult(SET_WEATHER, result);
-                    return result;
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
                 } });
     }
 

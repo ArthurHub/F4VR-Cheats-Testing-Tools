@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../ui/TestPanel.h"
+#include "areas/actors/ActorActions.h"
 #include "areas/actors/NpcSpawnView.h"
 #include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
@@ -53,10 +54,13 @@ namespace
             view = std::make_shared<NpcSpawnView>(areas::actors::NpcSpawnHost{ .index = [this]() -> const cheats_tools::actors::NpcIndex* {
                                                                                   return loaded ? &index : nullptr;
                                                                               },
-                .spawn =
-                    [this](const actions::FormRef& npc, const int count, const Disposition as) {
-                        spawned.emplace_back(npc, count, as);
-                        return actions::ActionResult::done("Spawned.");
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        CHECK(actionId == areas::actors::SPAWN);
+                        spawned.emplace_back(std::get<actions::FormRef>(params.at("npc")),
+                            std::get<int>(params.at("count")),
+                            *cheats_tools::actors::dispositionById(std::get<std::string>(params.at("as"))));
+                        onResult(actions::ActionResult::done("Spawned."));
                     },
                 .setOneOfEachName =
                     [this](const bool on) {

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../ui/TestPanel.h"
+#include "areas/items/ItemActions.h"
 #include "areas/items/ItemBrowserView.h"
 #include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
@@ -59,15 +60,18 @@ namespace
                     [](std::uint32_t) {
                         return 2;
                     },
-                .add =
-                    [this](const actions::FormRef& item, const int count) {
-                        added.emplace_back(item, count);
-                        return actions::ActionResult::done("Added.");
-                    },
-                .addEach =
-                    [this](const std::string& source, const std::string& type, const std::string& query, const int count) {
-                        addedEach.push_back(source + "|" + type + "|" + query + "|" + std::to_string(count));
-                        return actions::ActionResult::done("Added each.");
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        const auto count = std::get<int>(params.at("count"));
+                        if (actionId == areas::items::ADD) {
+                            added.emplace_back(std::get<actions::FormRef>(params.at("item")), count);
+                            onResult(actions::ActionResult::done("Added."));
+                            return;
+                        }
+                        CHECK(actionId == areas::items::ADD_EACH);
+                        addedEach.push_back(std::get<std::string>(params.at("source")) + "|" + std::get<std::string>(params.at("type")) + "|" +
+                                            std::get<std::string>(params.at("query")) + "|" + std::to_string(count));
+                        onResult(actions::ActionResult::done("Added each."));
                     },
                 .setOption =
                     [this](const areas::items::BrowserOption option, const bool on) {

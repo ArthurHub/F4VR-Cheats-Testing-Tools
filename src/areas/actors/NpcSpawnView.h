@@ -16,6 +16,7 @@
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 #include "ui/SectionedList.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::actors
 {
@@ -26,8 +27,8 @@ namespace cheats_tools::areas::actors
     {
         // the load order's NPCs, read on the first call; null before the game's data is loaded
         std::function<const cheats_tools::actors::NpcIndex*()> index;
-        // runs Spawn with an NPC, an amount and a disposition, as a press does, and has its result told
-        std::function<actions::ActionResult(const actions::FormRef& npc, int count, cheats_tools::actors::Disposition as)> spawn;
+        // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
+        ui::RowRunner run;
         // sets One NPC of each name for the session, over the config's and never saved; the index lists by it from its next ask
         std::function<void(bool on)> setOneOfEachName;
         // reads the Common NPCs file again, as the page is shown

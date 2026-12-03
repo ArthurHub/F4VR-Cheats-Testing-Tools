@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../ui/TestPanel.h"
+#include "areas/navigation/NavigationActions.h"
 #include "areas/navigation/TestCellsView.h"
 #include "imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
@@ -57,10 +58,11 @@ namespace
                                                                                          [this](const navigation::TestCell& cell) {
                                                                                              return plugins.contains(std::string(cell.plugin));
                                                                                          },
-                .go =
-                    [this](const std::string& editorId) {
-                        gone.push_back(editorId);
-                        return actions::ActionResult::done("Going.");
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        CHECK(actionId == areas::navigation::GO_TEST_CELL);
+                        gone.push_back(std::get<std::string>(params.at("cell")));
+                        onResult(actions::ActionResult::done("Going."));
                     } });
             panel.setAreas({ { .id = "navigation", .pages = { { .id = "testCells", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
             panel.openPage(0, 0);

@@ -140,8 +140,10 @@ namespace cheats_tools::areas::navigation
                 .favorite = &favorite },
             stop);
         if (drawn.pressed) {
-            _result.set(_host.go(editorId));
-            _resultCell = place;
+            _host.run(GO_TEST_CELL, favorite.params, [this, place](const actions::ActionResult& result) {
+                _result.set(result);
+                _resultCell = place;
+            });
         }
         if (_resultCell == place) {
             _result.follow(drawn.hovered);

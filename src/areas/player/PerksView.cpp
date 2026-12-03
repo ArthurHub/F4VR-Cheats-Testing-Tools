@@ -202,16 +202,19 @@ namespace cheats_tools::areas::player
      */
     void PerksView::setRank(const Perk& perk, const std::size_t place, const int rank)
     {
-        auto result = _host.setRank(perk, rank);
-        if (result.isDone()) {
-            _setRanks[place] = { .rank = rank, .time = ImGui::GetTime() };
-            if (_resultPerk == place) {
-                _resultPerk.reset();
-            }
-            return;
-        }
-        _result.set(std::move(result));
-        _resultPerk = place;
+        _host.run(PERK_RANK,
+            { { "perk", actions::FormRef{ .plugin = perk.plugin, .localId = perk.localId } }, { "rank", rank } },
+            [this, place, rank](const actions::ActionResult& result) {
+                if (result.isDone()) {
+                    _setRanks[place] = { .rank = rank, .time = ImGui::GetTime() };
+                    if (_resultPerk == place) {
+                        _resultPerk.reset();
+                    }
+                    return;
+                }
+                _result.set(result);
+                _resultPerk = place;
+            });
     }
 
     /**

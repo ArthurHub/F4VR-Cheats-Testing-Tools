@@ -349,7 +349,11 @@ namespace cheats_tools::areas::items
                 .favorite = &favorite },
             _eachStop);
         if (drawn.pressed) {
-            _eachResult.set(_host.addEach(sourceId, index.filterId(_filter), _list.query().text(), *drawn.pressed));
+            auto params = favorite.params;
+            params["count"] = *drawn.pressed;
+            _host.run(ADD_EACH, params, [this](const actions::ActionResult& result) {
+                _eachResult.set(result);
+            });
         }
         _eachResult.follow(drawn.hovered);
         if (drawn.onStar) {
@@ -621,12 +625,16 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * Adds an amount of an item through the host, as a press does, and keeps the result with its row.
+     * Adds an amount of an item through the host's runner, as a press does, and keeps the result with its row.
      */
     void ItemBrowserView::add(const ItemIndex& index, const std::size_t item, const int count)
     {
         const auto& entry = index.entries()[item];
-        _result.set(_host.add({ .plugin = index.plugins()[entry.plugin].name, .localId = index.localId(entry) }, count));
-        _resultItem = item;
+        _host.run(ADD,
+            { { "item", actions::FormRef{ .plugin = index.plugins()[entry.plugin].name, .localId = index.localId(entry) } }, { "count", count } },
+            [this, item](const actions::ActionResult& result) {
+                _result.set(result);
+                _resultItem = item;
+            });
     }
 }

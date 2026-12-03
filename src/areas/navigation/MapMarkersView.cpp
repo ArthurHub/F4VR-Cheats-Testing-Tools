@@ -326,17 +326,16 @@ namespace cheats_tools::areas::navigation
                 .wholeRow = false,
                 .favorite = &favorite },
             stop);
-        std::optional<actions::ActionResult> result;
+        const auto keep = [this, place](const actions::ActionResult& result) {
+            _result.set(result);
+            _resultMarker = place;
+        };
         if (drawn.pressed) {
-            result = _host.go({ .plugin = record.plugin, .localId = record.localId });
+            _host.run(GO_MARKER, favorite.params, keep);
         } else if (drawn.second && button) {
-            result = _host.setFlags(button, { .plugin = record.plugin, .localId = record.localId });
+            _host.run(button, favorite.params, keep);
             // a flag set can take the marker out of the filter
             _list.markStale();
-        }
-        if (result) {
-            _result.set(std::move(*result));
-            _resultMarker = place;
         }
         if (_resultMarker == place) {
             _result.follow(drawn.hovered);

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../ui/TestPanel.h"
+#include "areas/world/WeatherActions.h"
 #include "areas/world/WeatherView.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
@@ -61,15 +62,21 @@ namespace
                     [this] {
                         return held;
                     },
-                .hold =
-                    [this](const bool on) {
-                        held = on;
-                        return actions::ActionResult::done("Held.");
-                    },
-                .set =
-                    [this](const world::Weather& weather, const bool blend) {
-                        sets.emplace_back(weather.name, blend);
-                        return actions::ActionResult::done("Set.");
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        if (actionId == areas::world::HOLD_WEATHER) {
+                            held = std::get<bool>(params.at("on"));
+                            onResult(actions::ActionResult::done("Held."));
+                            return;
+                        }
+                        CHECK(actionId == areas::world::SET_WEATHER);
+                        const auto weather = std::get<actions::FormRef>(params.at("weather"));
+                        const auto found = std::ranges::find_if(list.weathers(), [&](const world::Weather& entry) {
+                            return entry.record.plugin == weather.plugin && entry.record.localId == weather.localId;
+                        });
+                        REQUIRE(found != list.weathers().end());
+                        sets.emplace_back(found->name, std::get<bool>(params.at("blend")));
+                        onResult(actions::ActionResult::done("Set."));
                     } });
             panel.setAreas({ { .id = "world", .pages = { { .id = "weather", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
             panel.openPage(0, 0);

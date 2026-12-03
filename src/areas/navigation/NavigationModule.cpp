@@ -19,17 +19,9 @@ namespace cheats_tools::areas::navigation
                                                                             [] {
                                                                                 return markerList();
                                                                             },
-            .go =
-                [this](const actions::FormRef& marker) {
-                    auto result = _context.registry.run(GO_MARKER, { { "marker", marker } });
-                    _context.panel.showResult(GO_MARKER, result);
-                    return result;
-                },
-            .setFlags =
-                [this](const std::string& actionId, const actions::FormRef& marker) {
-                    auto result = _context.registry.run(actionId, { { "marker", marker } });
-                    _context.panel.showResult(actionId, result);
-                    return result;
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
                 } });
         _bookmarksView = std::make_shared<BookmarksView>(BookmarksHost{ .read =
                                                                             [] {
@@ -47,11 +39,9 @@ namespace cheats_tools::areas::navigation
                                                                             [](const cheats_tools::navigation::TestCell& cell) {
                                                                                 return testCellLoaded(cell);
                                                                             },
-            .go =
-                [this](const std::string& editorId) {
-                    auto result = _context.registry.run(GO_TEST_CELL, { { "cell", editorId } });
-                    _context.panel.showResult(GO_TEST_CELL, result);
-                    return result;
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
                 } });
     }
 

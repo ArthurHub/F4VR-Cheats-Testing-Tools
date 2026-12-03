@@ -14,6 +14,7 @@
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 #include "ui/SectionedList.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::navigation
 {
@@ -24,8 +25,8 @@ namespace cheats_tools::areas::navigation
     {
         // whether the load order has a test cell's plugin; false before the game's data is loaded
         std::function<bool(const cheats_tools::navigation::TestCell& cell)> loaded;
-        // runs Go with a test cell by its editor ID, as a press does, and has its result told
-        std::function<actions::ActionResult(const std::string& editorId)> go;
+        // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
+        ui::RowRunner run;
     };
 
     /**

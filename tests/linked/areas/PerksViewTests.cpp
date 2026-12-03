@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../ui/TestPanel.h"
+#include "areas/player/PerkActions.h"
 #include "areas/player/PerksView.h"
 #include "imgui/controls/Labelled.h"
 #include "imgui/controls/Sliders.h"
@@ -79,10 +80,14 @@ namespace
                     [this](const player::Perk& perk) {
                         return std::optional(ranks[perk.localId]);
                     },
-                .setRank =
-                    [this](const player::Perk& perk, const int rank) {
-                        set.emplace_back(perk.name, rank);
-                        return answer.value_or(actions::ActionResult::done("Set."));
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        CHECK(actionId == areas::player::PERK_RANK);
+                        const auto perk = std::get<actions::FormRef>(params.at("perk"));
+                        const auto found = std::ranges::find(chart.perks(), perk.localId, &player::Perk::localId);
+                        REQUIRE(found != chart.perks().end());
+                        set.emplace_back(found->name, std::get<int>(params.at("rank")));
+                        onResult(answer.value_or(actions::ActionResult::done("Set.")));
                     },
                 .rankText =
                     [](const std::uint32_t formId) {

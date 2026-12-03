@@ -227,9 +227,11 @@ namespace cheats_tools::areas::world
             _result.follow(holdHovered);
         }
         if (holdPressed) {
-            _result.set(_host.hold(!held));
-            _resultHold = true;
-            _resultWeather.reset();
+            _host.run(HOLD_WEATHER, { { "on", !held } }, [this](const actions::ActionResult& result) {
+                _result.set(result);
+                _resultHold = true;
+                _resultWeather.reset();
+            });
         }
         if (onStar) {
             pointed = ui::favoritePointed();
@@ -280,9 +282,11 @@ namespace cheats_tools::areas::world
                 .favorite = &favorite },
             stop);
         if (drawn.pressed) {
-            _result.set(_host.set(weather, _blend));
-            _resultWeather = place;
-            _resultHold = false;
+            _host.run(SET_WEATHER, favorite.params, [this, place](const actions::ActionResult& result) {
+                _result.set(result);
+                _resultWeather = place;
+                _resultHold = false;
+            });
         }
         if (_resultWeather == place) {
             _result.follow(drawn.hovered);

@@ -13,6 +13,7 @@
 #include "actions/Action.h"
 #include "f4vr/ConsoleLines.h"
 #include "ui/PageView.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::developer::console
 {
@@ -25,8 +26,8 @@ namespace cheats_tools::areas::developer::console
         std::function<bool()> startCapture;
         // the console's selected reference as shown, empty for none
         std::function<std::string()> selectedReference;
-        // runs the console action with a command, as a press does, and has its result told
-        std::function<actions::ActionResult(const std::string& command)> run;
+        // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
+        ui::RowRunner run;
         const f4cf::f4vr::ConsoleLines* lines = nullptr;
         // the history's file, empty for none
         std::filesystem::path historyFile;

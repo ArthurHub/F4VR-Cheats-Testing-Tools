@@ -17,11 +17,9 @@ namespace cheats_tools::areas::actors
         _spawnView = std::make_shared<NpcSpawnView>(NpcSpawnHost{ .index = []() -> const cheats_tools::actors::NpcIndex* {
                                                                      return npcIndex();
                                                                  },
-            .spawn =
-                [this](const actions::FormRef& npc, const int count, const cheats_tools::actors::Disposition as) {
-                    auto result = _context.registry.run(SPAWN, { { "npc", npc }, { "count", count }, { "as", std::string(cheats_tools::actors::dispositionId(as)) } });
-                    _context.panel.showResult(SPAWN, result);
-                    return result;
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
                 },
             // a session override of the config's [Actors] key, as the item browser's options
             .setOneOfEachName =

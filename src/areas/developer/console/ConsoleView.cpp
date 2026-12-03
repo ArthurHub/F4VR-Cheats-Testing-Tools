@@ -289,19 +289,20 @@ namespace cheats_tools::areas::developer::console
     void ConsoleView::runCommand(const std::string& command)
     {
         const auto before = _host.lines->lastNumber();
-        const auto result = _host.run(command);
-        takeNewLines();
-        const auto commands = commandLines(command);
-        for (auto& line : _lines) {
-            if (line.number > before && std::ranges::find(commands, line.text) != commands.end()) {
-                line.echo = true;
+        _host.run(RUN_COMMAND, { { "command", command } }, [this, command, before](const actions::ActionResult& result) {
+            takeNewLines();
+            const auto commands = commandLines(command);
+            for (auto& line : _lines) {
+                if (line.number > before && std::ranges::find(commands, line.text) != commands.end()) {
+                    line.echo = true;
+                }
             }
-        }
-        if (result.status != actions::ResultStatus::Done) {
-            _lines.push_back({ .text = result.message, .error = true });
-        }
-        _follow = true;
-        _unseen = 0;
+            if (result.status != actions::ResultStatus::Done) {
+                _lines.push_back({ .text = result.message, .error = true });
+            }
+            _follow = true;
+            _unseen = 0;
+        });
     }
 
     /**

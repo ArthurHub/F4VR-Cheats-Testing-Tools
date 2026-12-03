@@ -75,9 +75,9 @@ namespace
                     [](std::uint32_t) {
                         return 0;
                     },
-                .add =
-                    [](const actions::FormRef&, int) {
-                        return actions::ActionResult::done("Added 1 10mm Pistol, with 60 10mm Round. You have 1.");
+                .run =
+                    [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                        onResult(actions::ActionResult::done("Added 1 10mm Pistol, with 60 10mm Round. You have 1."));
                     } });
             panel.setAreas({ { .id = "items", .pages = { { .id = "browser", .view = view } } }, { .id = "developer", .pages = { { .id = "session" }, { .id = "console" } } } });
             panel.openPage(0, 0);
@@ -195,8 +195,8 @@ namespace
                         return std::string("Raider Waster (0xFF001B2F)");
                     },
                 .run =
-                    [](const std::string&) {
-                        return actions::ActionResult::done("Ran.");
+                    [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                        onResult(actions::ActionResult::done("Ran."));
                     },
                 .lines = &lines,
                 .shortcutsFile = file });
@@ -521,13 +521,9 @@ namespace
                     [this] {
                         return held;
                     },
-                .hold =
-                    [](bool) {
-                        return actions::ActionResult::done("Held.");
-                    },
-                .set =
-                    [](const world::Weather&, bool) {
-                        return actions::ActionResult::done("Set.");
+                .run =
+                    [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                        onResult(actions::ActionResult::done("Set."));
                     } });
             panel.setAreas({ { .id = "world", .pages = { { .id = "time" }, { .id = "weather", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
             panel.openPage(0, 1);
@@ -606,9 +602,9 @@ TEST_CASE("Panel render: Player » Perks, Perception folded, the ray on Big Leag
             [&ranks](const player::Perk& perk) {
                 return std::optional(ranks[perk.localId]);
             },
-        .setRank =
-            [](const player::Perk&, int) {
-                return actions::ActionResult::done("Set.");
+        .run =
+            [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                onResult(actions::ActionResult::done("Set."));
             },
         .rankText =
             [](std::uint32_t) {
@@ -647,9 +643,9 @@ TEST_CASE("Panel render: Actors » Spawn, All plugins by type, Humans folded, th
     const auto view = std::make_shared<areas::actors::NpcSpawnView>(areas::actors::NpcSpawnHost{ .index = [&index]() -> const cheats_tools::actors::NpcIndex* {
                                                                                                     return &index;
                                                                                                 },
-        .spawn =
-            [](const actions::FormRef&, int, cheats_tools::actors::Disposition) {
-                return actions::ActionResult::done("Spawned.");
+        .run =
+            [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                onResult(actions::ActionResult::done("Spawned."));
             } });
     panel.setAreas({ { .id = "actors", .pages = { { .id = "spawn", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
     panel.openPage(0, 0);

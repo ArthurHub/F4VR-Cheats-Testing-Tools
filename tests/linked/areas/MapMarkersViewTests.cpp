@@ -86,15 +86,16 @@ namespace
                                                                                            [this] {
                                                                                                return &list;
                                                                                            },
-                .go =
-                    [this](const actions::FormRef& ref) {
-                        gone.push_back(ref);
-                        return actions::ActionResult::done("Going.");
-                    },
-                .setFlags =
-                    [this](const std::string& actionId, const actions::FormRef& ref) {
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, const ui::RowResultHandler& onResult) {
+                        const auto ref = std::get<actions::FormRef>(params.at("marker"));
+                        if (actionId == areas::navigation::GO_MARKER) {
+                            gone.push_back(ref);
+                            onResult(actions::ActionResult::done("Going."));
+                            return;
+                        }
                         flagsSet.emplace_back(actionId, ref);
-                        return actions::ActionResult::done("Shown.");
+                        onResult(actions::ActionResult::done("Shown."));
                     } });
             panel.setAreas({ { .id = "navigation", .pages = { { .id = "markers", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
             panel.openPage(0, 0);

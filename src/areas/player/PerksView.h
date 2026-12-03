@@ -15,6 +15,7 @@
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 #include "ui/SectionedList.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::player
 {
@@ -27,8 +28,8 @@ namespace cheats_tools::areas::player
         std::function<const cheats_tools::player::PerkChart*()> chart;
         // the player's rank of a perk; none while no player is loaded
         std::function<std::optional<int>(const cheats_tools::player::Perk& perk)> rank;
-        // runs the perk's rank action with a rank, as a row does, and has its result told
-        std::function<actions::ActionResult(const cheats_tools::player::Perk& perk, int rank)> setRank;
+        // runs a rank set as a value's change (the panel's runValue): a done change tells nothing, the row's result given
+        ui::RowRunner run;
         // a rank's text as the game shows it, by the rank's form; empty where it has none
         std::function<std::string(std::uint32_t formId)> rankText;
     };

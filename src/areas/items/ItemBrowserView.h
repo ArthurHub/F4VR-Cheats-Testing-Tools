@@ -16,6 +16,7 @@
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
 #include "ui/SectionedList.h"
+#include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::items
 {
@@ -37,10 +38,8 @@ namespace cheats_tools::areas::items
         std::function<const cheats_tools::items::ItemIndex*()> index;
         // how many of an item, by its form ID, the player has
         std::function<int(std::uint32_t formId)> inventoryCount;
-        // runs Add with an item and an amount, as a press does, and has its result told
-        std::function<actions::ActionResult(const actions::FormRef& item, int count)> add;
-        // runs Add each with the list's source, type and query by their ids and an amount, and has its result told
-        std::function<actions::ActionResult(const std::string& source, const std::string& type, const std::string& query, int count)> addEach;
+        // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
+        ui::RowRunner run;
         // sets an option for the session, over the config's and never saved; the index lists by it from its next ask
         std::function<void(BrowserOption option, bool on)> setOption;
     };
