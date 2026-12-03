@@ -779,3 +779,31 @@ TEST_CASE("ToolPanel: the front page's last action, with Rerun, which runs it ag
     drawFrames(setup.panel, 2);
     CHECK_FALSE(targetAt(ROW, "frontPage.lastAction"));
 }
+
+TEST_CASE("ToolPanel: runValue tells nothing of a done change, and keeps one refused, its handler given each")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    bool refuse = false;
+    registry.add({ .id = "test.level",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "value", .type = actions::ParamType::Int } },
+        .run = [&refuse](const actions::Params&) {
+            return refuse ? actions::ActionResult::refused("Not set.") : actions::ActionResult::done("Set.");
+        } });
+    std::vector<actions::ResultStatus> given;
+    const auto handler = [&given](const actions::ActionResult& result) {
+        given.push_back(result.status);
+    };
+
+    panel.runValue("test.level", { { "value", 5 } }, handler);
+    CHECK_FALSE(panel.lastResult());
+
+    refuse = true;
+    panel.runValue("test.level", { { "value", 6 } }, handler);
+    REQUIRE(panel.lastResult());
+    CHECK(panel.lastResult()->result.message == "Not set.");
+    CHECK(given == std::vector{ actions::ResultStatus::Done, actions::ResultStatus::Refused });
+}

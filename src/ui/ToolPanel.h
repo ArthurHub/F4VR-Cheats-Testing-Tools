@@ -86,6 +86,7 @@ namespace cheats_tools::ui
         actions::ActionResult resetAll();
         void showResult(const std::string& actionId, actions::ActionResult result);
         void runRow(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult = nullptr);
+        void runValue(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult = nullptr);
         void ask(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult = nullptr);
         void dropConfirmation();
 

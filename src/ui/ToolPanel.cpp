@@ -625,7 +625,7 @@ namespace cheats_tools::ui
                 const bool onStar = drawFavoriteStar(slotBox(rowPos.x + controls::rowWidth(), rowPos.y), hovered, favorite, action->id);
                 _rowResults[action->id].follow(hovered);
                 if (pressed) {
-                    keepResult(action->id, name, _registry.run(action->id, { { "on", !on } }));
+                    runRow(action->id, { { "on", !on } });
                 }
                 if (onStar) {
                     drawn.pointed = favoritePointed();
@@ -712,15 +712,9 @@ namespace cheats_tools::ui
         _rowResults[action.id].follow(ImGui::IsItemHovered());
         if (picked && spec) {
             const float value = *picked;
-            _pressActed = true;
             const auto param = std::ranges::find(action.params, std::string("value"), &actions::ParamDef::name);
             const bool whole = param != action.params.end() && param->type == actions::ParamType::Int;
-            auto result = _registry.run(action.id, { { "value", whole ? actions::Value(static_cast<int>(std::lround(value))) : actions::Value(value) } });
-            if (result.isDone()) {
-                _rowResults.erase(action.id);
-            } else {
-                rememberResult(action.id, name, std::move(result));
-            }
+            runValue(action.id, { { "value", whole ? actions::Value(static_cast<int>(std::lround(value))) : actions::Value(value) } });
         }
         return spec ? spec->detail : std::string();
     }
@@ -794,6 +788,25 @@ namespace cheats_tools::ui
             }
         }
         rememberResult(actionId, actionName(actionId), std::move(result));
+    }
+
+    /**
+     * Runs a value's change, as a value row's slider or stepper let go: at once, as a value is never destructive. A done
+     * change tells nothing, as the row shows the value; a refused or failed one stays with the row and is the session's
+     * last result, as a press's. The handler gets the result either way.
+     */
+    void ToolPanel::runValue(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult)
+    {
+        _pressActed = true;
+        auto result = _registry.run(actionId, params);
+        if (onResult) {
+            onResult(result);
+        }
+        if (result.isDone()) {
+            _rowResults.erase(actionId);
+        } else {
+            rememberResult(actionId, actionName(actionId), std::move(result));
+        }
     }
 
     /**
