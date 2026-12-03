@@ -6,7 +6,10 @@
 #include "Resources.h"
 #include "core/common/CommonUtils.h"
 #include "core/config/ConfigBase.h"
+#include "ui/FlatPlacement.h"
+#ifdef ENABLE_FALLOUT_VR
 #include "vr/input/VRControllersManager.h"
+#endif
 
 namespace cheats_tools
 {
@@ -20,7 +23,8 @@ namespace cheats_tools
     }
 
     /**
-     * The mod's config: data/config/CheatsToolsFO4VR.toml, embedded as the default and reloaded live from the user's copy.
+     * The mod's config: data/config/CheatsToolsFO4VR.toml in VR and CheatsToolsFO4.toml on flat, embedded as the default
+     * and reloaded live from the user's copy.
      */
     class Config : public ConfigBase
     {
@@ -29,6 +33,7 @@ namespace cheats_tools
             : ConfigBase(Version::PROJECT, IDR_CONFIG)
         {}
 
+#ifdef ENABLE_FALLOUT_VR
         // [Panel]: how large the panel is and how far in front of the player it opens
         float panelScale = 6.0f;
         float panelDistance = 160.0f;
@@ -37,6 +42,12 @@ namespace cheats_tools
         input::InputBinding backBinding;
         input::InputBinding moveBinding;
         input::InputBinding recenterBinding;
+#else
+        // [Panel]: the panel's window on the screen, as shares of it, and its text size, which a drag of the window writes
+        ui::FlatPanelShares flatPanel;
+
+        void saveFlatPanel(const ui::FlatPanelShares& shares);
+#endif
 
         // [Console]: the console runs in a Survival save, and the game's console is allowed there for the session
         bool consoleInSurvival = false;

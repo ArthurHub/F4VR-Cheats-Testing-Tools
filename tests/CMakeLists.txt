@@ -33,6 +33,7 @@ add_executable(${PROJECT_NAME}_tests
   search/SearchTests.cpp
   strings/StringsTests.cpp
   ui/FavoriteStarsTests.cpp
+  ui/FlatPlacementTests.cpp
   ui/NavigationTests.cpp
   ui/SectionedListTests.cpp
   world/GameDateTests.cpp
@@ -60,6 +61,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/strings/Strings.cpp
   ${SOURCE_DIR}/strings/Translations.cpp
   ${SOURCE_DIR}/ui/FavoriteStars.cpp
+  ${SOURCE_DIR}/ui/FlatPlacement.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/ui/SectionedList.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
@@ -177,6 +179,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/tool/QueryArgs.cpp
   ${SOURCE_DIR}/ui/ActionRows.cpp
   ${SOURCE_DIR}/ui/FavoriteStars.cpp
+  ${SOURCE_DIR}/ui/FlatPlacement.cpp
   ${SOURCE_DIR}/ui/HelpLine.cpp
   ${SOURCE_DIR}/ui/NameRow.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
@@ -201,8 +204,10 @@ target_precompile_headers(${PROJECT_NAME}_linked_tests PRIVATE ${SOURCE_DIR}/PCH
 target_compile_options(${PROJECT_NAME}_linked_tests PRIVATE /utf-8 /permissive- /W4 /external:anglebrackets /external:W0)
 target_link_libraries(${PROJECT_NAME}_linked_tests PRIVATE F4CF::framework F4CF::test_main F4CF::test_no_game delayimp)
 
-# openvr_api.dll is in the game's folder and not here, and the executable would not start without it. So it is
+# VR: openvr_api.dll is in the game's folder and not here, and the executable would not start without it. So it is
 # loaded on its first call, which no test makes. Release drops the unused import whole, hence the ignored warning.
-target_link_options(${PROJECT_NAME}_linked_tests PRIVATE /DELAYLOAD:openvr_api.dll /IGNORE:4199)
+if(NOT F4CF_RUNTIME STREQUAL "FLAT")
+  target_link_options(${PROJECT_NAME}_linked_tests PRIVATE /DELAYLOAD:openvr_api.dll /IGNORE:4199)
+endif()
 
 f4cf_discover_tests_by_folder(${PROJECT_NAME}_linked_tests PREFIX ${PROJECT_NAME})

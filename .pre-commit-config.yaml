@@ -32,16 +32,22 @@ repos:
         exclude: ^data/
         args: [--maxkb=2048]
 
-  # The config spec, read as Mods Config FO4 VR reads it, against the config the mod ships: what the menu would report,
+  # Each game's config spec, read as Mods Config reads it, against the config the mod ships for it: what the menu would report,
   # a missing key, and a value that is not its setting's default. The framework carries the checker
   # (external/F4VR-CommonFramework/tools/config-spec-check/); it runs on Windows, so the Linux CI skips it and the build
   # runs it.
   - repo: local
     hooks:
       - id: config-spec-check
-        name: config spec matches the config
-        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod/ModsConfigFO4/Config/CheatsToolsFO4VR --data data/mod --file config=data/config/CheatsToolsFO4VR.toml
+        name: config spec matches the config (VR)
+        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod-vr/ModsConfigFO4/Config/CheatsToolsFO4VR --data data/mod-vr --file config=data/config/CheatsToolsFO4VR.toml
         # a path from the repository's root, which "system" does not find on Windows
         language: script
         pass_filenames: false
-        files: ^data/(mod|config)/
+        files: ^data/(mod-vr|config)/
+      - id: config-spec-check-flat
+        name: config spec matches the config (flat)
+        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod-flat/ModsConfigFO4/Config/CheatsToolsFO4 --data data/mod-flat --file config=data/config/CheatsToolsFO4.toml
+        language: script
+        pass_filenames: false
+        files: ^data/(mod-flat|config)/

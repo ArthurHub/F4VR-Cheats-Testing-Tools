@@ -69,7 +69,7 @@ Not every operation has the same consequences. Each action has a class, which de
 
 The mod is a DLL with no plugin, so no cheat is a perk. A cheat is on while the DLL holds it on: nothing is added to the save, and a load starts with it off. Movement and more carry weight by an amount are not cheats in this sense: they are [persistent](#operation-classes) values, which the game saves. A game setting is not saved: one the mod changes, a cheat's (infinite carry weight, no fall damage) or a value's (jump height), is put back to the game's value when a save loads.
 
-A flag the game has shows the game's state whoever set it: one the console turned on is listed on the front page too, and Reset and a load turn it off. Each change is made in the game directly, its address checked with devbench, rather than through a console command. The cheats work in a Survival save; the engine ignores the god mode and immortality flags there, so the mod also holds the VR settings that force them (`bForceGodMode:VR`, `bForceImmortal:VR`). A game setting is the same for every actor, so NPCs and companions get its cheat too.
+A flag the game has shows the game's state whoever set it: one the console turned on is listed on the front page too, and Reset and a load turn it off. Each change is made in the game directly, its address checked with devbench, rather than through a console command. The cheats work in a Survival save; the engine ignores the god mode and immortality flags there, so in VR the mod also holds the VR settings that force them (`bForceGodMode:VR`, `bForceImmortal:VR`); flat has no such setting, so there they do not hold in Survival. A game setting is the same for every actor, so NPCs and companions get its cheat too.
 
 | Route | Cheats |
 | --- | --- |

@@ -30,8 +30,14 @@ namespace
     constexpr auto FALL_HEIGHT_SETTING = "fJumpFallHeightMin";
     constexpr float NO_FALL_DAMAGE_HEIGHT = 1000000.0f;
     constexpr auto JUMP_HEIGHT_SETTING = "fJumpHeightMin";
-    constexpr auto FORCE_GOD_MODE_SETTING = "bForceGodMode:VR";
-    constexpr auto FORCE_IMMORTAL_SETTING = "bForceImmortal:VR";
+    // VR's settings that force god mode and immortality in a Survival save; flat has none
+#ifdef ENABLE_FALLOUT_VR
+    constexpr const char* FORCE_GOD_MODE_SETTING = "bForceGodMode:VR";
+    constexpr const char* FORCE_IMMORTAL_SETTING = "bForceImmortal:VR";
+#else
+    constexpr const char* FORCE_GOD_MODE_SETTING = nullptr;
+    constexpr const char* FORCE_IMMORTAL_SETTING = nullptr;
+#endif
 
     // the limits of the values' rows
     constexpr float MAX_RADIATION = 1000.0f;
@@ -190,15 +196,16 @@ namespace
     /**
      * A flag cheat the console has too: god mode or immortality. The engine ignores the flag in a Survival save
      * (PlayerCharacter::IsGodMode and IsImmortal check the difficulty), so there the mod also holds the VR setting
-     * that forces it. F4SEPlugins' survivalunlock patches that check out, and then the flag alone holds.
+     * that forces it. F4SEPlugins' survivalunlock patches that check out, and then the flag alone holds. Flat has no
+     * such setting (`forceSetting` null): there the flag alone is set.
      */
     Action flagCheat(const char* id, void (*setFlag)(bool), bool (*isSet)(RE::PlayerCharacter&), const char* forceSetting)
     {
         auto turn = [=](const bool on) {
             setFlag(on);
-            if (on && cheats_tools::areas::developer::isSurvival()) {
+            if (forceSetting && on && cheats_tools::areas::developer::isSurvival()) {
                 holdSetting(forceSetting, true);
-            } else if (!on) {
+            } else if (forceSetting && !on) {
                 g_settings->putBack(forceSetting);
             }
             logger::info("Player: {} {}", id, on ? "on" : "off");

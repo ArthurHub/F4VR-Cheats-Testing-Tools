@@ -1,9 +1,20 @@
 cmake_minimum_required(VERSION 4.2)
 
 
+# >>> The game the build is for, the framework's option: VR (Fallout 4 VR) or FLAT (flat Fallout 4). One source makes a DLL
+# for each, by its own name; the flat presets build FLAT in build-flat/.
+set(F4CF_RUNTIME "VR" CACHE STRING "The game the build is for: VR (Fallout 4 VR) or FLAT (flat Fallout 4)")
+
 # >>> Project
-set(NAME "CheatsToolsFO4VR")
-set(FRIENDLY_NAME "Cheats and Tools FO4 VR")
+if(F4CF_RUNTIME STREQUAL "FLAT")
+  set(NAME "CheatsToolsFO4")
+  set(FRIENDLY_NAME "Cheats and Tools FO4")
+  set(GAME_DATA_DIR "mod-flat")
+else()
+  set(NAME "CheatsToolsFO4VR")
+  set(FRIENDLY_NAME "Cheats and Tools FO4 VR")
+  set(GAME_DATA_DIR "mod-vr")
+endif()
 set(VERSION 0.1.0)
 
 message(">>> Start build for '${NAME}' v${VERSION}")
@@ -58,8 +69,6 @@ message(">>> Using found F4VR-CommonFramework in: '${F4VR_COMMON_FRAMEWORK_PATH_
 
 # >>> Build flags
 add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
-set(Boost_USE_STATIC_RUNTIME OFF CACHE BOOL "")
-set(Boost_USE_STATIC_LIBS ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG OFF)
 
@@ -80,12 +89,25 @@ source_group(TREE ${BUILD_DIR} FILES ${BUILD_DIR}/include/Version.h ${BUILD_DIR}
 file(GLOB_RECURSE headers CONFIGURE_DEPENDS "${SOURCE_DIR}/*.h")
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${SOURCE_DIR}/*.cpp")
 file(GLOB_RECURSE inls    CONFIGURE_DEPENDS "${SOURCE_DIR}/*.inl")
+# Each build leaves out the other runtime's files: the panel's game side, in the world with its wrist buttons
+# (GamePanelVR) or a window on the screen with its badge (GamePanelFlat). A shared file guards its VR lines with
+# #ifdef ENABLE_FALLOUT_VR.
+if(F4CF_RUNTIME STREQUAL "FLAT")
+  set(other_runtime "/src/game/GamePanelVR\\.")
+else()
+  set(other_runtime "/src/game/GamePanelFlat\\.")
+endif()
+foreach(pattern ${other_runtime})
+  list(FILTER headers EXCLUDE REGEX "${pattern}")
+  list(FILTER sources EXCLUDE REGEX "${pattern}")
+endforeach()
 source_group(TREE ${ROOT_DIR} FILES ${headers} ${sources} ${inls})
 
 # >>> Resource files
 list(APPEND resource_files
   "${ROOT_DIR}/data/config/${NAME}.toml"
   "${ROOT_DIR}/data/strings/CheatsToolsFO4_en.txt"
+  "${ROOT_DIR}/data/strings/CheatsToolsFO4_flat_en.txt"
   "${ROOT_DIR}/data/config/ConsoleShortcuts.toml"
 )
 # NOTE: Additional resources added here
@@ -235,6 +257,7 @@ add_custom_target(package_mod
           "-DPROJECT_VERSION=${PROJECT_VERSION}"
           "-DROOT_DIR=${ROOT_DIR}"
           "-DBUILD_DIR=${BUILD_DIR}"
+          "-DGAME_DATA_DIR=${GAME_DATA_DIR}"
           "-DTARGET_FILE=$<TARGET_FILE:${PROJECT_NAME}>"
           "-DTARGET_PDB_FILE=$<TARGET_PDB_FILE:${PROJECT_NAME}>"
           "-DCONFIG=$<CONFIG>"

@@ -1,0 +1,288 @@
+{
+  "minSchemaVersion": 1,
+  "modName": "CheatsToolsFO4",
+  "displayName": "Cheats and Tools FO4",
+  "help": "Cheats and tools for changing and testing the running game, from a panel on the screen.",
+  "category": "Utilities",
+  "specVersion": 1,
+  "f4sePluginRequirements": ["CheatsToolsFO4"],
+  "files": {
+    "config": {
+      "format": "toml",
+      "root": "myGames",
+      "path": "Mods_Config/CheatsToolsFO4/CheatsToolsFO4.toml",
+      "pathFromClientState": "configFile"
+    }
+  },
+  "defaultFile": "config",
+  "applies": "live",
+  "content": [
+    {
+      "type": "text",
+      "text": "<font color='#AAAAAA' size=13>Version: {clientState:modVersion}</font>",
+      "html": true
+    },
+    {
+      "type": "section",
+      "text": "About",
+      "content": [
+        {
+          "type": "text",
+          "text": "Change and test the running game: cheats, equipment, spawning, teleporting and the game's settings, then a sandbox and a developer toolkit. The panel opens from this menu's quick launch."
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
+      "text": "Panel",
+      "content": [
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Text size",
+          "help": "How large the panel's text is, with its rows: 1 is the panel at two thirds of the screen's height. Larger text makes a larger window.",
+          "default": 1.0,
+          "valueOptions": {
+            "min": 0.6,
+            "max": 1.6,
+            "step": 0.05
+          },
+          "storage": {
+            "path": ["Panel", "fTextSize"]
+          }
+        },
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Width",
+          "help": "How much of the screen's width the window takes. A wider window has more room for its rows. Moving and resizing the window with the mouse sets it too.",
+          "default": 0.6,
+          "valueOptions": {
+            "min": 0.2,
+            "max": 1.0,
+            "step": 0.01
+          },
+          "storage": {
+            "path": ["Panel", "fScreenWidth"]
+          }
+        },
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Height",
+          "help": "How much of the screen's height the window takes. A taller window has more room for its rows.",
+          "default": 0.667,
+          "valueOptions": {
+            "min": 0.2,
+            "max": 1.0,
+            "step": 0.01
+          },
+          "storage": {
+            "path": ["Panel", "fScreenHeight"]
+          }
+        },
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Horizontal place",
+          "help": "Where the window's middle is, from the screen's left edge (0) to its right edge (1). The window stays on the screen.",
+          "default": 0.5,
+          "valueOptions": {
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.01
+          },
+          "storage": {
+            "path": ["Panel", "fScreenX"]
+          }
+        },
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Vertical place",
+          "help": "Where the window's middle is, from the screen's top edge (0) to its bottom edge (1). The window stays on the screen.",
+          "default": 0.5,
+          "valueOptions": {
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.01
+          },
+          "storage": {
+            "path": ["Panel", "fScreenY"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": "Console",
+      "content": [
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Console in Survival",
+          "help": "Runs console commands from the panel in a Survival save too, and allows the game's console there for the session. Off, the panel refuses commands in Survival.",
+          "default": false,
+          "storage": {
+            "path": ["Console", "bConsoleInSurvival"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
+      "text": "Player",
+      "content": [
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "SPECIAL up to 11",
+          "help": "Player » Character's SPECIAL go up to 11, as the game's own cap with its bobbleheads and magazines. Off, they go up to 99.",
+          "default": true,
+          "storage": {
+            "path": ["Player", "bSpecialCapAt11"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
+      "text": "Items",
+      "content": [
+        {
+          "type": "slider",
+          "valueType": "int",
+          "text": "Magazines with a weapon",
+          "help": "How many magazines of its ammo come with a weapon you add from the panel, once per Add: 5 magazines of a 12-round pistol are 60 rounds. At most 500 rounds. 0 adds none.",
+          "default": 5,
+          "valueOptions": {
+            "min": 0,
+            "max": 20,
+            "step": 1
+          },
+          "storage": {
+            "path": ["Items", "iMagazinesWithWeapon"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "One item of each name",
+          "help": "The item browser lists one item of each name: the first in load order, a base item before the copies mods and quests make of it. Off, it lists every copy.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bCollapseSameNames"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Hide data items",
+          "help": "The item browser leaves out misc items that are mods' data records, as Sim Settlements 2's plans, and quest items with no value or weight. Off, they are listed in Misc's Quest & data group.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bHideDataItems"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Hide sorting tags",
+          "help": "The item browser shows names without the sorting tags an item-sorting mod puts before them, as [Ammo], and its search does not match them. The list is in name order without the tags either way.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bHideSortingTags"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Obtainable weapons and armor only",
+          "help": "The item browser lists only the weapons and armor the player can get in normal play: those a leveled list gives (loot, vendors), those a container or an NPC holds (a unique on its owner) and those a recipe makes. Ones placed in the world or given by a quest are left out too. Other items are all listed.",
+          "default": true,
+          "storage": {
+            "path": ["Items", "bObtainableOnly"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
+      "text": "Actors",
+      "content": [
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "One NPC of each name",
+          "help": "Actors » Spawn lists one NPC of each name: the leveled one, whose variant the game picks for your level, else the first in load order. Off, it lists every record of a name.",
+          "default": true,
+          "storage": {
+            "path": ["Actors", "bOneNpcOfEachName"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "section",
+      "text": "Developer",
+      "isCollapsible": true,
+      "collapsed": true,
+      "content": [
+        {
+          "type": "stepper",
+          "valueType": "int",
+          "text": "Log level",
+          "help": "How much the mod writes to its log.",
+          "default": 2,
+          "valueOptions": {
+            "options": [
+              {
+                "value": 2,
+                "text": "Info",
+                "help": "The basic log."
+              },
+              {
+                "value": 1,
+                "text": "Debug",
+                "help": "More logs, to find a problem."
+              },
+              {
+                "value": 0,
+                "text": "Trace",
+                "help": "A lot of logs, every frame. Slows the game."
+              }
+            ]
+          },
+          "storage": {
+            "path": ["Debug", "iLogLevel"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Test switch",
+          "help": "Shows a switch on Developer » Session that only writes to the log, to try the panel's switches, the front page and Reset.",
+          "default": false,
+          "storage": {
+            "path": ["Debug", "bShowTestSwitch"]
+          }
+        }
+      ]
+    }
+  ]
+}

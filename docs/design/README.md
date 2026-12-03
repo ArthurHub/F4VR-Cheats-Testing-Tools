@@ -1,6 +1,6 @@
 # Cheats and Tools FO4 VR design
 
-A toolkit for changing and testing the running game in Fallout 4 VR, without leaving the headset or typing console commands. One panel in the world, operated with a controller ray, for three purposes:
+A toolkit for changing and testing the running game in Fallout 4 VR and flat Fallout 4, without leaving the game or typing console commands. One panel, in the world operated with a controller ray in VR, a window on the screen operated with the mouse on flat, for three purposes:
 
 - **Cheating**: get past the game's limits, get equipment, change the character.
 - **Experimenting**: build encounters, change NPCs and the world, try the game's mechanics.
@@ -38,8 +38,8 @@ A proposed order, not dates or releases; when to release is decided separately. 
 
 | Principle | Meaning |
 | --- | --- |
-| Fallout 4 VR only | Flat Fallout 4 is not supported |
-| VR-native | Everything works in the headset. Pointing, grabbing and the world are the input: point at a thing to act on it, where Cheat Terminal acts on "the nearest" |
+| Fallout 4 VR first, flat too | One source builds a DLL for each game. VR leads the design; flat gets each feature its game allows, the panel a window on the screen |
+| VR-native | Everything works in the headset. Pointing, grabbing and the world are the input: point at a thing to act on it, where Cheat Terminal acts on "the nearest". On flat, the mouse and the crosshair take their place |
 | Immediate | A change takes effect as it is made, while the game keeps running |
 | From the load order | Items, perks, weather, map markers, factions, NPCs, quests come from the game data, so DLC and mods show without patches. A curated list of the mod's own ships as data the player can extend, only where the data lacks it (vendors, item groups such as bobbleheads, places without a map marker). Cheat Terminal's lists are not copied |
 | No console knowledge needed | Common operations need no command, form ID or engine term |
@@ -91,4 +91,4 @@ Its job is finding, inspecting, changing and testing the running game.
 | C++ namespace | `cheats_tools` |
 | Config | `Mods_Config\CheatsToolsFO4VR\CheatsToolsFO4VR.toml` |
 
-A flat Fallout 4 build, if one is made, follows Mods Config's pattern: **Cheats and Tools FO4**, `CheatsToolsFO4`, from the same source and namespace.
+The flat Fallout 4 build follows Mods Config's pattern: **Cheats and Tools FO4**, `CheatsToolsFO4` for the DLL, the plugin, the devbench tool and the config (`Mods_Config\CheatsToolsFO4\CheatsToolsFO4.toml` under `My Games\Fallout4`), from the same source and namespace.

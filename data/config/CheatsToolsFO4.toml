@@ -1,0 +1,105 @@
+[CheatsToolsFO4]
+#
+# ---------------
+# Live Reload:
+# Any change to the file while the game is running will be detected and applied immediately.
+# Useful to modify advanced settings and seeing the effects without restarting the game.
+
+
+[Panel]
+
+# The panel's window: its size and its place on the screen, and the size of its text.
+
+# The window's width and height as shares of the screen's, from 0.2 to 1, and its center from the screen's
+# left and top edges, from 0 to 1. Moving or resizing the window with the mouse writes them. A larger window
+# has more room for its rows, with the text at the same size. It is always kept on the screen, and at least
+# as large as the panel's layout at its text size.
+fScreenWidth = 0.6
+fScreenHeight = 0.667
+fScreenX = 0.5
+fScreenY = 0.5
+
+# The size of the panel's text, from 0.6 to 1.6: 1 is the panel at two thirds of the screen's height, as the
+# default window. Larger text makes a larger window.
+fTextSize = 1.0
+
+
+[Console]
+
+# Runs console commands from the panel in a Survival save too, where the game has no console. While on, the
+# game's own console is allowed in Survival for the session (bEnableConsoleMenuDuringSurvival), as Cheat
+# Terminal does. Off, the panel refuses commands in a Survival save.
+bConsoleInSurvival = false
+
+
+[Player]
+
+# Player » Character's SPECIAL go up to 11, as the game's own cap with its bobbleheads and magazines. Off,
+# they go up to 99.
+bSpecialCapAt11 = true
+
+
+[Items]
+
+# How many magazines of its ammo come with a weapon you add from the panel, once per Add: 5 magazines of
+# a 12-round pistol are 60 rounds. At most 500 rounds. 0 adds none.
+iMagazinesWithWeapon = 5
+
+# The item browser lists one item of each name: the first in load order, a base item before the copies mods
+# and quests make of it. A sorting tag before a name, as "[Ammo]", is not part of it. Off, it lists every copy.
+bCollapseSameNames = true
+
+# The item browser leaves out misc items that are mods' data records (Sim Settlements 2's plans and
+# settings) and quest items with no value or weight. Off, they are listed in Misc's Quest & data group.
+bHideDataItems = true
+
+# The item browser shows names without the sorting tags an item-sorting mod puts before them, as "[Ammo]",
+# and its search does not match them. The list is in name order without the tags either way.
+bHideSortingTags = true
+
+# The item browser lists only the weapons and armor the player can get in normal play: those a leveled list
+# gives (loot, vendors), those a container or an NPC holds (a unique on its owner) and those a recipe makes.
+# Ones placed in the world or given by a quest are in none, so they are left out too. Other items are all
+# listed. Off, it lists every weapon and armor.
+bObtainableOnly = true
+
+
+[Actors]
+
+# Actors » Spawn lists one NPC of each name: dozens of records share a name ("Raider"), and the game keeps
+# nothing else to tell them apart. The one listed is the leveled one, whose variant the game picks for your
+# level, else the first in load order. Off, it lists every record.
+bOneNpcOfEachName = true
+
+
+[Debug]
+
+# The level of log message to output; 2 - info (basic), 1 - debug (more logs), 0 - trace (A LOT of logs)
+iLogLevel = 2
+
+# Sets the spdlog output pattern for each normal log message.
+# Examples: "%H:%M:%S.%e %l: %v"; "%H:%M:%S %L [%s:%#]: %v"
+# Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/debug-config.md
+sLogPattern = "%H:%M:%S.%e %l [%-20!k] %v"
+
+# Mod-defined numeric scratch values for runtime experiments.
+fFlowFlag1 = 0.0
+fFlowFlag2 = 0.0
+fFlowFlag3 = 0.0
+
+# Mod-defined text scratch values.
+sFlowText1 = ""
+sFlowText2 = ""
+
+# Writes named game-state dumps to the mod log and removes each name after it runs.
+# Examples: ["geometry", "all_nodes"]
+# Timing: "perf_reset" starts a perf window, then "perf" logs what each part of the frame cost since.
+# Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/debug-config.md
+aDumpDataOnce = []
+
+# Shows a test switch on Developer » Session that only writes to the log, to try the panel's switches,
+# the front page's list of what is on, and Reset.
+bShowTestSwitch = false
+
+# Internal use for versioning
+iVersion = 1

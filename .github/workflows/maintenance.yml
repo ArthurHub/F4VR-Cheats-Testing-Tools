@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     # the config spec checker is a Windows exe of the framework, which this job does not check out: the build runs it
     env:
-      SKIP: config-spec-check
+      SKIP: config-spec-check,config-spec-check-flat
 
     steps:
       - name: Checkout pull request branch
