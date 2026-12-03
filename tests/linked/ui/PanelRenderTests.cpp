@@ -4,7 +4,9 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <map>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "Config.h"
@@ -19,8 +21,10 @@
 #include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
+#include "areas/player/PerksView.h"
 #include "areas/world/WeatherView.h"
 #include "favorites/FavoritesFile.h"
+#include "player/PerkChart.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 #include "ui/FavoriteStars.h"
@@ -538,6 +542,74 @@ TEST_CASE("Panel render: World » Weather, the Weather section folded, the ray o
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("world-weather-folded"));
+}
+
+namespace
+{
+    /**
+     * A perk record of Fallout4.esm, its form ID also its local one, of one rank or a rank of a chain.
+     */
+    player::PerkRecord perkRecord(const std::uint32_t formId, std::string name, std::optional<std::size_t> special, const int value = 0, std::optional<std::uint32_t> next = {},
+        const int level = 0)
+    {
+        return { .formId = formId,
+            .plugin = "Fallout4.esm",
+            .localId = formId,
+            .name = std::move(name),
+            .playable = true,
+            .level = level,
+            .next = next,
+            .special = special,
+            .specialValue = value };
+    }
+}
+
+TEST_CASE("Panel render: Player » Perks, Perception folded, the ray on Big Leagues", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    const player::PerkChart chart{ { perkRecord(0x1D2A, "Iron Fist", 0, 1, 0x1D2B),
+        perkRecord(0x1D2B, "Iron Fist", 0, 1, {}, 9),
+        perkRecord(0x1D2C, "Big Leagues", 0, 2, 0x1D2D),
+        perkRecord(0x1D2D, "Big Leagues", 0, 2, {}, 7),
+        perkRecord(0x1D2E, "Armorer", 0, 3),
+        perkRecord(0x1D30, "Pickpocket", 1, 1),
+        perkRecord(0x1D31, "Rifleman", 1, 2),
+        perkRecord(0x1D40, "Cap Collector", 3, 1),
+        perkRecord(0x1D50, "Fortune Finder", 6, 1),
+        perkRecord(0x1D51, "Scrounger", 6, 2),
+        perkRecord(0x1D60, "Gift of Gab", {}) } };
+    std::map<std::uint32_t, int> ranks{ { 0x1D2A, 2 }, { 0x1D50, 1 } };
+    const auto view = std::make_shared<areas::player::PerksView>(areas::player::PerksHost{ .chart =
+                                                                                               [&chart] {
+                                                                                                   return &chart;
+                                                                                               },
+        .rank =
+            [&ranks](const player::Perk& perk) {
+                return std::optional(ranks[perk.localId]);
+            },
+        .setRank =
+            [](const player::Perk&, int) {
+                return actions::ActionResult::done("Set.");
+            },
+        .rankText =
+            [](std::uint32_t) {
+                return std::string("Melee weapons do 20% more damage");
+            } });
+    panel.setAreas(
+        { { .id = "player", .pages = { { .id = "cheats" }, { .id = "character" }, { .id = "perks", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 2);
+    test_panel::drawFrames(panel, 3);
+    test_panel::pressTarget(panel, "row", "section:perception");
+    const auto at = test_panel::targetAt("row", "Fallout4.esm:0x1D2C");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("player-perks"));
 }
 
 TEST_CASE("Panel render: World » Difficulty, Hard, damage dealt 2.00x, the ray on it", "[.render]")

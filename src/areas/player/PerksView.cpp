@@ -1,23 +1,18 @@
 #include "PerksView.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <format>
-#include <utility>
-
-#include <imgui_internal.h>
 
 #include "PerkActions.h"
 
 #include "imgui/controls/Labelled.h"
-#include "imgui/controls/Rows.h"
 #include "imgui/controls/Sliders.h"
-#include "imgui/controls/Targets.h"
 #include "strings/Strings.h"
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
+#include "ui/SectionedListPane.h"
 
 using cheats_tools::player::OTHER_SECTION;
 using cheats_tools::player::Perk;
@@ -29,7 +24,6 @@ using cheats_tools::strings::g_strings;
 namespace
 {
     namespace controls = f4cf::imgui::controls;
-    using cheats_tools::ui::colors;
     using cheats_tools::ui::look;
 
     /**
@@ -63,23 +57,31 @@ namespace
 namespace cheats_tools::areas::player
 {
     /**
-     * The list of the chart's perks in the height given. Before the game's data is loaded it says the perks are read
-     * then.
+     * The list of the chart's perks in the height given, in sections folding by SPECIAL. Before the game's data is
+     * loaded it says the perks are read then; with no perk, that the search found none.
      */
     std::optional<ui::PointedRow> PerksView::draw(const float width, const float height)
     {
         const auto pos = ImGui::GetCursorScreenPos();
         const auto chart = _host.chart();
         if (!chart) {
-            ui::drawMutedText(g_strings.get("perks.notReadYet"), width);
-            return std::nullopt;
-        }
-        if (_stale || _shownChart != chart) {
+            _list.clear();
+            _shown.clear();
+        } else if (_list.stale() || _shownChart != chart) {
             refresh(*chart);
         }
         // the list reaches into the room of the content pane's scroll bar, which does not show, so its own scroll bar is
         // at the pane's edge, as the item browser's
-        auto pointed = drawList(*chart, pos, ImGui::GetContentRegionAvail().x, (std::max)(look().controlHeight, height));
+        auto pointed = ui::drawSectionedList(_list,
+            { .id = "PerkRows",
+                .size = ImVec2(ImGui::GetContentRegionAvail().x, (std::max)(look().controlHeight, height)),
+                .headingHelp = "perks.section",
+                .empty = g_strings.get(!chart                  ? "perks.notReadYet"
+                                       : _list.query().empty() ? "perks.none"
+                                                               : "perks.nothingMatches"),
+                .drawRow = [&](const std::size_t section, const std::size_t row, const float rowWidth) {
+                    return drawPerk(*chart, _sections[section].perks[row], rowWidth);
+                } });
         ImGui::SetCursorScreenPos(pos);
         ImGui::Dummy(ImVec2(width, height));
         return pointed;
@@ -91,9 +93,7 @@ namespace cheats_tools::areas::player
      */
     std::size_t PerksView::search(const search::SearchQuery& query)
     {
-        _query = query;
-        _searchFolded.clear();
-        _stale = true;
+        _list.setQuery(query);
         if (query.empty()) {
             return 0;
         }
@@ -103,121 +103,29 @@ namespace cheats_tools::areas::player
 
     void PerksView::shown([[maybe_unused]] const bool searching)
     {
-        _stale = true;
+        _list.markStale();
     }
 
     /**
      * Takes the list's sections again: each section of the chart with the perks the query finds, a section with none
-     * left out. A change of what it lists starts it at its top.
+     * left out.
      */
     void PerksView::refresh(const PerkChart& chart)
     {
         _sections.clear();
         _shown.clear();
+        std::vector<ui::ListSection> sections;
         for (std::size_t section = 0; section < SECTION_COUNT; ++section) {
-            auto perks = chart.find(section, _query);
+            auto perks = chart.find(section, _list.query());
             if (perks.empty()) {
                 continue;
             }
+            sections.push_back({ .id = std::string(SECTION_IDS[section]), .name = sectionName(section), .count = perks.size(), .rows = perks.size() });
             _shown.insert(_shown.end(), perks.begin(), perks.end());
             _sections.push_back({ .section = section, .perks = std::move(perks) });
         }
+        _list.setSections(std::move(sections), ui::Headings::Folding);
         _shownChart = &chart;
-        _stale = false;
-        _scrollToTop = true;
-    }
-
-    std::set<std::size_t>& PerksView::folds()
-    {
-        return _query.empty() ? _folded : _searchFolded;
-    }
-
-    /**
-     * The list in a scrolling pane of its own, by section: each section's folding heading, then its perks a row and a
-     * gap apart, a folded section's left out. Only the lines in sight are drawn. With no perk it says the search found
-     * none.
-     */
-    std::optional<ui::PointedRow> PerksView::drawList(const PerkChart& chart, const ImVec2& pos, const float width, const float height)
-    {
-        std::optional<ui::PointedRow> pointed;
-        ImGui::SetCursorScreenPos(pos);
-        if (ImGui::BeginChild("PerkRows", ImVec2(width, height), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
-            if (std::exchange(_scrollToTop, false)) {
-                ImGui::SetScrollY(0.0f);
-            }
-            if (_shown.empty()) {
-                ui::drawMutedText(g_strings.get(_query.empty() ? "perks.none" : "perks.nothingMatches"), controls::rowWidth());
-            } else {
-                const float rowWidth = controls::rowWidth();
-                const float left = ImGui::GetCursorPosX();
-                const float base = ImGui::GetCursorPosY();
-                const float top = ImGui::GetScrollY() - base;
-                const float bottom = top + ImGui::GetWindowHeight();
-                const auto inSight = [&](const float lineTop) {
-                    return lineTop + look().controlHeight >= top && lineTop <= bottom;
-                };
-                float y = 0.0f;
-                for (const auto& section : _sections) {
-                    if (inSight(y)) {
-                        ImGui::SetCursorPos(ImVec2(left, base + y));
-                        if (auto headingPointed = drawHeading(section, rowWidth)) {
-                            pointed = std::move(headingPointed);
-                        }
-                    }
-                    y += look().controlHeight;
-                    if (folds().contains(section.section)) {
-                        continue;
-                    }
-                    for (const auto place : section.perks) {
-                        if (inSight(y)) {
-                            ImGui::SetCursorPos(ImVec2(left, base + y));
-                            if (auto rowPointed = drawPerk(chart, place, rowWidth)) {
-                                pointed = std::move(rowPointed);
-                            }
-                        }
-                        y += look().controlHeight + look().space2;
-                    }
-                }
-                // the list's whole height, which its scroll bar is of
-                ImGui::SetCursorPosY(base + y);
-                ImGui::Dummy(ImVec2(0.0f, 0.0f));
-            }
-        }
-        ImGui::EndChild();
-        return pointed;
-    }
-
-    /**
-     * A section's folding heading at the cursor, with how many perks it shows; a press folds or opens it.
-     */
-    std::optional<ui::PointedRow> PerksView::drawHeading(const Section& section, const float width)
-    {
-        std::optional<ui::PointedRow> pointed;
-        const auto pos = ImGui::GetCursorScreenPos();
-        const auto id = std::string(SECTION_IDS[section.section]);
-        auto& foldedSections = folds();
-        bool folded = foldedSections.contains(section.section);
-        ImGui::PushID(id.c_str());
-        const auto row = controls::addFoldingRow("##section", folded);
-        ImGui::PopID();
-        if (row.pressed) {
-            controls::get().pulse();
-            if (folded) {
-                foldedSections.insert(section.section);
-            } else {
-                foldedSections.erase(section.section);
-            }
-        }
-        const auto name = sectionName(section.section);
-        if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(section.perks.size()), .color = colors().muted } };
-            controls::drawFoldingHeading(name, pos, width, folded, counts);
-            controls::targets().add(controls::target::ROW, "section:" + id, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = name, .help = g_strings.format(folded ? "perks.section.helpFolded" : "perks.section.help", section.perks.size()) };
-        }
-        return pointed;
     }
 
     /**
@@ -230,7 +138,7 @@ namespace cheats_tools::areas::player
         std::optional<ui::PointedRow> pointed;
         const auto& perk = chart.perks()[place];
         const auto key = perkKey(perk);
-        const auto found = ui::foundIn(_query, perk.name);
+        const auto found = ui::foundIn(_list.query(), perk.name);
         const auto rank = shownRank(perk, place);
         const int ranks = static_cast<int>(perk.ranks.size());
         const controls::Labelled row{ .mark = _resultPerk == place ? _result.mark() : controls::Mark::None,

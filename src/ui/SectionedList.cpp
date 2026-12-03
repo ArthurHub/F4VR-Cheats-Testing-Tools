@@ -1,0 +1,116 @@
+#include "SectionedList.h"
+
+namespace cheats_tools::ui
+{
+    /**
+     * Keeps the panel's query: the list is taken again for it, and the sections folded while it is typed start open.
+     */
+    void SectionedList::setQuery(search::SearchQuery query)
+    {
+        _query = std::move(query);
+        _searchFolded.clear();
+        _stale = true;
+    }
+
+    /**
+     * Nothing to list, as before the game's data is loaded: no section, and stale, so the view takes the list once it
+     * has one.
+     */
+    void SectionedList::clear()
+    {
+        _sections.clear();
+        _stale = true;
+    }
+
+    /**
+     * The sections the view took for the query, in the order they are drawn, each under the one before it where it is
+     * deeper. A list taken again starts at its top.
+     */
+    void SectionedList::setSections(std::vector<ListSection> sections, const Headings headings)
+    {
+        _sections = std::move(sections);
+        _headings = headings;
+        _stale = false;
+        _scrollToTop = true;
+    }
+
+    /**
+     * Whether the list must scroll to its top, once after it is taken again.
+     */
+    bool SectionedList::takeScrollToTop()
+    {
+        return std::exchange(_scrollToTop, false);
+    }
+
+    /**
+     * The folds in use: those kept, or while there is a query, those made since it was typed.
+     */
+    const std::set<std::string, std::less<>>& SectionedList::folds() const
+    {
+        return _query.empty() ? _folded : _searchFolded;
+    }
+
+    /**
+     * Whether a section is folded; never with headings that do not fold.
+     */
+    bool SectionedList::folded(const std::string_view id) const
+    {
+        return _headings == Headings::Folding && folds().contains(id);
+    }
+
+    /**
+     * Folds a section or opens it, in the folds in use; nothing with headings that do not fold.
+     */
+    void SectionedList::toggle(const std::string& id)
+    {
+        if (_headings != Headings::Folding) {
+            return;
+        }
+        auto& folds = _query.empty() ? _folded : _searchFolded;
+        if (!folds.erase(id)) {
+            folds.insert(id);
+        }
+    }
+
+    /**
+     * The lines to draw for the part of the list in sight, from `top` to `bottom` (from the list's top), after a block
+     * `lead` tall: each section's heading where it has one, then its rows, a folded section's rows and the sections
+     * under it left out. A line is in sight while any of it is; the pinned row is drawn wherever it is, as a text
+     * input needs to be drawn each frame.
+     */
+    ListLayout SectionedList::layout(const float top, const float bottom, const LineHeights& heights, const float lead, const std::optional<ListRow> pinned) const
+    {
+        ListLayout layout;
+        const auto inSight = [&](const float y, const float height) {
+            return y + height >= top && y <= bottom;
+        };
+        float y = lead;
+        // the depth of the folded section whose sections under it are left out
+        std::optional<int> foldedAt;
+        for (std::size_t place = 0; place < _sections.size(); ++place) {
+            const auto& section = _sections[place];
+            if (foldedAt && section.depth > *foldedAt) {
+                continue;
+            }
+            foldedAt.reset();
+            if (_headings != Headings::None) {
+                if (inSight(y, heights.heading)) {
+                    layout.lines.push_back({ .section = place, .y = y });
+                }
+                y += heights.heading;
+            }
+            if (folded(section.id)) {
+                foldedAt = section.depth;
+                continue;
+            }
+            for (std::size_t row = 0; row < section.rows; ++row) {
+                if (inSight(y, heights.row) || pinned == ListRow{ place, row }) {
+                    layout.lines.push_back({ .section = place, .row = row, .y = y });
+                }
+                y += heights.row;
+            }
+        }
+        layout.height = y;
+        return layout;
+    }
+}

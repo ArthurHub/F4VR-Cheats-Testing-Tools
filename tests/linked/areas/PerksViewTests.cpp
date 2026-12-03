@@ -203,21 +203,14 @@ TEST_CASE("PerksView: a change the game refuses keeps its result with the row")
     CHECK(setup.panel.helpLine().text().find("Not changed: no player.") != std::string::npos);
 }
 
-TEST_CASE("PerksView: the search lists only the perks it finds, and opens a folded section it finds them in")
+TEST_CASE("PerksView: the search lists only the perks it finds")
 {
     TestSetup setup;
-    pressTarget(setup.panel, ROW, "section:strength");
-    drawFrames(setup.panel, 2);
 
     setup.panel.setSearchQuery("lea");
     drawFrames(setup.panel, 2);
     CHECK(setup.shownNames() == std::vector<std::string>{ "Big Leagues" });
     CHECK(targetAt(ROW, "Fallout4.esm:0x101"));
-
-    // the fold comes back as the search is cleared
-    setup.panel.setSearchQuery("");
-    drawFrames(setup.panel, 2);
-    CHECK_FALSE(targetAt(ROW, "Fallout4.esm:0x201"));
 }
 
 TEST_CASE("PerksView: the area list's search counts the perks it finds")

@@ -5,7 +5,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -15,6 +14,7 @@
 #include "player/PerkChart.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 
 namespace cheats_tools::areas::player
 {
@@ -78,28 +78,19 @@ namespace cheats_tools::areas::player
         };
 
         void refresh(const cheats_tools::player::PerkChart& chart);
-        std::set<std::size_t>& folds();
-        std::optional<ui::PointedRow> drawList(const cheats_tools::player::PerkChart& chart, const ImVec2& pos, float width, float height);
-        std::optional<ui::PointedRow> drawHeading(const Section& section, float width);
         std::optional<ui::PointedRow> drawPerk(const cheats_tools::player::PerkChart& chart, std::size_t place, float width);
         std::optional<int> shownRank(const cheats_tools::player::Perk& perk, std::size_t place);
         void setRank(const cheats_tools::player::Perk& perk, std::size_t place, int rank);
         std::string help(const cheats_tools::player::Perk& perk, int rank) const;
 
         PerksHost _host;
-        search::SearchQuery _query;
 
-        // the sections with perks the query finds, and those perks in the list's order, taken again as the query or
-        // the chart changes
+        // the list's query, sections and folds; and the perks of each section that the query finds, and all of them in
+        // the list's order, taken again as the query or the chart changes
+        ui::SectionedList _list;
         std::vector<Section> _sections;
         std::vector<std::size_t> _shown;
         const cheats_tools::player::PerkChart* _shownChart = nullptr;
-        bool _stale = true;
-        bool _scrollToTop = false;
-
-        // the folded sections, kept for the session; and those folded while the query is typed, which start open
-        std::set<std::size_t> _folded;
-        std::set<std::size_t> _searchFolded;
 
         // the ranks rows set, by the perk's place, until the game's read agrees
         std::map<std::size_t, SetRank> _setRanks;

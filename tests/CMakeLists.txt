@@ -33,6 +33,7 @@ add_executable(${PROJECT_NAME}_tests
   strings/StringsTests.cpp
   ui/FavoriteStarsTests.cpp
   ui/NavigationTests.cpp
+  ui/SectionedListTests.cpp
   world/GameDateTests.cpp
   world/WeatherListTests.cpp
   # the plain-std sources under test, as ${SOURCE_DIR}/<area>/<file>.cpp
@@ -58,6 +59,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/strings/Translations.cpp
   ${SOURCE_DIR}/ui/FavoriteStars.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
+  ${SOURCE_DIR}/ui/SectionedList.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
   ${SOURCE_DIR}/world/WeatherList.cpp
 )
@@ -163,6 +165,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/ui/NameRow.cpp
   ${SOURCE_DIR}/ui/Navigation.cpp
   ${SOURCE_DIR}/ui/Rows.cpp
+  ${SOURCE_DIR}/ui/SectionedList.cpp
+  ${SOURCE_DIR}/ui/SectionedListPane.cpp
   ${SOURCE_DIR}/ui/ToolPanel.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
   ${SOURCE_DIR}/world/WeatherList.cpp
