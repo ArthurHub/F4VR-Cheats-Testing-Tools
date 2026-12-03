@@ -187,6 +187,16 @@ TEST_CASE("Items: a sorting tag before a name is not part of it")
     CHECK(withoutTag("[Broken name") == "[Broken name");
 }
 
+TEST_CASE("Items: the components a sorter lists after a name are not part of it")
+{
+    CHECK(withoutTag("[Scrap] Typewriter{{{Gear, Screw, Spring}}}") == "Typewriter");
+    CHECK(withoutTag("Gold Bar {{{Gold}}}") == "Gold Bar");
+    CHECK(withoutTag("{{{Aluminum}}}") == "{{{Aluminum}}}");
+    CHECK(withoutTag("[Scrap] {{{Steel}}}") == "[Scrap] {{{Steel}}}");
+    CHECK(withoutTag("Odd{{{}}}") == "Odd");
+    CHECK(withoutTag("Odd}}}") == "Odd}}}");
+}
+
 namespace
 {
     /**
@@ -286,6 +296,19 @@ TEST_CASE("Items: hidden sorting tags are not in the names shown or searched")
     CHECK(index.name(buffout[0]) == "Buffout");
     CHECK(index.find(0, 0, SearchQuery("chem")).empty());
     CHECK(index.find(0, 0, SearchQuery("buffout")).size() == 1);
+}
+
+TEST_CASE("Items: hidden component tags are not in the names shown or searched")
+{
+    ItemIndex index(plugins(), groups(), { { .formId = 0x00059B32, .plugin = 0, .type = ItemType::Misc, .name = "[Scrap] Wrench{{{Steel}}}" } });
+    REQUIRE(index.find(0, 0, SearchQuery("steel")).size() == 1);
+
+    index.setOptions({ .hideTags = true });
+
+    const auto wrench = index.find(0, 0, SearchQuery("wrench"));
+    REQUIRE(wrench.size() == 1);
+    CHECK(index.name(wrench[0]) == "Wrench");
+    CHECK(index.find(0, 0, SearchQuery("steel")).empty());
 }
 
 TEST_CASE("Items: every item of a filter is each item of a name and the data items, whatever the options")

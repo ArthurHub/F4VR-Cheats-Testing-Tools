@@ -25,12 +25,19 @@ namespace
 namespace cheats_tools::items
 {
     /**
-     * A name without the sorting tags an item-sorting mod puts before it, "[Ammo] Mini Nuke" as "Mini Nuke": each
-     * leading "[...]" and the spaces after it. A name that is nothing but tags is kept whole.
+     * A name without the sorting tags an item-sorting mod puts around it: each leading "[...]" and the spaces after it,
+     * and a trailing "{{{...}}}", the components FallUI's sorter lists for its icons ("[Scrap] Wrench{{{Steel}}}" as
+     * "Wrench"). A name that is nothing but tags is kept whole.
      */
     std::string_view withoutTag(const std::string_view name)
     {
         auto rest = name;
+        if (rest.ends_with("}}}")) {
+            if (const auto open = rest.rfind("{{{"); open != std::string_view::npos && open + 3 <= rest.size() - 3) {
+                rest = rest.substr(0, open);
+                rest.remove_suffix(rest.size() - std::min(rest.find_last_not_of(' ') + 1, rest.size()));
+            }
+        }
         while (rest.starts_with('[')) {
             const auto close = rest.find(']');
             if (close == std::string_view::npos) {
@@ -80,12 +87,13 @@ namespace cheats_tools::items
         _entries.reserve(entries.size());
         _names.reserve(entries.size());
         _bareNames.reserve(entries.size());
-        _tagLengths.reserve(entries.size());
+        _bareRanges.reserve(entries.size());
         _nameIds.reserve(entries.size());
         for (const auto place : order) {
             const bool sameName = !_bareNames.empty() && bareNames[place].text() == _bareNames.back().text();
             _nameIds.push_back(_nameIds.empty() ? 0 : _nameIds.back() + (sameName ? 0 : 1));
-            _tagLengths.push_back(entries[place].name.size() - withoutTag(entries[place].name).size());
+            const auto bare = withoutTag(entries[place].name);
+            _bareRanges.emplace_back(static_cast<std::size_t>(bare.data() - entries[place].name.data()), bare.size());
             _entries.push_back(std::move(entries[place]));
             _names.push_back(std::move(names[place]));
             _bareNames.push_back(std::move(bareNames[place]));
@@ -272,7 +280,7 @@ namespace cheats_tools::items
             return {};
         }
         const std::string_view name = _entries[place].name;
-        return _options.hideTags ? name.substr(_tagLengths[place]) : name;
+        return _options.hideTags ? name.substr(_bareRanges[place].first, _bareRanges[place].second) : name;
     }
 
     /**

@@ -194,10 +194,11 @@ namespace cheats_tools::items
         std::vector<ItemPlugin> _plugins;
         std::vector<ItemGroupDef> _groups;
         std::vector<ItemEntry> _entries;
-        // each item's name as the search folds it, with its sorting tag and without, and the tag's length in bytes
+        // each item's name as the search folds it, with its sorting tags and without, and the name without them as an
+        // offset and a length in bytes within the name
         std::vector<search::FoldedName> _names;
         std::vector<search::FoldedName> _bareNames;
-        std::vector<std::size_t> _tagLengths;
+        std::vector<std::pair<std::size_t, std::size_t>> _bareRanges;
         // each item's name without its sorting tag, by a number that items of the same name share
         std::vector<std::uint32_t> _nameIds;
         std::vector<ItemSource> _sources;
