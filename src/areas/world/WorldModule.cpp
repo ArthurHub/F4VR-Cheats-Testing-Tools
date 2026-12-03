@@ -40,21 +40,21 @@ namespace cheats_tools::areas::world
      */
     ui::Area WorldModule::panelArea() const
     {
-        auto difficultyRow = valueRow(DIFFICULTY, "");
+        auto difficultyRow = ui::PageRow{ .actionId = DIFFICULTY, .section = "" };
         difficultyRow.note = difficultyNote;
         // dealt before taken, as the notes say them
-        auto takenRow = valueRow(DAMAGE_TAKEN, "");
+        auto takenRow = ui::PageRow{ .actionId = DAMAGE_TAKEN, .section = "" };
         takenRow.note = damageNote;
         return { .id = "world",
             .pages = { { .id = "time",
-                           .rows = { valueRow(HOUR, "date"),
-                               valueRow(DAY, "date"),
-                               valueRow(MONTH, "date"),
-                               valueRow(YEAR, "date"),
-                               switchRow(FREEZE_TIME, "flow"),
-                               valueRow(TIMESCALE, "flow") } },
+                           .rows = { ui::PageRow{ .actionId = HOUR, .section = "date" },
+                               ui::PageRow{ .actionId = DAY, .section = "date" },
+                               ui::PageRow{ .actionId = MONTH, .section = "date" },
+                               ui::PageRow{ .actionId = YEAR, .section = "date" },
+                               ui::PageRow{ .actionId = FREEZE_TIME, .section = "flow" },
+                               ui::PageRow{ .actionId = TIMESCALE, .section = "flow" } } },
                 { .id = "weather", .view = _weatherView },
-                { .id = "difficulty", .rows = { std::move(difficultyRow), valueRow(DAMAGE_DEALT, ""), std::move(takenRow) } } } };
+                { .id = "difficulty", .rows = { std::move(difficultyRow), ui::PageRow{ .actionId = DAMAGE_DEALT, .section = "" }, std::move(takenRow) } } } };
     }
 
     /**

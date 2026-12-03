@@ -60,9 +60,8 @@ namespace
                               result.data = { { "added", added } };
                               return result;
                           } });
-            panel.setAreas({ { .id = "testing",
-                .pages = { { .id = "switches", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch } } },
-                    { .id = "actions", .rows = { { .actionId = "test.add" } } } } } });
+            panel.setAreas(
+                { { .id = "testing", .pages = { { .id = "switches", .rows = { { .actionId = "test.switch" } } }, { .id = "actions", .rows = { { .actionId = "test.add" } } } } } });
             tool.setHost({ .isOpen =
                                [this] {
                                    return open;

@@ -41,7 +41,7 @@ namespace cheats_tools::areas::developer
     {
         std::vector<ui::PageRow> sessionRows{ { .actionId = WHERE_AM_I }, { .actionId = SAVE } };
         if (g_config.showTestSwitch) {
-            sessionRows.push_back({ .actionId = TEST_SWITCH, .kind = ui::RowKind::Switch });
+            sessionRows.push_back({ .actionId = TEST_SWITCH });
         }
         return { .id = "developer", .pages = { { .id = "session", .rows = std::move(sessionRows) }, { .id = "console", .view = _consoleView } } };
     }

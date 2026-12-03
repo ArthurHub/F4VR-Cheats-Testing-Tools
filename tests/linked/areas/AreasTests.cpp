@@ -140,7 +140,7 @@ TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch onl
     session = areaOf(made.areas(), "developer").pages[0];
     REQUIRE(session.rows.size() == 3);
     CHECK(session.rows[2].actionId == areas::developer::TEST_SWITCH);
-    CHECK(session.rows[2].kind == ui::RowKind::Switch);
+    CHECK(ui::rowKindOf(*made.registry.find(session.rows[2].actionId)) == ui::RowKind::Switch);
     g_config.showTestSwitch = false;
 }
 
@@ -163,7 +163,7 @@ TEST_CASE("Areas: Player's Cheats page is the cheats' switches in their sections
     for (std::size_t place = 0; place < expected.size(); ++place) {
         CHECK(cheats.rows[place].actionId == expected[place].first);
         CHECK(cheats.rows[place].section == expected[place].second);
-        CHECK(cheats.rows[place].kind == ui::RowKind::Switch);
+        CHECK(ui::rowKindOf(*made.registry.find(cheats.rows[place].actionId)) == ui::RowKind::Switch);
     }
 }
 
@@ -190,7 +190,7 @@ TEST_CASE("Areas: the Character page has the player's values in their sections, 
     REQUIRE(character.rows.size() == expected.size());
     for (std::size_t place = 0; place < expected.size(); ++place) {
         CHECK(character.rows[place].actionId == std::get<0>(expected[place]));
-        CHECK(character.rows[place].kind == std::get<1>(expected[place]));
+        CHECK(ui::rowKindOf(*made.registry.find(character.rows[place].actionId)) == std::get<1>(expected[place]));
         CHECK(character.rows[place].section == std::get<2>(expected[place]));
     }
     CHECK(character.rows[16].stops == std::vector<int>{ 100, 250, 500, 1000, 2500, 5000, 10000, 25000 });
@@ -212,7 +212,7 @@ TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the t
     REQUIRE(time.rows.size() == expected.size());
     for (std::size_t place = 0; place < expected.size(); ++place) {
         CHECK(time.rows[place].actionId == std::get<0>(expected[place]));
-        CHECK(time.rows[place].kind == std::get<1>(expected[place]));
+        CHECK(ui::rowKindOf(*made.registry.find(time.rows[place].actionId)) == std::get<1>(expected[place]));
         CHECK(time.rows[place].section == std::get<2>(expected[place]));
     }
 }
@@ -231,7 +231,7 @@ TEST_CASE("Areas: World's Difficulty page has the difficulty and the damage mult
     CHECK_FALSE(difficulty.rows[1].note);
     CHECK(difficulty.rows[2].note);
     for (const auto& row : difficulty.rows) {
-        CHECK(row.kind == ui::RowKind::Value);
+        CHECK(ui::rowKindOf(*made.registry.find(row.actionId)) == ui::RowKind::Value);
         CHECK(row.section.empty());
     }
 }

@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "actions/Action.h"
 #include "strings/Strings.h"
 
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
@@ -28,13 +29,25 @@ namespace cheats_tools::ui
     };
 
     /**
-     * A row of a page, by the id of the action it runs. A row whose action is not registered is left out. A row with a
+     * The kind of row an action draws as: a temporary action that tells `isOn` a switch, one that reads its value
+     * (`readValue`) a value row, any other an action row.
+     */
+    inline RowKind rowKindOf(const actions::Action& action)
+    {
+        if (action.actionClass == actions::ActionClass::Temporary && action.isOn) {
+            return RowKind::Switch;
+        }
+        return action.readValue ? RowKind::Value : RowKind::Action;
+    }
+
+    /**
+     * A row of a page, by the id of the action it runs, drawn as the kind its action is (`rowKindOf`). A row whose action
+     * is not registered is left out. A row with a
      * section starts that section's heading where the row before it is in another, so a section's rows go together.
      */
     struct PageRow
     {
         std::string actionId;
-        RowKind kind = RowKind::Action;
         std::string section;
         // an action row's amounts, which it runs its action's `count` with; none for a plain button
         std::vector<int> stops;

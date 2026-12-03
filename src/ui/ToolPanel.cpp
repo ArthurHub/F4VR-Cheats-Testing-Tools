@@ -604,7 +604,8 @@ namespace cheats_tools::ui
             const auto key = actionKey(action->id);
             const auto name = g_strings.get(key);
             const auto nameFound = foundIn(_searchQuery, name);
-            if (pageRow.kind == RowKind::Switch) {
+            const auto kind = rowKindOf(*action);
+            if (kind == RowKind::Switch) {
                 const bool on = action->isOn && action->isOn();
                 const RowFavorite favorite{ .action = action->id };
                 const auto row = drawSwitchRow({ .name = name, .on = on, .mark = _rowResults[action->id].mark(), .found = nameFound, .key = action->id, .favorite = &favorite });
@@ -617,7 +618,7 @@ namespace cheats_tools::ui
                 } else if (row.hovered) {
                     drawn.pointed = pointedRow(name, optionalText(key + ".help"), action->id);
                 }
-            } else if (pageRow.kind == RowKind::Value) {
+            } else if (kind == RowKind::Value) {
                 const auto detail = drawValueRow(*action, name, nameFound);
                 if (ImGui::IsItemHovered()) {
                     auto help = optionalText(key + ".help");

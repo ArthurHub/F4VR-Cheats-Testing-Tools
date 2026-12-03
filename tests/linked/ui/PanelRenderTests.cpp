@@ -244,7 +244,7 @@ namespace
      */
     std::vector<ui::Area> frontPageAreas()
     {
-        return { { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode", .kind = ui::RowKind::Switch } } }, { .id = "character" } } },
+        return { { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode" } } }, { .id = "character" } } },
             { .id = "world", .pages = { { .id = "time" }, { .id = "difficulty" } } },
             { .id = "developer", .pages = { { .id = "session" } } } };
     }
@@ -691,14 +691,12 @@ TEST_CASE("Panel render: World » Difficulty, Hard, damage dealt 2.00x, the ray 
                          .pages = { { .id = "time" },
                              { .id = "difficulty",
                                  .rows = { { .actionId = "world.difficulty",
-                                               .kind = ui::RowKind::Value,
                                                .note =
                                                    [] {
                                                        return std::string("Hard: you deal 0.75\u00d7 damage and take 1.50\u00d7.");
                                                    } },
-                                     { .actionId = "world.damageDealt", .kind = ui::RowKind::Value },
+                                     { .actionId = "world.damageDealt" },
                                      { .actionId = "world.damageTaken",
-                                         .kind = ui::RowKind::Value,
                                          .note =
                                              [] {
                                                  return std::string("With yours on top: you deal 1.50\u00d7 damage and take 1.50\u00d7.");
@@ -800,7 +798,7 @@ TEST_CASE("Panel render: Favorites, God mode on, World folded, the ray on Gauss 
                 } });
     panel.setAreas({ { .id = "favorites", .pages = { { .id = "favorites", .view = view } }, .onePage = true },
         { .id = "items", .pages = { { .id = "browser" }, { .id = "bulk" } } },
-        { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode", .kind = ui::RowKind::Switch } } }, { .id = "character" } } },
+        { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode" } } }, { .id = "character" } } },
         { .id = "navigation", .pages = { { .id = "markers" }, { .id = "bookmarks" } } },
         { .id = "world", .pages = { { .id = "time" }, { .id = "weather" } } },
         { .id = "actors", .pages = { { .id = "spawn" } } },

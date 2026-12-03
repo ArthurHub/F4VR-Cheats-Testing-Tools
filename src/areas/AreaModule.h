@@ -68,17 +68,6 @@ namespace cheats_tools::areas
         {}
 
     protected:
-        // a row of an action's switch, and of a value's slider, in a section of its page
-        static ui::PageRow switchRow(const char* actionId, const char* section)
-        {
-            return { .actionId = actionId, .kind = ui::RowKind::Switch, .section = section };
-        }
-
-        static ui::PageRow valueRow(const char* actionId, const char* section)
-        {
-            return { .actionId = actionId, .kind = ui::RowKind::Value, .section = section };
-        }
-
         ModuleContext _context;
     };
 }

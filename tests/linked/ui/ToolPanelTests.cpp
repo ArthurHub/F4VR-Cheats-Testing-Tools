@@ -66,7 +66,7 @@ namespace
                               return actions::ActionResult::done("Pinged.");
                           } });
             panel.setAreas({ { .id = "testing",
-                                 .pages = { { .id = "switches", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch } } },
+                                 .pages = { { .id = "switches", .rows = { { .actionId = "test.switch" } } },
                                      { .id = "actions", .rows = { { .actionId = "test.ping" }, { .actionId = "test.missing" } } } } },
                 { .id = "developer", .pages = { { .id = "session", .rows = { { .actionId = "test.ping" } } } } } });
             panel.setActions({ .minimize =
@@ -112,9 +112,8 @@ TEST_CASE("ToolPanel: a section's heading comes before its first row")
 {
     TestSetup setup;
     setup.panel.setAreas({ { .id = "testing",
-        .pages = { { .id = "plain", .rows = { { .actionId = "test.ping" }, { .actionId = "test.switch", .kind = ui::RowKind::Switch } } },
-            { .id = "sections",
-                .rows = { { .actionId = "test.ping", .section = "first" }, { .actionId = "test.switch", .kind = ui::RowKind::Switch, .section = "second" } } } } } });
+        .pages = { { .id = "plain", .rows = { { .actionId = "test.ping" }, { .actionId = "test.switch" } } },
+            { .id = "sections", .rows = { { .actionId = "test.ping", .section = "first" }, { .actionId = "test.switch", .section = "second" } } } } } });
     const auto gap = [&](const std::size_t page) {
         setup.panel.openPage(0, page);
         drawFrames(setup.panel, 2);
@@ -339,8 +338,7 @@ TEST_CASE("ToolPanel: the search keeps the pages with a match, and the open page
 TEST_CASE("ToolPanel: a page found by the search shows only its rows that match")
 {
     TestSetup setup;
-    setup.panel.setAreas({ { .id = "testing",
-        .pages = { { .id = "both", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch }, { .actionId = "test.ping" } } }, { .id = "other" } } } });
+    setup.panel.setAreas({ { .id = "testing", .pages = { { .id = "both", .rows = { { .actionId = "test.switch" }, { .actionId = "test.ping" } } }, { .id = "other" } } } });
     setup.panel.openPage(0, 0);
     setup.panel.setSearchQuery("switch");
     drawFrames(setup.panel, 2);
@@ -352,8 +350,7 @@ TEST_CASE("ToolPanel: a page found by the search shows only its rows that match"
 TEST_CASE("ToolPanel: Back empties the search first, and the page is whole again")
 {
     TestSetup setup;
-    setup.panel.setAreas({ { .id = "testing",
-        .pages = { { .id = "both", .rows = { { .actionId = "test.switch", .kind = ui::RowKind::Switch }, { .actionId = "test.ping" } } }, { .id = "other" } } } });
+    setup.panel.setAreas({ { .id = "testing", .pages = { { .id = "both", .rows = { { .actionId = "test.switch" }, { .actionId = "test.ping" } } }, { .id = "other" } } } });
     setup.panel.openPage(0, 0);
     setup.panel.setSearchQuery("switch");
     drawFrames(setup.panel, 2);
@@ -576,10 +573,10 @@ namespace
                 } });
             panel.setAreas({ { .id = "testing",
                 .pages = { { .id = "values",
-                    .rows = { { .actionId = "test.value", .kind = ui::RowKind::Value },
+                    .rows = { { .actionId = "test.value" },
                         { .actionId = "test.amount", .stops = { 5, 10, 50 } },
-                        { .actionId = "test.choice", .kind = ui::RowKind::Value },
-                        { .actionId = "test.stops", .kind = ui::RowKind::Value } } } } } });
+                        { .actionId = "test.choice" },
+                        { .actionId = "test.stops" } } } } } });
             panel.openPage(0, 0);
             drawFrames(panel, 2);
         }

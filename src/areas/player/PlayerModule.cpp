@@ -39,31 +39,31 @@ namespace cheats_tools::areas::player
      */
     ui::Area PlayerModule::panelArea() const
     {
-        std::vector<ui::PageRow> characterRows{ valueRow(HEALTH, "condition"),
-            valueRow(AP, "condition"),
-            valueRow(RADIATION, "condition"),
+        std::vector<ui::PageRow> characterRows{ ui::PageRow{ .actionId = HEALTH, .section = "condition" },
+            ui::PageRow{ .actionId = AP, .section = "condition" },
+            ui::PageRow{ .actionId = RADIATION, .section = "condition" },
             { .actionId = RESTORE, .section = "condition" },
-            valueRow(CARRY_WEIGHT_BONUS, "movement"),
-            valueRow(SPEED, "movement"),
-            valueRow(ANIMATION_SPEED, "movement"),
-            valueRow(JUMP_HEIGHT, "movement") };
+            ui::PageRow{ .actionId = CARRY_WEIGHT_BONUS, .section = "movement" },
+            ui::PageRow{ .actionId = SPEED, .section = "movement" },
+            ui::PageRow{ .actionId = ANIMATION_SPEED, .section = "movement" },
+            ui::PageRow{ .actionId = JUMP_HEIGHT, .section = "movement" } };
         for (const auto id : SPECIAL_IDS) {
-            characterRows.push_back(valueRow(id, "special"));
+            characterRows.push_back(ui::PageRow{ .actionId = id, .section = "special" });
         }
-        characterRows.push_back(valueRow(LEVEL, "level"));
+        characterRows.push_back(ui::PageRow{ .actionId = LEVEL, .section = "level" });
         characterRows.push_back({ .actionId = ADD_XP, .section = "level", .stops = { 100, 250, 500, 1000, 2500, 5000, 10000, 25000 } });
         characterRows.push_back({ .actionId = ADD_PERK_POINTS, .section = "level", .stops = { 1, 2, 3, 5, 10, 20 } });
         return { .id = "player",
             .pages = { { .id = "cheats",
-                           .rows = { switchRow(GOD_MODE, "survival"),
-                               switchRow(IMMORTAL, "survival"),
-                               switchRow(NO_RADIATION, "survival"),
-                               switchRow(INFINITE_AMMO, "ammo"),
-                               switchRow(NO_RELOAD, "ammo"),
-                               switchRow(INFINITE_AP, "ammo"),
-                               switchRow(NO_CLIP, "movement"),
-                               switchRow(INFINITE_CARRY_WEIGHT, "movement"),
-                               switchRow(NO_FALL_DAMAGE, "movement") } },
+                           .rows = { ui::PageRow{ .actionId = GOD_MODE, .section = "survival" },
+                               ui::PageRow{ .actionId = IMMORTAL, .section = "survival" },
+                               ui::PageRow{ .actionId = NO_RADIATION, .section = "survival" },
+                               ui::PageRow{ .actionId = INFINITE_AMMO, .section = "ammo" },
+                               ui::PageRow{ .actionId = NO_RELOAD, .section = "ammo" },
+                               ui::PageRow{ .actionId = INFINITE_AP, .section = "ammo" },
+                               ui::PageRow{ .actionId = NO_CLIP, .section = "movement" },
+                               ui::PageRow{ .actionId = INFINITE_CARRY_WEIGHT, .section = "movement" },
+                               ui::PageRow{ .actionId = NO_FALL_DAMAGE, .section = "movement" } } },
                 { .id = "character", .rows = std::move(characterRows) },
                 { .id = "perks", .view = _perksView } } };
     }
