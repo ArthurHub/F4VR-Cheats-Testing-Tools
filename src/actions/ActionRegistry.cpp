@@ -99,6 +99,15 @@ namespace cheats_tools::actions
     }
 
     /**
+     * Whether a run of the action becomes the last action, which Rerun runs again: one a favorite can keep that is
+     * persistent (an add, a spawn, a Go, a Set) and `rerun`, so turning a cheat on or setting a value does not replace it.
+     */
+    bool canRerun(const Action& action)
+    {
+        return canFavorite(action) && action.actionClass == ActionClass::Persistent && action.rerun;
+    }
+
+    /**
      * Registers an action, at load. A bad definition is a bug in the mod, so it throws: an empty or taken id, no
      * handler, a temporary action that cannot tell it is on or turn itself off, or a parameter's name taken or its
      * default of another type. A destructive action gets `confirm` and `saveFirst`, both false by default.

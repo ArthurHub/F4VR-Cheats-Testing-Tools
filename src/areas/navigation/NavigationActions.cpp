@@ -570,7 +570,8 @@ namespace cheats_tools::areas::navigation
         registry.add({ .id = BOOKMARK,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string()) } },
-            .run = bookmarkHere });
+            .run = bookmarkHere,
+            .rerun = false });
         registry.add({ .id = GO_BOOKMARK,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "name", .type = ParamType::String } },

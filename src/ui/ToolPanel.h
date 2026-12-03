@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
@@ -150,6 +151,7 @@ namespace cheats_tools::ui
         void drawAreaRows(std::size_t areaPlace, const search::AreaFound* found, float rowWidth, Drawn& drawn, std::optional<std::pair<std::size_t, std::size_t>>& pressed);
         Drawn drawContent(float height);
         Drawn drawFrontPage();
+        void drawLastAction(Drawn& drawn);
         void drawSpawned(Drawn& drawn);
         std::string spawnHelp(const actors::Spawn& spawn) const;
         Drawn drawPage(const Area& area, const Page& page);
@@ -189,6 +191,13 @@ namespace cheats_tools::ui
             std::string name;
             bool isOverride = false;
         };
+
+        // the last action's result, its mark until it is read, kept as another page is shown; the last action it is of,
+        // by its serial; and why it cannot run now, asked as it changes and as a page is shown, as a check may read a file
+        RowResult _lastActionResult;
+        std::uint64_t _lastActionSerial = 0;
+        std::string _lastActionWhyNot;
+        bool _lastActionStale = true;
 
         // the actions that are on, as the tracker had them as the frame began
         std::vector<OnRow> _on;

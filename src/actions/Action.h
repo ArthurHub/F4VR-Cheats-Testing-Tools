@@ -199,6 +199,8 @@ namespace cheats_tools::actions
      * A favorite keeps an action with its parameters unless it is not `favorite` (a Remove, the favorites' own, Rerun)
      * or `canFavorite` refuses it. `describe` names what its parameters pick ("Raider Waster, as foes"), empty to use
      * the action's own name, and `check` says why its parameters cannot run now (a bookmark gone), empty where they can.
+     * A run of a persistent action a favorite can keep becomes the front page's last action, which Rerun runs again,
+     * unless it is not `rerun` (a save, a bookmark made, a perk's rank set as a value).
      */
     struct Action
     {
@@ -208,6 +210,7 @@ namespace cheats_tools::actions
         std::function<ActionResult(const Params&)> run;
         bool awaitsSave = false;
         bool favorite = true;
+        bool rerun = true;
         std::function<std::string(const Params&)> describe;
         std::function<std::string(const Params&)> check;
 

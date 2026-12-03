@@ -278,6 +278,35 @@ TEST_CASE("Panel render: the front page, god mode on and the weather held, the r
     WARN("Saved " << test_render::saveRender("front-page-on-now"));
 }
 
+TEST_CASE("Panel render: the front page, a spawn as the last action, the ray on Rerun", "[.render]")
+{
+    test_panel::PanelContext context;
+    strings::loadEmbeddedStrings();
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    registry.add({ .id = "actors.spawn",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "count", .type = actions::ParamType::Int, .defaultValue = actions::Value(1) } },
+        .run =
+            [](const actions::Params&) {
+                return actions::ActionResult::done("Spawned 5 × Raider Waster, as foes. The front page lists them, with Remove.");
+            },
+        .describe =
+            [](const actions::Params&) {
+                return std::string("Raider Waster, as foes");
+            } });
+    panel.setAreas(areas::panelAreas({}));
+    registry.run("actors.spawn", { { "count", 5 } });
+    test_panel::drawFrames(panel, 2);
+    const auto at = test_panel::targetAt("row", "frontPage.lastAction");
+    REQUIRE(at);
+    for (int i = 0; i < 3; ++i) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("front-page-last-action"));
+}
+
 TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on its row", "[.render]")
 {
     test_panel::PanelContext context;
@@ -285,7 +314,7 @@ TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on it
     actions::ActionRegistry registry;
     actions::SessionTracker tracker{ registry };
     ui::ToolPanel panel{ registry, tracker };
-    areas::registerActions(registry, tracker.settings(), tracker.spawns());
+    areas::registerActions(registry, tracker);
     g_config.showTestSwitch = true;
     panel.setAreas(areas::panelAreas({}));
     registry.run(areas::developer::TEST_SWITCH, { { "on", true } });

@@ -128,17 +128,33 @@ namespace cheats_tools::areas::developer
 
     /**
      * Registers Developer » Session's actions: Where am I, read-only; Save, persistent, which is also the save the
-     * registry's Save first makes; and the test switch, a temporary action that only writes to the log, to try the
-     * panel's switches, the front page and Reset.
+     * registry's Save first makes, and no last action; the test switch, a temporary action that only writes to the log,
+     * to try the panel's switches, the front page and Reset; and the front page's Rerun, which runs the tracker's last
+     * action again with its parameters, answering that run's result, and is no favorite nor a last action itself.
      */
-    void registerSessionActions(ActionRegistry& registry)
+    void registerSessionActions(ActionRegistry& registry, const SessionTracker& tracker)
     {
         registry.add({ .id = WHERE_AM_I, .actionClass = ActionClass::ReadOnly, .run = whereAmI });
         registry.add({ .id = SAVE,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string()) } },
             .run = saveGame,
-            .awaitsSave = true });
+            .awaitsSave = true,
+            .rerun = false });
+        registry.add({ .id = RERUN,
+            .actionClass = ActionClass::Persistent,
+            .run =
+                [&registry, &tracker](const Params&) {
+                    const auto& last = tracker.lastAction();
+                    if (!last) {
+                        return ActionResult::refused(g_strings.get("session.rerun.none"));
+                    }
+                    // copies, as the run replaces the last action
+                    const auto action = last->action;
+                    const auto params = last->params;
+                    return registry.run(action, params);
+                },
+            .favorite = false });
         registry.setSaveFirst({ .saveAction = SAVE, .saveName = saveFirstName });
         registry.add({ .id = TEST_SWITCH,
             .actionClass = ActionClass::Temporary,

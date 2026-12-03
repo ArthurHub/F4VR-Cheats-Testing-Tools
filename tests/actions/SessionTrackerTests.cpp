@@ -153,3 +153,60 @@ TEST_CASE("SessionTracker: the end of the session forgets what was on")
     CHECK(tracker.onActions().empty());
     CHECK(tracker.resetAll().empty());
 }
+
+TEST_CASE("SessionTracker: the last action is the last run of a persistent action a favorite can keep, whatever its result")
+{
+    ActionRegistry registry;
+    SessionTracker tracker(registry);
+    Switch godMode;
+    registry.add(godMode.action("player.godMode"));
+    bool refuse = false;
+    registry.add({ .id = "items.add",
+        .actionClass = ActionClass::Persistent,
+        .params = { { .name = "count", .type = ParamType::Int, .defaultValue = Value(1) } },
+        .run =
+            [&refuse](const Params&) {
+                return refuse ? ActionResult::refused("Not added.") : ActionResult::done("Added.");
+            },
+        .describe =
+            [](const Params& params) {
+                return "Stimpak ×" + std::to_string(params.getInt("count"));
+            } });
+    const auto done = [](const Params&) {
+        return ActionResult::done("Done.");
+    };
+    registry.add({ .id = "player.health", .actionClass = ActionClass::Persistent, .params = { { .name = "value", .type = ParamType::Float } }, .run = done, .readValue = [] {
+                      return std::optional<ValueSpec>();
+                  } });
+    registry.add({ .id = "items.removeAll", .actionClass = ActionClass::Destructive, .run = done });
+    registry.add({ .id = "actors.removeSpawn", .actionClass = ActionClass::Persistent, .run = done, .favorite = false });
+    registry.add({ .id = "session.save", .actionClass = ActionClass::Persistent, .run = done, .rerun = false });
+    registry.add({ .id = "developer.whereAmI", .run = done });
+
+    CHECK_FALSE(tracker.lastAction());
+    registry.run("items.add", { { "count", 25 } });
+    REQUIRE(tracker.lastAction());
+    CHECK(tracker.lastAction()->action == "items.add");
+    CHECK(std::get<int>(tracker.lastAction()->params.at("count")) == 25);
+    CHECK(tracker.lastAction()->name == "Stimpak ×25");
+    CHECK(tracker.lastAction()->result.message == "Added.");
+    const auto serial = tracker.lastAction()->serial;
+
+    // a switch, a value, a destructive action, a Remove, a save and a read do not replace it
+    registry.run("player.godMode", { { "on", true } });
+    registry.run("player.health", { { "value", 50.0f } });
+    registry.run("items.removeAll", { { "confirm", true } });
+    registry.run("actors.removeSpawn", {});
+    registry.run("session.save", {});
+    registry.run("developer.whereAmI", {});
+    CHECK(tracker.lastAction()->serial == serial);
+
+    // a refused run is kept too, so Rerun tries it again
+    refuse = true;
+    registry.run("items.add", { { "count", 5 } });
+    CHECK(tracker.lastAction()->serial > serial);
+    CHECK(tracker.lastAction()->result.status == ResultStatus::Refused);
+
+    tracker.clear();
+    CHECK_FALSE(tracker.lastAction());
+}

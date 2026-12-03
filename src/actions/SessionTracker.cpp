@@ -12,8 +12,8 @@ namespace cheats_tools::actions
     SessionTracker::SessionTracker(ActionRegistry& registry)
         : _registry(registry)
     {
-        _registry.addRunListener([this](const Action& action, const Params&, const ActionResult& result) {
-            onRun(action, result);
+        _registry.addRunListener([this](const Action& action, const Params& params, const ActionResult& result) {
+            onRun(action, params, result);
         });
     }
 
@@ -79,21 +79,30 @@ namespace cheats_tools::actions
     }
 
     /**
-     * Forgets what was tracked, as the session ends: a load starts with the mod's cheats off, and every setting the mod
-     * held is put back, as the game does not save settings.
+     * Forgets what was tracked, as the session ends: a load starts with the mod's cheats off and no last action, and
+     * every setting the mod held is put back, as the game does not save settings.
      */
     void SessionTracker::clear()
     {
         _turnedOn.clear();
         _settings.putBackAll();
         _spawns.clear();
+        _lastAction.reset();
     }
 
     /**
-     * Records a temporary action a run left on, keeping its place if it was on already, and drops one a run left off.
+     * Keeps a run as the last action where `canRerun` allows it, refused or failed too, so Rerun tries it again. Records
+     * a temporary action a run left on, keeping its place if it was on already, and drops one a run left off.
      */
-    void SessionTracker::onRun(const Action& action, const ActionResult& result)
+    void SessionTracker::onRun(const Action& action, const Params& params, const ActionResult& result)
     {
+        if (canRerun(action)) {
+            _lastAction = LastAction{ .action = action.id,
+                .params = params.values(),
+                .name = action.describe ? action.describe(params) : std::string(),
+                .result = result,
+                .serial = ++_lastSerial };
+        }
         if (action.actionClass != ActionClass::Temporary || !result.isDone()) {
             return;
         }

@@ -321,3 +321,27 @@ TEST_CASE("DevBenchTool: favorites lists the file's favorites, each with whether
     CHECK(listed["favorites"][1]["canRun"] == false);
     CHECK(listed["favorites"][1]["why"] == "There is no action test.gone in this version of the mod.");
 }
+
+TEST_CASE("DevBenchTool: the state has the last action, with its parameters and result")
+{
+    TestSetup setup;
+    setup.registry.add({ .id = "test.give",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "count", .type = actions::ParamType::Int, .defaultValue = 1 } },
+        .run = [](const actions::Params&) {
+            return actions::ActionResult::done("Given.");
+        } });
+
+    tool::ToolState before;
+    setup.tool.captureState(before);
+    CHECK(tool::DevBenchTool::stateToJson(before)["lastAction"].is_null());
+
+    setup.tool.run({ { "id", "test.give" }, { "params", { { "count", 5 } } } });
+    tool::ToolState state;
+    setup.tool.captureState(state);
+    const auto last = tool::DevBenchTool::stateToJson(state)["lastAction"];
+    CHECK(last["action"] == "test.give");
+    CHECK(last["params"]["count"] == 5);
+    CHECK(last["result"]["status"] == "done");
+    CHECK(last["result"]["message"] == "Given.");
+}

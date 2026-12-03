@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -12,6 +14,9 @@
 
 namespace cheats_tools::actions
 {
+    // the id of the front page's Rerun, which runs the last action again
+    inline constexpr auto RERUN_ACTION = "session.rerun";
+
     /**
      * What the mod changed in this session: the temporary actions the mod turned on, which the front page lists and
      * Reset puts back, the game settings it holds, which their cheat or a load puts back, and what it spawned, which
@@ -30,6 +35,20 @@ namespace cheats_tools::actions
             ActionResult result;
         };
 
+        /**
+         * The last run of an action `canRerun` allows, whatever ran it and whatever its result: its id, its parameters
+         * as it ran with them, what its `describe` named them (empty for none), its result, and a number that grows with
+         * each, so the panel sees a new one.
+         */
+        struct LastAction
+        {
+            std::string action;
+            ParamValues params;
+            std::string name;
+            ActionResult result;
+            std::uint64_t serial = 0;
+        };
+
         explicit SessionTracker(ActionRegistry& registry);
         // the registry's listener holds this tracker's address
         SessionTracker(const SessionTracker&) = delete;
@@ -39,6 +58,11 @@ namespace cheats_tools::actions
         ActionResult turnOff(std::string_view id);
         std::vector<ResetEntry> resetAll();
         void clear();
+
+        [[nodiscard]] const std::optional<LastAction>& lastAction() const
+        {
+            return _lastAction;
+        }
 
         [[nodiscard]] HeldSettings& settings()
         {
@@ -51,12 +75,14 @@ namespace cheats_tools::actions
         }
 
     private:
-        void onRun(const Action& action, const ActionResult& result);
+        void onRun(const Action& action, const Params& params, const ActionResult& result);
 
         ActionRegistry& _registry;
         // the ids the mod turned on, in that order
         std::vector<std::string> _turnedOn;
         HeldSettings _settings;
         actors::SpawnRegistry _spawns;
+        std::optional<LastAction> _lastAction;
+        std::uint64_t _lastSerial = 0;
     };
 }

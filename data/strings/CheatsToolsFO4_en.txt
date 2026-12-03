@@ -53,6 +53,10 @@ $frontPage.onNow	On now
 $frontPage.nothingOn	Nothing is on.
 $frontPage.turnOff	Turn off
 $frontPage.release	Release
+$frontPage.lastAction	Last action
+$frontPage.nothingDone	Nothing done yet this session.
+$frontPage.rerun	Rerun
+$frontPage.lastActionHelp	Rerun runs it again as it ran, with the same amount and options; the star keeps it in Favorites.
 $frontPage.onHelp	On {} » {}. {}
 $frontPage.turnOffHelp	Turn off turns it off.
 $frontPage.releaseHelp	Release lets the game choose its own again.
@@ -101,6 +105,9 @@ $developer.whereAmI.interior	{}, an interior, at {:.0f}, {:.0f}, {:.0f}. {}, {:.
 $developer.whereAmI.noCell	Not shown: you are in no cell.
 $action.session.save	Save
 $action.session.save.button	Save
+$action.session.rerun	Rerun
+$action.session.rerun.help	Runs the front page's last action again, with its parameters.
+$session.rerun.none	Not run: nothing has run yet this session.
 $action.session.save.help	Makes a named save, "Cheats and Tools" and the time: the way back from what Reset does not undo. It stays: Reset does not take it back.
 $session.save.defaultName	Cheats and Tools
 $session.save.before	Before {}

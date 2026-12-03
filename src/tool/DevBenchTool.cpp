@@ -230,7 +230,9 @@ namespace cheats_tools::tool
             } });
         devbench::setStateProvider<ToolState>(
             "panel: open, minimized, page (<area>.<page> or front), query; on: the ids of the temporary actions that are on; lastResult: the name, "
-            "status and message of the result the help line tells last, null before any; pending: the run waiting for a save (action, save, waitedMs), "
+            "status and message of the result the help line tells last, null before any; lastAction: the front page's last action, which "
+            "session.rerun runs again (action, params, name: what its describe names, empty for the action's own, result), null before any; pending: the run waiting for a save "
+            "(action, save, waitedMs), "
             "null when none; confirmation: the destructive action the panel's confirmation asks about (action, saveBlocked: Save first is "
             "disabled), null while none is open; console: capturing, lastLine (the latest line's number), "
             "selected (the console's selected reference, empty for none)",
@@ -544,6 +546,13 @@ namespace cheats_tools::tool
             state.lastStatus = statusName(last->result.status);
             state.lastMessage = last->result.message;
         }
+        if (const auto& action = _tracker.lastAction()) {
+            json params = json::object();
+            for (const auto& [name, value] : action->params) {
+                params[name] = toJson(value);
+            }
+            state.lastAction = { { "action", action->action }, { "params", std::move(params) }, { "name", action->name }, { "result", toJson(action->result) } };
+        }
         if (const auto pending = _registry.pending()) {
             state.pendingAction = pending->actionId;
             state.pendingSave = pending->save;
@@ -578,6 +587,7 @@ namespace cheats_tools::tool
         return { { "panel", { { "open", state.open }, { "minimized", state.minimized }, { "page", state.page }, { "query", state.query } } },
             { "on", state.on },
             { "lastResult", std::move(last) },
+            { "lastAction", state.lastAction },
             { "pending", std::move(pending) },
             { "confirmation", std::move(confirmation) },
             { "console", { { "capturing", state.consoleCapturing }, { "lastLine", state.consoleLastLine }, { "selected", state.selectedReference } } } };

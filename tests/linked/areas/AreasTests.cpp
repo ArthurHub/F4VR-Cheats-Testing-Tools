@@ -16,9 +16,8 @@ using namespace cheats_tools;
 TEST_CASE("Areas: every row of the shipped areas runs a registered action")
 {
     actions::ActionRegistry registry;
-    actions::HeldSettings settings;
-    actors::SpawnRegistry spawns;
-    areas::registerActions(registry, settings, spawns);
+    actions::SessionTracker tracker{ registry };
+    areas::registerActions(registry, tracker);
     g_config.showTestSwitch = true;
 
     for (const auto& area : areas::panelAreas({})) {

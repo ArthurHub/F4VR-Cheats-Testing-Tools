@@ -53,6 +53,7 @@ namespace cheats_tools::actions
     };
 
     bool canFavorite(const Action& action);
+    bool canRerun(const Action& action);
 
     /**
      * Every action of the mod, by id, in the order registered, and the one way to run them.

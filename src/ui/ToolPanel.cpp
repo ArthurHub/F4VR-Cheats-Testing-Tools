@@ -42,6 +42,9 @@ namespace
     // the key of the front page's Reset all row, its target's too
     constexpr auto RESET_ALL_KEY = "frontPage.resetAll";
 
+    // the key of the front page's last action row, its target's too
+    constexpr auto LAST_ACTION_KEY = "frontPage.lastAction";
+
     // the search field's text input, by its id in the area list's window
     constexpr auto QUERY_ID = "##searchQuery";
 
@@ -392,8 +395,8 @@ namespace cheats_tools::ui
 
     /**
      * The front page: On now, each cheat on with its own Turn off and each override held, named by what it holds, with
-     * Release; then what the mod spawned this session (drawSpawned). A section with nothing in it says so. The other
-     * sections (the last action, the saves) come with their milestones. Reset all is devbench's `reset`, with no row.
+     * Release; then the last action (drawLastAction); then what the mod spawned this session (drawSpawned). A section
+     * with nothing in it says so. The saves come with their milestone. Reset all is devbench's `reset`, with no row.
      */
     ToolPanel::Drawn ToolPanel::drawFrontPage()
     {
@@ -434,8 +437,61 @@ namespace cheats_tools::ui
             }
         }
 
+        drawLastAction(drawn);
         drawSpawned(drawn);
         return drawn;
+    }
+
+    /**
+     * The front page's Last action, the session tracker's: one row, named by what its parameters pick (its describe,
+     * else the action's name), with Rerun, pressed on its button only as a Go goes through a loading screen, and the
+     * star, which keeps it in Favorites. Its result has the info mark until it is read, whatever ran it. One that cannot
+     * run now is disabled and says why.
+     */
+    void ToolPanel::drawLastAction(Drawn& drawn)
+    {
+        controls::sectionHeading(g_strings.get("frontPage.lastAction"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
+        const auto& last = _tracker.lastAction();
+        if (!last) {
+            ui::drawText(g_strings.get("frontPage.nothingDone"), controls::rowWidth());
+            return;
+        }
+        if (last->serial != _lastActionSerial) {
+            _lastActionSerial = last->serial;
+            _lastActionResult.set(last->result);
+            _lastActionStale = true;
+        }
+        if (std::exchange(_lastActionStale, false)) {
+            _lastActionWhyNot = _registry.whyNot(last->action, last->params);
+        }
+        const auto name = last->name.empty() ? actionName(last->action) : last->name;
+        const RowFavorite favorite{ .action = last->action, .params = last->params, .name = last->name };
+        const auto rerunText = g_strings.get("frontPage.rerun");
+        std::size_t noStop = 0;
+        const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
+            { .key = LAST_ACTION_KEY,
+                .label = name,
+                .buttonText =
+                    [&rerunText](int) {
+                        return rerunText;
+                    },
+                .enabled = _lastActionWhyNot.empty(),
+                .mark = _lastActionResult.mark(),
+                .wholeRow = false,
+                .favorite = starOf(favorite) },
+            noStop);
+        _lastActionResult.follow(row.hovered);
+        if (row.pressed) {
+            runRow(actions::RERUN_ACTION, {});
+        }
+        if (row.onStar) {
+            drawn.pointed = favoritePointed();
+        } else if (row.hovered) {
+            PointedRow pointed{ .text = name,
+                .help = _lastActionWhyNot.empty() ? g_strings.get("frontPage.lastActionHelp") : g_strings.format("favorites.row.cannotRun", _lastActionWhyNot) };
+            _lastActionResult.tell(pointed);
+            drawn.pointed = std::move(pointed);
+        }
     }
 
     /**
@@ -950,6 +1006,7 @@ namespace cheats_tools::ui
     {
         _rowResults.clear();
         _pageChanged = true;
+        _lastActionStale = true;
         if (const auto stars = favoriteStars()) {
             stars->refresh();
         }

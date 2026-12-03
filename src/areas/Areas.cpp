@@ -21,14 +21,16 @@ namespace cheats_tools::areas
 {
     /**
      * Registers the actions of every area that has shipped, once, at load, and the favorites' own, with the check of a
-     * favorite's forms. The game settings an action changes are held in `settings`, and the spawns kept in `spawns`,
-     * both the session tracker's.
+     * favorite's forms. The session tracker holds the game settings an action changes and keeps the spawns, and its
+     * last action is what Rerun runs.
      */
-    void registerActions(actions::ActionRegistry& registry, actions::HeldSettings& settings, cheats_tools::actors::SpawnRegistry& spawns)
+    void registerActions(actions::ActionRegistry& registry, actions::SessionTracker& tracker)
     {
+        auto& settings = tracker.settings();
+        auto& spawns = tracker.spawns();
         favorites::registerFavoriteActions(registry, std::filesystem::path(BASE_MOD_PATH) / cheats_tools::favorites::FAVORITES_FILE);
         favorites::setFormCheck(registry);
-        developer::registerSessionActions(registry);
+        developer::registerSessionActions(registry, tracker);
         developer::console::registerConsoleActions(registry);
         items::registerItemActions(registry);
         items::registerBulkActions(registry, std::filesystem::path(BASE_MOD_PATH) / items::KITS_FILE);

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "TestPanel.h"
+#include "areas/developer/SessionActions.h"
 #include "common/CommonUtils.h"
 #include "imgui/controls/Labelled.h"
 #include "imgui/controls/Sliders.h"
@@ -728,4 +729,53 @@ TEST_CASE("ToolPanel: a row's star keeps its action with the amount picked, and 
     CHECK(kept[0].action == "test.switch");
     CHECK_FALSE(setup.switchOn);
     ui::setFavoriteStars(nullptr);
+}
+
+TEST_CASE("ToolPanel: the front page's last action, with Rerun, which runs it again with its parameters")
+{
+    TestSetup setup;
+    areas::developer::registerSessionActions(setup.registry, setup.tracker);
+    std::vector<int> added;
+    setup.registry.add({ .id = "test.add",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "count", .type = actions::ParamType::Int, .defaultValue = actions::Value(1) } },
+        .run =
+            [&added](const actions::Params& params) {
+                added.push_back(params.getInt("count"));
+                return actions::ActionResult::done("Added.");
+            },
+        .describe =
+            [](const actions::Params&) {
+                return std::string("Stimpak");
+            } });
+    CHECK_FALSE(targetAt(ROW, "frontPage.lastAction"));
+    CHECK(setup.registry.run(areas::developer::RERUN, {}).status == actions::ResultStatus::Refused);
+
+    setup.registry.run("test.add", { { "count", 25 } });
+    // a switch turned on does not replace it
+    setup.registry.run("test.switch", { { "on", true } });
+    drawFrames(setup.panel, 2);
+    REQUIRE(targetAt(ROW, "frontPage.lastAction"));
+    pointAt(setup.panel, ROW, "frontPage.lastAction");
+    CHECK(setup.panel.helpLine().text().find("Stimpak") != std::string::npos);
+    CHECK(setup.panel.helpLine().text().find("Added.") != std::string::npos);
+
+    // Rerun is pressed on its button, in the value's place before the slot
+    for (const auto& target : controls::targets().targets()) {
+        if (target.kind == ROW && target.key == "frontPage.lastAction") {
+            const controls::SliderLayout layout;
+            const ImVec2 at(target.rect.Max.x - ui::slotWidth() - layout.valueWidth * 0.5f, target.rect.GetCenter().y);
+            for (const bool pressed : { false, false, true, false, false }) {
+                test_panel::drawFrame(setup.panel, at, pressed);
+            }
+            break;
+        }
+    }
+    CHECK(added == std::vector<int>{ 25, 25 });
+    CHECK(setup.tracker.lastAction()->action == "test.add");
+
+    // the end of the session forgets it
+    setup.tracker.clear();
+    drawFrames(setup.panel, 2);
+    CHECK_FALSE(targetAt(ROW, "frontPage.lastAction"));
 }
