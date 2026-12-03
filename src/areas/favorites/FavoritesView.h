@@ -4,7 +4,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -12,6 +11,7 @@
 #include "favorites/Favorites.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 #include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas::favorites
@@ -52,7 +52,6 @@ namespace cheats_tools::areas::favorites
 
     private:
         void refresh();
-        std::optional<ui::PointedRow> drawHeading(const cheats_tools::favorites::FavoriteSection& section, float width);
         std::optional<ui::PointedRow> drawFavorite(std::size_t place);
         [[nodiscard]] std::string verb(const cheats_tools::favorites::Favorite& favorite) const;
         [[nodiscard]] std::string rowHelp(std::size_t place, bool kept) const;
@@ -65,10 +64,10 @@ namespace cheats_tools::areas::favorites
         cheats_tools::favorites::FavoritesRead _read;
         std::vector<cheats_tools::favorites::FavoriteSection> _sections;
         std::vector<std::string> _whyNot;
-        bool _stale = true;
 
-        // the areas folded, kept for the session
-        std::set<std::string> _folded;
+        // the list's sections by area and their folds, kept for the session; it has no query, as the search does not
+        // look here
+        ui::SectionedList _list;
 
         // each row's last result by its place, until the page is shown again
         std::map<std::size_t, ui::RowResult> _results;

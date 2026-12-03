@@ -1,21 +1,18 @@
 #include "FavoritesView.h"
 
 #include <algorithm>
-#include <array>
 #include <ctime>
 #include <format>
 #include <utility>
 #include <variant>
 
-#include <imgui_internal.h>
-
 #include "imgui/controls/Labelled.h"
 #include "imgui/controls/Rows.h"
-#include "imgui/controls/Targets.h"
 #include "navigation/Bookmarks.h"
 #include "strings/Strings.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
+#include "ui/SectionedListPane.h"
 
 using cheats_tools::favorites::Favorite;
 using cheats_tools::favorites::FavoriteSection;
@@ -24,7 +21,6 @@ using cheats_tools::strings::g_strings;
 namespace
 {
     namespace controls = f4cf::imgui::controls;
-    using cheats_tools::ui::colors;
     using cheats_tools::ui::look;
 
     int currentYear()
@@ -71,47 +67,19 @@ namespace cheats_tools::areas::favorites
     std::optional<ui::PointedRow> FavoritesView::draw(const float width, const float height)
     {
         const auto pos = ImGui::GetCursorScreenPos();
-        if (_stale) {
+        if (_list.stale()) {
             refresh();
         }
-        std::optional<ui::PointedRow> pointed;
         // the list reaches into the room of the content pane's scroll bar, which does not show, so its own scroll bar is
         // at the pane's edge, as the other lists'
-        if (ImGui::BeginChild("FavoriteRows", ImVec2(ImGui::GetContentRegionAvail().x, (std::max)(look().controlHeight, height)), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
-            if (!_read.error.empty()) {
-                ui::drawMutedText(g_strings.format("favorites.page.fileError", _read.error), controls::rowWidth());
-            } else if (_sections.empty()) {
-                ui::drawMutedText(g_strings.get("favorites.page.none"), controls::rowWidth());
-            } else {
-                // each heading a row high and right above its first favorite, each favorite a row and a gap, as the
-                // other lists
-                const float rowWidth = controls::rowWidth();
-                const float left = ImGui::GetCursorPosX();
-                const float base = ImGui::GetCursorPosY();
-                float y = 0.0f;
-                for (const auto& section : _sections) {
-                    ImGui::SetCursorPos(ImVec2(left, base + y));
-                    if (auto headingPointed = drawHeading(section, rowWidth)) {
-                        pointed = std::move(headingPointed);
-                    }
-                    y += look().controlHeight;
-                    if (_folded.contains(section.area)) {
-                        continue;
-                    }
-                    for (const auto place : section.favorites) {
-                        ImGui::SetCursorPos(ImVec2(left, base + y));
-                        if (auto rowPointed = drawFavorite(place)) {
-                            pointed = std::move(rowPointed);
-                        }
-                        y += look().controlHeight + look().space2;
-                    }
-                }
-                // the list's whole height, which its scroll bar is of
-                ImGui::SetCursorPosY(base + y);
-                ImGui::Dummy(ImVec2(0.0f, 0.0f));
-            }
-        }
-        ImGui::EndChild();
+        auto pointed = ui::drawSectionedList(_list,
+            { .id = "FavoriteRows",
+                .size = ImVec2(ImGui::GetContentRegionAvail().x, (std::max)(look().controlHeight, height)),
+                .headingHelp = "favorites.section",
+                .empty = _read.error.empty() ? g_strings.get("favorites.page.none") : g_strings.format("favorites.page.fileError", _read.error),
+                .drawRow = [&](const std::size_t section, const std::size_t row, float) {
+                    return drawFavorite(_sections[section].favorites[row]);
+                } });
         ImGui::SetCursorScreenPos(pos);
         ImGui::Dummy(ImVec2(width, height));
         return pointed;
@@ -123,7 +91,7 @@ namespace cheats_tools::areas::favorites
      */
     void FavoritesView::shown([[maybe_unused]] const bool searching)
     {
-        _stale = true;
+        _list.markStale();
         _results.clear();
     }
 
@@ -138,39 +106,18 @@ namespace cheats_tools::areas::favorites
         for (const auto& favorite : _read.favorites) {
             _whyNot.push_back(_registry.whyNot(favorite.action, favorite.params));
         }
-        _stale = false;
-    }
-
-    /**
-     * An area's folding heading at the cursor, its name and how many favorites it has; a press folds or opens it.
-     */
-    std::optional<ui::PointedRow> FavoritesView::drawHeading(const FavoriteSection& section, const float width)
-    {
-        std::optional<ui::PointedRow> pointed;
-        const auto pos = ImGui::GetCursorScreenPos();
-        bool isFolded = _folded.contains(section.area);
-        const auto areaKey = "area." + section.area;
-        const auto name = g_strings.has(areaKey) ? g_strings.get(areaKey) : section.area;
-        ImGui::PushID(section.area.c_str());
-        const auto row = controls::addFoldingRow("##section", isFolded);
-        ImGui::PopID();
-        if (row.pressed) {
-            controls::get().pulse();
-            if (isFolded) {
-                _folded.insert(section.area);
-            } else {
-                _folded.erase(section.area);
+        // a file that is not TOML lists nothing, its error in the list's place
+        std::vector<ui::ListSection> sections;
+        if (_read.error.empty()) {
+            for (const auto& section : _sections) {
+                const auto areaKey = "area." + section.area;
+                sections.push_back({ .id = section.area,
+                    .name = g_strings.has(areaKey) ? g_strings.get(areaKey) : section.area,
+                    .count = section.favorites.size(),
+                    .rows = section.favorites.size() });
             }
         }
-        if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(section.favorites.size()), .color = colors().muted } };
-            controls::drawFoldingHeading(name, pos, width, isFolded, counts);
-            controls::targets().add(controls::target::ROW, "section:" + section.area, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = name, .help = g_strings.format(isFolded ? "favorites.section.helpFolded" : "favorites.section.help", section.favorites.size()) };
-        }
-        return pointed;
+        _list.setSections(std::move(sections), ui::Headings::Folding);
     }
 
     /**
