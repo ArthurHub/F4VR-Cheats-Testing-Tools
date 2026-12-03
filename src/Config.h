@@ -1,16 +1,23 @@
 #pragma once
 
 #include <atomic>
+#include <filesystem>
 
 #include "Resources.h"
-#include "common/CommonUtils.h"
-#include "config/ConfigBase.h"
-#include "vrcf/VRControllersManager.h"
+#include "core/common/CommonUtils.h"
+#include "core/config/ConfigBase.h"
+#include "vr/input/VRControllersManager.h"
 
 namespace cheats_tools
 {
-    static const auto BASE_MOD_PATH = BASE_PATH + "\\" + std::string(Version::PROJECT);
-    static const auto CONFIG_PATH = BASE_MOD_PATH + "\\" + std::string(Version::PROJECT) + ".toml";
+    /**
+     * The mod's folder under Mods_Config, beside its config file, where its own files go (favorites, bookmarks, lists).
+     */
+    inline const std::filesystem::path& modFolder()
+    {
+        static const std::filesystem::path folder = std::filesystem::path(config::modsConfigPath()) / Version::PROJECT;
+        return folder;
+    }
 
     /**
      * The mod's config: data/config/CheatsToolsFO4VR.toml, embedded as the default and reloaded live from the user's copy.
@@ -19,7 +26,7 @@ namespace cheats_tools
     {
     public:
         Config()
-            : ConfigBase(Version::PROJECT, CONFIG_PATH, IDR_CONFIG)
+            : ConfigBase(Version::PROJECT, IDR_CONFIG)
         {}
 
         // [Panel]: how large the panel is and how far in front of the player it opens
@@ -27,9 +34,9 @@ namespace cheats_tools
         float panelDistance = 160.0f;
 
         // Back on the hand that points at the panel, the hold that moves it, and the binding that puts it in front again
-        vrcf::InputBinding backBinding;
-        vrcf::InputBinding moveBinding;
-        vrcf::InputBinding recenterBinding;
+        input::InputBinding backBinding;
+        input::InputBinding moveBinding;
+        input::InputBinding recenterBinding;
 
         // [Console]: the console runs in a Survival save, and the game's console is allowed there for the session
         bool consoleInSurvival = false;

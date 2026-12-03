@@ -2,7 +2,7 @@
 
 #include "Resources.h"
 #include "areas/items/ItemKits.h"
-#include "common/CommonUtils.h"
+#include "core/common/CommonUtils.h"
 
 using namespace cheats_tools::areas::items;
 

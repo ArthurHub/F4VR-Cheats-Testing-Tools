@@ -3,36 +3,23 @@
 #include "areas/Areas.h"
 #include "areas/developer/console/GameConsole.h"
 #include "areas/navigation/NavigationActions.h"
-#include "f4vr/Console.h"
+#include "core/game/Console.h"
 #include "game/GameSettings.h"
 #include "strings/EmbeddedStrings.h"
 
-// F4SE asks for the plugin's name and version
-extern "C" DLLEXPORT bool F4SEAPI F4SEPlugin_Query(const F4SE::QueryInterface* a_f4se, F4SE::PluginInfo* a_info)
-{
-    return g_mod->onF4SEPluginQuery(a_f4se, a_info);
-}
-
-// F4SE loads the plugin: the framework sets up logging and the config, then calls onModLoaded
-extern "C" DLLEXPORT bool F4SEAPI F4SEPlugin_Load(const F4SE::LoadInterface* a_f4se)
-{
-    return g_mod->onF4SEPluginLoad(a_f4se);
-}
+// F4SE's entry points, which hand its calls to the mod: the framework sets up logging and the config, then calls onModLoaded
+F4CF_PLUGIN_EXPORTS()
 
 namespace cheats_tools
 {
     /**
-     * The mod's settings for the framework. 64 bytes of trampoline: the main loop, the overlays' player-space pass, the
-     * scene depth capture and the console capture take 14 each. The panel opens only from Mods Config FO4 VR's quick launch and closes the
-     * menu as it opens, which needs its API 2. Rendering is built before the game leaves the main menu, as the panel
-     * draws with it.
+     * The mod's settings for the framework. No trampoline of its own: the mod hooks nothing, and the framework allocates
+     * its own hooks'. The panel opens only from Mods Config FO4 VR's quick launch and closes the menu as it opens, which
+     * needs its API 2. Rendering is built before the game leaves the main menu, as the panel draws with it.
      */
     ModBase::Settings CheatsToolsFO4::settings()
     {
-        Settings settings(Version::PROJECT, Version::NAME, &g_config, 64, true);
-        settings.modsConfigMinVersion = 2;
-        settings.preloadRendering = true;
-        return settings;
+        return { .trampolineAllocationSize = 0, .setupMainGameLoop = true, .preloadRendering = true, .modsConfigMinVersion = 2 };
     }
 
     /**
@@ -82,17 +69,17 @@ namespace cheats_tools
                 } });
         _devBenchTool.setConsole({ .startCapture =
                                        [] {
-                                           return f4vr::console::startCapture();
+                                           return f4cf::game::console::startCapture();
                                        },
             .isCapturing =
                 [] {
-                    return f4vr::console::isCapturing();
+                    return f4cf::game::console::isCapturing();
                 },
             .selectedReference =
                 [] {
                     return areas::developer::console::selectedReference();
                 },
-            .lines = &f4vr::console::lines() });
+            .lines = &f4cf::game::console::lines() });
         for (const auto& module : _modules) {
             module->addQueries(_devBenchTool);
         }
@@ -147,7 +134,7 @@ namespace cheats_tools
 
         const auto player = RE::PlayerCharacter::GetSingleton();
         if (!player || !player->loadedData) {
-            logger::sample(3000, "no player data - noop");
+            logger::sampleInfo(3000, "no player data - noop");
             return;
         }
         for (const auto& module : _modules) {

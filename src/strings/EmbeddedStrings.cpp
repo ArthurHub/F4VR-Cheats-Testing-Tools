@@ -2,7 +2,7 @@
 
 #include "Resources.h"
 #include "Strings.h"
-#include "common/CommonUtils.h"
+#include "core/common/CommonUtils.h"
 
 namespace cheats_tools::strings
 {

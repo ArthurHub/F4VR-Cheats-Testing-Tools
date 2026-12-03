@@ -13,9 +13,9 @@
 #include "FavoriteStars.h"
 #include "HelpLine.h"
 #include "actions/Action.h"
-#include "imgui/controls/Controls.h"
-#include "imgui/controls/Marks.h"
-#include "imgui/controls/TextRange.h"
+#include "core/imgui/controls/Controls.h"
+#include "core/imgui/controls/Marks.h"
+#include "core/imgui/controls/TextRange.h"
 #include "search/Search.h"
 
 namespace cheats_tools::ui

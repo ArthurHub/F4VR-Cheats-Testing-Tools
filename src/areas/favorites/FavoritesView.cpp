@@ -6,8 +6,8 @@
 #include <utility>
 #include <variant>
 
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Rows.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Rows.h"
 #include "navigation/Bookmarks.h"
 #include "strings/Strings.h"
 #include "ui/Drawing.h"

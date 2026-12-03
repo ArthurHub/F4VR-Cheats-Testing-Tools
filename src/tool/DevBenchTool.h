@@ -9,7 +9,7 @@
 
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
-#include "f4vr/ConsoleLines.h"
+#include "core/game/ConsoleLines.h"
 #include "ui/ToolPanel.h"
 
 namespace cheats_tools::tool
@@ -36,7 +36,7 @@ namespace cheats_tools::tool
         std::function<bool()> isCapturing;
         // the console's selected reference as shown, empty for none
         std::function<std::string()> selectedReference;
-        const f4cf::f4vr::ConsoleLines* lines = nullptr;
+        const f4cf::game::ConsoleLines* lines = nullptr;
     };
 
     /**

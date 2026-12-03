@@ -14,7 +14,7 @@ repeated from a named save, and other mods plugging in.
 > **Status: in development.** The plugin builds and loads, and does nothing yet. The work is at milestone 1
 > of the [work plan](docs/design/mod-plan.md).
 
-Built on the [F4VR Common Framework](https://github.com/ArthurHub/F4VR-CommonFramework).
+Built on the [FO4 Common Framework](https://github.com/ArthurHub/F4VR-CommonFramework).
 
 ## Planned features
 
@@ -94,10 +94,12 @@ open questions, and the panel's design system.
 
 ## Credits
 
-- Built on the [F4VR Common Framework](https://github.com/ArthurHub/F4VR-CommonFramework) by Arthur T.
+- Built on the [FO4 Common Framework](https://github.com/ArthurHub/F4VR-CommonFramework) by Arthur T.
 - Cheat Terminal and RobCo PALM, whose features were the reference for what to carry to VR. No code or
   lists of theirs are copied.
 
 ## License
 
-[GPL-3.0-or-later](LICENSE).
+[GPL-3.0-or-later](LICENSE) WITH [Modding Exception AND GPL-3.0 Linking Exception (with Corresponding Source)](EXCEPTIONS.md).
+Specifically, the Modded Code is Fallout 4 and Fallout 4 VR, and the Modding Libraries are
+[F4SE and F4SEVR](https://f4se.silverlock.org/) and Windows.

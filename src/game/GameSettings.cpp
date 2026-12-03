@@ -1,6 +1,6 @@
 #include "GameSettings.h"
 
-#include "f4vr/F4VRUtils.h"
+#include "core/game/GameUtils.h"
 
 namespace cheats_tools::game
 {
@@ -15,7 +15,7 @@ namespace cheats_tools::game
                 return setting;
             }
         }
-        return f4vr::getIniSetting(name);
+        return f4cf::game::getIniSetting(name);
     }
 
     /**

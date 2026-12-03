@@ -8,8 +8,8 @@
 #include "Drawing.h"
 #include "FavoriteStars.h"
 #include "HelpLine.h"
-#include "imgui/controls/Marks.h"
-#include "imgui/controls/TextRange.h"
+#include "core/imgui/controls/Marks.h"
+#include "core/imgui/controls/TextRange.h"
 
 namespace cheats_tools::ui
 {

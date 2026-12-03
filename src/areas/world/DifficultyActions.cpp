@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "areas/developer/SessionActions.h"
-#include "common/CommonUtils.h"
+#include "core/common/CommonUtils.h"
 #include "game/GameSettings.h"
 #include "strings/Strings.h"
 

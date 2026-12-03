@@ -7,8 +7,8 @@
 
 #include "ActionRows.h"
 #include "Drawing.h"
-#include "imgui/controls/Rows.h"
-#include "imgui/controls/Targets.h"
+#include "core/imgui/controls/Rows.h"
+#include "core/imgui/controls/Targets.h"
 #include "strings/Strings.h"
 
 using cheats_tools::strings::g_strings;

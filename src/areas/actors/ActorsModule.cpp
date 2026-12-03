@@ -13,7 +13,7 @@ namespace cheats_tools::areas::actors
     ActorsModule::ActorsModule(const ModuleContext& context)
         : AreaModule(context)
     {
-        registerActorActions(context.registry, std::filesystem::path(BASE_MOD_PATH) / COMMON_NPCS_FILE, context.tracker.spawns());
+        registerActorActions(context.registry, modFolder() / COMMON_NPCS_FILE, context.tracker.spawns());
         _spawnView = std::make_shared<NpcSpawnView>(NpcSpawnHost{ .index = []() -> const cheats_tools::actors::NpcIndex* {
                                                                      return npcIndex();
                                                                  },

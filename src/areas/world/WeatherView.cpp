@@ -8,9 +8,9 @@
 
 #include <imgui_internal.h>
 
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Rows.h"
-#include "imgui/controls/Targets.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Rows.h"
+#include "core/imgui/controls/Targets.h"
 #include "strings/Strings.h"
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"

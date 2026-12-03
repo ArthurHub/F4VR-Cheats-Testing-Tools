@@ -8,7 +8,7 @@
 #include "../ui/TestPanel.h"
 #include "areas/actors/ActorActions.h"
 #include "areas/actors/NpcSpawnView.h"
-#include "imgui/controls/Sliders.h"
+#include "core/imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 

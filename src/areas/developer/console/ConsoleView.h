@@ -11,7 +11,7 @@
 #include "CommandHistory.h"
 #include "ConsoleShortcuts.h"
 #include "actions/Action.h"
-#include "f4vr/ConsoleLines.h"
+#include "core/game/ConsoleLines.h"
 #include "ui/PageView.h"
 #include "ui/ToolPanel.h"
 
@@ -28,7 +28,7 @@ namespace cheats_tools::areas::developer::console
         std::function<std::string()> selectedReference;
         // runs a row's action with its params as a press does (the panel's runRow), giving the row its result
         ui::RowRunner run;
-        const f4cf::f4vr::ConsoleLines* lines = nullptr;
+        const f4cf::game::ConsoleLines* lines = nullptr;
         // the history's file, empty for none
         std::filesystem::path historyFile;
         // the shortcuts' file, read as their list opens, empty for none

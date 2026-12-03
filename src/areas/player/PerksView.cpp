@@ -6,8 +6,8 @@
 
 #include "PerkActions.h"
 
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Sliders.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Sliders.h"
 #include "strings/Strings.h"
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"

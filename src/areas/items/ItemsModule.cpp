@@ -19,7 +19,7 @@ namespace cheats_tools::areas::items
         : AreaModule(context)
     {
         registerItemActions(context.registry);
-        registerBulkActions(context.registry, std::filesystem::path(BASE_MOD_PATH) / KITS_FILE);
+        registerBulkActions(context.registry, modFolder() / KITS_FILE);
         registerRemoveAction(context.registry);
         _browserView = std::make_shared<ItemBrowserView>(ItemBrowserHost{ .index =
                                                                               [] {
@@ -50,7 +50,7 @@ namespace cheats_tools::areas::items
                 } });
         _bulkAddsView = std::make_shared<BulkAddsView>(BulkAddsHost{ .kits =
                                                                          [] {
-                                                                             return readKits(std::filesystem::path(BASE_MOD_PATH) / KITS_FILE);
+                                                                             return readKits(modFolder() / KITS_FILE);
                                                                          },
             .run =
                 [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {

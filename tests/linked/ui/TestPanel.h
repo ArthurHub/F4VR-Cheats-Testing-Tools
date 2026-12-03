@@ -9,8 +9,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "imgui/ImGuiFonts.h"
-#include "imgui/controls/Targets.h"
+#include "core/imgui/ImGuiFonts.h"
+#include "core/imgui/controls/Targets.h"
 #include "ui/Drawing.h"
 #include "ui/Theme.h"
 #include "ui/ToolPanel.h"

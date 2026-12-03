@@ -8,7 +8,7 @@
 #include "../ui/TestPanel.h"
 #include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/NavigationActions.h"
-#include "imgui/controls/Sliders.h"
+#include "core/imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 #include "ui/Rows.h"

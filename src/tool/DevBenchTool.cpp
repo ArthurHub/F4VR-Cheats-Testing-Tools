@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 #include "ActionJson.h"
-#include "devbench/DevBench.h"
+#include "core/devbench/DevBench.h"
 #include "strings/Strings.h"
 #include "ui/Pages.h"
 

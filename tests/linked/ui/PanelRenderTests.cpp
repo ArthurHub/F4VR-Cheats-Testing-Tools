@@ -165,7 +165,7 @@ namespace
         actions::ActionRegistry registry;
         actions::SessionTracker tracker{ registry };
         ui::ToolPanel panel{ registry, tracker };
-        f4cf::f4vr::ConsoleLines lines;
+        f4cf::game::ConsoleLines lines;
         std::filesystem::path file = std::filesystem::temp_directory_path() / "CheatsToolsFO4VR_PanelRenderTests_shortcuts.toml";
         std::shared_ptr<areas::developer::console::ConsoleView> view;
 

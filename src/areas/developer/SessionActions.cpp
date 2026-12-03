@@ -6,7 +6,7 @@
 
 #include "SaveNames.h"
 #include "areas/navigation/NavigationActions.h"
-#include "f4vr/Console.h"
+#include "core/game/Console.h"
 #include "strings/Strings.h"
 
 using cheats_tools::strings::g_strings;
@@ -93,7 +93,7 @@ namespace
             return ActionResult::refused(g_strings.get("session.save.noName"));
         }
         logger::info("Session: save '{}'", name);
-        f4cf::f4vr::console::executeCommand(std::format("save \"{}\"", name));
+        f4cf::game::console::executeCommand(std::format("save \"{}\"", name));
 
         auto result = ActionResult::pending(g_strings.format("session.save.saving", name), name, [name] {
             auto saved = ActionResult::done(g_strings.format("session.save.saved", name));

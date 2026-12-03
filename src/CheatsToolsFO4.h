@@ -5,11 +5,11 @@
 #include <vector>
 
 #include "Config.h"
-#include "ModBase.h"
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "areas/AreaModule.h"
 #include "areas/favorites/FavoriteActions.h"
+#include "core/ModBase.h"
 #include "game/GamePanel.h"
 #include "tool/DevBenchTool.h"
 #include "ui/FavoriteStars.h"
@@ -21,7 +21,7 @@ namespace cheats_tools
     {
     public:
         CheatsToolsFO4()
-            : ModBase(settings())
+            : ModBase(Version::PROJECT, Version::NAME, &g_config, settings())
         {}
 
         [[nodiscard]] actions::ActionRegistry& actionRegistry()
@@ -70,6 +70,6 @@ namespace cheats_tools
         std::vector<std::string> _savedNames;
     };
 
-    // The mod's one instance: constructing it sets f4cf::g_mod, which the F4SE exports call
+    // The mod's one instance: ModBase::get(), which the F4SE exports call
     inline CheatsToolsFO4 g_cheatsToolsFO4;
 }

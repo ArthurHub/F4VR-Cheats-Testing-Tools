@@ -15,7 +15,7 @@
 #include "actors/SpawnRegistry.h"
 #include "actors/Spawning.h"
 #include "areas/GameForms.h"
-#include "f4vr/F4VRUtils.h"
+#include "core/game/GameUtils.h"
 #include "items/GameText.h"
 #include "search/Search.h"
 #include "strings/Strings.h"
@@ -675,7 +675,7 @@ namespace cheats_tools::areas::actors
                 return true;
             }
             if (actor->currentProcess && actor->currentProcess->high) {
-                f4vr::startCombat(actor, player);
+                f4cf::game::startCombat(actor, player);
                 logger::info("Spawn: foe {:08X} attacks the player", actor->formID);
                 return true;
             }

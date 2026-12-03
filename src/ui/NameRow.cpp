@@ -6,13 +6,13 @@
 
 #include "Drawing.h"
 #include "Rows.h"
-#include "imgui/controls/Frames.h"
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Rows.h"
-#include "imgui/controls/Sliders.h"
-#include "imgui/controls/Targets.h"
-#include "imgui/controls/Text.h"
-#include "imgui/controls/TextInputs.h"
+#include "core/imgui/controls/Frames.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Rows.h"
+#include "core/imgui/controls/Sliders.h"
+#include "core/imgui/controls/Targets.h"
+#include "core/imgui/controls/Text.h"
+#include "core/imgui/controls/TextInputs.h"
 
 namespace cheats_tools::ui
 {

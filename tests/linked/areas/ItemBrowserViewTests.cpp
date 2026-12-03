@@ -7,7 +7,7 @@
 #include "../ui/TestPanel.h"
 #include "areas/items/ItemActions.h"
 #include "areas/items/ItemBrowserView.h"
-#include "imgui/controls/Sliders.h"
+#include "core/imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 

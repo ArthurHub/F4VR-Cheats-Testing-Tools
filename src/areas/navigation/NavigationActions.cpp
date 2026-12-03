@@ -12,7 +12,7 @@
 
 #include "BookmarksFile.h"
 #include "areas/GameForms.h"
-#include "f4vr/F4VRUtils.h"
+#include "core/game/GameUtils.h"
 #include "items/GameText.h"
 #include "navigation/TestCells.h"
 #include "strings/Strings.h"
@@ -136,7 +136,7 @@ namespace
         if (!player) {
             return g_strings.get("navigation.go.noGame");
         }
-        if (f4vr::isGameMenuTakingInput()) {
+        if (f4cf::game::isGameMenuTakingInput()) {
             return g_strings.get("navigation.go.menu");
         }
         if (player->currentProcess && player->currentProcess->GetOccupiedFurniture()) {

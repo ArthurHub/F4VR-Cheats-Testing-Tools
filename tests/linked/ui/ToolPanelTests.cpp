@@ -6,9 +6,9 @@
 
 #include "TestPanel.h"
 #include "areas/developer/SessionActions.h"
-#include "common/CommonUtils.h"
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Sliders.h"
+#include "core/common/CommonUtils.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 #include "ui/FavoriteStars.h"

@@ -4,15 +4,15 @@
 
 #include "ConsoleActions.h"
 #include "ConsoleCommands.h"
-#include "imgui/controls/Buttons.h"
-#include "imgui/controls/Frames.h"
-#include "imgui/controls/Icons.h"
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Marks.h"
-#include "imgui/controls/Rows.h"
-#include "imgui/controls/Targets.h"
-#include "imgui/controls/Text.h"
-#include "imgui/controls/TextInputs.h"
+#include "core/imgui/controls/Buttons.h"
+#include "core/imgui/controls/Frames.h"
+#include "core/imgui/controls/Icons.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Marks.h"
+#include "core/imgui/controls/Rows.h"
+#include "core/imgui/controls/Targets.h"
+#include "core/imgui/controls/Text.h"
+#include "core/imgui/controls/TextInputs.h"
 #include "strings/Strings.h"
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"
@@ -27,7 +27,7 @@ namespace
     using cheats_tools::ui::look;
 
     // the lines the output keeps, as many as the console's ring
-    constexpr std::size_t KEPT_LINES = f4cf::f4vr::ConsoleLines::DEFAULT_CAPACITY;
+    constexpr std::size_t KEPT_LINES = f4cf::game::ConsoleLines::DEFAULT_CAPACITY;
 
     // the command line's text input, by its id in the content pane
     constexpr auto COMMAND_ID = "##consoleCommand";

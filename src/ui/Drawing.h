@@ -1,6 +1,6 @@
 #pragma once
 
-#include "imgui/controls/Controls.h"
+#include "core/imgui/controls/Controls.h"
 
 namespace cheats_tools
 {

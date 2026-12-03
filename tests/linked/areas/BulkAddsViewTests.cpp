@@ -8,7 +8,7 @@
 #include "areas/items/BulkActions.h"
 #include "areas/items/BulkAddsView.h"
 #include "areas/items/RemoveAll.h"
-#include "imgui/controls/Sliders.h"
+#include "core/imgui/controls/Sliders.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 

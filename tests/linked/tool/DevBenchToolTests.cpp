@@ -30,7 +30,7 @@ namespace
         int added = 0;
         bool loaded = true;
         bool open = false;
-        f4cf::f4vr::ConsoleLines consoleLines;
+        f4cf::game::ConsoleLines consoleLines;
         bool capturing = false;
         std::string selected;
 

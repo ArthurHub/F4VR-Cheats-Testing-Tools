@@ -5,7 +5,7 @@
 #include <toml++/toml.hpp>
 
 #include "Resources.h"
-#include "common/CommonUtils.h"
+#include "core/common/CommonUtils.h"
 #include "files/ModFiles.h"
 #include "files/Toml.h"
 

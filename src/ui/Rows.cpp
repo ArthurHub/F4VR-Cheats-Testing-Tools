@@ -4,11 +4,11 @@
 
 #include <imgui_internal.h>
 
-#include "imgui/controls/Frames.h"
-#include "imgui/controls/Icons.h"
-#include "imgui/controls/Labelled.h"
-#include "imgui/controls/Rows.h"
-#include "imgui/controls/Targets.h"
+#include "core/imgui/controls/Frames.h"
+#include "core/imgui/controls/Icons.h"
+#include "core/imgui/controls/Labelled.h"
+#include "core/imgui/controls/Rows.h"
+#include "core/imgui/controls/Targets.h"
 #include "strings/Strings.h"
 
 namespace

@@ -31,7 +31,7 @@ namespace
         actions::ActionRegistry registry;
         actions::SessionTracker tracker{ registry };
         ui::ToolPanel panel{ registry, tracker };
-        f4cf::f4vr::ConsoleLines lines;
+        f4cf::game::ConsoleLines lines;
         std::vector<std::string> ran;
         std::shared_ptr<ConsoleView> view;
 

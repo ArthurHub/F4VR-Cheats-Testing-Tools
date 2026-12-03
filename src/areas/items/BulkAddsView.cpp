@@ -2,9 +2,9 @@
 
 #include "BulkActions.h"
 #include "RemoveAll.h"
-#include "imgui/controls/Panes.h"
-#include "imgui/controls/Rows.h"
-#include "imgui/controls/Text.h"
+#include "core/imgui/controls/Panes.h"
+#include "core/imgui/controls/Rows.h"
+#include "core/imgui/controls/Text.h"
 #include "strings/Strings.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"

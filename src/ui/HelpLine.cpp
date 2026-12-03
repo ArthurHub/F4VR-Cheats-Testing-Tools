@@ -5,8 +5,8 @@
 
 #include "Drawing.h"
 #include "Theme.h"
-#include "imgui/controls/Marks.h"
-#include "imgui/controls/Text.h"
+#include "core/imgui/controls/Marks.h"
+#include "core/imgui/controls/Text.h"
 
 namespace
 {

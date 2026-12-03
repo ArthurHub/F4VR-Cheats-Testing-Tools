@@ -14,7 +14,7 @@ namespace cheats_tools::areas::favorites
     FavoritesModule::FavoritesModule(const ModuleContext& context)
         : AreaModule(context)
     {
-        registerFavoriteActions(context.registry, std::filesystem::path(BASE_MOD_PATH) / cheats_tools::favorites::FAVORITES_FILE);
+        registerFavoriteActions(context.registry, modFolder() / cheats_tools::favorites::FAVORITES_FILE);
         setFormCheck(context.registry);
         _view = std::make_shared<FavoritesView>(context.registry,
             FavoritesHost{ .read =

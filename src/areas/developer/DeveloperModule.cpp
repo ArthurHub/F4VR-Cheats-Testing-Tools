@@ -4,7 +4,7 @@
 #include "SessionActions.h"
 #include "console/ConsoleActions.h"
 #include "console/GameConsole.h"
-#include "f4vr/Console.h"
+#include "core/game/Console.h"
 
 namespace cheats_tools::areas::developer
 {
@@ -19,7 +19,7 @@ namespace cheats_tools::areas::developer
         console::registerConsoleActions(context.registry);
         _consoleView = std::make_shared<console::ConsoleView>(console::ConsoleViewHost{ .startCapture =
                                                                                             [] {
-                                                                                                return f4vr::console::startCapture();
+                                                                                                return f4cf::game::console::startCapture();
                                                                                             },
             .selectedReference =
                 [] {
@@ -29,9 +29,9 @@ namespace cheats_tools::areas::developer
                 [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                     _context.panel.runRow(actionId, params, std::move(onResult));
                 },
-            .lines = &f4vr::console::lines(),
-            .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt",
-            .shortcutsFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleShortcuts.toml" });
+            .lines = &f4cf::game::console::lines(),
+            .historyFile = modFolder() / "ConsoleHistory.txt",
+            .shortcutsFile = modFolder() / "ConsoleShortcuts.toml" });
     }
 
     /**

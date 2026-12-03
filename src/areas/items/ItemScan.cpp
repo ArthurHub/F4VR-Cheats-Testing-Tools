@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-#include "common/CommonUtils.h"
+#include "core/common/CommonUtils.h"
 #include "items/GameText.h"
 #include "items/ItemParts.h"
 

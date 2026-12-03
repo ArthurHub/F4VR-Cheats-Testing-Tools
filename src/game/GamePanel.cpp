@@ -3,19 +3,20 @@
 #include "Config.h"
 #include "areas/actors/ActorActions.h"
 #include "areas/developer/SessionActions.h"
-#include "common/MatrixUtils.h"
-#include "imgui/ImGuiKeyboard.h"
-#include "imgui/ImGuiPointer.h"
-#include "imgui/UIImGuiPanel.h"
-#include "modsconfig/ModsConfigFO4Api.h"
+#include "core/common/MatrixUtils.h"
+#include "core/modsconfig/ModsConfigFO4Api.h"
 #include "strings/Strings.h"
 #include "ui/Drawing.h"
 #include "ui/Theme.h"
-#include "vrui/UIButtonPanel.h"
-#include "vrui/UIContainer.h"
-#include "vrui/UIManager.h"
-#include "vrui/UIPanelStyle.h"
-#include "vrui/UITextPanel.h"
+#include "vr/imgui/ImGuiKeyboard.h"
+#include "vr/imgui/ImGuiPointer.h"
+#include "vr/imgui/ImGuiThemeVR.h"
+#include "vr/imgui/UIImGuiPanel.h"
+#include "vr/vrui/UIButtonPanel.h"
+#include "vr/vrui/UIContainer.h"
+#include "vr/vrui/UIManager.h"
+#include "vr/vrui/UIPanelStyle.h"
+#include "vr/vrui/UITextPanel.h"
 
 using namespace f4cf::vrui;
 using cheats_tools::strings::g_strings;
@@ -153,8 +154,8 @@ namespace cheats_tools
             close();
             return;
         }
-        if (vrcf::VRControllers.check(g_config.recenterBinding)) {
-            g_uiManager->recenterWorldElement(_panel);
+        if (input::controllers().check(g_config.recenterBinding)) {
+            vrui::uiManager().recenterWorldElement(_panel);
         }
     }
 
@@ -196,8 +197,8 @@ namespace cheats_tools
             return;
         }
         logger::info("Close the panel");
-        g_uiManager->detachElement(_panel, true);
-        g_uiManager->detachElement(_wristButtons, true);
+        vrui::uiManager().detachElement(_panel, true);
+        vrui::uiManager().detachElement(_wristButtons, true);
         _panel.reset();
         _wristButtons.reset();
         _minimized = false;
@@ -221,7 +222,7 @@ namespace cheats_tools
         _panel->setContent([this] {
             _content.draw();
         });
-        g_uiManager->attachPresetToWorldAtHMD(_panel, RECENTER_DISTANCE);
+        vrui::uiManager().attachPresetToWorldAtHMD(_panel, RECENTER_DISTANCE);
         createWristButtons();
         _minimized = false;
         if (_openListener) {
@@ -237,7 +238,7 @@ namespace cheats_tools
         if (minimized) {
             _content.dropConfirmation();
         } else {
-            g_uiManager->recenterWorldElement(_panel);
+            vrui::uiManager().recenterWorldElement(_panel);
         }
         _panel->setVisibility(!minimized);
         _wristButtons->setVisibility(minimized);
@@ -252,13 +253,13 @@ namespace cheats_tools
     void GamePanel::applyLook()
     {
         controls::get().setTheme(theme::designTheme());
-        _panel->setStyle(controls::get().theme().panelStyle());
+        _panel->setStyle(imgui::panelStyle(controls::get().theme()));
         _panel->setSize(PANEL_WIDTH, PANEL_HEIGHT);
         _panel->setScale(g_config.panelScale);
         _panel->setPosition(0, g_config.panelDistance, PANEL_ELEVATION);
         _panel->setRotation(common::MatrixUtils::getMatrixFromEulerAnglesDegrees(PANEL_TILT, 0, 0));
         _panel->setCurveRadius(PANEL_CURVE * g_config.panelDistance / g_config.panelScale);
-        g_uiManager->setWorldMoveBinding(g_config.moveBinding);
+        vrui::uiManager().setWorldMoveBinding(g_config.moveBinding);
         f4cf::imgui::keyboard().setCloseBinding(g_config.backBinding);
     }
 
@@ -289,7 +290,7 @@ namespace cheats_tools
         buttons->addElement(exitButton);
 
         const auto title = std::make_shared<UITextPanel>("CheatsToolsFO4VR_WristTitle");
-        title->setStyle(UIPanelStyle{ .color = F4VR_PANEL_STYLE.color });
+        title->setStyle(UIPanelStyle{ .color = F4CF_PANEL_STYLE.color });
         title->setTextHeight(WRIST_TITLE_TEXT_HEIGHT);
         title->setContent([](std::vector<TextRow>& rows) {
             rows.emplace_back(g_strings.get("panel.title"), std::nullopt, f4cf::render::TextDecoration::Underline);
@@ -300,7 +301,7 @@ namespace cheats_tools
         _wristButtons->addElement(buttons);
         _wristButtons->addElement(title);
         _wristButtons->setVisibility(false);
-        g_uiManager->attachPresetToOffhandWrist(_wristButtons, common::MatrixUtils::getTransform(0, 0, 0, 0, 0, 0));
+        vrui::uiManager().attachPresetToOffhandWrist(_wristButtons, common::MatrixUtils::getTransform(0, 0, 0, 0, 0, 0));
     }
 
     /**
@@ -314,6 +315,6 @@ namespace cheats_tools
         if (f4cf::imgui::keyboard().isOpen() || !pointer.canvas) {
             return false;
         }
-        return vrcf::VRControllers.check(g_config.backBinding, pointer.primaryHand ? vrcf::Hand::Primary : vrcf::Hand::Offhand);
+        return input::controllers().check(g_config.backBinding, pointer.primaryHand ? input::Hand::Primary : input::Hand::Offhand);
     }
 }

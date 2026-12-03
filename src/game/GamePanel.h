@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "f4vr/GameMenusHandler.h"
+#include "core/game/GameMenusHandler.h"
 #include "ui/ToolPanel.h"
 
 namespace f4cf::imgui
@@ -61,7 +61,7 @@ namespace cheats_tools
         ui::ToolPanel& _content;
         std::shared_ptr<f4cf::imgui::UIImGuiPanel> _panel;
         std::shared_ptr<f4cf::vrui::UIContainer> _wristButtons;
-        f4vr::GameMenusHandler _gameMenus;
+        f4cf::game::GameMenusHandler _gameMenus;
         bool _minimized = false;
 
         // what a press asked, done in the frame update: a quick launch press runs in Mods Config's frame, a wrist

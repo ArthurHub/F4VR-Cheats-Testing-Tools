@@ -14,7 +14,7 @@ namespace cheats_tools::areas::navigation
     NavigationModule::NavigationModule(const ModuleContext& context)
         : AreaModule(context)
     {
-        registerNavigationActions(context.registry, std::filesystem::path(BASE_MOD_PATH) / BOOKMARKS_FILE);
+        registerNavigationActions(context.registry, modFolder() / BOOKMARKS_FILE);
         _markersView = std::make_shared<MapMarkersView>(MapMarkersHost{ .markers =
                                                                             [] {
                                                                                 return markerList();
@@ -25,7 +25,7 @@ namespace cheats_tools::areas::navigation
                 } });
         _bookmarksView = std::make_shared<BookmarksView>(BookmarksHost{ .read =
                                                                             [] {
-                                                                                return readBookmarks(std::filesystem::path(BASE_MOD_PATH) / BOOKMARKS_FILE);
+                                                                                return readBookmarks(modFolder() / BOOKMARKS_FILE);
                                                                             },
             .place =
                 [](const cheats_tools::navigation::Bookmark& bookmark) {

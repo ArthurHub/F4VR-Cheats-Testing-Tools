@@ -6,9 +6,9 @@ namespace
 
     // the shipped Back, move and recenter, Mods Config FO4 VR's: a tap of the grip is Back, and a hold of it longer than
     // a tap moves the panel
-    constexpr vrcf::InputBinding BACK_BINDING{ .hand = vrcf::Hand::Any, .type = vrcf::ActivationType::Tap, .button = vr::k_EButton_Grip };
-    constexpr vrcf::InputBinding MOVE_BINDING{ .hand = vrcf::Hand::Any, .type = vrcf::ActivationType::HoldDown, .button = vr::k_EButton_Grip, .duration = 0.3f };
-    constexpr vrcf::InputBinding RECENTER_BINDING{ .hand = vrcf::Hand::Offhand, .type = vrcf::ActivationType::LongPress, .button = vr::k_EButton_SteamVR_Touchpad };
+    constexpr input::InputBinding BACK_BINDING{ .hand = input::Hand::Any, .type = input::ActivationType::Tap, .button = vr::k_EButton_Grip };
+    constexpr input::InputBinding MOVE_BINDING{ .hand = input::Hand::Any, .type = input::ActivationType::HoldDown, .button = vr::k_EButton_Grip, .duration = 0.3f };
+    constexpr input::InputBinding RECENTER_BINDING{ .hand = input::Hand::Offhand, .type = input::ActivationType::LongPress, .button = vr::k_EButton_SteamVR_Touchpad };
 }
 
 namespace cheats_tools

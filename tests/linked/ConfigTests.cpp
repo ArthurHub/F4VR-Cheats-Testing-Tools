@@ -18,10 +18,10 @@ TEST_CASE("Config: the shipped config loads with its values")
     // [Panel], as the shipped file has it
     CHECK(f4cf::common::fEqual(config.panelScale, 6.0f));
     CHECK(f4cf::common::fEqual(config.panelDistance, 160.0f));
-    CHECK(config.backBinding.type == f4cf::vrcf::ActivationType::Tap);
+    CHECK(config.backBinding.type == f4cf::input::ActivationType::Tap);
     CHECK(config.backBinding.button == vr::k_EButton_Grip);
-    CHECK(config.moveBinding.type == f4cf::vrcf::ActivationType::HoldDown);
-    CHECK(config.recenterBinding.hand == f4cf::vrcf::Hand::Offhand);
+    CHECK(config.moveBinding.type == f4cf::input::ActivationType::HoldDown);
+    CHECK(config.recenterBinding.hand == f4cf::input::Hand::Offhand);
     CHECK(config.panelChanged);
 
     // [Debug]: the test switch is hidden
