@@ -9,11 +9,13 @@ $row.on	On
 $row.run	Run
 $row.favorite	Favorite
 $row.favorite.help	Will keep this in Favorites, which come in a later version.
-$frontPage.changed	Changed by this mod
-$frontPage.nothingChanged	Nothing is on or changed.
+$frontPage.onNow	On now
+$frontPage.nothingOn	Nothing is on.
 $frontPage.turnOff	Turn off
-$frontPage.onHelp	On {} » {}. Turn off turns it off.
+$frontPage.release	Release
+$frontPage.onHelp	On {} » {}. {}
 $frontPage.turnOffHelp	Turn off turns it off.
+$frontPage.releaseHelp	Release lets the game choose its own again.
 $frontPage.resetAll	Reset all
 $frontPage.resetDone	Turned off {}.
 $frontPage.resetFailed	{} not turned off: {}
@@ -408,6 +410,7 @@ $world.date.done	Date set to {}.
 $world.timescale.done	Timescale set to {}.
 $world.freeze.on	Time of day frozen at {}.
 $world.freeze.off	The time of day runs again.
+$world.freeze.name	Time of day frozen: {}
 $world.month.1	January
 $world.month.2	February
 $world.month.3	March
@@ -436,6 +439,7 @@ $world.weather.set	Weather set to {}.
 $world.weather.blend	{} blending in.
 $world.weather.blendAfter	{} comes in after the blend under way to {}.
 $world.weather.held	{} held.
+$world.weather.heldName	Weather held: {}
 $world.weather.released	The game chooses the weather again.
 $page.world.weather	Weather
 $page.world.difficulty	Difficulty

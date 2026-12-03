@@ -142,9 +142,9 @@ namespace cheats_tools::ui
     void ToolPanel::draw()
     {
         _pressActed = false;
-        _onIds.clear();
+        _on.clear();
         for (const auto action : _tracker.onActions()) {
-            _onIds.push_back(action->id);
+            _on.push_back({ .id = action->id, .name = action->onName ? action->onName() : actionName(action->id), .isOverride = action->isOverride });
         }
         updateSearch();
 
@@ -390,9 +390,9 @@ namespace cheats_tools::ui
     }
 
     /**
-     * The front page: what the mod has on, each with its own Turn off, then what it spawned this session (drawSpawned).
-     * A section with nothing in it says so. The other sections (the last action, the saves) come with their milestones.
-     * Reset all is devbench's `reset`, with no row.
+     * The front page: On now, each cheat on with its own Turn off and each override held, named by what it holds, with
+     * Release; then what the mod spawned this session (drawSpawned). A section with nothing in it says so. The other
+     * sections (the last action, the saves) come with their milestones. Reset all is devbench's `reset`, with no row.
      */
     ToolPanel::Drawn ToolPanel::drawFrontPage()
     {
@@ -401,35 +401,36 @@ namespace cheats_tools::ui
             ui::drawMutedText(_found.count > 0 ? g_strings.format("frontPage.searchFound", _found.count, _query) : g_strings.format("search.nothing", _query),
                 controls::rowWidth());
         }
-        controls::sectionHeading(g_strings.get("frontPage.changed"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
-        if (_onIds.empty()) {
-            ui::drawText(g_strings.get("frontPage.nothingChanged"), controls::rowWidth());
+        controls::sectionHeading(g_strings.get("frontPage.onNow"), ImGui::GetCursorScreenPos().x + controls::rowWidth());
+        if (_on.empty()) {
+            ui::drawText(g_strings.get("frontPage.nothingOn"), controls::rowWidth());
         }
         const auto turnOffText = g_strings.get("frontPage.turnOff");
+        const auto releaseText = g_strings.get("frontPage.release");
         std::size_t noStop = 0;
-        for (const auto& id : _onIds) {
-            const auto name = g_strings.get(actionKey(id));
+        for (const auto& on : _on) {
             const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
-                { .key = id,
-                    .label = name,
+                { .key = on.id,
+                    .label = on.name,
                     .buttonText =
-                        [&turnOffText](int) {
-                            return turnOffText;
+                        [&](int) {
+                            return on.isOverride ? releaseText : turnOffText;
                         },
                     .tone = controls::Tone::Warning,
                     .dot = true,
-                    .mark = _rowResults[id].mark(),
+                    .mark = _rowResults[on.id].mark(),
                     .star = false },
                 noStop);
-            _rowResults[id].follow(row.hovered);
+            _rowResults[on.id].follow(row.hovered);
             if (row.pressed) {
-                keepResult(id, name, _tracker.turnOff(id));
+                keepResult(on.id, on.name, _tracker.turnOff(on.id));
             }
             if (row.hovered) {
-                const auto where = pageOf(id);
-                const auto help = where ? g_strings.format("frontPage.onHelp", g_strings.get(areaKey(*where->first)), g_strings.get(pageKey(*where->first, *where->second)))
-                                        : g_strings.get("frontPage.turnOffHelp");
-                drawn.pointed = pointedRow(name, help, id);
+                const auto what = g_strings.get(on.isOverride ? "frontPage.releaseHelp" : "frontPage.turnOffHelp");
+                const auto where = pageOf(on.id);
+                const auto help =
+                    where ? g_strings.format("frontPage.onHelp", g_strings.get(areaKey(*where->first)), g_strings.get(pageKey(*where->first, *where->second)), what) : what;
+                drawn.pointed = pointedRow(on.name, help, on.id);
             }
         }
 
@@ -858,7 +859,7 @@ namespace cheats_tools::ui
     {
         std::size_t count = 0;
         for (const auto& row : page.rows) {
-            count += std::ranges::count(_onIds, row.actionId);
+            count += std::ranges::count(_on, row.actionId, &OnRow::id);
         }
         return count;
     }

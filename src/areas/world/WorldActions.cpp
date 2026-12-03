@@ -333,7 +333,12 @@ namespace cheats_tools::areas::world
             .turnOff =
                 [] {
                     return setFrozen(false);
-                } });
+                },
+            .onName =
+                [] {
+                    return g_strings.format("world.freeze.name", date::clockText(g_frozen.hour));
+                },
+            .isOverride = true });
     }
 
     /**

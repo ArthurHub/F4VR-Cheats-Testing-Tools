@@ -191,7 +191,9 @@ namespace cheats_tools::actions
     /**
      * An operation of the mod, registered once and run the same way from a row, a favorite, Run again and devbench.
      * Its id is dotted by area (`player.godMode`, `items.add`), and the panel's strings are found by it.
-     * A temporary action also tells whether it is on, as the game has it now, and turns itself off for Reset.
+     * A temporary action also tells whether it is on, as the game has it now, and turns itself off for Reset. An
+     * override, which holds the game's own choice off (a held weather), is released rather than turned off, and names
+     * what it holds with `onName` for the front page ("Weather held: CommonwealthRadstorm").
      * One that saves the game answers Pending until the save is done, and says so with `awaitsSave`.
      * A value action takes `value` and reads the game's with `readValue`, empty while there is none to show.
      */
@@ -206,6 +208,8 @@ namespace cheats_tools::actions
         // Temporary only
         std::function<bool()> isOn;
         std::function<ActionResult()> turnOff;
+        std::function<std::string()> onName;
+        bool isOverride = false;
 
         // Value only
         std::function<std::optional<ValueSpec>()> readValue;

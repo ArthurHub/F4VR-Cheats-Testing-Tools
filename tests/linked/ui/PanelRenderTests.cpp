@@ -18,6 +18,7 @@
 #include "areas/navigation/TestCellsView.h"
 #include "areas/world/WeatherView.h"
 #include "strings/EmbeddedStrings.h"
+#include "strings/Strings.h"
 
 // The panel drawn without the game and saved as an image, to look at a change of the UI against the design system's
 // previews before it is tried in the headset. They check nothing, so they are not run with the other tests. Run them
@@ -196,6 +197,53 @@ TEST_CASE("Panel render: Developer » Console, the shortcuts open, the ray on on
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("console-shortcuts"));
+}
+
+TEST_CASE("Panel render: the front page, god mode on and the weather held, the ray on Release", "[.render]")
+{
+    test_panel::PanelContext context;
+    strings::loadEmbeddedStrings();
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    bool godMode = false;
+    bool held = false;
+    const auto temporary = [](const std::string& id, bool& on) {
+        return actions::Action{ .id = id,
+            .actionClass = actions::ActionClass::Temporary,
+            .params = { { .name = "on", .type = actions::ParamType::Bool } },
+            .run =
+                [&on](const actions::Params& params) {
+                    on = params.getBool("on");
+                    return actions::ActionResult::done("Done.");
+                },
+            .isOn =
+                [&on] {
+                    return on;
+                },
+            .turnOff =
+                [&on] {
+                    on = false;
+                    return actions::ActionResult::done("Done.");
+                } };
+    };
+    registry.add(temporary("player.godMode", godMode));
+    auto hold = temporary("world.holdWeather", held);
+    hold.onName = [] {
+        return strings::g_strings.format("world.weather.heldName", "CommonwealthRadstorm");
+    };
+    hold.isOverride = true;
+    registry.add(std::move(hold));
+    panel.setAreas(areas::panelAreas({}));
+    registry.run("player.godMode", { { "on", true } });
+    registry.run("world.holdWeather", { { "on", true } });
+    test_panel::drawFrames(panel, 2);
+    const auto at = test_panel::targetAt("row", "world.holdWeather");
+    REQUIRE(at);
+    for (int i = 0; i < 3; ++i) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("front-page-on-now"));
 }
 
 TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on its row", "[.render]")

@@ -194,7 +194,12 @@ namespace cheats_tools::areas::world
             .turnOff =
                 [] {
                     return setHold(false);
-                } });
+                },
+            .onName =
+                [] {
+                    return g_strings.format("world.weather.heldName", g_hold.weather ? weatherName(*g_hold.weather) : "");
+                },
+            .isOverride = true });
     }
 
     /**

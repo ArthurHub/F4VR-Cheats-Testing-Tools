@@ -182,8 +182,16 @@ namespace cheats_tools::ui
         std::map<std::string, std::size_t> _rowStops;
         std::optional<ShownResult> _lastResult;
 
-        // the ids of the actions that are on, as the tracker had them as the frame began
-        std::vector<std::string> _onIds;
+        // an action that is on, as the front page's On now names it: what an override holds, else the action's name
+        struct OnRow
+        {
+            std::string id;
+            std::string name;
+            bool isOverride = false;
+        };
+
+        // the actions that are on, as the tracker had them as the frame began
+        std::vector<OnRow> _on;
 
         // the search field's query as it is typed, and its text input's id; the query as it was last searched, and what
         // it found, searched again as it changes or the areas do

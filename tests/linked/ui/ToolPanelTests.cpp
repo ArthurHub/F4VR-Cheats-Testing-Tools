@@ -159,6 +159,51 @@ TEST_CASE("ToolPanel: a switch turned on is listed on the front page, and Turn o
     CHECK(setup.tracker.onActions().empty());
 }
 
+TEST_CASE("ToolPanel: an override on is listed by what it holds, and Release releases it")
+{
+    TestSetup setup;
+    bool held = false;
+    setup.registry.add({ .id = "test.hold",
+        .actionClass = actions::ActionClass::Temporary,
+        .params = { { .name = "on", .type = actions::ParamType::Bool } },
+        .run =
+            [&held](const actions::Params& params) {
+                held = params.getBool("on");
+                return actions::ActionResult::done(held ? "Held." : "Released.");
+            },
+        .isOn =
+            [&held] {
+                return held;
+            },
+        .turnOff =
+            [&held] {
+                held = false;
+                return actions::ActionResult::done("Released.");
+            },
+        .onName =
+            [] {
+                return std::string("Weather held: CommonwealthRadstorm");
+            },
+        .isOverride = true });
+    setup.registry.run("test.hold", { { "on", true } });
+    setup.registry.run("test.switch", { { "on", true } });
+    drawFrames(setup.panel, 2);
+
+    pointAt(setup.panel, ROW, "test.hold");
+    const auto hold = setup.panel.helpLine().text();
+    CHECK(hold.find("Weather held: CommonwealthRadstorm") != std::string::npos);
+    CHECK(hold.find(strings::g_strings.get("frontPage.releaseHelp")) != std::string::npos);
+
+    pointAt(setup.panel, ROW, "test.switch");
+    const auto cheat = setup.panel.helpLine().text();
+    CHECK(cheat.find("Weather held") == std::string::npos);
+    CHECK(cheat.find(strings::g_strings.get("frontPage.turnOffHelp")) != std::string::npos);
+
+    CHECK(pressTarget(setup.panel, ROW, "test.hold"));
+    CHECK_FALSE(held);
+    CHECK(setup.switchOn);
+}
+
 TEST_CASE("ToolPanel: Reset all turns off what is on")
 {
     TestSetup setup;

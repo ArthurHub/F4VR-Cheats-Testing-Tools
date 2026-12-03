@@ -91,6 +91,7 @@ Fallout 4 VR keeps an editor ID map (VR `0x59357F0`; 211,531 entries in the test
 | Feature | What it does | Source |
 | --- | --- | --- |
 | Sharing | Bookmarks are a file, exported and imported | New |
+| A view's actions in the area list | A page drawn by its own view (World » Weather) names the actions it holds, so a held weather puts the amber dot and count on its area, and On now's help line says where it lives ("On World » Weather."). Today the panel finds an action only among a page's rows | New |
 
 ## Integrations and extensibility
 

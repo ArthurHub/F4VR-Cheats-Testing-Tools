@@ -55,7 +55,8 @@ namespace cheats_tools::tool
             "and world.damageDealt; weathers lists the load order's weathers, set with run world.setWeather");
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
-                           "its name in the panel, the page its row is on, on for a temporary one, and value for a value action (value, min and max of its row, "
+                           "its name in the panel, the page its row is on, on and override for a temporary one (onName: the front page's name for it while on), and value for a "
+                           "value action (value, min and max of its row, "
                            "detail: what the help line adds; null with no game)",
             .handler = [this](const json&) {
                 return listActions();
@@ -232,7 +233,7 @@ namespace cheats_tools::tool
 
     /**
      * Every action of the registry, in the order registered, with its name in the panel, the page its row is on where the
-     * panel has one, and whether a temporary one is on now.
+     * panel has one, and whether a temporary one is on now, is an override, and what the front page names it while on.
      */
     json DevBenchTool::listActions() const
     {
@@ -250,7 +251,12 @@ namespace cheats_tools::tool
                 }
             }
             if (action->actionClass == actions::ActionClass::Temporary) {
-                entry["on"] = action->isOn();
+                const bool on = action->isOn();
+                entry["on"] = on;
+                entry["override"] = action->isOverride;
+                if (on && action->onName) {
+                    entry["onName"] = action->onName();
+                }
             }
             list.push_back(std::move(entry));
         }
