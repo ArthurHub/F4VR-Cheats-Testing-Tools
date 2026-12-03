@@ -24,6 +24,7 @@
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
+#include "ui/SectionedListPane.h"
 
 using cheats_tools::items::ItemIndex;
 using cheats_tools::items::ItemSource;
@@ -105,7 +106,7 @@ namespace cheats_tools::areas::items
             ui::drawMutedText(g_strings.get("items.notReadYet"), width);
             return std::nullopt;
         }
-        if (_stale || _shownIndex != index || _shownRevision != index->revision()) {
+        if (_list.stale() || _shownIndex != index || _shownRevision != index->revision()) {
             refresh(*index);
         }
 
@@ -121,7 +122,24 @@ namespace cheats_tools::areas::items
         // the pinned rows end and its own scroll bar is at the pane's edge
         const float listWidth = ImGui::GetContentRegionAvail().x;
         ImGui::GetWindowDrawList()->AddLine(ImVec2(pos.x, ruleTop), ImVec2(pos.x + listWidth, ruleTop), colors().rule, look().frameBorderSize);
-        auto pointed = drawItems(*index, ImVec2(pos.x, listTop), listWidth, std::max(rowStep, height - (listTop - pos.y)));
+        // the row whose exact amount is typed is drawn wherever it is, as its text input needs
+        std::optional<ui::ListRow> typed;
+        if (_typedSection && _typedItem && *_typedSection < _sections.size()) {
+            const auto& items = _sections[*_typedSection].items;
+            if (const auto at = std::ranges::find(items, *_typedItem); at != items.end()) {
+                typed = ui::ListRow{ *_typedSection, static_cast<std::size_t>(at - items.begin()) };
+            }
+        }
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, listTop));
+        auto pointed = ui::drawSectionedList(_list,
+            { .id = "ItemRows",
+                .size = ImVec2(listWidth, std::max(rowStep, height - (listTop - pos.y))),
+                .headingHelp = "items.section",
+                .empty = g_strings.get(_list.query().empty() ? "items.nothingHere" : "items.nothingMatches"),
+                .pinned = typed,
+                .drawRow = [&](const std::size_t section, const std::size_t row, float) {
+                    return drawItem(*index, section, _sections[section].items[row]);
+                } });
 
         if (!_filtersFolded) {
             if (auto each = drawEach(*index, ImVec2(pos.x, pinnedTop + rowStep * 2.0f))) {
@@ -142,7 +160,7 @@ namespace cheats_tools::areas::items
         if (auto heading = drawFiltersHeading(pos, width)) {
             pointed = std::move(heading);
         }
-        if (_stale) {
+        if (_list.stale()) {
             refresh(*index);
         }
 
@@ -158,9 +176,7 @@ namespace cheats_tools::areas::items
     std::size_t ItemBrowserView::search(const search::SearchQuery& query)
     {
         F4CF_PERF_SCOPE("ItemBrowserView::search");
-        _query = query;
-        _searchFolded.clear();
-        _stale = true;
+        _list.setQuery(query);
         if (query.empty()) {
             return 0;
         }
@@ -177,19 +193,19 @@ namespace cheats_tools::areas::items
             _source = 0;
             _filter = 0;
         }
-        _stale = true;
+        _list.markStale();
     }
 
     void ItemBrowserView::setSource(const std::size_t source)
     {
         _source = source;
-        _stale = true;
+        _list.markStale();
     }
 
     void ItemBrowserView::setFilter(const std::size_t filter)
     {
         _filter = filter;
-        _stale = true;
+        _list.markStale();
     }
 
     /**
@@ -201,16 +217,20 @@ namespace cheats_tools::areas::items
     {
         _shownIndex = &index;
         _shownRevision = index.revision();
-        _stale = false;
-        _scrollToTop = true;
         if (_source >= index.sources().size()) {
             _source = 0;
         }
         if (_filter >= index.filters().size()) {
             _filter = 0;
         }
-        _shown = index.find(_source, _filter, _query);
+        _shown = index.find(_source, _filter, _list.query());
         buildSections(index);
+        // one section has its name over its items, and does not fold
+        std::vector<ui::ListSection> sections;
+        for (const auto& section : _sections) {
+            sections.push_back({ .id = section.key, .name = section.name, .count = section.count, .rows = section.items.size(), .depth = section.depth });
+        }
+        _list.setSections(std::move(sections), _sections.size() > 1 ? ui::Headings::Folding : ui::Headings::Plain);
 
         _sourceNames.clear();
         _sourceCounts.clear();
@@ -288,7 +308,7 @@ namespace cheats_tools::areas::items
                 &pointedOption) &&
             option < places.size()) {
             chosen = places[option];
-            _stale = true;
+            _list.markStale();
         }
         if (pointedOption && *pointedOption < texts.size()) {
             return ui::PointedRow{ .text = label, .help = std::string(texts[*pointedOption]) };
@@ -314,7 +334,7 @@ namespace cheats_tools::areas::items
         const ui::RowFavorite favorite{ .action = ADD_EACH,
             .params = { { "source", sourceId },
                 { "type", index.filterId(_filter) },
-                { "query", _query.text() },
+                { "query", _list.query().text() },
                 { "count", EACH_STOPS[(std::min)(_eachStop, EACH_STOPS.size() - 1)] } } };
         const auto drawn = ui::drawActionRow(pos,
             { .key = EACH_KEY,
@@ -329,7 +349,7 @@ namespace cheats_tools::areas::items
                 .favorite = &favorite },
             _eachStop);
         if (drawn.pressed) {
-            _eachResult.set(_host.addEach(sourceId, index.filterId(_filter), _query.text(), *drawn.pressed));
+            _eachResult.set(_host.addEach(sourceId, index.filterId(_filter), _list.query().text(), *drawn.pressed));
         }
         _eachResult.follow(drawn.hovered);
         if (drawn.onStar) {
@@ -471,15 +491,6 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * The keys of the folded sections: those left folded, or while there is a query, those folded since it was typed,
-     * so a search opens every section with a match and the folds left without one come back as it is cleared.
-     */
-    std::set<std::string>& ItemBrowserView::folds()
-    {
-        return _query.empty() ? _folded : _searchFolded;
-    }
-
-    /**
      * The filters' folding heading, at the top: what they choose, "Fallout4.esm · Weapons", and how many items the
      * list holds. A press folds From, Type and Each of the n listed away, so more of the list fits, or opens them.
      */
@@ -539,119 +550,12 @@ namespace cheats_tools::areas::items
             ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + rowStep * static_cast<float>(place + 1)));
             if (controls::labelledSwitcher(label, on, { .slot = ui::slotWidth(), .key = option.key }, offText.c_str(), onText.c_str()) && _host.setOption) {
                 _host.setOption(option.option, on);
-                _stale = true;
+                _list.markStale();
             }
             if (ImGui::IsItemHovered()) {
                 pointed = ui::PointedRow{ .text = label, .help = g_strings.get(std::string(option.key) + ".help") };
             }
         }
-        return pointed;
-    }
-
-    /**
-     * A section's heading at the cursor: a folding heading with its count where the list has more than one section, a
-     * press folding or opening the section, and a plain heading where it has one. A section under another has its
-     * heading indented a step, its row the list's whole width.
-     */
-    std::optional<ui::PointedRow> ItemBrowserView::drawSectionHeading(const std::size_t section, const float width)
-    {
-        std::optional<ui::PointedRow> pointed;
-        const auto& at = _sections[section];
-        const auto pos = ImGui::GetCursorScreenPos();
-        if (_sections.size() == 1) {
-            controls::sectionHeading(at.name, pos.x + width, {}, look().controlHeight);
-            return pointed;
-        }
-        auto& foldedKeys = folds();
-        bool folded = foldedKeys.contains(at.key);
-        ImGui::PushID(at.key.c_str());
-        const auto row = controls::addFoldingRow("##section", folded);
-        ImGui::PopID();
-        if (row.pressed) {
-            controls::get().pulse();
-            if (folded) {
-                foldedKeys.insert(at.key);
-            } else {
-                foldedKeys.erase(at.key);
-            }
-        }
-        if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(at.count), .color = colors().muted } };
-            const float indent = static_cast<float>(at.depth) * look().space4;
-            controls::drawFoldingHeading(at.name, ImVec2(pos.x + indent, pos.y), width - indent, folded, counts);
-            controls::targets().add(controls::target::ROW, "section:" + at.key, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = at.name, .help = g_strings.format(folded ? "items.section.helpFolded" : "items.section.help", at.count) };
-        }
-        return pointed;
-    }
-
-    /**
-     * The list of the items, in a scrolling pane of its own under the filters, by section: each section's heading, a
-     * row high and right above its first item, then its items a row and a gap apart, the items and the sections under
-     * a folded section left out. Only the lines in sight are drawn, by their places, as the clipper does for rows of one height; the row
-     * whose exact amount is typed is drawn wherever it is, as its text input needs. With no item it says why: the
-     * search found none here, or the source has none of the type. A change of what it lists starts it at its top.
-     */
-    std::optional<ui::PointedRow> ItemBrowserView::drawItems(const ItemIndex& index, const ImVec2& pos, const float width, const float height)
-    {
-        std::optional<ui::PointedRow> pointed;
-        ImGui::SetCursorScreenPos(pos);
-        if (ImGui::BeginChild("ItemRows", ImVec2(width, height), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
-            if (std::exchange(_scrollToTop, false)) {
-                ImGui::SetScrollY(0.0f);
-            }
-            if (_shown.empty()) {
-                ui::drawMutedText(_query.empty() ? g_strings.get("items.nothingHere") : g_strings.get("items.nothingMatches"), controls::rowWidth());
-            } else {
-                const float rowWidth = controls::rowWidth();
-                const float left = ImGui::GetCursorPosX();
-                const float base = ImGui::GetCursorPosY();
-                const float top = ImGui::GetScrollY() - base;
-                const float bottom = top + ImGui::GetWindowHeight();
-                const bool folding = _sections.size() > 1;
-                float y = 0.0f;
-                const auto inSight = [&](const float lineTop) {
-                    return lineTop + look().controlHeight >= top && lineTop <= bottom;
-                };
-                // the depth of the folded section whose sections under it are left out
-                std::optional<int> foldedAt;
-                for (std::size_t section = 0; section < _sections.size(); ++section) {
-                    const auto depth = _sections[section].depth;
-                    if (foldedAt && depth > *foldedAt) {
-                        continue;
-                    }
-                    foldedAt.reset();
-                    if (inSight(y)) {
-                        ImGui::SetCursorPos(ImVec2(left, base + y));
-                        if (auto headingPointed = drawSectionHeading(section, rowWidth)) {
-                            pointed = std::move(headingPointed);
-                        }
-                    }
-                    y += look().controlHeight;
-                    if (folding && folds().contains(_sections[section].key)) {
-                        foldedAt = depth;
-                        continue;
-                    }
-                    // the items of a section under another are set in with its heading, and end where the others do
-                    const float indent = static_cast<float>(depth) * look().space4;
-                    for (const auto item : _sections[section].items) {
-                        if (inSight(y) || (_typedItem == item && _typedSection == section)) {
-                            ImGui::SetCursorPos(ImVec2(left + indent, base + y));
-                            if (auto rowPointed = drawItem(index, section, item)) {
-                                pointed = std::move(rowPointed);
-                            }
-                        }
-                        y += look().controlHeight + look().space2;
-                    }
-                }
-                // the list's whole height, which its scroll bar is of
-                ImGui::SetCursorPosY(base + y);
-                ImGui::Dummy(ImVec2(0.0f, 0.0f));
-            }
-        }
-        ImGui::EndChild();
         return pointed;
     }
 
@@ -665,13 +569,11 @@ namespace cheats_tools::areas::items
         std::optional<ui::PointedRow> pointed;
         const auto& entry = index.entries()[item];
         const auto key = itemKey(index, entry);
-        const auto found = ui::foundIn(_query, index.name(item));
+        const auto found = ui::foundIn(_list.query(), index.name(item));
         auto& amount = _amounts[item];
         const ui::RowFavorite favorite{ .action = ADD,
             .params = { { "item", actions::FormRef{ .plugin = index.plugins()[entry.plugin].name, .localId = index.localId(entry) } },
                 { "count", AMOUNT_STOPS[(std::min)(amount, AMOUNT_STOPS.size() - 1)] } } };
-        // an item in two sections is two rows
-        ImGui::PushID(static_cast<int>(section));
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             { .key = key,
                 .label = index.name(item),
@@ -685,7 +587,6 @@ namespace cheats_tools::areas::items
                 .found = found,
                 .favorite = &favorite },
             amount);
-        ImGui::PopID();
         if (drawn.typing) {
             _typedSection = section;
             _typedItem = item;

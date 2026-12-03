@@ -12,7 +12,9 @@
 #include "Config.h"
 #include "TestPanel.h"
 #include "TestRender.h"
+#include "actors/NpcIndex.h"
 #include "areas/Areas.h"
+#include "areas/actors/NpcSpawnView.h"
 #include "areas/developer/SessionActions.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/favorites/FavoriteActions.h"
@@ -610,6 +612,43 @@ TEST_CASE("Panel render: Player » Perks, Perception folded, the ray on Big Leag
         test_panel::drawFrame(panel, *at);
     }
     WARN("Saved " << test_render::saveRender("player-perks"));
+}
+
+TEST_CASE("Panel render: Actors » Spawn, All plugins by type, Humans folded, the ray on a feral ghoul", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    using cheats_tools::actors::NpcType;
+    cheats_tools::actors::NpcIndex index{ { "Fallout4.esm", "DLCRobot.esm" },
+        { { .formId = 0x0001E6D3, .plugin = 0, .localId = 0x1E6D3, .name = "Raider", .type = NpcType::Humans, .leveled = true },
+            { .formId = 0x00002F1E, .plugin = 0, .localId = 0x2F1E, .name = "Piper Wright", .type = NpcType::Humans, .unique = true },
+            { .formId = 0x0001F3F4, .plugin = 0, .localId = 0x1F3F4, .name = "Gunner", .type = NpcType::Humans, .leveled = true },
+            { .formId = 0x0002C4C1, .plugin = 0, .localId = 0x2C4C1, .name = "Mirelurk", .type = NpcType::Creatures },
+            { .formId = 0x0002C4C2, .plugin = 0, .localId = 0x2C4C2, .name = "Radscorpion", .type = NpcType::Creatures },
+            { .formId = 0x0003A4D1, .plugin = 0, .localId = 0x3A4D1, .name = "Feral Ghoul", .type = NpcType::Ghouls, .leveled = true },
+            { .formId = 0x01000800, .plugin = 1, .localId = 0x800, .name = "Assaultron", .type = NpcType::Robots } },
+        { { .name = "Raiders", .npcs = { { .plugin = "Fallout4.esm", .localId = 0x1E6D3 } } } } };
+    const auto view = std::make_shared<areas::actors::NpcSpawnView>(areas::actors::NpcSpawnHost{ .index = [&index]() -> const cheats_tools::actors::NpcIndex* {
+                                                                                                    return &index;
+                                                                                                },
+        .spawn =
+            [](const actions::FormRef&, int, cheats_tools::actors::Disposition) {
+                return actions::ActionResult::done("Spawned.");
+            } });
+    panel.setAreas({ { .id = "actors", .pages = { { .id = "spawn", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 0);
+    view->setSource(*index.sourceById("all"));
+    test_panel::drawFrames(panel, 3);
+    test_panel::pressTarget(panel, "row", "section:humans");
+    const auto at = test_panel::targetAt("row", "Fallout4.esm:0x3A4D1");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("actors-spawn"));
 }
 
 TEST_CASE("Panel render: World » Difficulty, Hard, damage dealt 2.00x, the ray on it", "[.render]")

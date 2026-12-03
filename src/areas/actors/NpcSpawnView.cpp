@@ -19,6 +19,7 @@
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
+#include "ui/SectionedListPane.h"
 
 using cheats_tools::actors::Disposition;
 using cheats_tools::actors::NpcIndex;
@@ -75,7 +76,7 @@ namespace cheats_tools::areas::actors
             ui::drawMutedText(g_strings.get("actors.notReadYet"), width);
             return std::nullopt;
         }
-        if (_stale || _shownIndex != index || _shownRevision != index->revision()) {
+        if (_list.stale() || _shownIndex != index || _shownRevision != index->revision()) {
             refresh(*index);
         }
 
@@ -91,7 +92,15 @@ namespace cheats_tools::areas::actors
         // the pinned rows end and its own scroll bar is at the pane's edge
         const float listWidth = ImGui::GetContentRegionAvail().x;
         ImGui::GetWindowDrawList()->AddLine(ImVec2(pos.x, ruleTop), ImVec2(pos.x + listWidth, ruleTop), colors().rule, look().frameBorderSize);
-        auto pointed = drawNpcs(*index, ImVec2(pos.x, listTop), listWidth, std::max(rowStep, height - (listTop - pos.y)));
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, listTop));
+        auto pointed = ui::drawSectionedList(_list,
+            { .id = "NpcRows",
+                .size = ImVec2(listWidth, std::max(rowStep, height - (listTop - pos.y))),
+                .headingHelp = "actors.section",
+                .empty = g_strings.get(_list.query().empty() ? "actors.nothingHere" : "actors.nothingMatches"),
+                .drawRow = [&](const std::size_t section, const std::size_t row, float) {
+                    return drawNpc(*index, _sections[section].npcs[row]);
+                } });
 
         if (!_filtersFolded) {
             if (auto spawnAs = drawSpawnAs(ImVec2(pos.x, pinnedTop + rowStep * 2.0f))) {
@@ -112,7 +121,7 @@ namespace cheats_tools::areas::actors
         if (auto heading = drawFiltersHeading(pos, width)) {
             pointed = std::move(heading);
         }
-        if (_stale) {
+        if (_list.stale()) {
             refresh(*index);
         }
 
@@ -128,9 +137,7 @@ namespace cheats_tools::areas::actors
     std::size_t NpcSpawnView::search(const search::SearchQuery& query)
     {
         F4CF_PERF_SCOPE("NpcSpawnView::search");
-        _query = query;
-        _searchFolded.clear();
-        _stale = true;
+        _list.setQuery(query);
         if (query.empty()) {
             return 0;
         }
@@ -151,19 +158,19 @@ namespace cheats_tools::areas::actors
             _source = ALL_PLUGINS;
             _type = 0;
         }
-        _stale = true;
+        _list.markStale();
     }
 
     void NpcSpawnView::setSource(const std::size_t source)
     {
         _source = source;
-        _stale = true;
+        _list.markStale();
     }
 
     void NpcSpawnView::setType(const std::optional<NpcType> type)
     {
         _type = type ? static_cast<std::size_t>(*type) + 1 : 0;
-        _stale = true;
+        _list.markStale();
     }
 
     std::vector<std::string> NpcSpawnView::sectionNames() const
@@ -192,14 +199,18 @@ namespace cheats_tools::areas::actors
     {
         _shownIndex = &index;
         _shownRevision = index.revision();
-        _stale = false;
-        _scrollToTop = true;
         if (_source >= index.sources().size()) {
             _source = 0;
         }
         const auto type = typeAt(_type);
-        _shown = index.find(_source, type, _query);
+        _shown = index.find(_source, type, _list.query());
         buildSections(index);
+        // one section has its name over its NPCs, and does not fold
+        std::vector<ui::ListSection> sections;
+        for (const auto& section : _sections) {
+            sections.push_back({ .id = section.key, .name = section.name, .count = section.npcs.size(), .rows = section.npcs.size() });
+        }
+        _list.setSections(std::move(sections), _sections.size() > 1 ? ui::Headings::Folding : ui::Headings::Plain);
 
         _sourceNames.clear();
         _sourceCounts.clear();
@@ -245,7 +256,7 @@ namespace cheats_tools::areas::actors
         _sections.clear();
         const auto type = typeAt(_type);
         if (index.sources()[_source].kind == NpcSource::Kind::Common) {
-            auto groups = index.findCommon(type, _query);
+            auto groups = index.findCommon(type, _list.query());
             for (std::size_t group = 0; group < groups.size(); ++group) {
                 if (!groups[group].empty()) {
                     _sections.push_back({ .key = "group:" + std::to_string(group), .name = index.commonGroups()[group].name, .npcs = std::move(groups[group]) });
@@ -269,15 +280,6 @@ namespace cheats_tools::areas::actors
                 _sections.push_back({ .key = std::string(cheats_tools::actors::npcTypeId(*of)), .name = typeName(of), .npcs = std::move(npcs) });
             }
         }
-    }
-
-    /**
-     * The keys of the folded sections: those left folded, or while there is a query, those folded since it was typed,
-     * so a search opens every section with a match and the folds left without one come back as it is cleared.
-     */
-    std::set<std::string>& NpcSpawnView::folds()
-    {
-        return _query.empty() ? _folded : _searchFolded;
     }
 
     /**
@@ -338,7 +340,7 @@ namespace cheats_tools::areas::actors
         if (controls::labelledDropdown(label, option, texts, { .slot = ui::slotWidth(), .key = key }, { .details = details, .ruleAfter = rule }, &pointedOption) &&
             option < places.size()) {
             chosen = places[option];
-            _stale = true;
+            _list.markStale();
         }
         if (pointedOption && *pointedOption < texts.size()) {
             return ui::PointedRow{ .text = label, .help = std::string(texts[*pointedOption]) };
@@ -406,104 +408,11 @@ namespace cheats_tools::areas::actors
         ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + rowStep));
         if (controls::labelledSwitcher(label, on, { .slot = ui::slotWidth(), .key = ONE_OF_EACH_NAME_KEY }, offText.c_str(), onText.c_str()) && _host.setOneOfEachName) {
             _host.setOneOfEachName(on);
-            _stale = true;
+            _list.markStale();
         }
         if (ImGui::IsItemHovered()) {
             pointed = ui::PointedRow{ .text = label, .help = g_strings.get(std::string(ONE_OF_EACH_NAME_KEY) + ".help") };
         }
-        return pointed;
-    }
-
-    /**
-     * A section's heading at the cursor: a folding heading with its count where the list has more than one section, a
-     * press folding or opening the section, and a plain heading where it has one.
-     */
-    std::optional<ui::PointedRow> NpcSpawnView::drawSectionHeading(const std::size_t section, const float width)
-    {
-        std::optional<ui::PointedRow> pointed;
-        const auto& at = _sections[section];
-        const auto pos = ImGui::GetCursorScreenPos();
-        if (_sections.size() == 1) {
-            controls::sectionHeading(at.name, pos.x + width, {}, look().controlHeight);
-            return pointed;
-        }
-        auto& foldedKeys = folds();
-        bool folded = foldedKeys.contains(at.key);
-        ImGui::PushID(at.key.c_str());
-        const auto row = controls::addFoldingRow("##section", folded);
-        ImGui::PopID();
-        if (row.pressed) {
-            controls::get().pulse();
-            if (folded) {
-                foldedKeys.insert(at.key);
-            } else {
-                foldedKeys.erase(at.key);
-            }
-        }
-        if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(at.npcs.size()), .color = colors().muted } };
-            controls::drawFoldingHeading(at.name, pos, width, folded, counts);
-            controls::targets().add(controls::target::ROW, "section:" + at.key, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = at.name, .help = g_strings.format(folded ? "actors.section.helpFolded" : "actors.section.help", at.npcs.size()) };
-        }
-        return pointed;
-    }
-
-    /**
-     * The list of the NPCs, in a scrolling pane of its own under the filters, by section: each section's heading, then
-     * its NPCs a row and a gap apart, those of a folded section left out. Only the lines in sight are drawn. With no
-     * NPC it says why: the search found none here, or the source has none of the type. A change of what it lists starts it at its top.
-     */
-    std::optional<ui::PointedRow> NpcSpawnView::drawNpcs(const NpcIndex& index, const ImVec2& pos, const float width, const float height)
-    {
-        std::optional<ui::PointedRow> pointed;
-        ImGui::SetCursorScreenPos(pos);
-        if (ImGui::BeginChild("NpcRows", ImVec2(width, height), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
-            if (std::exchange(_scrollToTop, false)) {
-                ImGui::SetScrollY(0.0f);
-            }
-            if (_sections.empty()) {
-                ui::drawMutedText(_query.empty() ? g_strings.get("actors.nothingHere") : g_strings.get("actors.nothingMatches"), controls::rowWidth());
-            } else {
-                const float rowWidth = controls::rowWidth();
-                const float left = ImGui::GetCursorPosX();
-                const float base = ImGui::GetCursorPosY();
-                const float top = ImGui::GetScrollY() - base;
-                const float bottom = top + ImGui::GetWindowHeight();
-                const bool folding = _sections.size() > 1;
-                float y = 0.0f;
-                const auto inSight = [&](const float lineTop) {
-                    return lineTop + look().controlHeight >= top && lineTop <= bottom;
-                };
-                for (std::size_t section = 0; section < _sections.size(); ++section) {
-                    if (inSight(y)) {
-                        ImGui::SetCursorPos(ImVec2(left, base + y));
-                        if (auto headingPointed = drawSectionHeading(section, rowWidth)) {
-                            pointed = std::move(headingPointed);
-                        }
-                    }
-                    y += look().controlHeight;
-                    if (folding && folds().contains(_sections[section].key)) {
-                        continue;
-                    }
-                    for (const auto npc : _sections[section].npcs) {
-                        if (inSight(y)) {
-                            ImGui::SetCursorPos(ImVec2(left, base + y));
-                            if (auto rowPointed = drawNpc(index, section, npc)) {
-                                pointed = std::move(rowPointed);
-                            }
-                        }
-                        y += look().controlHeight + look().space2;
-                    }
-                }
-                // the list's whole height, which its scroll bar is of
-                ImGui::SetCursorPosY(base + y);
-                ImGui::Dummy(ImVec2(0.0f, 0.0f));
-            }
-        }
-        ImGui::EndChild();
         return pointed;
     }
 
@@ -513,20 +422,18 @@ namespace cheats_tools::areas::actors
      * leveled one's variant is the game's, how many records share its name while one of each is listed, how it spawns
      * and its plugin.
      */
-    std::optional<ui::PointedRow> NpcSpawnView::drawNpc(const NpcIndex& index, const std::size_t section, const std::size_t npc)
+    std::optional<ui::PointedRow> NpcSpawnView::drawNpc(const NpcIndex& index, const std::size_t npc)
     {
         std::optional<ui::PointedRow> pointed;
         const auto& entry = index.entries()[npc];
         const auto key = npcKey(index, entry);
-        const auto found = ui::foundIn(_query, entry.name);
+        const auto found = ui::foundIn(_list.query(), entry.name);
         const auto tag = entry.unique ? g_strings.get("actors.tag.unique") : std::string();
         auto& stop = _amounts[npc];
         const ui::RowFavorite favorite{ .action = SPAWN,
             .params = { { "npc", actions::FormRef{ .plugin = index.plugins()[entry.plugin], .localId = entry.localId } },
                 { "count", SPAWN_STOPS[(std::min)(stop, SPAWN_STOPS.size() - 1)] },
                 { "as", std::string(cheats_tools::actors::dispositionId(_disposition)) } } };
-        // an NPC in two groups is two rows
-        ImGui::PushID(static_cast<int>(section));
         const auto drawn = ui::drawActionRow(ImGui::GetCursorScreenPos(),
             { .key = key,
                 .label = entry.name,
@@ -540,7 +447,6 @@ namespace cheats_tools::areas::actors
                 .tag = tag,
                 .favorite = &favorite },
             stop);
-        ImGui::PopID();
         if (_resultNpc == npc) {
             _result.follow(drawn.hovered);
         }

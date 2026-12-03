@@ -5,7 +5,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -16,6 +15,7 @@
 #include "actors/Spawning.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 
 namespace cheats_tools::areas::actors
 {
@@ -89,23 +89,19 @@ namespace cheats_tools::areas::actors
 
         void refresh(const cheats_tools::actors::NpcIndex& index);
         void buildSections(const cheats_tools::actors::NpcIndex& index);
-        std::set<std::string>& folds();
         [[nodiscard]] std::string typeName(std::optional<cheats_tools::actors::NpcType> type) const;
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, std::size_t& chosen, const std::vector<std::size_t>& places,
             const std::vector<std::string>& names, const std::vector<std::string>& counts, std::optional<std::size_t> ruleAfter, const std::string& help);
         std::optional<ui::PointedRow> drawSpawnAs(const ImVec2& pos);
         std::optional<ui::PointedRow> drawOptions(const cheats_tools::actors::NpcIndex& index, const ImVec2& pos, float width, float rowStep);
-        std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);
-        std::optional<ui::PointedRow> drawNpcs(const cheats_tools::actors::NpcIndex& index, const ImVec2& pos, float width, float height);
-        std::optional<ui::PointedRow> drawNpc(const cheats_tools::actors::NpcIndex& index, std::size_t section, std::size_t npc);
+        std::optional<ui::PointedRow> drawNpc(const cheats_tools::actors::NpcIndex& index, std::size_t npc);
 
         NpcSpawnHost _host;
         std::size_t _source = 0;
         // the Type list's choice by its place: All, then each type in NPC_TYPE_IDS' order
         std::size_t _type = 0;
         cheats_tools::actors::Disposition _disposition = cheats_tools::actors::Disposition::Neutral;
-        search::SearchQuery _query;
 
         // the NPCs of the source and the type that match the query, and the From and Type lists' texts, taken again as
         // one of those or the index changes
@@ -118,17 +114,14 @@ namespace cheats_tools::areas::actors
         std::vector<std::size_t> _typePlaces;
         const cheats_tools::actors::NpcIndex* _shownIndex = nullptr;
         std::uint32_t _shownRevision = 0;
-        bool _stale = true;
-        bool _scrollToTop = false;
 
         // each NPC's amount, by its place among the stops, kept for the session; a row not moved is at 1
         std::map<std::size_t, std::size_t> _amounts;
 
-        // the list's sections, the keys of the folded ones, and whether the filters are folded, kept for the session;
-        // and the sections folded while the query is typed, which start open
+        // the list's query, sections and folds, and its sections' NPCs; and whether the filters are folded, kept for
+        // the session
+        ui::SectionedList _list;
         std::vector<Section> _sections;
-        std::set<std::string> _folded;
-        std::set<std::string> _searchFolded;
         bool _filtersFolded = false;
         bool _optionsFolded = true;
 

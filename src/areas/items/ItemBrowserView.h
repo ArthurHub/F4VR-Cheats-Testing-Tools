@@ -5,7 +5,6 @@
 #include <functional>
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -16,6 +15,7 @@
 #include "items/ItemParts.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 
 namespace cheats_tools::areas::items
 {
@@ -108,22 +108,18 @@ namespace cheats_tools::areas::items
         void addSection(int depth, std::string key, std::string name, std::vector<std::size_t> items);
         void addSplit(const cheats_tools::items::ItemIndex& index, std::string key, std::string name, std::vector<std::size_t> items,
             std::optional<cheats_tools::items::PartScheme> scheme);
-        std::set<std::string>& folds();
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawOptions(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width, float rowStep);
-        std::optional<ui::PointedRow> drawSectionHeading(std::size_t section, float width);
         std::optional<ui::PointedRow> drawChoice(const char* key, const ImVec2& pos, std::size_t& chosen, const std::vector<std::size_t>& places,
             const std::vector<std::string>& names, const std::vector<std::string>& counts, const std::vector<std::string>& leads, std::optional<std::size_t> ruleAfter,
             const std::string& help);
         std::optional<ui::PointedRow> drawEach(const cheats_tools::items::ItemIndex& index, const ImVec2& pos);
-        std::optional<ui::PointedRow> drawItems(const cheats_tools::items::ItemIndex& index, const ImVec2& pos, float width, float height);
         std::optional<ui::PointedRow> drawItem(const cheats_tools::items::ItemIndex& index, std::size_t section, std::size_t item);
         void add(const cheats_tools::items::ItemIndex& index, std::size_t item, int count);
 
         ItemBrowserHost _host;
         std::size_t _source = 0;
         std::size_t _filter = 0;
-        search::SearchQuery _query;
 
         // the items of the source and the type that match the query, in name order, and the From and Type lists' texts,
         // taken again as one of those or the index changes
@@ -139,17 +135,14 @@ namespace cheats_tools::areas::items
         std::vector<std::size_t> _filterPlaces;
         const cheats_tools::items::ItemIndex* _shownIndex = nullptr;
         std::uint32_t _shownRevision = 0;
-        bool _stale = true;
-        bool _scrollToTop = false;
 
         // each row's amount, by its place among the stops, kept for the session; a row not moved is at the first
         std::map<std::size_t, std::size_t> _amounts;
 
-        // the list's sections, the keys of the folded ones, and whether the filters are folded, kept for the session;
-        // and the sections folded while the query is typed, which start open
+        // the list's query, sections and folds, and its sections' items; and whether the filters are folded, kept for
+        // the session
+        ui::SectionedList _list;
         std::vector<Section> _sections;
-        std::set<std::string> _folded;
-        std::set<std::string> _searchFolded;
         bool _filtersFolded = false;
         bool _optionsFolded = true;
 
