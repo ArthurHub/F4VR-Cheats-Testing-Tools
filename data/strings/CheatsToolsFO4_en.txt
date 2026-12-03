@@ -381,7 +381,7 @@ $player.level.lower	Not changed: the level only goes up from {}. Load an earlier
 $player.addXP.done	Gave {} experience.
 $player.addPerkPoints.done	Added {} perk points: {} to spend.
 $area.world	World
-$area.world.help	The game's date and time, how fast its clock runs, and the weather.
+$area.world.help	The game's date and time, how fast its clock runs, the weather, and the difficulty.
 $page.world.time	Time
 $page.world.time.help	The date and time of day, set at once, the clock frozen, and the timescale.
 $page.world.time.date	Date and time
@@ -426,10 +426,10 @@ $action.world.holdWeather	Hold the weather
 $action.world.holdWeather.help	The weather showing stays: the game does not change it, and a weather set is held in its place. Off, the game chooses its own again. Reset turns it off; a load starts with it off.
 $action.world.difficulty	Difficulty
 $action.world.difficulty.help	The game's difficulty, Very Easy to Very Hard, as the pause menu sets it. The game saves it. Survival is set from the game's own menu.
-$action.world.damageTaken	Damage taken
-$action.world.damageTaken.help	The damage you take, a percentage of what the difficulty gives. Game settings the game does not save: a load puts them back.
-$action.world.damageDealt	Damage dealt
-$action.world.damageDealt.help	The damage you deal, a percentage of what the difficulty gives. Game settings the game does not save: a load puts them back.
+$action.world.damageTaken	Damage you take, times
+$action.world.damageTaken.help	Times the difficulty's own. A game setting: the game does not save it, so a load puts it back.
+$action.world.damageDealt	Damage you deal, times
+$action.world.damageDealt.help	Times the difficulty's own. A game setting: the game does not save it, so a load puts it back.
 $world.weather.notFound	Not changed: no weather {} of {:#x} in the load order.
 $world.weather.none	Not held: no weather shows yet.
 $world.weather.set	Weather set to {}.
@@ -438,6 +438,8 @@ $world.weather.blendAfter	{} comes in after the blend under way to {}.
 $world.weather.held	{} held.
 $world.weather.released	The game chooses the weather again.
 $page.world.weather	Weather
+$page.world.difficulty	Difficulty
+$page.world.difficulty.help	The game's difficulty, and the damage you take and deal, times the difficulty's own.
 $page.world.weather.help	Every weather of the load order by kind, set at once or blended in, and held. A search finds a weather by its editor ID.
 $weather.section	Weather
 $weather.section.weather.help	The weather showing, Hold the weather and Blend in. A press folds the section.
@@ -471,9 +473,12 @@ $weather.kind.cloudy.a	a cloudy weather
 $weather.kind.other	Other
 $weather.kind.other.a	a weather of no kind
 $world.difficulty.survival	Not changed: Survival's difficulty is set from the game's own menu.
+$world.difficulty.survivalDetail	Survival is set from the game's own menu.
 $world.difficulty.done	Difficulty set to {}.
-$world.damage.done	{} set to {:.0f}%.
-$world.damage.detail	{}: a multiplier of {:.2f}.
+$world.damage.done	{} set to {}.
+$world.damage.detail	{}'s own: {}.
+$world.damage.note	{}: you deal {} damage and take {}.
+$world.damage.noteWith	With yours on top: you deal {} damage and take {}.
 $world.difficulty.0	Very Easy
 $world.difficulty.1	Easy
 $world.difficulty.2	Normal

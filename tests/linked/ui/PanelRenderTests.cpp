@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -425,4 +426,58 @@ TEST_CASE("Panel render: World » Weather, the Weather section folded, the ray o
         test_panel::drawFrame(setup.panel, *at);
     }
     WARN("Saved " << test_render::saveRender("world-weather-folded"));
+}
+
+TEST_CASE("Panel render: World » Difficulty, Hard, damage dealt 2.00x, the ray on it", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    const auto times = [](const float value) {
+        return std::format("{:.2f}×", value);
+    };
+    const std::vector<float> stops{ 0.1f, 0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 5.0f, 10.0f };
+    const auto add = [&](const char* id, actions::ValueSpec spec) {
+        registry.add({ .id = id,
+            .actionClass = actions::ActionClass::Persistent,
+            .params = { { .name = "value", .type = actions::ParamType::Float } },
+            .run =
+                [](const actions::Params&) {
+                    return actions::ActionResult::done("Set.");
+                },
+            .readValue =
+                [spec] {
+                    return std::optional(spec);
+                } });
+    };
+    add("world.difficulty", { .value = 3.0f, .max = 4.0f, .detail = "(Default: Normal)", .choices = { "Very Easy", "Easy", "Normal", "Hard", "Very Hard" } });
+    add("world.damageTaken", { .value = 1.0f, .max = 10.0f, .detail = "(Default: 1.00×) Hard's own: 1.50×.", .stops = stops, .text = times });
+    add("world.damageDealt", { .value = 2.0f, .max = 10.0f, .detail = "(Default: 1.00×) Hard's own: 0.75×.", .stops = stops, .text = times });
+    panel.setAreas({ { .id = "world",
+                         .pages = { { .id = "time" },
+                             { .id = "difficulty",
+                                 .rows = { { .actionId = "world.difficulty",
+                                               .kind = ui::RowKind::Value,
+                                               .note =
+                                                   [] {
+                                                       return std::string("Hard: you deal 0.75\u00d7 damage and take 1.50\u00d7.");
+                                                   } },
+                                     { .actionId = "world.damageDealt", .kind = ui::RowKind::Value },
+                                     { .actionId = "world.damageTaken",
+                                         .kind = ui::RowKind::Value,
+                                         .note =
+                                             [] {
+                                                 return std::string("With yours on top: you deal 1.50\u00d7 damage and take 1.50\u00d7.");
+                                             } } } } } },
+        { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 1);
+    test_panel::drawFrames(panel, 3);
+    const auto at = test_panel::targetAt("row", "world.damageDealt");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("world-difficulty"));
 }

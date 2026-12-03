@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -35,6 +36,8 @@ namespace cheats_tools::ui
         std::string section;
         // an action row's amounts, which it runs its action's `count` with; none for a plain button
         std::vector<int> stops;
+        // a muted text under the row, as what the rows above add up to, read each frame; none where empty
+        std::function<std::string()> note;
     };
 
     /**

@@ -2,6 +2,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <string>
+
 #include "actions/ActionRegistry.h"
 #include "actions/HeldSettings.h"
 
@@ -15,4 +17,6 @@ namespace cheats_tools::areas::world
 
     void registerDifficultyActions(actions::ActionRegistry& registry, actions::HeldSettings& settings);
     nlohmann::json readDifficulty();
+    std::string difficultyNote();
+    std::string damageNote();
 }

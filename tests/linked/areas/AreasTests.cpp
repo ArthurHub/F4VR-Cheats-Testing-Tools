@@ -7,6 +7,7 @@
 #include "areas/Areas.h"
 #include "areas/developer/SessionActions.h"
 #include "areas/player/PlayerActions.h"
+#include "areas/world/DifficultyActions.h"
 #include "areas/world/WorldActions.h"
 #include "ui/PageView.h"
 
@@ -173,7 +174,7 @@ TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the t
 {
     const auto shown = areas::panelAreas({});
     REQUIRE(shown[1].id == "world");
-    REQUIRE(shown[1].pages.size() == 1);
+    REQUIRE(shown[1].pages.size() == 2);
     const auto& time = shown[1].pages[0];
     CHECK(time.id == "time");
     const std::vector<std::tuple<std::string, ui::RowKind, std::string>> expected{ { areas::world::HOUR, ui::RowKind::Value, "date" },
@@ -204,8 +205,28 @@ TEST_CASE("Areas: World has its Weather page after Time where it has its view")
     const auto shown = areas::panelAreas({ .weather = view });
 
     REQUIRE(shown[1].id == "world");
-    REQUIRE(shown[1].pages.size() == 2);
+    REQUIRE(shown[1].pages.size() == 3);
     CHECK(shown[1].pages[0].id == "time");
     CHECK(shown[1].pages[1].id == "weather");
     CHECK(shown[1].pages[1].view == view);
+    CHECK(shown[1].pages[2].id == "difficulty");
+}
+
+TEST_CASE("Areas: World's Difficulty page has the difficulty and the damage multipliers, with no section")
+{
+    const auto shown = areas::panelAreas({});
+    REQUIRE(shown[1].id == "world");
+    const auto& difficulty = shown[1].pages.back();
+    CHECK(difficulty.id == "difficulty");
+    REQUIRE(difficulty.rows.size() == 3);
+    CHECK(difficulty.rows[0].actionId == areas::world::DIFFICULTY);
+    CHECK(difficulty.rows[1].actionId == areas::world::DAMAGE_DEALT);
+    CHECK(difficulty.rows[2].actionId == areas::world::DAMAGE_TAKEN);
+    CHECK(difficulty.rows[0].note);
+    CHECK_FALSE(difficulty.rows[1].note);
+    CHECK(difficulty.rows[2].note);
+    for (const auto& row : difficulty.rows) {
+        CHECK(row.kind == ui::RowKind::Value);
+        CHECK(row.section.empty());
+    }
 }

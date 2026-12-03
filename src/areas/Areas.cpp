@@ -43,7 +43,7 @@ namespace cheats_tools::areas
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
      * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
      * left out without one, as Player » Perks, Actors » Spawn and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
-     * player's values, each in the design's sections, and World » Time the date and time, then the time's flow, before World » Weather where it has its view.
+     * player's values, each in the design's sections, and World » Time the date and time, then the time's flow, before World » Weather where it has its view, and World » Difficulty last, its values with no section, the difficulty's own damage under its row and the damage with the multipliers under theirs.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
@@ -110,6 +110,12 @@ namespace cheats_tools::areas
         if (views.weather) {
             areas.back().pages.push_back({ .id = "weather", .view = views.weather });
         }
+        auto difficultyRow = value(world::DIFFICULTY, "");
+        difficultyRow.note = world::difficultyNote;
+        // dealt before taken, as the notes say them
+        auto takenRow = value(world::DAMAGE_TAKEN, "");
+        takenRow.note = world::damageNote;
+        areas.back().pages.push_back({ .id = "difficulty", .rows = { std::move(difficultyRow), value(world::DAMAGE_DEALT, ""), std::move(takenRow) } });
 
         std::vector<ui::Page> navigationPages;
         if (views.markers) {

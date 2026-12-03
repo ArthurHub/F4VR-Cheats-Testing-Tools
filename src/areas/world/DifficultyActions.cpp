@@ -5,6 +5,7 @@
 #include <format>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "areas/developer/SessionActions.h"
 #include "common/CommonUtils.h"
@@ -22,9 +23,13 @@ namespace
     // the difficulties the panel sets, Very Easy to Very Hard; Survival (5) and True Survival (6) are the game's menu's
     constexpr int MAX_DIFFICULTY = 4;
 
-    // the damage multipliers' range, a percentage of the game's
-    constexpr float MAX_DAMAGE_PERCENT = 1000.0f;
-    constexpr float GAME_PERCENT = 100.0f;
+    // the game's own difficulty, Normal, the help line's default
+    constexpr int DEFAULT_DIFFICULTY = 2;
+
+    // the damage multipliers' range, times the difficulty's own, 1 the game's; and their rows' round stops
+    constexpr float MAX_DAMAGE_TIMES = 10.0f;
+    constexpr float GAME_TIMES = 1.0f;
+    const std::vector<float> DAMAGE_STOPS{ 0.1f, 0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 5.0f, 10.0f };
 
     // the damage multipliers' game settings, a prefix and a suffix per difficulty, Survival's last: the damage the
     // player takes is fDiffMultHPToPC<suffix>, the damage the player deals fDiffMultHPByPC<suffix>
@@ -73,26 +78,26 @@ namespace
     }
 
     /**
-     * A damage multiplier now as a percentage of the game's, read from the current difficulty's setting.
+     * A damage multiplier now, times the game's, read from the current difficulty's setting.
      */
-    float percentOf(const char* prefix, const int difficulty)
+    float timesOf(const char* prefix, const int difficulty)
     {
         const auto name = std::string(prefix) + suffixOf(difficulty);
         const float game = gameValue(name);
-        return common::fEqual(game, 0.0f) ? GAME_PERCENT : cheats_tools::game::floatSetting(name.c_str()) / game * GAME_PERCENT;
+        return common::fEqual(game, 0.0f) ? GAME_TIMES : cheats_tools::game::floatSetting(name.c_str()) / game;
     }
 
     /**
-     * Scales every difficulty's setting of a damage multiplier to a percentage of the game's, so a change of difficulty
-     * keeps it; the game's 100% puts them back.
+     * Scales every difficulty's setting of a damage multiplier to a multiple of the game's, so a change of difficulty
+     * keeps it; the game's 1 puts them back.
      */
-    void scaleDamage(const char* prefix, const float percent)
+    void scaleDamage(const char* prefix, const float times)
     {
         for (const auto suffix : DIFFICULTY_SUFFIXES) {
             const auto name = std::string(prefix) + suffix;
-            if (common::fEqual(percent, GAME_PERCENT)) {
+            if (common::fEqual(times, GAME_TIMES)) {
                 g_settings->putBack(name);
-            } else if (!g_settings->hold(name, gameValue(name) * percent / GAME_PERCENT)) {
+            } else if (!g_settings->hold(name, gameValue(name) * times)) {
                 logger::warn("World: no float setting {} to hold", name);
             }
         }
@@ -101,6 +106,27 @@ namespace
     ActionResult noGame()
     {
         return ActionResult::refused(g_strings.get("world.noGame"));
+    }
+
+    /**
+     * A multiplier's text, as its row's box shows it: "1.00×".
+     */
+    std::string timesText(const float times)
+    {
+        return std::format("{:.2f}×", times);
+    }
+
+    /**
+     * The difficulties' names, Very Easy first, as the difficulty row's choices: to Very Hard, or to True Survival in a
+     * Survival save, whose row shows its difficulty and is not changed.
+     */
+    std::vector<std::string> difficultyNames(const int last)
+    {
+        std::vector<std::string> names;
+        for (int difficulty = 0; difficulty <= last; ++difficulty) {
+            names.push_back(difficultyName(difficulty));
+        }
+        return names;
     }
 
     ActionResult outOfRange(const std::string& id, const float min, const float max)
@@ -132,7 +158,8 @@ namespace
     }
 
     /**
-     * A damage multiplier's action: `value` a percentage of the game's, held in the session tracker's settings.
+     * A damage multiplier's action: `value` times the difficulty's own, held in the session tracker's settings. Its row
+     * is a slider over round stops, its help line the difficulty's own multiplier and the game's 1.00×.
      */
     Action damageAction(const char* id, const char* prefix)
     {
@@ -146,14 +173,14 @@ namespace
                         return noGame();
                     }
                     const float value = params.getFloat("value");
-                    if (value < 0.0f || value > MAX_DAMAGE_PERCENT) {
-                        return outOfRange(id, 0.0f, MAX_DAMAGE_PERCENT);
+                    if (value < 0.0f || value > MAX_DAMAGE_TIMES) {
+                        return outOfRange(id, 0.0f, MAX_DAMAGE_TIMES);
                     }
                     scaleDamage(prefix, value);
                     const int difficulty = difficultyOf(*player);
                     const auto setting = std::string(prefix) + suffixOf(difficulty);
-                    logger::info("World: {} set to {}%, {} now {}", id, value, setting, cheats_tools::game::floatSetting(setting.c_str()));
-                    auto result = ActionResult::done(g_strings.format("world.damage.done", g_strings.get(std::string("action.") + id), value));
+                    logger::info("World: {} set to {}x, {} now {}", id, value, setting, cheats_tools::game::floatSetting(setting.c_str()));
+                    auto result = ActionResult::done(g_strings.format("world.damage.done", g_strings.get(std::string("action.") + id), timesText(value)));
                     result.data = { { "value", value } };
                     return result;
                 },
@@ -164,12 +191,13 @@ namespace
                 }
                 const int difficulty = difficultyOf(*player);
                 const auto setting = std::string(prefix) + suffixOf(difficulty);
-                return ValueSpec{ .value = percentOf(prefix, difficulty),
+                return ValueSpec{ .value = timesOf(prefix, difficulty),
                     .min = 0.0f,
-                    .max = MAX_DAMAGE_PERCENT,
-                    .step = 5.0f,
-                    .unit = "%",
-                    .detail = g_strings.format("world.damage.detail", difficultyName(difficulty), cheats_tools::game::floatSetting(setting.c_str())) };
+                    .max = MAX_DAMAGE_TIMES,
+                    .detail = g_strings.format("world.value.default", timesText(GAME_TIMES)) + " " +
+                              g_strings.format("world.damage.detail", difficultyName(difficulty), timesText(gameValue(setting))),
+                    .stops = DAMAGE_STOPS,
+                    .text = timesText };
             } };
     }
 }
@@ -178,8 +206,9 @@ namespace cheats_tools::areas::world
 {
     /**
      * Registers the difficulty's actions: the difficulty, saved by the game, set as the pause menu does and refused in a
-     * Survival save; and the damage the player takes and deals, each a percentage of every difficulty's game setting,
-     * held in `settings`, the session tracker's, which puts them back at a load.
+     * Survival save, its row a stepper over the difficulties' names; and the damage the player takes and deals, each a
+     * multiple of every difficulty's game setting, held in `settings`, the session tracker's, which puts them back at a
+     * load.
      */
     void registerDifficultyActions(ActionRegistry& registry, HeldSettings& settings)
     {
@@ -191,11 +220,64 @@ namespace cheats_tools::areas::world
                 return std::nullopt;
             }
             const int now = difficultyOf(*player);
-            return ValueSpec{ .value = static_cast<float>(now), .min = 0.0f, .max = static_cast<float>(MAX_DIFFICULTY), .detail = difficultyName(now) };
+            // Survival's difficulty is shown and left to the game's own menu
+            if (developer::isSurvival()) {
+                const auto names = difficultyNames((std::max)(now, MAX_DIFFICULTY));
+                return ValueSpec{ .value = static_cast<float>(now),
+                    .min = 0.0f,
+                    .max = static_cast<float>(names.size() - 1),
+                    .detail = g_strings.get("world.difficulty.survivalDetail"),
+                    .choices = names,
+                    .enabled = false };
+            }
+            return ValueSpec{ .value = static_cast<float>(now),
+                .min = 0.0f,
+                .max = static_cast<float>(MAX_DIFFICULTY),
+                .detail = g_strings.format("world.value.default", difficultyName(DEFAULT_DIFFICULTY)),
+                .choices = difficultyNames(MAX_DIFFICULTY) };
         };
         registry.add(std::move(difficulty));
         registry.add(damageAction(DAMAGE_TAKEN, TAKEN_SETTING));
         registry.add(damageAction(DAMAGE_DEALT, DEALT_SETTING));
+    }
+
+    /**
+     * The note under the difficulty's row: the damage the player deals and takes at the difficulty, as the game's own
+     * multipliers. "Hard: you deal 0.75× damage and take 1.50×." Empty while no game is loaded.
+     */
+    std::string difficultyNote()
+    {
+        const auto player = loadedPlayer();
+        if (!player) {
+            return {};
+        }
+        const int difficulty = difficultyOf(*player);
+        const auto suffix = suffixOf(difficulty);
+        return g_strings.format("world.damage.note",
+            difficultyName(difficulty),
+            timesText(gameValue(std::string(DEALT_SETTING) + suffix)),
+            timesText(gameValue(std::string(TAKEN_SETTING) + suffix)));
+    }
+
+    /**
+     * The note under the damage multipliers' rows: the damage the player deals and takes with them on top of the
+     * difficulty's own, as the game reads it now. "With yours on top: you deal 1.50× damage and take 4.50×." Empty while
+     * both are the game's 1, or no game is loaded.
+     */
+    std::string damageNote()
+    {
+        const auto player = loadedPlayer();
+        if (!player) {
+            return {};
+        }
+        const int difficulty = difficultyOf(*player);
+        if (common::fEqual(timesOf(DEALT_SETTING, difficulty), GAME_TIMES) && common::fEqual(timesOf(TAKEN_SETTING, difficulty), GAME_TIMES)) {
+            return {};
+        }
+        const auto suffix = suffixOf(difficulty);
+        return g_strings.format("world.damage.noteWith",
+            timesText(cheats_tools::game::floatSetting((std::string(DEALT_SETTING) + suffix).c_str())),
+            timesText(cheats_tools::game::floatSetting((std::string(TAKEN_SETTING) + suffix).c_str())));
     }
 
     /**
@@ -218,9 +300,10 @@ namespace cheats_tools::areas::world
         }
         return { { "level", now },
             { "name", difficultyName(now) },
+            { "notes", { difficultyNote(), damageNote() } },
             { "survival", developer::isSurvival() },
-            { "damageTaken", percentOf(TAKEN_SETTING, now) },
-            { "damageDealt", percentOf(DEALT_SETTING, now) },
+            { "damageTaken", timesOf(TAKEN_SETTING, now) },
+            { "damageDealt", timesOf(DEALT_SETTING, now) },
             { "settings", settings } };
     }
 }

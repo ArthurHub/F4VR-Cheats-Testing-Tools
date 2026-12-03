@@ -476,6 +476,7 @@ namespace
         actions::SessionTracker tracker{ registry };
         ui::ToolPanel panel{ registry, tracker };
         std::optional<int> value = 20;
+        bool enabled = true;
         std::vector<actions::ParamValues> runs;
 
         ValueSetup()
@@ -494,7 +495,7 @@ namespace
                     if (!value) {
                         return std::nullopt;
                     }
-                    return actions::ValueSpec{ .value = static_cast<float>(*value), .min = 0.0f, .max = 100.0f, .detail = "20 of 100." };
+                    return actions::ValueSpec{ .value = static_cast<float>(*value), .min = 0.0f, .max = 100.0f, .detail = "20 of 100.", .enabled = enabled };
                 } });
             registry.add({ .id = "test.amount",
                 .actionClass = actions::ActionClass::Persistent,
@@ -616,4 +617,16 @@ TEST_CASE("ToolPanel: a value row with stops is a slider over them, a value off 
 
     REQUIRE(setup.runs.size() == 1);
     CHECK(common::fEqual(std::get<float>(setup.runs[0].at("value")), 5.0f));
+}
+
+TEST_CASE("ToolPanel: a value row whose spec is not enabled shows its value and changes nothing")
+{
+    ValueSetup setup;
+    setup.enabled = false;
+    drawFrames(setup.panel, 2);
+
+    const controls::SliderLayout layout;
+    setup.pressControl("test.value", (controls::CONTROL_COLUMN_WIDTH - layout.valueWidth) * 0.5f);
+
+    CHECK(setup.runs.empty());
 }

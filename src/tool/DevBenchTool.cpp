@@ -187,7 +187,7 @@ namespace cheats_tools::tool
             .description = "the game's calendar at once: hour (0 to 24), clock, day, month (1 to 12), year (2287), date, daysPassed (the days the "
                            "game's timers count), timescale, frozen (the hour and daysPassed Freeze the time of day holds, null while off), and "
                            "difficulty: level (0 Very Easy to 4 Very Hard, 5 Survival, 6 True Survival), name, survival, damageTaken and "
-                           "damageDealt (percentages of the game's) and settings (each damage setting now and the game's)",
+                           "damageDealt (multipliers, times the difficulty's own) and settings (each damage setting now and the game's)",
             .handler = [this](const json&) {
                 return _world.world ? _world.world() : json{ { "loaded", false } };
             } });

@@ -518,7 +518,8 @@ namespace cheats_tools::ui
      * confirmation, and each has the favorite star in its slot. A value row is a slider over the game's value, its slot
      * empty (`drawValueRow`). Each run's result stays with its row until the row runs again or the page is left. While the search
      * found the page, it has only the rows it found, the matches underlined. A section's heading comes before the
-     * first of its rows that is shown. A page's view comes before its rows, in the height they leave.
+     * first of its rows that is shown, and a row's note, muted, after it. A page's view comes before its rows, in the
+     * height they leave.
      */
     ToolPanel::Drawn ToolPanel::drawPage(const Area& area, const Page& page)
     {
@@ -572,7 +573,8 @@ namespace cheats_tools::ui
                 }
                 if (onStar) {
                     drawn.pointed = favoritePointed();
-                    continue;
+                } else if (hovered) {
+                    drawn.pointed = pointedRow(name, optionalText(key + ".help"), action->id);
                 }
             } else if (pageRow.kind == RowKind::Value) {
                 const auto detail = drawValueRow(*action, name, nameFound);
@@ -583,7 +585,6 @@ namespace cheats_tools::ui
                     }
                     drawn.pointed = pointedRow(name, help, action->id);
                 }
-                continue;
             } else {
                 const auto buttonKey = key + ".button";
                 const auto buttonText = g_strings.has(buttonKey) ? g_strings.get(buttonKey) : runText;
@@ -602,23 +603,27 @@ namespace cheats_tools::ui
                         .found = nameFound },
                     _rowStops[action->id]);
                 _rowResults[action->id].follow(row.hovered);
-                if (row.onStar) {
-                    drawn.pointed = favoritePointed();
-                    continue;
-                }
                 if (row.pressed) {
                     runRow(action->id, hasAmount ? actions::ParamValues{ { "count", *row.pressed } } : actions::ParamValues{});
                 }
+                if (row.onStar) {
+                    drawn.pointed = favoritePointed();
+                } else if (ImGui::IsItemHovered()) {
+                    drawn.pointed = pointedRow(name, optionalText(key + ".help"), action->id);
+                }
             }
-            if (ImGui::IsItemHovered()) {
-                drawn.pointed = pointedRow(name, optionalText(key + ".help"), action->id);
+            if (pageRow.note) {
+                if (const auto note = pageRow.note(); !note.empty()) {
+                    ui::drawMutedText(note, controls::rowWidth());
+                }
             }
         }
         return drawn;
     }
 
     /**
-     * A value row over the value the game has now, disabled while it has none, its slot left empty as a value has no
+     * A value row over the value the game has now, disabled while it has none or its spec is not enabled, its slot left
+     * empty as a value has no
      * Reset: a stepper over the spec's choices, a slider over its stops, else a slider over its range, each value's text
      * the spec's own where it has one. A change runs the action with `value`, rounded where the action takes a whole
      * number. A done change tells nothing, as the row shows it; a refused or failed one stays with the row for the help
@@ -627,7 +632,7 @@ namespace cheats_tools::ui
     std::string ToolPanel::drawValueRow(const actions::Action& action, const std::string& name, const std::vector<controls::TextRange>& found)
     {
         const auto spec = action.readValue ? action.readValue() : std::nullopt;
-        const controls::Labelled row{ .mark = _rowResults[action.id].mark(), .disabled = !spec, .found = found, .slot = slotWidth(), .key = action.id };
+        const controls::Labelled row{ .mark = _rowResults[action.id].mark(), .disabled = !spec || !spec->enabled, .found = found, .slot = slotWidth(), .key = action.id };
         std::optional<float> picked;
         if (spec && !spec->choices.empty()) {
             picked = drawChoiceRow(name, *spec, row);

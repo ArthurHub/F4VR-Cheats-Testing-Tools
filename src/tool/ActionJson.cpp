@@ -95,8 +95,8 @@ namespace cheats_tools::tool
     /**
      * An action as devbench lists it: `id`, `class`, and `params`, each with its `name`, `type` and `default` where it
      * has one, which makes it optional; a value action has `value` too, the game's now with its row's range and the
-     * help line's detail, its `text` as the row writes it, and its `choices` or `stops` where it has them; null while
-     * there is none.
+     * help line's detail, its `text` as the row writes it, its `choices` or `stops` where it has them, and `enabled`
+     * false where its row cannot change it; null while there is none.
      */
     nlohmann::json toJson(const Action& action)
     {
@@ -122,6 +122,9 @@ namespace cheats_tools::tool
                 }
                 if (!spec->stops.empty()) {
                     value["stops"] = spec->stops;
+                }
+                if (!spec->enabled) {
+                    value["enabled"] = false;
                 }
             }
             entry["value"] = std::move(value);
