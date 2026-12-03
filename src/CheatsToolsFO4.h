@@ -8,6 +8,7 @@
 #include "ModBase.h"
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
+#include "areas/AreaModule.h"
 #include "areas/actors/NpcSpawnView.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/favorites/FavoriteActions.h"
@@ -67,6 +68,9 @@ namespace cheats_tools
         // the panel, game-free, and the host that puts it in the world
         ui::ToolPanel _toolPanel{ _actionRegistry, _sessionTracker };
         GamePanel _gamePanel{ _toolPanel };
+
+        // the area modules, in the area list's order, made at the mod's load; the mod calls each one's hooks
+        std::vector<std::unique_ptr<areas::AreaModule>> _modules;
 
         // Favorites' view, which keeps its folds while the panel is closed
         std::shared_ptr<areas::favorites::FavoritesView> _favoritesView;

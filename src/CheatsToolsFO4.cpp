@@ -56,7 +56,7 @@ namespace cheats_tools
     {
         strings::loadEmbeddedStrings();
         _sessionTracker.settings().setAccess(game::settingAccess());
-        areas::registerActions(_actionRegistry, _sessionTracker);
+        _modules = areas::makeModules({ .registry = _actionRegistry, .tracker = _sessionTracker, .panel = _toolPanel });
         ui::setFavoriteStars(&_favoriteStars);
         _consoleView = std::make_shared<areas::developer::console::ConsoleView>(areas::developer::console::ConsoleViewHost{ .startCapture =
                                                                                                                                 [] {
@@ -261,13 +261,11 @@ namespace cheats_tools
                 _gamePanel.minimizeForMove();
             }
         });
-        // the items, the NPCs, the perks, the map markers and the weathers are read as the panel first opens, so its search finds them from then on
-        _gamePanel.setOpenListener([] {
-            areas::items::itemIndex();
-            areas::actors::npcIndex();
-            areas::player::perkChart();
-            areas::navigation::markerList();
-            areas::world::weatherList();
+        // what the search finds is read as the panel opens, so its search finds it from the first open on
+        _gamePanel.setOpenListener([this] {
+            for (const auto& module : _modules) {
+                module->onPanelOpened();
+            }
         });
 
         _devBenchTool.setHost({ .isOpen =
@@ -362,11 +360,9 @@ namespace cheats_tools
      */
     void CheatsToolsFO4::onGameLoaded()
     {
-        areas::items::setGameDataLoaded();
-        areas::player::setGameDataLoaded();
-        areas::navigation::setGameDataLoaded();
-        areas::actors::setGameDataLoaded();
-        areas::world::setWeatherDataLoaded();
+        for (const auto& module : _modules) {
+            module->onGameDataLoaded();
+        }
         _gamePanel.onGameLoaded();
     }
 
@@ -378,11 +374,9 @@ namespace cheats_tools
     {
         _gamePanel.close();
         _sessionTracker.clear();
-        areas::player::onSessionLoaded();
-        areas::navigation::onSessionLoaded();
-        areas::actors::onSessionLoaded();
-        areas::world::onSessionLoaded();
-        areas::world::onWeatherSessionLoaded();
+        for (const auto& module : _modules) {
+            module->onSessionLoaded();
+        }
         {
             std::scoped_lock lock(_savedMutex);
             _savedNames.clear();
@@ -412,10 +406,9 @@ namespace cheats_tools
             logger::sample(3000, "no player data - noop");
             return;
         }
-        areas::player::onFrameUpdate();
-        areas::world::onFrameUpdate();
-        areas::world::onWeatherFrameUpdate();
-        areas::actors::onFrameUpdate();
+        for (const auto& module : _modules) {
+            module->onFrameUpdate();
+        }
         _gamePanel.onFrameUpdate();
     }
 

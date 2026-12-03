@@ -5,19 +5,47 @@
 
 #include "Config.h"
 #include "areas/Areas.h"
+#include "areas/actors/ActorActions.h"
 #include "areas/developer/SessionActions.h"
+#include "areas/developer/console/ConsoleActions.h"
+#include "areas/favorites/FavoriteActions.h"
+#include "areas/items/ItemActions.h"
+#include "areas/navigation/NavigationActions.h"
 #include "areas/player/PlayerActions.h"
 #include "areas/world/DifficultyActions.h"
+#include "areas/world/WeatherActions.h"
 #include "areas/world/WorldActions.h"
 #include "ui/PageView.h"
 
 using namespace cheats_tools;
 
+TEST_CASE("Areas: the seven area modules, made without the game, register every area's actions")
+{
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+
+    const auto modules = areas::makeModules({ .registry = registry, .tracker = tracker, .panel = panel });
+
+    CHECK(modules.size() == 7);
+    for (const auto id : { std::string_view(areas::favorites::ADD_FAVORITE),
+             std::string_view(areas::items::ADD),
+             std::string_view(areas::player::GOD_MODE),
+             std::string_view(areas::navigation::GO_MARKER),
+             std::string_view(areas::world::SET_WEATHER),
+             std::string_view(areas::actors::SPAWN),
+             std::string_view(areas::developer::SAVE),
+             std::string_view(areas::developer::console::RUN_COMMAND) }) {
+        CHECK(registry.find(std::string(id)));
+    }
+}
+
 TEST_CASE("Areas: every row of the shipped areas runs a registered action")
 {
     actions::ActionRegistry registry;
     actions::SessionTracker tracker{ registry };
-    areas::registerActions(registry, tracker);
+    ui::ToolPanel panel{ registry, tracker };
+    const auto modules = areas::makeModules({ .registry = registry, .tracker = tracker, .panel = panel });
     g_config.showTestSwitch = true;
 
     for (const auto& area : areas::panelAreas({})) {

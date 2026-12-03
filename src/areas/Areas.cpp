@@ -1,47 +1,35 @@
 #include "Areas.h"
 
 #include "Config.h"
-#include "actors/ActorActions.h"
-#include "actors/CommonNpcs.h"
+#include "actors/ActorsModule.h"
+#include "developer/DeveloperModule.h"
 #include "developer/SessionActions.h"
-#include "developer/console/ConsoleActions.h"
-#include "favorites/FavoriteActions.h"
-#include "items/BulkActions.h"
-#include "items/ItemActions.h"
-#include "items/RemoveAll.h"
-#include "navigation/BookmarksFile.h"
-#include "navigation/NavigationActions.h"
-#include "player/PerkActions.h"
+#include "favorites/FavoritesModule.h"
+#include "items/ItemsModule.h"
+#include "navigation/NavigationModule.h"
 #include "player/PlayerActions.h"
+#include "player/PlayerModule.h"
 #include "world/DifficultyActions.h"
-#include "world/WeatherActions.h"
 #include "world/WorldActions.h"
+#include "world/WorldModule.h"
 
 namespace cheats_tools::areas
 {
     /**
-     * Registers the actions of every area that has shipped, once, at load, and the favorites' own, with the check of a
-     * favorite's forms. The session tracker holds the game settings an action changes and keeps the spawns, and its
-     * last action is what Rerun runs.
+     * The area modules, in the area list's order: Favorites, Items, Player, Navigation, World, Actors, Developer. Each
+     * registers its actions as it is made, so the favorites' form check comes with the first.
      */
-    void registerActions(actions::ActionRegistry& registry, actions::SessionTracker& tracker)
+    std::vector<std::unique_ptr<AreaModule>> makeModules(const ModuleContext& context)
     {
-        auto& settings = tracker.settings();
-        auto& spawns = tracker.spawns();
-        favorites::registerFavoriteActions(registry, std::filesystem::path(BASE_MOD_PATH) / cheats_tools::favorites::FAVORITES_FILE);
-        favorites::setFormCheck(registry);
-        developer::registerSessionActions(registry, tracker);
-        developer::console::registerConsoleActions(registry);
-        items::registerItemActions(registry);
-        items::registerBulkActions(registry, std::filesystem::path(BASE_MOD_PATH) / items::KITS_FILE);
-        items::registerRemoveAction(registry);
-        player::registerPlayerActions(registry, settings);
-        player::registerPerkActions(registry);
-        navigation::registerNavigationActions(registry, std::filesystem::path(BASE_MOD_PATH) / navigation::BOOKMARKS_FILE);
-        actors::registerActorActions(registry, std::filesystem::path(BASE_MOD_PATH) / actors::COMMON_NPCS_FILE, spawns);
-        world::registerWorldActions(registry);
-        world::registerWeatherActions(registry);
-        world::registerDifficultyActions(registry, settings);
+        std::vector<std::unique_ptr<AreaModule>> modules;
+        modules.push_back(std::make_unique<favorites::FavoritesModule>(context));
+        modules.push_back(std::make_unique<items::ItemsModule>(context));
+        modules.push_back(std::make_unique<player::PlayerModule>(context));
+        modules.push_back(std::make_unique<navigation::NavigationModule>(context));
+        modules.push_back(std::make_unique<world::WorldModule>(context));
+        modules.push_back(std::make_unique<actors::ActorsModule>(context));
+        modules.push_back(std::make_unique<developer::DeveloperModule>(context));
+        return modules;
     }
 
     /**

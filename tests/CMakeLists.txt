@@ -112,8 +112,10 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/Areas.cpp
   ${SOURCE_DIR}/areas/GameForms.cpp
   ${SOURCE_DIR}/areas/actors/ActorActions.cpp
+  ${SOURCE_DIR}/areas/actors/ActorsModule.cpp
   ${SOURCE_DIR}/areas/actors/CommonNpcs.cpp
   ${SOURCE_DIR}/areas/actors/NpcSpawnView.cpp
+  ${SOURCE_DIR}/areas/developer/DeveloperModule.cpp
   ${SOURCE_DIR}/areas/developer/SaveNames.cpp
   ${SOURCE_DIR}/areas/developer/SessionActions.cpp
   ${SOURCE_DIR}/areas/developer/console/CommandHistory.cpp
@@ -122,6 +124,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
   ${SOURCE_DIR}/areas/favorites/FavoriteActions.cpp
+  ${SOURCE_DIR}/areas/favorites/FavoritesModule.cpp
   ${SOURCE_DIR}/areas/favorites/FavoritesView.cpp
   ${SOURCE_DIR}/areas/items/BulkActions.cpp
   ${SOURCE_DIR}/areas/items/BulkAddsView.cpp
@@ -130,19 +133,23 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemBrowserView.cpp
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
+  ${SOURCE_DIR}/areas/items/ItemsModule.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksView.cpp
   ${SOURCE_DIR}/areas/navigation/MapMarkersView.cpp
   ${SOURCE_DIR}/areas/navigation/NavigationActions.cpp
+  ${SOURCE_DIR}/areas/navigation/NavigationModule.cpp
   ${SOURCE_DIR}/areas/navigation/TestCellsView.cpp
   ${SOURCE_DIR}/areas/player/PerkActions.cpp
   ${SOURCE_DIR}/areas/player/PerksView.cpp
   ${SOURCE_DIR}/areas/player/PlayerActions.cpp
+  ${SOURCE_DIR}/areas/player/PlayerModule.cpp
   ${SOURCE_DIR}/areas/world/DifficultyActions.cpp
   ${SOURCE_DIR}/areas/world/WeatherActions.cpp
   ${SOURCE_DIR}/areas/world/WeatherView.cpp
   ${SOURCE_DIR}/areas/world/WorldActions.cpp
+  ${SOURCE_DIR}/areas/world/WorldModule.cpp
   ${SOURCE_DIR}/favorites/Favorites.cpp
   ${SOURCE_DIR}/favorites/FavoritesFile.cpp
   ${SOURCE_DIR}/game/GameSettings.cpp

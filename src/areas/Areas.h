@@ -3,6 +3,7 @@
 #include <memory>
 #include <vector>
 
+#include "AreaModule.h"
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "actors/SpawnRegistry.h"
@@ -27,6 +28,5 @@ namespace cheats_tools::areas
         std::shared_ptr<ui::PageView> weather;
     };
 
-    void registerActions(actions::ActionRegistry& registry, actions::SessionTracker& tracker);
     std::vector<ui::Area> panelAreas(const PanelViews& views);
 }
