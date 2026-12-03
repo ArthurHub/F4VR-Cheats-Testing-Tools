@@ -19,6 +19,7 @@
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
+#include "ui/SectionedListPane.h"
 
 using cheats_tools::navigation::ALL_WORLDSPACES;
 using cheats_tools::navigation::MARKER_FILTER_IDS;
@@ -62,7 +63,7 @@ namespace cheats_tools::areas::navigation
             ui::drawMutedText(g_strings.get("markers.notReadYet"), width);
             return std::nullopt;
         }
-        if (_stale || _shownList != list) {
+        if (_list.stale() || _shownList != list) {
             refresh(*list);
         }
 
@@ -76,7 +77,15 @@ namespace cheats_tools::areas::navigation
         // at the pane's edge
         const float listWidth = ImGui::GetContentRegionAvail().x;
         ImGui::GetWindowDrawList()->AddLine(ImVec2(pos.x, ruleTop), ImVec2(pos.x + listWidth, ruleTop), colors().rule, look().frameBorderSize);
-        auto pointed = drawList(*list, ImVec2(pos.x, listTop), listWidth, (std::max)(rowStep, height - (listTop - pos.y)));
+        ImGui::SetCursorScreenPos(ImVec2(pos.x, listTop));
+        auto pointed = ui::drawSectionedList(_list,
+            { .id = "MarkerRows",
+                .size = ImVec2(listWidth, (std::max)(rowStep, height - (listTop - pos.y))),
+                .headingHelp = "markers.section",
+                .empty = g_strings.get(_list.query().empty() ? "markers.none" : "markers.nothingMatches"),
+                .drawRow = [&](const std::size_t section, const std::size_t row, float) {
+                    return drawMarker(*list, _sections[section].markers[row]);
+                } });
 
         if (!_filtersFolded) {
             if (auto filter = drawFilter(ImVec2(pos.x, pinnedTop + rowStep))) {
@@ -89,7 +98,7 @@ namespace cheats_tools::areas::navigation
         if (auto heading = drawFiltersHeading(pos, width)) {
             pointed = std::move(heading);
         }
-        if (_stale) {
+        if (_list.stale()) {
             refresh(*list);
         }
 
@@ -104,9 +113,7 @@ namespace cheats_tools::areas::navigation
      */
     std::size_t MapMarkersView::search(const search::SearchQuery& query)
     {
-        _query = query;
-        _searchFolded.clear();
-        _stale = true;
+        _list.setQuery(query);
         if (query.empty()) {
             return 0;
         }
@@ -123,19 +130,19 @@ namespace cheats_tools::areas::navigation
             _from = 0;
             _filter = 0;
         }
-        _stale = true;
+        _list.markStale();
     }
 
     void MapMarkersView::setFrom(const std::size_t from)
     {
         _from = from;
-        _stale = true;
+        _list.markStale();
     }
 
     void MapMarkersView::setFilter(const std::size_t filter)
     {
         _filter = filter;
-        _stale = true;
+        _list.markStale();
     }
 
     /**
@@ -146,8 +153,6 @@ namespace cheats_tools::areas::navigation
     void MapMarkersView::refresh(const MarkerList& list)
     {
         _shownList = &list;
-        _stale = false;
-        _scrollToTop = true;
         if (_from > list.worldspaces().size()) {
             _from = 0;
         }
@@ -155,7 +160,7 @@ namespace cheats_tools::areas::navigation
             _filter = 0;
         }
         const auto chosen = _from == 0 ? std::nullopt : std::optional(_from - 1);
-        _shown = list.find(chosen, _query, static_cast<MarkerFilter>(_filter));
+        _shown = list.find(chosen, _list.query(), static_cast<MarkerFilter>(_filter));
         _sections.clear();
         for (const auto place : _shown) {
             const auto worldspace = list.markers()[place].worldspace;
@@ -164,6 +169,13 @@ namespace cheats_tools::areas::navigation
             }
             _sections.back().markers.push_back(place);
         }
+        // with All worldspaces each has a folding heading; one worldspace's markers stand alone, as From names it
+        std::vector<ui::ListSection> sections;
+        for (const auto& section : _sections) {
+            const auto& worldspace = list.worldspaces()[section.worldspace];
+            sections.push_back({ .id = worldspace.id, .name = worldspace.name, .count = section.markers.size(), .rows = section.markers.size() });
+        }
+        _list.setSections(std::move(sections), _from == 0 ? ui::Headings::Folding : ui::Headings::None);
 
         _fromNames = { g_strings.get("markers.source.all") };
         _fromCounts = { std::to_string(list.markers().size()) };
@@ -177,15 +189,6 @@ namespace cheats_tools::areas::navigation
             _filterNames.push_back(g_strings.get(std::string(FILTER_KEY) + "." + std::string(MARKER_FILTER_IDS[filter])));
             _filterCounts.push_back(std::to_string(list.find(chosen, {}, static_cast<MarkerFilter>(filter)).size()));
         }
-    }
-
-    /**
-     * The worldspaces folded: those left folded, or while there is a query, those folded since it was typed, so a search
-     * opens every worldspace with a match and the folds left without one come back as it is cleared.
-     */
-    std::set<std::string>& MapMarkersView::folds()
-    {
-        return _query.empty() ? _folded : _searchFolded;
     }
 
     /**
@@ -249,7 +252,7 @@ namespace cheats_tools::areas::navigation
         if (controls::labelledDropdown(label, option, texts, { .slot = ui::slotWidth(), .key = FROM_KEY }, { .details = details, .ruleAfter = 0 }, &pointedOption) &&
             option < texts.size()) {
             _from = option;
-            _stale = true;
+            _list.markStale();
         }
         if (pointedOption && *pointedOption < texts.size()) {
             return ui::PointedRow{ .text = label, .help = std::string(texts[*pointedOption]) };
@@ -278,7 +281,7 @@ namespace cheats_tools::areas::navigation
         if (controls::labelledDropdown(label, option, texts, { .slot = ui::slotWidth(), .key = FILTER_KEY }, { .details = details, .ruleAfter = 0 }, &pointedOption) &&
             option < texts.size()) {
             _filter = option;
-            _stale = true;
+            _list.markStale();
         }
         if (pointedOption && *pointedOption < MARKER_FILTER_IDS.size()) {
             return ui::PointedRow{ .text = label, .help = g_strings.get(std::string(FILTER_KEY) + "." + std::string(MARKER_FILTER_IDS[*pointedOption]) + ".help") };
@@ -287,96 +290,6 @@ namespace cheats_tools::areas::navigation
             return ui::PointedRow{ .text = label, .help = g_strings.format("markers.filter.help", _filter < _filterCounts.size() ? _filterCounts[_filter] : std::string()) };
         }
         return std::nullopt;
-    }
-
-    /**
-     * The list in a scrolling pane of its own under the filters: with All worldspaces each worldspace's folding heading,
-     * then its markers a row and a gap apart, a folded worldspace's left out; with one, its markers alone. Only the lines
-     * in sight are drawn. With no marker it says why.
-     */
-    std::optional<ui::PointedRow> MapMarkersView::drawList(const MarkerList& list, const ImVec2& pos, const float width, const float height)
-    {
-        std::optional<ui::PointedRow> pointed;
-        ImGui::SetCursorScreenPos(pos);
-        if (ImGui::BeginChild("MarkerRows", ImVec2(width, height), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
-            if (std::exchange(_scrollToTop, false)) {
-                ImGui::SetScrollY(0.0f);
-            }
-            if (_shown.empty()) {
-                ui::drawMutedText(g_strings.get(_query.empty() ? "markers.none" : "markers.nothingMatches"), controls::rowWidth());
-            } else {
-                const float rowWidth = controls::rowWidth();
-                const float left = ImGui::GetCursorPosX();
-                const float base = ImGui::GetCursorPosY();
-                const float top = ImGui::GetScrollY() - base;
-                const float bottom = top + ImGui::GetWindowHeight();
-                const bool folding = _from == 0;
-                const auto inSight = [&](const float lineTop) {
-                    return lineTop + look().controlHeight >= top && lineTop <= bottom;
-                };
-                float y = 0.0f;
-                for (const auto& section : _sections) {
-                    if (folding) {
-                        if (inSight(y)) {
-                            ImGui::SetCursorPos(ImVec2(left, base + y));
-                            if (auto headingPointed = drawHeading(list, section, rowWidth)) {
-                                pointed = std::move(headingPointed);
-                            }
-                        }
-                        y += look().controlHeight;
-                        if (folds().contains(list.worldspaces()[section.worldspace].id)) {
-                            continue;
-                        }
-                    }
-                    for (const auto place : section.markers) {
-                        if (inSight(y)) {
-                            ImGui::SetCursorPos(ImVec2(left, base + y));
-                            if (auto rowPointed = drawMarker(list, place)) {
-                                pointed = std::move(rowPointed);
-                            }
-                        }
-                        y += look().controlHeight + look().space2;
-                    }
-                }
-                // the list's whole height, which its scroll bar is of
-                ImGui::SetCursorPosY(base + y);
-                ImGui::Dummy(ImVec2(0.0f, 0.0f));
-            }
-        }
-        ImGui::EndChild();
-        return pointed;
-    }
-
-    /**
-     * A worldspace's folding heading at the cursor, with how many markers it shows; a press folds or opens it.
-     */
-    std::optional<ui::PointedRow> MapMarkersView::drawHeading(const MarkerList& list, const Section& section, const float width)
-    {
-        std::optional<ui::PointedRow> pointed;
-        const auto pos = ImGui::GetCursorScreenPos();
-        const auto& worldspace = list.worldspaces()[section.worldspace];
-        auto& folded = folds();
-        bool isFolded = folded.contains(worldspace.id);
-        ImGui::PushID(worldspace.id.c_str());
-        const auto row = controls::addFoldingRow("##section", isFolded);
-        ImGui::PopID();
-        if (row.pressed) {
-            controls::get().pulse();
-            if (isFolded) {
-                folded.insert(worldspace.id);
-            } else {
-                folded.erase(worldspace.id);
-            }
-        }
-        if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(section.markers.size()), .color = colors().muted } };
-            controls::drawFoldingHeading(worldspace.name, pos, width, isFolded, counts);
-            controls::targets().add(controls::target::ROW, "section:" + worldspace.id, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = worldspace.name, .help = g_strings.format(isFolded ? "markers.section.helpFolded" : "markers.section.help", section.markers.size()) };
-        }
-        return pointed;
     }
 
     /**
@@ -392,7 +305,7 @@ namespace cheats_tools::areas::navigation
         const auto& marker = list.markers()[place];
         const auto& record = marker.record;
         const auto key = markerKey(record);
-        const auto found = ui::foundIn(_query, record.name);
+        const auto found = ui::foundIn(_list.query(), record.name);
         const auto tag = !record.shown ? g_strings.get("markers.row.notDiscovered") : !record.fastTravel ? g_strings.get("markers.row.notVisited") : std::string();
         // the tag's button: Discover for a marker not on the map, Visit for one with no fast travel, none for one visited
         const char* button = !record.shown ? DISCOVER_MARKER : !record.fastTravel ? VISIT_MARKER : nullptr;
@@ -419,7 +332,7 @@ namespace cheats_tools::areas::navigation
         } else if (drawn.second && button) {
             result = _host.setFlags(button, { .plugin = record.plugin, .localId = record.localId });
             // a flag set can take the marker out of the filter
-            _stale = true;
+            _list.markStale();
         }
         if (result) {
             _result.set(std::move(*result));

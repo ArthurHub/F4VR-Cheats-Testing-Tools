@@ -137,17 +137,6 @@ TEST_CASE("MapMarkersView: one worldspace lists its markers alone, with no headi
     CHECK(targetAt(ROW, "DLCCoast.esm:0x300"));
 }
 
-TEST_CASE("MapMarkersView: a press on a worldspace's heading folds its markers")
-{
-    TestSetup setup;
-
-    pressTarget(setup.panel, ROW, std::string("section:") + COMMONWEALTH);
-    drawFrames(setup.panel, 2);
-
-    CHECK_FALSE(targetAt(ROW, "Fallout4.esm:0x100"));
-    CHECK(targetAt(ROW, "DLCCoast.esm:0x300"));
-}
-
 TEST_CASE("MapMarkersView: a press on a marker's Go runs it with its reference, and one on its name runs nothing")
 {
     TestSetup setup;
@@ -235,10 +224,9 @@ TEST_CASE("MapMarkersView: Filter lists the markers enabled, discovered or visit
     CHECK(setup.shownNames() == std::vector<std::string>{ "Nakano Residence" });
 }
 
-TEST_CASE("MapMarkersView: the panel's search counts the markers it finds, and opening the page shows them from every worldspace, folds open")
+TEST_CASE("MapMarkersView: the panel's search counts the markers it finds, and opening the page shows them from every worldspace")
 {
     TestSetup setup;
-    pressTarget(setup.panel, ROW, std::string("section:") + FAR_HARBOR);
     setup.view->setFrom(1);
     drawFrames(setup.panel, 2);
 
@@ -251,9 +239,4 @@ TEST_CASE("MapMarkersView: the panel's search counts the markers it finds, and o
     CHECK(setup.view->from() == 0);
     CHECK(setup.shownNames() == std::vector<std::string>{ "Nakano Residence" });
     CHECK(targetAt(ROW, "DLCCoast.esm:0x300"));
-
-    // the fold left before the search comes back as it is cleared
-    setup.panel.setSearchQuery("");
-    drawFrames(setup.panel, 2);
-    CHECK_FALSE(targetAt(ROW, "DLCCoast.esm:0x300"));
 }

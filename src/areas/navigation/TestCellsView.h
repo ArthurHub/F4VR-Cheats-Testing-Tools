@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -14,6 +13,7 @@
 #include "search/Search.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 
 namespace cheats_tools::areas::navigation
 {
@@ -60,24 +60,18 @@ namespace cheats_tools::areas::navigation
 
         void refresh();
         std::vector<std::size_t> find(const search::SearchQuery& query) const;
-        std::set<std::string>& folds();
-        std::optional<ui::PointedRow> drawHeading(const Section& section, float width);
         std::optional<ui::PointedRow> drawCell(std::size_t place);
 
         TestCellsHost _host;
-        search::SearchQuery _query;
 
         // each cell's editor ID as words (search::identifierWords), folded once
         std::vector<search::FoldedName> _folded;
 
-        // the cells the list shows, by plugin, taken again as the query changes or the page is shown
+        // the list's query, sections and folds; and the cells it shows, by plugin, taken again as the query changes or
+        // the page is shown
+        ui::SectionedList _list;
         std::vector<std::size_t> _shown;
         std::vector<Section> _sections;
-        bool _stale = true;
-
-        // the plugins folded, kept for the session; and those folded while the query is typed, which start open
-        std::set<std::string> _foldedPlugins;
-        std::set<std::string> _searchFolded;
 
         // the last Go's cell and result, its mark on the row until it is read
         std::optional<std::size_t> _resultCell;

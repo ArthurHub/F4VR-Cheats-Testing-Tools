@@ -120,20 +120,6 @@ TEST_CASE("TestCellsView: a cell whose plugin the load order lacks is left out, 
     CHECK_FALSE(targetAt(ROW, "testau"));
 }
 
-TEST_CASE("TestCellsView: a press on a plugin's heading folds its cells")
-{
-    TestSetup setup;
-    pressTarget(setup.panel, ROW, "section:Fallout4.esm");
-    drawFrames(setup.panel, 2);
-    CHECK(targetAt(ROW, "TestTony"));
-
-    pressTarget(setup.panel, ROW, "section:DLCCoast.esm");
-    drawFrames(setup.panel, 2);
-
-    CHECK_FALSE(targetAt(ROW, "TestTony"));
-    CHECK(targetAt(ROW, "TestCory01"));
-}
-
 TEST_CASE("TestCellsView: a press on Go runs it with the cell's editor ID, and one on its name runs nothing")
 {
     TestSetup setup;

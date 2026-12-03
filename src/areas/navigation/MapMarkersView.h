@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -13,6 +12,7 @@
 #include "navigation/MarkerList.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 
 namespace cheats_tools::areas::navigation
 {
@@ -81,23 +81,20 @@ namespace cheats_tools::areas::navigation
         };
 
         void refresh(const cheats_tools::navigation::MarkerList& list);
-        std::set<std::string>& folds();
         std::string choiceName() const;
         std::string worldspaceId(const cheats_tools::navigation::MarkerList& list) const;
         std::optional<ui::PointedRow> drawFiltersHeading(const ImVec2& pos, float width);
         std::optional<ui::PointedRow> drawFrom(const cheats_tools::navigation::MarkerList& list, const ImVec2& pos);
         std::optional<ui::PointedRow> drawFilter(const ImVec2& pos);
-        std::optional<ui::PointedRow> drawList(const cheats_tools::navigation::MarkerList& list, const ImVec2& pos, float width, float height);
-        std::optional<ui::PointedRow> drawHeading(const cheats_tools::navigation::MarkerList& list, const Section& section, float width);
         std::optional<ui::PointedRow> drawMarker(const cheats_tools::navigation::MarkerList& list, std::size_t place);
 
         MapMarkersHost _host;
         std::size_t _from = 0;
         std::size_t _filter = 0;
-        search::SearchQuery _query;
 
-        // the markers of From that match the query, in the list's order, by section, and From's texts, taken again as
-        // one of those or the list changes
+        // the list's query, sections and folds; and the markers of From that match the query, in the list's order, by
+        // section, and From's texts, taken again as one of those or the list changes
+        ui::SectionedList _list;
         std::vector<std::size_t> _shown;
         std::vector<Section> _sections;
         std::vector<std::string> _fromNames;
@@ -105,13 +102,8 @@ namespace cheats_tools::areas::navigation
         std::vector<std::string> _filterNames;
         std::vector<std::string> _filterCounts;
         const cheats_tools::navigation::MarkerList* _shownList = nullptr;
-        bool _stale = true;
-        bool _scrollToTop = false;
 
-        // the worldspaces folded, by id, and whether the filters are, kept for the session; and the worldspaces folded
-        // while the query is typed, which start open
-        std::set<std::string> _folded;
-        std::set<std::string> _searchFolded;
+        // whether the filters are folded, kept for the session
         bool _filtersFolded = false;
 
         // the last press's marker (Go, Discover or Visit) and its result, its mark on the row until it is read
