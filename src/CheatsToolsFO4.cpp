@@ -2,15 +2,11 @@
 
 #include "areas/Areas.h"
 #include "areas/actors/ActorActions.h"
-#include "areas/developer/console/ConsoleActions.h"
 #include "areas/developer/console/GameConsole.h"
 #include "areas/favorites/FavoriteActions.h"
-#include "areas/items/BulkActions.h"
 #include "areas/items/ItemActions.h"
-#include "areas/items/ItemKits.h"
 #include "areas/items/ItemScan.h"
 #include "areas/items/RemoveAll.h"
-#include "areas/navigation/BookmarksFile.h"
 #include "areas/navigation/NavigationActions.h"
 #include "areas/player/PerkActions.h"
 #include "areas/player/PlayerActions.h"
@@ -58,201 +54,10 @@ namespace cheats_tools
         _sessionTracker.settings().setAccess(game::settingAccess());
         _modules = areas::makeModules({ .registry = _actionRegistry, .tracker = _sessionTracker, .panel = _toolPanel });
         ui::setFavoriteStars(&_favoriteStars);
-        _consoleView = std::make_shared<areas::developer::console::ConsoleView>(areas::developer::console::ConsoleViewHost{ .startCapture =
-                                                                                                                                [] {
-                                                                                                                                    return f4vr::console::startCapture();
-                                                                                                                                },
-            .selectedReference =
-                [] {
-                    return areas::developer::console::selectedReference();
-                },
-            .run =
-                [this](const std::string& command) {
-                    auto result = _actionRegistry.run(areas::developer::console::RUN_COMMAND, { { "command", command } });
-                    _toolPanel.showResult(areas::developer::console::RUN_COMMAND, result);
-                    return result;
-                },
-            .lines = &f4vr::console::lines(),
-            .historyFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleHistory.txt",
-            .shortcutsFile = std::filesystem::path(BASE_MOD_PATH) / "ConsoleShortcuts.toml" });
-        _itemBrowserView = std::make_shared<areas::items::ItemBrowserView>(areas::items::ItemBrowserHost{ .index =
-                                                                                                              [] {
-                                                                                                                  return areas::items::itemIndex();
-                                                                                                              },
-            .inventoryCount =
-                [](const std::uint32_t formId) {
-                    return areas::items::inventoryCount(formId);
-                },
-            .add =
-                [this](const actions::FormRef& item, const int count) {
-                    auto result = _actionRegistry.run(areas::items::ADD, { { "item", item }, { "count", count } });
-                    _toolPanel.showResult(areas::items::ADD, result);
-                    return result;
-                },
-            .addEach =
-                [this](const std::string& source, const std::string& type, const std::string& query, const int count) {
-                    auto result = _actionRegistry.run(areas::items::ADD_EACH, { { "source", source }, { "type", type }, { "query", query }, { "count", count } });
-                    _toolPanel.showResult(areas::items::ADD_EACH, result);
-                    return result;
-                },
-            // a session override of the config's [Items] key, never written to the file, which Mods Config shows as one:
-            // set only while it differs from the file's value, so it is cleared first, which loads the file's value
-            .setOption =
-                [](const areas::items::BrowserOption option, const bool on) {
-                    const bool obtainable = option == areas::items::BrowserOption::ObtainableOnly;
-                    const auto key = obtainable ? "bObtainableOnly" : "bCollapseSameNames";
-                    const auto owner = std::string(Version::PROJECT);
-                    g_config.clearConfigOverride(owner, "Items", key);
-                    if ((obtainable ? g_config.obtainableOnly : g_config.collapseSameNames) == on) {
-                        return;
-                    }
-                    if (const auto set = g_config.setConfigOverride(owner, "Items", key, on); !set) {
-                        logger::warn("Items: the browser's option {} was not set: {}", key, set.error());
-                    }
-                } });
-        _bulkAddsView = std::make_shared<areas::items::BulkAddsView>(areas::items::BulkAddsHost{ .kits =
-                                                                                                     [] {
-                                                                                                         return areas::items::readKits(
-                                                                                                             std::filesystem::path(BASE_MOD_PATH) / areas::items::KITS_FILE);
-                                                                                                     },
-            .run =
-                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
-                    _toolPanel.runRow(actionId, params, std::move(onResult));
-                } });
-        _npcSpawnView = std::make_shared<areas::actors::NpcSpawnView>(areas::actors::NpcSpawnHost{ .index = []() -> const cheats_tools::actors::NpcIndex* {
-                                                                                                      return areas::actors::npcIndex();
-                                                                                                  },
-            .spawn =
-                [this](const actions::FormRef& npc, const int count, const cheats_tools::actors::Disposition as) {
-                    auto result = _actionRegistry.run(areas::actors::SPAWN, { { "npc", npc }, { "count", count }, { "as", std::string(cheats_tools::actors::dispositionId(as)) } });
-                    _toolPanel.showResult(areas::actors::SPAWN, result);
-                    return result;
-                },
-            // a session override of the config's [Actors] key, as the item browser's options
-            .setOneOfEachName =
-                [](const bool on) {
-                    const auto owner = std::string(Version::PROJECT);
-                    g_config.clearConfigOverride(owner, "Actors", "bOneNpcOfEachName");
-                    if (g_config.oneNpcOfEachName == on) {
-                        return;
-                    }
-                    if (const auto set = g_config.setConfigOverride(owner, "Actors", "bOneNpcOfEachName", on); !set) {
-                        logger::warn("Actors: One NPC of each name was not set: {}", set.error());
-                    }
-                },
-            .reloadCommon =
-                [] {
-                    areas::actors::reloadCommonNpcs();
-                } });
-        _perksView = std::make_shared<areas::player::PerksView>(areas::player::PerksHost{ .chart =
-                                                                                              [] {
-                                                                                                  return areas::player::perkChart();
-                                                                                              },
-            .rank =
-                [](const player::Perk& perk) {
-                    return areas::player::perkRank(perk);
-                },
-            // a rank set tells nothing, as a value row's change: the row shows it
-            .setRank =
-                [this](const player::Perk& perk, const int rank) {
-                    auto result =
-                        _actionRegistry.run(areas::player::PERK_RANK, { { "perk", actions::FormRef{ .plugin = perk.plugin, .localId = perk.localId } }, { "rank", rank } });
-                    if (!result.isDone()) {
-                        _toolPanel.showResult(areas::player::PERK_RANK, result);
-                    }
-                    return result;
-                },
-            .rankText =
-                [](const std::uint32_t formId) {
-                    return areas::player::perkRankText(formId);
-                } });
-        _markersView = std::make_shared<areas::navigation::MapMarkersView>(areas::navigation::MapMarkersHost{ .markers =
-                                                                                                                  [] {
-                                                                                                                      return areas::navigation::markerList();
-                                                                                                                  },
-            .go =
-                [this](const actions::FormRef& marker) {
-                    auto result = _actionRegistry.run(areas::navigation::GO_MARKER, { { "marker", marker } });
-                    _toolPanel.showResult(areas::navigation::GO_MARKER, result);
-                    return result;
-                },
-            .setFlags =
-                [this](const std::string& actionId, const actions::FormRef& marker) {
-                    auto result = _actionRegistry.run(actionId, { { "marker", marker } });
-                    _toolPanel.showResult(actionId, result);
-                    return result;
-                } });
-        _bookmarksView = std::make_shared<areas::navigation::BookmarksView>(
-            areas::navigation::BookmarksHost{ .read =
-                                                  [] {
-                                                      return areas::navigation::readBookmarks(std::filesystem::path(BASE_MOD_PATH) / areas::navigation::BOOKMARKS_FILE);
-                                                  },
-                .place =
-                    [](const navigation::Bookmark& bookmark) {
-                        return areas::navigation::bookmarkPlace(bookmark);
-                    },
-                .run =
-                    [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
-                        _toolPanel.runRow(actionId, params, std::move(onResult));
-                    } });
-        _testCellsView = std::make_shared<areas::navigation::TestCellsView>(areas::navigation::TestCellsHost{ .loaded =
-                                                                                                                  [](const navigation::TestCell& cell) {
-                                                                                                                      return areas::navigation::testCellLoaded(cell);
-                                                                                                                  },
-            .go =
-                [this](const std::string& editorId) {
-                    auto result = _actionRegistry.run(areas::navigation::GO_TEST_CELL, { { "cell", editorId } });
-                    _toolPanel.showResult(areas::navigation::GO_TEST_CELL, result);
-                    return result;
-                } });
-        _weatherView = std::make_shared<areas::world::WeatherView>(areas::world::WeatherHost{ .list =
-                                                                                                  [] {
-                                                                                                      return areas::world::weatherList();
-                                                                                                  },
-            .now =
-                [] {
-                    return areas::world::weatherNow();
-                },
-            .held =
-                [] {
-                    return areas::world::weatherHeld();
-                },
-            .hold =
-                [this](const bool on) {
-                    auto result = _actionRegistry.run(areas::world::HOLD_WEATHER, { { "on", on } });
-                    _toolPanel.showResult(areas::world::HOLD_WEATHER, result);
-                    return result;
-                },
-            .set =
-                [this](const world::Weather& weather, const bool blend) {
-                    auto result = _actionRegistry.run(areas::world::SET_WEATHER,
-                        { { "weather", actions::FormRef{ .plugin = weather.record.plugin, .localId = weather.record.localId } }, { "blend", blend } });
-                    _toolPanel.showResult(areas::world::SET_WEATHER, result);
-                    return result;
-                } });
-        _favoritesView = std::make_shared<areas::favorites::FavoritesView>(_actionRegistry,
-            areas::favorites::FavoritesHost{ .read =
-                                                 [] {
-                                                     return areas::favorites::readFavoritesFile();
-                                                 },
-                .run =
-                    [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
-                        _toolPanel.runRow(actionId, params, std::move(onResult));
-                    } });
-        const areas::PanelViews views{ .favorites = _favoritesView,
-            .itemBrowser = _itemBrowserView,
-            .bulkAdds = _bulkAddsView,
-            .npcSpawn = _npcSpawnView,
-            .console = _consoleView,
-            .perks = _perksView,
-            .markers = _markersView,
-            .bookmarks = _bookmarksView,
-            .testCells = _testCellsView,
-            .weather = _weatherView };
-        _toolPanel.setAreas(areas::panelAreas(views));
+        _toolPanel.setAreas(areas::panelAreas(_modules));
         // on the game thread, before the next frame: a row the config shows comes and goes with it
-        g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this, views](const std::string&) {
-            _toolPanel.setAreas(areas::panelAreas(views));
+        g_config.subscribeForConfigChangedEvent("CheatsToolsFO4VR_areas", [this](const std::string&) {
+            _toolPanel.setAreas(areas::panelAreas(_modules));
         });
         _gamePanel.registerQuickLaunch();
         // a move minimizes the panel, from its row or from anywhere else, so the player sees where Go took them

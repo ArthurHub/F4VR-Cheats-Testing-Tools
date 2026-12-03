@@ -4,29 +4,10 @@
 #include <vector>
 
 #include "AreaModule.h"
-#include "actions/ActionRegistry.h"
-#include "actions/SessionTracker.h"
-#include "actors/SpawnRegistry.h"
 #include "ui/Pages.h"
 
 namespace cheats_tools::areas
 {
-    /**
-     * The views of the pages that have one, each left out with its page where it is null.
-     */
-    struct PanelViews
-    {
-        std::shared_ptr<ui::PageView> favorites;
-        std::shared_ptr<ui::PageView> itemBrowser;
-        std::shared_ptr<ui::PageView> bulkAdds;
-        std::shared_ptr<ui::PageView> npcSpawn;
-        std::shared_ptr<ui::PageView> console;
-        std::shared_ptr<ui::PageView> perks;
-        std::shared_ptr<ui::PageView> markers;
-        std::shared_ptr<ui::PageView> bookmarks;
-        std::shared_ptr<ui::PageView> testCells;
-        std::shared_ptr<ui::PageView> weather;
-    };
-
-    std::vector<ui::Area> panelAreas(const PanelViews& views);
+    std::vector<std::unique_ptr<AreaModule>> makeModules(const ModuleContext& context);
+    std::vector<ui::Area> panelAreas(const std::vector<std::unique_ptr<AreaModule>>& modules);
 }

@@ -1,19 +1,28 @@
 #pragma once
 
+#include <memory>
+
+#include "NpcSpawnView.h"
 #include "areas/AreaModule.h"
 
 namespace cheats_tools::areas::actors
 {
     /**
-     * Actors: Spawn and Remove, into the session tracker's spawns, and the NPC records, read once the game's data is loaded.
+     * Actors: Spawn and Remove, into the session tracker's spawns, Spawn's view, and the NPC records, read once the
+     * game's data is loaded.
      */
     class ActorsModule : public AreaModule
     {
     public:
         explicit ActorsModule(const ModuleContext& context);
+        ui::Area panelArea() const override;
         void onGameDataLoaded() override;
         void onPanelOpened() override;
         void onSessionLoaded() override;
         void onFrameUpdate() override;
+
+    private:
+        // Spawn's view, which keeps its From, Type, Spawn as and amounts while the panel is closed
+        std::shared_ptr<NpcSpawnView> _spawnView;
     };
 }

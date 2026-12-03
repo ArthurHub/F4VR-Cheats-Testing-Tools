@@ -5,6 +5,7 @@
 
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
+#include "ui/Pages.h"
 #include "ui/ToolPanel.h"
 
 namespace cheats_tools::areas
@@ -22,8 +23,8 @@ namespace cheats_tools::areas
 
     /**
      * An area module: one area of the panel, everything it brings to the mod. Constructed once at the mod's load, it
-     * registers its actions; the mod calls its hooks for every module in the area list's order, so the mod class knows
-     * no area by name. A hook a module does not need does nothing.
+     * registers its actions and makes its pages' views with their game hosts; the mod calls its hooks for every module
+     * in the area list's order, so the mod class knows no area by name. A hook a module does not need does nothing.
      */
     class AreaModule
     {
@@ -36,6 +37,10 @@ namespace cheats_tools::areas
 
         AreaModule(const AreaModule&) = delete;
         AreaModule& operator=(const AreaModule&) = delete;
+
+        // the area in the area list, its pages and rows; built again as the config changes, so a row the config shows
+        // comes and goes
+        [[nodiscard]] virtual ui::Area panelArea() const = 0;
 
         // once, when the game's data is loaded: what reads the load order may read it from then on
         virtual void onGameDataLoaded()
@@ -54,8 +59,17 @@ namespace cheats_tools::areas
         {}
 
     protected:
+        // a row of an action's switch, and of a value's slider, in a section of its page
+        static ui::PageRow switchRow(const char* actionId, const char* section)
+        {
+            return { .actionId = actionId, .kind = ui::RowKind::Switch, .section = section };
+        }
+
+        static ui::PageRow valueRow(const char* actionId, const char* section)
+        {
+            return { .actionId = actionId, .kind = ui::RowKind::Value, .section = section };
+        }
+
         ModuleContext _context;
     };
-
-    std::vector<std::unique_ptr<AreaModule>> makeModules(const ModuleContext& context);
 }

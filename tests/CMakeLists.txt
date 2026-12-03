@@ -123,6 +123,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleCommands.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
+  ${SOURCE_DIR}/areas/developer/console/GameConsole.cpp
   ${SOURCE_DIR}/areas/favorites/FavoriteActions.cpp
   ${SOURCE_DIR}/areas/favorites/FavoritesModule.cpp
   ${SOURCE_DIR}/areas/favorites/FavoritesView.cpp

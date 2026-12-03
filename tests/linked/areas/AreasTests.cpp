@@ -1,7 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <memory>
+#include <string_view>
 #include <tuple>
+#include <vector>
 
 #include "Config.h"
 #include "areas/Areas.h"
@@ -15,9 +18,38 @@
 #include "areas/world/DifficultyActions.h"
 #include "areas/world/WeatherActions.h"
 #include "areas/world/WorldActions.h"
-#include "ui/PageView.h"
 
 using namespace cheats_tools;
+
+namespace
+{
+    /**
+     * The seven area modules, made as the mod makes them, without the game, over a registry, a tracker and a panel of
+     * their own.
+     */
+    struct Modules
+    {
+        actions::ActionRegistry registry;
+        actions::SessionTracker tracker{ registry };
+        ui::ToolPanel panel{ registry, tracker };
+        std::vector<std::unique_ptr<areas::AreaModule>> modules = areas::makeModules({ .registry = registry, .tracker = tracker, .panel = panel });
+
+        [[nodiscard]] std::vector<ui::Area> areas() const
+        {
+            return areas::panelAreas(modules);
+        }
+    };
+
+    /**
+     * The area of an id, as the panel lists it.
+     */
+    const ui::Area& areaOf(const std::vector<ui::Area>& areas, const std::string_view id)
+    {
+        const auto found = std::ranges::find(areas, id, &ui::Area::id);
+        REQUIRE(found != areas.end());
+        return *found;
+    }
+}
 
 TEST_CASE("Areas: the seven area modules, made without the game, register every area's actions")
 {
@@ -40,49 +72,70 @@ TEST_CASE("Areas: the seven area modules, made without the game, register every 
     }
 }
 
-TEST_CASE("Areas: every row of the shipped areas runs a registered action")
+TEST_CASE("Areas: every row of the areas runs a registered action")
 {
-    actions::ActionRegistry registry;
-    actions::SessionTracker tracker{ registry };
-    ui::ToolPanel panel{ registry, tracker };
-    const auto modules = areas::makeModules({ .registry = registry, .tracker = tracker, .panel = panel });
+    const Modules made;
     g_config.showTestSwitch = true;
 
-    for (const auto& area : areas::panelAreas({})) {
+    for (const auto& area : made.areas()) {
         CHECK_FALSE(area.pages.empty());
         for (const auto& page : area.pages) {
             for (const auto& row : page.rows) {
-                CHECK(registry.find(row.actionId));
+                CHECK(made.registry.find(row.actionId));
             }
         }
     }
     g_config.showTestSwitch = false;
 }
 
+TEST_CASE("Areas: the areas in the order a test session uses them, each with its pages, a page of its own a view")
+{
+    const Modules made;
+    const auto shown = made.areas();
+
+    std::vector<std::pair<std::string, std::vector<std::string>>> listed;
+    for (const auto& area : shown) {
+        std::vector<std::string> pages;
+        for (const auto& page : area.pages) {
+            pages.push_back(page.id);
+            // a page is its rows or its view
+            CHECK((page.view != nullptr) == page.rows.empty());
+        }
+        listed.emplace_back(area.id, std::move(pages));
+        // Favorites alone is an area of one page
+        CHECK(area.onePage == (area.id == "favorites"));
+    }
+    CHECK(listed == std::vector<std::pair<std::string, std::vector<std::string>>>{ { "favorites", { "favorites" } },
+                        { "items", { "browser", "bulk" } },
+                        { "player", { "cheats", "character", "perks" } },
+                        { "navigation", { "markers", "bookmarks", "testCells" } },
+                        { "world", { "time", "weather", "difficulty" } },
+                        { "actors", { "spawn" } },
+                        { "developer", { "session", "console" } } });
+}
+
 TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch only while the config shows it")
 {
+    const Modules made;
     g_config.showTestSwitch = false;
-    auto shown = areas::panelAreas({});
-    REQUIRE(shown.size() == 3);
-    REQUIRE(shown[2].id == "developer");
-    REQUIRE(shown[2].pages[0].rows.size() == 2);
-    CHECK(shown[2].pages[0].rows[0].actionId == areas::developer::WHERE_AM_I);
-    CHECK(shown[2].pages[0].rows[1].actionId == areas::developer::SAVE);
+    auto session = areaOf(made.areas(), "developer").pages[0];
+    REQUIRE(session.rows.size() == 2);
+    CHECK(session.rows[0].actionId == areas::developer::WHERE_AM_I);
+    CHECK(session.rows[1].actionId == areas::developer::SAVE);
 
     g_config.showTestSwitch = true;
-    shown = areas::panelAreas({});
-    REQUIRE(shown[2].pages[0].rows.size() == 3);
-    CHECK(shown[2].pages[0].rows[2].actionId == areas::developer::TEST_SWITCH);
-    CHECK(shown[2].pages[0].rows[2].kind == ui::RowKind::Switch);
+    session = areaOf(made.areas(), "developer").pages[0];
+    REQUIRE(session.rows.size() == 3);
+    CHECK(session.rows[2].actionId == areas::developer::TEST_SWITCH);
+    CHECK(session.rows[2].kind == ui::RowKind::Switch);
     g_config.showTestSwitch = false;
 }
 
-TEST_CASE("Areas: Player comes first without the views, its Cheats page the cheats' switches in their sections")
+TEST_CASE("Areas: Player's Cheats page is the cheats' switches in their sections")
 {
-    const auto shown = areas::panelAreas({});
-    REQUIRE(shown[0].id == "player");
-    REQUIRE(shown[0].pages.size() == 2);
-    const auto& cheats = shown[0].pages[0];
+    const Modules made;
+    const auto shown = made.areas();
+    const auto& cheats = areaOf(shown, "player").pages[0];
     CHECK(cheats.id == "cheats");
     const std::vector<std::pair<std::string, std::string>> expected{ { areas::player::GOD_MODE, "survival" },
         { areas::player::IMMORTAL, "survival" },
@@ -103,8 +156,9 @@ TEST_CASE("Areas: Player comes first without the views, its Cheats page the chea
 
 TEST_CASE("Areas: the Character page has the player's values in their sections, Restore, and the amounts to add")
 {
-    const auto shown = areas::panelAreas({});
-    const auto& character = shown[0].pages[1];
+    const Modules made;
+    const auto shown = made.areas();
+    const auto& character = areaOf(shown, "player").pages[1];
     REQUIRE(character.id == "character");
     std::vector<std::tuple<std::string, ui::RowKind, std::string>> expected{ { areas::player::HEALTH, ui::RowKind::Value, "condition" },
         { areas::player::AP, ui::RowKind::Value, "condition" },
@@ -130,103 +184,11 @@ TEST_CASE("Areas: the Character page has the player's values in their sections, 
     CHECK(character.rows[17].stops == std::vector<int>{ 1, 2, 3, 5, 10, 20 });
 }
 
-TEST_CASE("Areas: Player has its Perks page last where it has its view")
-{
-    struct EmptyView : ui::PageView
-    {
-        std::optional<ui::PointedRow> draw(float, float) override
-        {
-            return std::nullopt;
-        }
-    };
-
-    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
-    const auto shown = areas::panelAreas({ .perks = view });
-
-    REQUIRE(shown[0].pages.size() == 3);
-    CHECK(shown[0].pages[2].id == "perks");
-    CHECK(shown[0].pages[2].view == view);
-}
-
-TEST_CASE("Areas: Navigation comes after Items and Player and before World, its Map markers and Test cells pages where it has their views")
-{
-    struct EmptyView : ui::PageView
-    {
-        std::optional<ui::PointedRow> draw(float, float) override
-        {
-            return std::nullopt;
-        }
-    };
-
-    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
-    const auto shown = areas::panelAreas({ .itemBrowser = view, .markers = view, .bookmarks = view, .testCells = view });
-
-    REQUIRE(shown.size() == 5);
-    CHECK(shown[0].id == "items");
-    CHECK(shown[1].id == "player");
-    CHECK(shown[2].id == "navigation");
-    REQUIRE(shown[2].pages.size() == 3);
-    CHECK(shown[2].pages[0].id == "markers");
-    CHECK(shown[2].pages[0].view == view);
-    CHECK(shown[2].pages[1].id == "bookmarks");
-    CHECK(shown[2].pages[2].id == "testCells");
-    CHECK(shown[3].id == "world");
-    CHECK(shown[4].id == "developer");
-    CHECK(areas::panelAreas({}).size() == 3);
-}
-
-TEST_CASE("Areas: the areas in the order a test session uses them: Favorites, Items, Player, Navigation, World, Actors, Developer")
-{
-    struct EmptyView : ui::PageView
-    {
-        std::optional<ui::PointedRow> draw(float, float) override
-        {
-            return std::nullopt;
-        }
-    };
-
-    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
-    const auto shown = areas::panelAreas({ .favorites = view, .itemBrowser = view, .npcSpawn = view, .markers = view });
-
-    std::vector<std::string> ids;
-    for (const auto& area : shown) {
-        ids.push_back(area.id);
-    }
-    CHECK(ids == std::vector<std::string>{ "favorites", "items", "player", "navigation", "world", "actors", "developer" });
-    // Favorites alone is an area of one page; Actors keeps its pages with only Spawn shipped
-    for (const auto& area : shown) {
-        CHECK(area.onePage == (area.id == "favorites"));
-    }
-}
-
-TEST_CASE("Areas: Actors comes after World and before Developer, with its Spawn page where it has its view")
-{
-    struct EmptyView : ui::PageView
-    {
-        std::optional<ui::PointedRow> draw(float, float) override
-        {
-            return std::nullopt;
-        }
-    };
-
-    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
-    const auto shown = areas::panelAreas({ .itemBrowser = view, .npcSpawn = view, .markers = view });
-
-    REQUIRE(shown.size() == 6);
-    CHECK(shown[3].id == "world");
-    CHECK(shown[4].id == "actors");
-    REQUIRE(shown[4].pages.size() == 1);
-    CHECK(shown[4].pages[0].id == "spawn");
-    CHECK(shown[4].pages[0].view == view);
-    CHECK(shown[5].id == "developer");
-}
-
 TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the timescale")
 {
-    const auto shown = areas::panelAreas({});
-    REQUIRE(shown[1].id == "world");
-    REQUIRE(shown[1].pages.size() == 2);
-    const auto& time = shown[1].pages[0];
+    const Modules made;
+    const auto shown = made.areas();
+    const auto& time = areaOf(shown, "world").pages[0];
     CHECK(time.id == "time");
     const std::vector<std::tuple<std::string, ui::RowKind, std::string>> expected{ { areas::world::HOUR, ui::RowKind::Value, "date" },
         { areas::world::DAY, ui::RowKind::Value, "date" },
@@ -242,32 +204,11 @@ TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the t
     }
 }
 
-TEST_CASE("Areas: World has its Weather page after Time where it has its view")
-{
-    struct EmptyView : ui::PageView
-    {
-        std::optional<ui::PointedRow> draw(float, float) override
-        {
-            return std::nullopt;
-        }
-    };
-
-    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
-    const auto shown = areas::panelAreas({ .weather = view });
-
-    REQUIRE(shown[1].id == "world");
-    REQUIRE(shown[1].pages.size() == 3);
-    CHECK(shown[1].pages[0].id == "time");
-    CHECK(shown[1].pages[1].id == "weather");
-    CHECK(shown[1].pages[1].view == view);
-    CHECK(shown[1].pages[2].id == "difficulty");
-}
-
 TEST_CASE("Areas: World's Difficulty page has the difficulty and the damage multipliers, with no section")
 {
-    const auto shown = areas::panelAreas({});
-    REQUIRE(shown[1].id == "world");
-    const auto& difficulty = shown[1].pages.back();
+    const Modules made;
+    const auto shown = made.areas();
+    const auto& difficulty = areaOf(shown, "world").pages.back();
     CHECK(difficulty.id == "difficulty");
     REQUIRE(difficulty.rows.size() == 3);
     CHECK(difficulty.rows[0].actionId == areas::world::DIFFICULTY);

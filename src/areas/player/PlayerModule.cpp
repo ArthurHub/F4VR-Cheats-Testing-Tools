@@ -6,13 +6,69 @@
 namespace cheats_tools::areas::player
 {
     /**
-     * Registers the area's actions.
+     * Registers the area's actions, and makes Perks' view over the game.
      */
     PlayerModule::PlayerModule(const ModuleContext& context)
         : AreaModule(context)
     {
         registerPlayerActions(context.registry, context.tracker.settings());
         registerPerkActions(context.registry);
+        _perksView = std::make_shared<PerksView>(PerksHost{ .chart =
+                                                                [] {
+                                                                    return perkChart();
+                                                                },
+            .rank =
+                [](const cheats_tools::player::Perk& perk) {
+                    return perkRank(perk);
+                },
+            // a rank set tells nothing, as a value row's change: the row shows it
+            .setRank =
+                [this](const cheats_tools::player::Perk& perk, const int rank) {
+                    auto result = _context.registry.run(PERK_RANK, { { "perk", actions::FormRef{ .plugin = perk.plugin, .localId = perk.localId } }, { "rank", rank } });
+                    if (!result.isDone()) {
+                        _context.panel.showResult(PERK_RANK, result);
+                    }
+                    return result;
+                },
+            .rankText =
+                [](const std::uint32_t formId) {
+                    return perkRankText(formId);
+                } });
+    }
+
+    /**
+     * Player: Cheats, the cheats' switches in the design's sections; Character, the player's values in theirs; then
+     * Perks, its view.
+     */
+    ui::Area PlayerModule::panelArea() const
+    {
+        std::vector<ui::PageRow> characterRows{ valueRow(HEALTH, "condition"),
+            valueRow(AP, "condition"),
+            valueRow(RADIATION, "condition"),
+            { .actionId = RESTORE, .section = "condition" },
+            valueRow(CARRY_WEIGHT_BONUS, "movement"),
+            valueRow(SPEED, "movement"),
+            valueRow(ANIMATION_SPEED, "movement"),
+            valueRow(JUMP_HEIGHT, "movement") };
+        for (const auto id : SPECIAL_IDS) {
+            characterRows.push_back(valueRow(id, "special"));
+        }
+        characterRows.push_back(valueRow(LEVEL, "level"));
+        characterRows.push_back({ .actionId = ADD_XP, .section = "level", .stops = { 100, 250, 500, 1000, 2500, 5000, 10000, 25000 } });
+        characterRows.push_back({ .actionId = ADD_PERK_POINTS, .section = "level", .stops = { 1, 2, 3, 5, 10, 20 } });
+        return { .id = "player",
+            .pages = { { .id = "cheats",
+                           .rows = { switchRow(GOD_MODE, "survival"),
+                               switchRow(IMMORTAL, "survival"),
+                               switchRow(NO_RADIATION, "survival"),
+                               switchRow(INFINITE_AMMO, "ammo"),
+                               switchRow(NO_RELOAD, "ammo"),
+                               switchRow(INFINITE_AP, "ammo"),
+                               switchRow(NO_CLIP, "movement"),
+                               switchRow(INFINITE_CARRY_WEIGHT, "movement"),
+                               switchRow(NO_FALL_DAMAGE, "movement") } },
+                { .id = "character", .rows = std::move(characterRows) },
+                { .id = "perks", .view = _perksView } } };
     }
 
     /**

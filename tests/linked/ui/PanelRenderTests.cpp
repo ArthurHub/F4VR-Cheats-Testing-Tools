@@ -237,6 +237,19 @@ TEST_CASE("Panel render: Developer » Console, the shortcuts open, the ray on on
     WARN("Saved " << test_render::saveRender("console-shortcuts"));
 }
 
+namespace
+{
+    /**
+     * Player, World and Developer, as the area list beside the front page, god mode's switch on Player's Cheats page.
+     */
+    std::vector<ui::Area> frontPageAreas()
+    {
+        return { { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode", .kind = ui::RowKind::Switch } } }, { .id = "character" } } },
+            { .id = "world", .pages = { { .id = "time" }, { .id = "difficulty" } } },
+            { .id = "developer", .pages = { { .id = "session" } } } };
+    }
+}
+
 TEST_CASE("Panel render: the front page, god mode on and the weather held, the ray on Release", "[.render]")
 {
     test_panel::PanelContext context;
@@ -272,7 +285,7 @@ TEST_CASE("Panel render: the front page, god mode on and the weather held, the r
     };
     hold.isOverride = true;
     registry.add(std::move(hold));
-    panel.setAreas(areas::panelAreas({}));
+    panel.setAreas(frontPageAreas());
     registry.run("player.godMode", { { "on", true } });
     registry.run("world.holdWeather", { { "on", true } });
     test_panel::drawFrames(panel, 2);
@@ -302,7 +315,7 @@ TEST_CASE("Panel render: the front page, a spawn as the last action, the ray on 
             [](const actions::Params&) {
                 return std::string("Raider Waster, as foes");
             } });
-    panel.setAreas(areas::panelAreas({}));
+    panel.setAreas(frontPageAreas());
     registry.run("actors.spawn", { { "count", 5 } });
     test_panel::drawFrames(panel, 2);
     const auto at = test_panel::targetAt("row", "frontPage.lastAction");
@@ -322,7 +335,7 @@ TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on it
     ui::ToolPanel panel{ registry, tracker };
     const auto modules = areas::makeModules({ .registry = registry, .tracker = tracker, .panel = panel });
     g_config.showTestSwitch = true;
-    panel.setAreas(areas::panelAreas({}));
+    panel.setAreas(areas::panelAreas(modules));
     registry.run(areas::developer::TEST_SWITCH, { { "on", true } });
     // by its id, as the areas before it, Player first, read the game, which the test has none of
     const auto developer = std::ranges::find(panel.areas(), std::string("developer"), &ui::Area::id);

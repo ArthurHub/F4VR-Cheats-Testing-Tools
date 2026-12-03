@@ -1,18 +1,30 @@
 #pragma once
 
+#include <memory>
+
+#include "BookmarksView.h"
+#include "MapMarkersView.h"
+#include "TestCellsView.h"
 #include "areas/AreaModule.h"
 
 namespace cheats_tools::areas::navigation
 {
     /**
-     * Navigation: the moves, the map markers' flags and the bookmarks, and the map markers, read once the game's data is loaded.
+     * Navigation: the moves, the map markers' flags and the bookmarks, the views of its three pages, and the map markers,
+     * read once the game's data is loaded.
      */
     class NavigationModule : public AreaModule
     {
     public:
         explicit NavigationModule(const ModuleContext& context);
+        ui::Area panelArea() const override;
         void onGameDataLoaded() override;
         void onPanelOpened() override;
         void onSessionLoaded() override;
+
+    private:
+        std::shared_ptr<MapMarkersView> _markersView;
+        std::shared_ptr<BookmarksView> _bookmarksView;
+        std::shared_ptr<TestCellsView> _testCellsView;
     };
 }
