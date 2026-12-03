@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -285,7 +286,10 @@ TEST_CASE("Panel render: Developer » Session, the test switch on, the ray on it
     g_config.showTestSwitch = true;
     panel.setAreas(areas::panelAreas({}));
     registry.run(areas::developer::TEST_SWITCH, { { "on", true } });
-    panel.openPage(1, 0);
+    // by its id, as the areas before it, Player first, read the game, which the test has none of
+    const auto developer = std::ranges::find(panel.areas(), std::string("developer"), &ui::Area::id);
+    REQUIRE(developer != panel.areas().end());
+    panel.openPage(static_cast<std::size_t>(developer - panel.areas().begin()), 0);
     test_panel::drawFrames(panel, 2);
     const auto at = test_panel::targetAt("row", areas::developer::TEST_SWITCH);
     REQUIRE(at);
