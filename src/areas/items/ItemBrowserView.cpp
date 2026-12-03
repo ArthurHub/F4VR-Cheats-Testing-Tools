@@ -169,12 +169,13 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * Opened by a search, the browser shows what it found in every plugin, as the area list counted it.
+     * Opened by a search, the browser shows what it found in every plugin and type, as the area list counted it.
      */
     void ItemBrowserView::shown(const bool searching)
     {
         if (searching) {
             _source = 0;
+            _filter = 0;
         }
         _stale = true;
     }

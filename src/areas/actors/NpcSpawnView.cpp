@@ -140,7 +140,7 @@ namespace cheats_tools::areas::actors
 
     /**
      * The page is shown: the Common NPCs file is read again, so a hand edit shows; opened by a search, the page shows
-     * what it found in every plugin, as the area list counted it.
+     * what it found in every plugin and type, as the area list counted it.
      */
     void NpcSpawnView::shown(const bool searching)
     {
@@ -149,6 +149,7 @@ namespace cheats_tools::areas::actors
         }
         if (searching) {
             _source = ALL_PLUGINS;
+            _type = 0;
         }
         _stale = true;
     }

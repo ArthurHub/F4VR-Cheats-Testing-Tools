@@ -165,11 +165,12 @@ TEST_CASE("ItemBrowserView: a source and a type narrow the list")
     CHECK(setup.shownNames() == std::vector<std::string>{ "Stimpak" });
 }
 
-TEST_CASE("ItemBrowserView: the panel's search counts the items it finds, and opening the page shows them from every plugin")
+TEST_CASE("ItemBrowserView: the panel's search counts the items it finds, and opening the page shows them from every plugin and type")
 {
     TestSetup setup;
     setup.panel.openPage(0, 0);
     setup.view->setSource(*setup.index.sourceById("MyMod.esp"));
+    setup.view->setFilter(*setup.index.filterById("aid.chems"));
     drawFrames(setup.panel, 2);
 
     setup.panel.setSearchQuery("rifle");
@@ -179,6 +180,7 @@ TEST_CASE("ItemBrowserView: the panel's search counts the items it finds, and op
     drawFrames(setup.panel, 2);
 
     CHECK(setup.view->source() == 0);
+    CHECK(setup.view->filter() == 0);
     CHECK(setup.shownNames() == std::vector<std::string>{ "Hunting Rifle", "Laser Rifle" });
 }
 

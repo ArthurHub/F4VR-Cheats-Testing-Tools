@@ -213,10 +213,11 @@ TEST_CASE("NpcSpawnView: Spawn as steps to Foe on a press, and the rows spawn as
     CHECK(std::get<2>(setup.spawned[0]) == Disposition::Foe);
 }
 
-TEST_CASE("NpcSpawnView: the panel's search counts the NPCs of every plugin, and opening the page shows them from All plugins")
+TEST_CASE("NpcSpawnView: the panel's search counts the NPCs of every plugin, and opening the page shows them from All plugins of every type")
 {
     TestSetup setup;
     setup.panel.openPage(0, 0);
+    setup.view->setType(NpcType::Creatures);
     drawFrames(setup.panel, 2);
     const auto reloads = setup.reloads;
 
