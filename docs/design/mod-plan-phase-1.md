@@ -247,7 +247,7 @@ Done when: the date and the time of day are set from their rows and frozen, and 
 | F18 | Framework: a slider's own value text, from the value shown, as a time "21:14" | done |
 | M43 | World » Time: date and time rows, Freeze the time of day, Timescale | done |
 | M44 | The weather list, plain std, unit tested; World » Weather: Now, Hold, Blend in, the weathers folding by kind with Set; weathers in the search | done |
-| M45 | World » Difficulty: the difficulty, the damage multipliers in the session tracker, put back at a load | in review |
+| M45 | World » Difficulty: the difficulty, the damage multipliers in the session tracker, put back at a load | done |
 
 ## Milestone 8: Workflow
 
