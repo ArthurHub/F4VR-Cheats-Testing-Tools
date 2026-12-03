@@ -150,18 +150,6 @@ TEST_CASE("WeatherView: the help line says Now's plugin, and a weather's plugin 
     CHECK(setup.panel.helpLine().text().find("From Fallout4.esm, a rain.") != std::string::npos);
 }
 
-TEST_CASE("WeatherView: a press on a kind's heading folds its weathers")
-{
-    TestSetup setup;
-    CHECK(targetAt(ROW, "Fallout4.esm:0x1CA7E4"));
-
-    pressTarget(setup.panel, ROW, "section:rain");
-    drawFrames(setup.panel, 2);
-
-    CHECK_FALSE(targetAt(ROW, "Fallout4.esm:0x1CA7E4"));
-    CHECK(targetAt(ROW, "Fallout4.esm:0x1C3D5E"));
-}
-
 TEST_CASE("WeatherView: the search finds a weather by a word of its editor ID, and counts it")
 {
     TestSetup setup;

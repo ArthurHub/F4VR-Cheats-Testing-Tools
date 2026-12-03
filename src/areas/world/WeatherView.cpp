@@ -1,7 +1,6 @@
 #include "WeatherView.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <format>
 #include <string>
@@ -16,6 +15,7 @@
 #include "ui/ActionRows.h"
 #include "ui/Drawing.h"
 #include "ui/Rows.h"
+#include "ui/SectionedListPane.h"
 
 using cheats_tools::strings::g_strings;
 using cheats_tools::world::KIND_COUNT;
@@ -27,7 +27,6 @@ using cheats_tools::world::WeatherList;
 namespace
 {
     namespace controls = f4cf::imgui::controls;
-    using cheats_tools::ui::colors;
     using cheats_tools::ui::look;
 
     // the keys of the Weather section's rows that are no action's, their targets' too
@@ -68,80 +67,45 @@ namespace cheats_tools::areas::world
 {
     /**
      * The whole page in one scrolling pane, as the design's: the Weather section's folding heading and, while it is
-     * open, its rows; then the weathers by kind, each kind's folding heading and its weathers a row and a gap apart, a
-     * folded kind's left out, only the lines in sight drawn. Before the game's data is loaded it says the weathers are
-     * read then; with no weather, that the search found none.
+     * open, its rows, at the top as the list's lead; then the weathers in sections folding by kind. Before the game's
+     * data is loaded it says the weathers are read then; with no weather, that the search found none.
      */
     std::optional<ui::PointedRow> WeatherView::draw(const float width, const float height)
     {
         const auto pos = ImGui::GetCursorScreenPos();
         const auto now = _host.now();
         const auto list = _host.list();
-        if (list && (_stale || _shownList != list)) {
+        if (!list) {
+            _list.clear();
+            _shown.clear();
+        } else if (_list.stale() || _shownList != list) {
             refresh(*list);
         }
-        std::optional<ui::PointedRow> pointed;
+        const float rowStep = look().controlHeight + look().space2;
         // the pane reaches into the room of the content pane's scroll bar, which does not show, so its own scroll bar is
         // at the pane's edge, as the other pages'
-        if (ImGui::BeginChild("WeatherRows", ImVec2(ImGui::GetContentRegionAvail().x, (std::max)(look().controlHeight, height)), ImGuiChildFlags_None, ImGuiWindowFlags_None)) {
-            if (std::exchange(_scrollToTop, false)) {
-                ImGui::SetScrollY(0.0f);
-            }
-            const float rowWidth = controls::rowWidth();
-            const float left = ImGui::GetCursorPosX();
-            const float base = ImGui::GetCursorPosY();
-            const float rowStep = look().controlHeight + look().space2;
-            ImGui::SetCursorPos(ImVec2(left, base));
-            if (auto heading = drawWeatherHeading(rowWidth)) {
-                pointed = std::move(heading);
-            }
-            float y = look().controlHeight;
-            if (!_weatherFolded) {
-                if (auto rows = drawWeatherRows(now, left, base + y)) {
-                    pointed = std::move(rows);
-                }
-                y += rowStep * WEATHER_ROWS;
-            }
-            ImGui::SetCursorPos(ImVec2(left, base + y));
-            if (!list) {
-                ui::drawMutedText(g_strings.get("weather.notReadYet"), rowWidth);
-                y += look().controlHeight;
-            } else if (_shown.empty()) {
-                ui::drawMutedText(g_strings.get(_query.empty() ? "weather.none" : "weather.nothingMatches"), rowWidth);
-                y += look().controlHeight;
-            } else {
-                const float top = ImGui::GetScrollY() - base;
-                const float bottom = top + ImGui::GetWindowHeight();
-                const auto inSight = [&](const float lineTop) {
-                    return lineTop + look().controlHeight >= top && lineTop <= bottom;
-                };
-                for (const auto& section : _sections) {
-                    if (inSight(y)) {
-                        ImGui::SetCursorPos(ImVec2(left, base + y));
-                        if (auto headingPointed = drawHeading(section, rowWidth)) {
-                            pointed = std::move(headingPointed);
-                        }
-                    }
-                    y += look().controlHeight;
-                    if (folds().contains(section.kind)) {
-                        continue;
-                    }
-                    for (const auto place : section.weathers) {
-                        if (inSight(y)) {
-                            ImGui::SetCursorPos(ImVec2(left, base + y));
-                            if (auto rowPointed = drawWeather(*list, place, now)) {
-                                pointed = std::move(rowPointed);
+        auto pointed = ui::drawSectionedList(_list,
+            { .id = "WeatherRows",
+                .size = ImVec2(ImGui::GetContentRegionAvail().x, (std::max)(look().controlHeight, height)),
+                .headingHelp = "weather.section",
+                .empty = g_strings.get(!list                   ? "weather.notReadYet"
+                                       : _list.query().empty() ? "weather.none"
+                                                               : "weather.nothingMatches"),
+                .leadHeight = look().controlHeight + (_weatherFolded ? 0.0f : rowStep * WEATHER_ROWS),
+                .lead =
+                    [&](const float left, const float top) {
+                        auto leadPointed = drawWeatherHeading(controls::rowWidth());
+                        if (!_weatherFolded) {
+                            if (auto rows = drawWeatherRows(now, left, top + look().controlHeight)) {
+                                leadPointed = std::move(rows);
                             }
                         }
-                        y += rowStep;
-                    }
-                }
-            }
-            // the page's whole height, which its scroll bar is of
-            ImGui::SetCursorPosY(base + y);
-            ImGui::Dummy(ImVec2(0.0f, 0.0f));
-        }
-        ImGui::EndChild();
+                        return leadPointed;
+                    },
+                .drawRow =
+                    [&](const std::size_t section, const std::size_t row, float) {
+                        return drawWeather(*list, _sections[section].weathers[row], now);
+                    } });
         ImGui::SetCursorScreenPos(pos);
         ImGui::Dummy(ImVec2(width, height));
         return pointed;
@@ -153,9 +117,7 @@ namespace cheats_tools::areas::world
      */
     std::size_t WeatherView::search(const search::SearchQuery& query)
     {
-        _query = query;
-        _searchFolded.clear();
-        _stale = true;
+        _list.setQuery(query);
         if (query.empty()) {
             return 0;
         }
@@ -165,37 +127,29 @@ namespace cheats_tools::areas::world
 
     void WeatherView::shown([[maybe_unused]] const bool searching)
     {
-        _stale = true;
+        _list.markStale();
     }
 
     /**
-     * Takes the list's sections again: each kind with the weathers the query finds, a kind with none left out. A change
-     * of what it lists starts it at its top.
+     * Takes the list's sections again: each kind with the weathers the query finds, a kind with none left out.
      */
     void WeatherView::refresh(const WeatherList& list)
     {
         _sections.clear();
         _shown.clear();
+        std::vector<ui::ListSection> sections;
         for (std::size_t kind = 0; kind < KIND_COUNT; ++kind) {
-            auto weathers = list.find(static_cast<WeatherKind>(kind), _query);
+            auto weathers = list.find(static_cast<WeatherKind>(kind), _list.query());
             if (weathers.empty()) {
                 continue;
             }
+            const auto weatherKind = static_cast<WeatherKind>(kind);
+            sections.push_back({ .id = kindId(weatherKind), .name = kindName(weatherKind), .count = weathers.size(), .rows = weathers.size() });
             _shown.insert(_shown.end(), weathers.begin(), weathers.end());
-            _sections.push_back({ .kind = static_cast<WeatherKind>(kind), .weathers = std::move(weathers) });
+            _sections.push_back({ .kind = weatherKind, .weathers = std::move(weathers) });
         }
+        _list.setSections(std::move(sections), ui::Headings::Folding);
         _shownList = &list;
-        _stale = false;
-        _scrollToTop = true;
-    }
-
-    /**
-     * The kinds folded: those left folded, or while there is a query, those folded since it was typed, so a search opens
-     * every kind with a match and the folds left without one come back as it is cleared.
-     */
-    std::set<WeatherKind>& WeatherView::folds()
-    {
-        return _query.empty() ? _folded : _searchFolded;
     }
 
     /**
@@ -297,39 +251,6 @@ namespace cheats_tools::areas::world
     }
 
     /**
-     * A kind's folding heading at the cursor, with how many weathers it shows; a press folds or opens it.
-     */
-    std::optional<ui::PointedRow> WeatherView::drawHeading(const Section& section, const float width)
-    {
-        std::optional<ui::PointedRow> pointed;
-        const auto pos = ImGui::GetCursorScreenPos();
-        const auto id = kindId(section.kind);
-        auto& folded = folds();
-        bool isFolded = folded.contains(section.kind);
-        ImGui::PushID(id.c_str());
-        const auto row = controls::addFoldingRow("##section", isFolded);
-        ImGui::PopID();
-        if (row.pressed) {
-            controls::get().pulse();
-            if (isFolded) {
-                folded.insert(section.kind);
-            } else {
-                folded.erase(section.kind);
-            }
-        }
-        const auto name = kindName(section.kind);
-        if (row.shown) {
-            const std::array counts{ controls::MarkedCount{ .mark = controls::CountMark::None, .text = std::to_string(section.weathers.size()), .color = colors().muted } };
-            controls::drawFoldingHeading(name, pos, width, isFolded, counts);
-            controls::targets().add(controls::target::ROW, "section:" + id, ImRect(pos, ImVec2(pos.x + width, pos.y + look().controlHeight)));
-        }
-        if (row.pointed) {
-            pointed = ui::PointedRow{ .text = name, .help = g_strings.format(isFolded ? "weather.section.helpFolded" : "weather.section.help", section.weathers.size()) };
-        }
-        return pointed;
-    }
-
-    /**
      * A weather's row at the cursor: its name, the Now tag on the weather showing, Set, which a press anywhere on the row
      * runs with Blend in's choice, and the favorite star in the slot. Disabled while no game is loaded. The help line
      * says its plugin and kind, and what Set does.
@@ -339,7 +260,7 @@ namespace cheats_tools::areas::world
         std::optional<ui::PointedRow> pointed;
         const auto& weather = list.weathers()[place];
         const auto key = std::format("{}:0x{:X}", weather.record.plugin, weather.record.localId);
-        const auto found = foundRanges(_query, weather.name);
+        const auto found = foundRanges(_list.query(), weather.name);
         const auto nowTag = g_strings.get("weather.tag.now");
         const bool showing = now && now->formId == weather.record.formId;
         std::size_t stop = 0;

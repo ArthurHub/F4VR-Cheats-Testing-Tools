@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
-#include <set>
 #include <vector>
 
 #include <imgui.h>
@@ -13,6 +12,7 @@
 #include "search/Search.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
+#include "ui/SectionedList.h"
 #include "world/WeatherList.h"
 
 namespace cheats_tools::areas::world
@@ -73,30 +73,22 @@ namespace cheats_tools::areas::world
         };
 
         void refresh(const cheats_tools::world::WeatherList& list);
-        std::set<cheats_tools::world::WeatherKind>& folds();
         std::optional<ui::PointedRow> drawWeatherHeading(float width);
         std::optional<ui::PointedRow> drawWeatherRows(const std::optional<WeatherNow>& now, float left, float top);
-        std::optional<ui::PointedRow> drawHeading(const Section& section, float width);
         std::optional<ui::PointedRow> drawWeather(const cheats_tools::world::WeatherList& list, std::size_t place, const std::optional<WeatherNow>& now);
 
         WeatherHost _host;
-        search::SearchQuery _query;
         bool _blend = false;
 
         // whether the Weather section is folded, kept for the session
         bool _weatherFolded = false;
 
-        // the sections with weathers the query finds, and those weathers in the list's order, taken again as the query
-        // or the list changes
+        // the list's query, sections and folds; and the weathers of each kind that the query finds, and all of them in
+        // the list's order, taken again as the query or the list changes
+        ui::SectionedList _list;
         std::vector<Section> _sections;
         std::vector<std::size_t> _shown;
         const cheats_tools::world::WeatherList* _shownList = nullptr;
-        bool _stale = true;
-        bool _scrollToTop = false;
-
-        // the folded kinds, kept for the session; and those folded while the query is typed, which start open
-        std::set<cheats_tools::world::WeatherKind> _folded;
-        std::set<cheats_tools::world::WeatherKind> _searchFolded;
 
         // the last result of a row, its mark on the row until it is read: a weather's Set, by its place, or Hold the
         // weather's
