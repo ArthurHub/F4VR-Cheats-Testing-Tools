@@ -81,6 +81,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/BookmarksFileTests.cpp
   linked/areas/CommonNpcsTests.cpp
   linked/areas/FavoriteActionsTests.cpp
+  linked/areas/FavoritesViewTests.cpp
   linked/areas/BookmarksViewTests.cpp
   linked/areas/BulkAddsViewTests.cpp
   linked/areas/ConsoleShortcutsTests.cpp
@@ -119,6 +120,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/developer/console/ConsoleShortcuts.cpp
   ${SOURCE_DIR}/areas/developer/console/ConsoleView.cpp
   ${SOURCE_DIR}/areas/favorites/FavoriteActions.cpp
+  ${SOURCE_DIR}/areas/favorites/FavoritesView.cpp
   ${SOURCE_DIR}/areas/items/BulkActions.cpp
   ${SOURCE_DIR}/areas/items/BulkAddsView.cpp
   ${SOURCE_DIR}/areas/items/Inventory.cpp

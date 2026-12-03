@@ -13,11 +13,14 @@
 #include "areas/Areas.h"
 #include "areas/developer/SessionActions.h"
 #include "areas/developer/console/ConsoleView.h"
+#include "areas/favorites/FavoriteActions.h"
+#include "areas/favorites/FavoritesView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
 #include "areas/world/WeatherView.h"
+#include "favorites/FavoritesFile.h"
 #include "strings/EmbeddedStrings.h"
 #include "strings/Strings.h"
 #include "ui/FavoriteStars.h"
@@ -560,4 +563,109 @@ TEST_CASE("Panel render: World » Difficulty, Hard, damage dealt 2.00x, the ray 
         test_panel::drawFrame(panel, *at);
     }
     WARN("Saved " << test_render::saveRender("world-difficulty"));
+}
+
+TEST_CASE("Panel render: Favorites, God mode on, World folded, the ray on Gauss Rifle pressed off", "[.render]")
+{
+    test_panel::PanelContext context;
+    strings::loadEmbeddedStrings();
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    const auto folder = std::filesystem::temp_directory_path() / "CheatsToolsFO4VR-tests" / "favorites-render";
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    const auto file = folder / favorites::FAVORITES_FILE;
+    areas::favorites::registerFavoriteActions(registry, file);
+    registry.setFormCheck([](const actions::FormRef& ref) {
+        return ref.plugin == "DLCCoast.esm" ? strings::g_strings.format("favorites.pluginMissing", ref.plugin) : std::string();
+    });
+    const auto done = [](const actions::Params&) {
+        return actions::ActionResult::done("Done.");
+    };
+    bool godMode = true;
+    registry.add({ .id = "player.godMode",
+        .actionClass = actions::ActionClass::Temporary,
+        .params = { { .name = "on", .type = actions::ParamType::Bool } },
+        .run = done,
+        .isOn =
+            [&godMode] {
+                return godMode;
+            },
+        .turnOff =
+            [] {
+                return actions::ActionResult::done("Off.");
+            } });
+    const auto form = [](const char* plugin, const std::uint32_t id) {
+        return actions::Value(actions::FormRef{ .plugin = plugin, .localId = id });
+    };
+    registry.add({ .id = "items.add",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "item", .type = actions::ParamType::Form }, { .name = "count", .type = actions::ParamType::Int, .defaultValue = actions::Value(1) } },
+        .run = done });
+    registry.add({ .id = "actors.spawn",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "npc", .type = actions::ParamType::Form },
+            { .name = "count", .type = actions::ParamType::Int, .defaultValue = actions::Value(1) },
+            { .name = "as", .type = actions::ParamType::String, .defaultValue = actions::Value(std::string("neutral")) } },
+        .run = done });
+    registry.add({ .id = "world.setWeather",
+        .actionClass = actions::ActionClass::Persistent,
+        .params = { { .name = "weather", .type = actions::ParamType::Form }, { .name = "blend", .type = actions::ParamType::Bool, .defaultValue = actions::Value(false) } },
+        .run = done });
+    registry.add(
+        { .id = "navigation.goMarker", .actionClass = actions::ActionClass::Persistent, .params = { { .name = "marker", .type = actions::ParamType::Form } }, .run = done });
+    registry.add(
+        { .id = "navigation.goBookmark", .actionClass = actions::ActionClass::Persistent, .params = { { .name = "name", .type = actions::ParamType::String } }, .run = done });
+    REQUIRE(favorites::writeFavorites(file,
+        { { .action = "player.godMode", .name = "God mode", .kept = "2026-11-20T10:00:00" },
+            { .action = "items.add", .params = { { "item", form("Fallout4.esm", 0x023736) }, { "count", 25 } }, .name = "Stimpak", .kept = "2026-11-21T10:00:00" },
+            { .action = "items.add",
+                .params = { { "item", form("Fallout4.esm", 0x0D1EB0) }, { "count", 1 } },
+                .name = "Gauss Rifle, with its ammo",
+                .kept = "2026-11-22T10:00:00" },
+            { .action = "items.add", .params = { { "item", form("DLCCoast.esm", 0x01A2B3) }, { "count", 1 } }, .name = "Harpoon Gun", .kept = "2026-11-23T10:00:00" },
+            { .action = "actors.spawn",
+                .params = { { "npc", form("Fallout4.esm", 0x01B5A4) }, { "count", 5 }, { "as", std::string("foe") } },
+                .name = "Raider Waster, as foes",
+                .kept = "2026-11-24T10:00:00" },
+            { .action = "world.setWeather",
+                .params = { { "weather", form("Fallout4.esm", 0x1C3D5E) }, { "blend", false } },
+                .name = "CommonwealthRadstorm",
+                .kept = "2026-11-25T10:00:00" },
+            { .action = "navigation.goMarker", .params = { { "marker", form("Fallout4.esm", 0x0D0B5C) } }, .name = "Corvega Assembly Plant", .kept = "2026-11-26T10:00:00" },
+            { .action = "navigation.goBookmark", .params = { { "name", std::string("Lighting test") } }, .name = "Lighting test", .kept = "2026-11-27T10:00:00" } })
+            .empty());
+    ui::FavoriteStars stars{ registry, [&file] {
+                                return favorites::readFavorites(file);
+                            } };
+    ui::setFavoriteStars(&stars);
+    const auto view = std::make_shared<areas::favorites::FavoritesView>(registry,
+        areas::favorites::FavoritesHost{ .read =
+                                             [&file] {
+                                                 return favorites::readFavorites(file);
+                                             },
+            .run =
+                [&panel](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    panel.runRow(id, params, std::move(onResult));
+                } });
+    panel.setAreas({ { .id = "favorites", .pages = { { .id = "favorites", .view = view } } },
+        { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode", .kind = ui::RowKind::Switch } } }, { .id = "character" } } },
+        { .id = "items", .pages = { { .id = "browser" }, { .id = "bulk" } } },
+        { .id = "actors", .pages = { { .id = "spawn" } } },
+        { .id = "world", .pages = { { .id = "time" }, { .id = "weather" } } },
+        { .id = "navigation", .pages = { { .id = "markers" }, { .id = "bookmarks" } } },
+        { .id = "developer", .pages = { { .id = "session" }, { .id = "console" } } } });
+    registry.run("player.godMode", { { "on", true } });
+    panel.openPage(0, 0);
+    test_panel::drawFrames(panel, 2);
+    test_panel::pressTarget(panel, "row", "section:world");
+    test_panel::pressTarget(panel, ui::STAR_TARGET, areas::favorites::FavoritesView::rowKey(2));
+    const auto at = test_panel::targetAt("row", areas::favorites::FavoritesView::rowKey(2));
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, ImVec2(at->x - 200.0f, at->y));
+    }
+    WARN("Saved " << test_render::saveRender("favorites"));
+    ui::setFavoriteStars(nullptr);
 }

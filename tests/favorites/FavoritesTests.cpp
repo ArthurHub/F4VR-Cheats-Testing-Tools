@@ -65,3 +65,30 @@ TEST_CASE("Favorites: parameters as a TOML inline table, by name, a form by its 
     CHECK(paramsText({ { "command", std::string("say \"hi\"\\") } }) == R"({ command = "say \"hi\"\\" })");
     CHECK(paramsText({ { "a key", 1 } }) == R"({ "a key" = 1 })");
 }
+
+TEST_CASE("Favorites: by the area of their action, in the area list's order, each in the order kept, an area with none left out")
+{
+    const std::vector<Favorite> favorites{ { .action = "navigation.goMarker" },
+        stimpaks(25, ""),
+        { .action = "player.godMode" },
+        { .action = "session.save" },
+        { .action = "other.thing" },
+        { .action = "items.addCaps" } };
+
+    CHECK(favoriteArea("items.add") == "items");
+    CHECK(favoriteArea("session.save") == "developer");
+    CHECK(favoriteArea("plain") == "plain");
+
+    const auto sections = favoriteSections(favorites);
+    REQUIRE(sections.size() == 5);
+    CHECK(sections[0].area == "player");
+    CHECK(sections[0].favorites == std::vector<std::size_t>{ 2 });
+    CHECK(sections[1].area == "items");
+    CHECK(sections[1].favorites == std::vector<std::size_t>{ 1, 5 });
+    CHECK(sections[2].area == "navigation");
+    CHECK(sections[3].area == "developer");
+    CHECK(sections[3].favorites == std::vector<std::size_t>{ 3 });
+    // an area the page has no place for comes last
+    CHECK(sections[4].area == "other");
+    CHECK(favoriteSections({}).empty());
+}

@@ -686,7 +686,8 @@ TEST_CASE("ToolPanel: a row's star keeps its action with the amount picked, and 
         .actionClass = actions::ActionClass::Persistent,
         .params = { { .name = "action", .type = actions::ParamType::String },
             { .name = "params", .type = actions::ParamType::String },
-            { .name = "name", .type = actions::ParamType::String } },
+            { .name = "name", .type = actions::ParamType::String },
+            { .name = "kept", .type = actions::ParamType::String, .defaultValue = actions::Value(std::string()) } },
         .run =
             [&kept](const actions::Params& params) {
                 kept.push_back({ .action = params.getString("action"), .name = params.getString("params") });

@@ -11,6 +11,7 @@
 #include "areas/actors/NpcSpawnView.h"
 #include "areas/developer/console/ConsoleView.h"
 #include "areas/favorites/FavoriteActions.h"
+#include "areas/favorites/FavoritesView.h"
 #include "areas/items/BulkAddsView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "areas/navigation/BookmarksView.h"
@@ -66,6 +67,9 @@ namespace cheats_tools
         // the panel, game-free, and the host that puts it in the world
         ui::ToolPanel _toolPanel{ _actionRegistry, _sessionTracker };
         GamePanel _gamePanel{ _toolPanel };
+
+        // Favorites' view, which keeps its folds while the panel is closed
+        std::shared_ptr<areas::favorites::FavoritesView> _favoritesView;
 
         // Developer » Console's view, which keeps its output and history while the panel is closed
         std::shared_ptr<areas::developer::console::ConsoleView> _consoleView;

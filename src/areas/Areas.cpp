@@ -45,13 +45,16 @@ namespace cheats_tools::areas
     /**
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
-     * as the test switch, comes and goes. Items » Browser, Items » Bulk adds and Developer » Console are views, each
+     * as the test switch, comes and goes. Favorites is first, an area of one page, its view. Items » Browser, Items » Bulk adds and Developer » Console are views, each
      * left out without one, as Player » Perks, Actors » Spawn and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
      * player's values, each in the design's sections, and World » Time the date and time, then the time's flow, before World » Weather where it has its view, and World » Difficulty last, its values with no section, the difficulty's own damage under its row and the damage with the multipliers under theirs.
      */
     std::vector<ui::Area> panelAreas(const PanelViews& views)
     {
         std::vector<ui::Area> areas;
+        if (views.favorites) {
+            areas.push_back({ .id = "favorites", .pages = { { .id = "favorites", .view = views.favorites } } });
+        }
         const auto cheat = [](const char* id, const char* section) {
             return ui::PageRow{ .actionId = id, .kind = ui::RowKind::Switch, .section = section };
         };

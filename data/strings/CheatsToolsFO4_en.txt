@@ -38,6 +38,17 @@ $favorites.describe.eachAll	Each item from {}
 $favorites.describe.query	{}, “{}”
 $favorites.describe.weatherBlended	{}, blended in
 $favorites.describe.perkRank	{} {} / {}
+$area.favorites	Favorites
+$area.favorites.help	Actions kept with the star in a row's slot, each with the amount and the options it had, to run again in one press. From Favorites.toml in the mod's folder under Mods_Config.
+$page.favorites.favorites	Favorites
+$favorites.page.none	The star in a row's slot keeps that action here.
+$favorites.page.fileError	Favorites.toml has an error, so it is left as it is: {}
+$favorites.section.help	{} favorites. A press folds them.
+$favorites.section.helpFolded	{} favorites, folded. A press shows them.
+$favorites.row.help	Kept {}, {}. A press runs it as its own row does.
+$favorites.row.helpNoDate	A press runs it as its own row does.
+$favorites.row.removed	Not a favorite now: the row stays until you leave the page, and the star puts it back.
+$favorites.row.cannotRun	Cannot run: {}
 $frontPage.onNow	On now
 $frontPage.nothingOn	Nothing is on.
 $frontPage.turnOff	Turn off
@@ -141,6 +152,7 @@ $console.shortcut.helpSelected	Runs {} in the console; a command with no referen
 $console.shortcuts.notRead	Shortcuts not read, they are as they were: {}
 $action.items.add	Add
 $action.items.add.help	Adds the item to your inventory, as many as the amount. A weapon comes with its ammo.
+$action.items.add.button	Add {}
 $items.add.done	Added {} {}. You have {}.
 $items.add.doneWithAmmo	Added {} {}, with {} {}. You have {}.
 $items.add.badCount	Not added: the amount is 1 to {}.
@@ -198,6 +210,7 @@ $items.nothingHere	This plugin has no items of this type.
 $items.nothingMatches	Nothing here matches the search. From All plugins searches every plugin.
 $action.items.addEach	Add each
 $action.items.addEach.help	Adds an amount of every item the item browser lists for a source, a type and a search.
+$action.items.addEach.button	Add {} each
 $items.each.name	Each of the {} listed
 $items.each.button	Add {} each
 $items.each.items	items
@@ -250,21 +263,27 @@ $items.bulk.section.kits	Kits
 $items.bulk.section.remove	Remove
 $action.items.addComponents	Every crafting component, of each
 $action.items.addComponents.help	Adds the amount of every crafting component of the load order: the scrap item of each, as steel and adhesive.
+$action.items.addComponents.button	Add {}
 $items.bulk.componentsDone	Added {} of each of {} components.
 $action.items.addCaps	Caps
 $action.items.addCaps.help	Adds the amount of caps.
+$action.items.addCaps.button	Add {}
 $items.bulk.capsDone	Added {} caps. You have {}.
 $action.items.addKeys	Every key
 $action.items.addKeys.help	Adds one of every key and password of the load order you do not have, the DLC's and mods' too.
+$action.items.addKeys.button	Add
 $items.bulk.keysDone	Added {} keys. You had {}.
 $action.items.addMagazines	Every magazine
 $action.items.addMagazines.help	Adds one of every magazine issue of the load order you do not have. Each gives its perk at once.
+$action.items.addMagazines.button	Add
 $items.bulk.magazinesDone	Added {} magazines, each with its perk. You had {}.
 $action.items.addBobbleheads	Every bobblehead
 $action.items.addBobbleheads.help	Picks up each of the game's 20 bobbleheads from where it stands, as finding it does: its effect comes with it, and the stand counts it. One you took is skipped. A mod's bobbleheads are not covered.
+$action.items.addBobbleheads.button	Add
 $items.bulk.bobbleheadsDone	Picked up {} bobbleheads, each with its effect. You had taken {}.
 $action.items.addAmmo	Ammo for weapons
 $action.items.addAmmo.help	Adds magazines of ammo for the weapon in hand, or for every weapon you carry.
+$action.items.addAmmo.button	Add
 $items.bulk.ammoHeld	Magazines for the weapon in hand
 $items.bulk.ammoHeld.help	Adds the amount of magazines of its ammo, as the weapon is built with its mods.
 $items.bulk.ammoCarried	Magazines for every weapon carried
@@ -280,6 +299,7 @@ $items.bulk.noKits	No kits: add them to ItemKits.toml in the mod's folder.
 $items.bulk.kitsError	ItemKits.toml has an error, {}
 $action.items.addKit	Add kit
 $action.items.addKit.help	Adds every item of a kit of ItemKits.toml, by its name.
+$action.items.addKit.button	Add
 $items.kit.done	Added {}: {} items.
 $items.kit.doneMissing	Added {}: {} items. {} are not in the load order.
 $items.kit.unknown	Not added: there is no kit {}.
@@ -392,6 +412,7 @@ $action.player.addPerkPoints	Perk points
 $action.player.addPerkPoints.button	Add {}
 $action.player.addPerkPoints.help	Adds perk points to spend. A long press on Add types an exact amount.
 $action.player.perkRank	Perk rank
+$action.player.perkRank.button	Set
 $player.perk.notFound	Not changed: the perk chart has no perk {} of {}.
 $player.perk.range	Not changed: {} has ranks 0 to {}.
 $player.perk.done	{}: rank {} of {}.
@@ -454,6 +475,7 @@ $world.month.11	November
 $world.month.12	December
 $action.world.setWeather	Set weather
 $action.world.setWeather.help	The weather changes now, or blends in from the one before while Blend in is on. The game's climate changes it again in time unless Hold the weather is on.
+$action.world.setWeather.button	Set
 $action.world.holdWeather	Hold the weather
 $action.world.holdWeather.help	The weather showing stays: the game does not change it, and a weather set is held in its place. Off, the game chooses its own again. Reset turns it off; a load starts with it off.
 $action.world.difficulty	Difficulty
@@ -576,14 +598,19 @@ $markers.row.helpNotVisited	Not visited: on the map, with no fast travel.
 $markers.row.helpDisabled	Disabled in the game: the place may not be there yet.
 $action.navigation.goMarker	Go
 $action.navigation.goMarker.help	Moves you to the map marker, discovered or not, and minimizes the panel.
+$action.navigation.goMarker.button	Go
 $action.navigation.goTestCell	Go
 $action.navigation.goTestCell.help	Moves you into the test cell. Bookmark where you are first to come back.
+$action.navigation.goTestCell.button	Go
 $action.navigation.goPosition	Go
 $action.navigation.goPosition.help	Moves you to a position in a cell or worldspace.
+$action.navigation.goPosition.button	Go
 $action.navigation.showMarkers	Show
 $action.navigation.showMarkers.help	Shows each marker listed on the map. The game cannot hide them again.
+$action.navigation.showMarkers.button	Show
 $action.navigation.enableMarkers	Enable
 $action.navigation.enableMarkers.help	Shows each marker listed on the map and makes it a fast travel target. The game cannot hide them again.
+$action.navigation.enableMarkers.button	Enable
 $navigation.go.noGame	Not moved: no game is loaded.
 $navigation.go.menu	Not moved: close the menu first.
 $navigation.go.furniture	Not moved: get up first. A move from a seat, a terminal or a vertibird can leave you stuck.
@@ -599,8 +626,10 @@ $navigation.markers.noWorldspace	Not changed: no worldspace {}.
 $navigation.markers.noFilter	Not changed: no filter {}.
 $action.navigation.discoverMarker	Discover
 $action.navigation.discoverMarker.help	Shows the marker on the map, with no experience or message. The game cannot hide it again.
+$action.navigation.discoverMarker.button	Discover
 $action.navigation.visitMarker	Visit
 $action.navigation.visitMarker.help	Makes the marker a fast travel target, as if you had been there, and shows it on the map. The game cannot undo it.
+$action.navigation.visitMarker.button	Visit
 $navigation.marker.notFound	Not changed: no map marker {} of {}.
 $navigation.marker.hidden	Not changed: the game hides {} from the map.
 $navigation.discoverMarker.done	Discovered {}: on the map now.
@@ -664,6 +693,7 @@ $action.navigation.bookmark	Bookmark here
 $action.navigation.bookmark.help	Saves where you stand and the way you face as a bookmark, kept across saves. With no name, it is named for the place, the date and the time.
 $action.navigation.goBookmark	Go
 $action.navigation.goBookmark.help	Moves you to the bookmark and minimizes the panel.
+$action.navigation.goBookmark.button	Go
 $action.navigation.removeBookmark	Remove
 $action.navigation.removeBookmark.help	Removes the bookmark at once. It is the mod's own, not the save's: nothing in the game changes.
 $navigation.bookmark.noGame	Not saved: no game is loaded.
@@ -678,6 +708,7 @@ $navigation.goBookmark.done	Going to {}.
 $navigation.removeBookmark.done	Removed {}.
 $action.actors.spawn	Spawn
 $action.actors.spawn.help	Spawns the NPC in front of you, as an ally, neutral or a foe. The front page lists each spawn, with Remove.
+$action.actors.spawn.button	Spawn {}
 $action.actors.removeSpawned	Remove spawned
 $action.actors.removeSpawned.help	Takes away every actor the mod spawned this session, and nothing else.
 $actors.as.ally	an ally

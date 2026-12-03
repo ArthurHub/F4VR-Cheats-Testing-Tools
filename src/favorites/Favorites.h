@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -42,9 +43,23 @@ namespace cheats_tools::favorites
         std::string error;
     };
 
+    // the areas the Favorites page folds its favorites by, in the area list's order
+    inline constexpr std::array<std::string_view, 6> FAVORITE_AREAS{ "player", "items", "actors", "world", "navigation", "developer" };
+
+    /**
+     * A section of the Favorites page: an area by its id, and the places in the file of its favorites, in the file's order.
+     */
+    struct FavoriteSection
+    {
+        std::string area;
+        std::vector<std::size_t> favorites;
+    };
+
     bool sameParams(const actions::ParamValues& a, const actions::ParamValues& b);
     std::optional<std::size_t> findFavorite(const std::vector<Favorite>& favorites, std::string_view action, const actions::ParamValues& params);
     std::size_t keepFavorite(std::vector<Favorite>& favorites, Favorite favorite);
     std::string tomlString(std::string_view text);
     std::string paramsText(const actions::ParamValues& params);
+    std::string favoriteArea(std::string_view action);
+    std::vector<FavoriteSection> favoriteSections(const std::vector<Favorite>& favorites);
 }

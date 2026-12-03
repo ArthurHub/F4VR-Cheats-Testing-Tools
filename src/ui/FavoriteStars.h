@@ -13,13 +13,15 @@ namespace cheats_tools::ui
 {
     /**
      * What a row's star keeps: the action and the parameters the row runs it with now (the amount, Spawn as, Blend in),
-     * and a name of the row's own where the action's describe would not give it (a console shortcut's).
+     * a name of the row's own where the action's describe would not give it (a console shortcut's), and on Favorites
+     * when the favorite was first kept, which puts it back in its place.
      */
     struct RowFavorite
     {
         std::string action;
         actions::ParamValues params;
         std::string name;
+        std::string kept;
     };
 
     /**

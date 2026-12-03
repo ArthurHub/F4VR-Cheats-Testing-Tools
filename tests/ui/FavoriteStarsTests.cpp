@@ -23,6 +23,7 @@ namespace
         actions::ActionRegistry registry;
         std::vector<favorites::Favorite> kept;
         std::vector<std::string> addedParams;
+        std::vector<std::string> addedKept;
         int reads = 0;
         ui::FavoriteStars stars{ registry, [this] {
                                     ++reads;
@@ -57,10 +58,14 @@ namespace
                           } });
             registry.add({ .id = favorites::ADD_FAVORITE,
                 .actionClass = ActionClass::Persistent,
-                .params = { { .name = "action", .type = ParamType::String }, { .name = "params", .type = ParamType::String }, { .name = "name", .type = ParamType::String } },
+                .params = { { .name = "action", .type = ParamType::String },
+                    { .name = "params", .type = ParamType::String },
+                    { .name = "name", .type = ParamType::String },
+                    { .name = "kept", .type = ParamType::String, .defaultValue = Value(std::string()) } },
                 .run =
                     [this](const Params& params) {
                         addedParams.push_back(params.getString("params"));
+                        addedKept.push_back(params.getString("kept"));
                         const auto& action = params.getString("action");
                         auto filled =
                             registry.favoriteParams(action, params.getString("params") == "{ count = 25 }" ? actions::ParamValues{ { "count", 25 } } : actions::ParamValues{});
@@ -146,4 +151,21 @@ TEST_CASE("FavoriteStars: a row has a star where a favorite can keep its action,
     ui::setFavoriteStars(&s.stars);
     CHECK(ui::starOf(removeAll) == nullptr);
     ui::setFavoriteStars(nullptr);
+}
+
+TEST_CASE("FavoriteStars: Favorites' star puts a favorite back with its first time, and removes one whose action is gone")
+{
+    StarsSetup s;
+    const ui::RowFavorite twentyFive{ .action = "test.add", .params = { { "count", 25 } }, .name = "Stimpak", .kept = "2026-12-01T10:00:00" };
+
+    CHECK(s.stars.toggle(twentyFive).message == "Kept.");
+    CHECK(s.addedKept.back() == "2026-12-01T10:00:00");
+
+    // a mod's action no longer registered: matched as kept, so the star still removes it
+    s.kept.push_back({ .action = "mod.gone", .params = { { "count", 3 } }, .name = "Gone" });
+    s.stars.refresh();
+    const ui::RowFavorite gone{ .action = "mod.gone", .params = { { "count", 3 } } };
+    CHECK(s.stars.isKept(gone));
+    CHECK(s.stars.toggle(gone).message == "Removed.");
+    CHECK(s.kept.size() == 1);
 }

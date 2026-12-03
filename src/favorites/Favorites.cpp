@@ -167,4 +167,38 @@ namespace cheats_tools::favorites
         }
         return text + " }";
     }
+
+    /**
+     * The area of the panel an action lives in, by its id's first part ("items.add" is Items'), the session's actions
+     * Developer's.
+     */
+    std::string favoriteArea(const std::string_view action)
+    {
+        const auto area = action.substr(0, action.find('.'));
+        return area == "session" ? std::string("developer") : std::string(area);
+    }
+
+    /**
+     * The favorites by the area of their action, the areas in FAVORITE_AREAS' order, then any other in the order its
+     * first favorite has in the file; each area's favorites in the file's order, the order they were kept.
+     */
+    std::vector<FavoriteSection> favoriteSections(const std::vector<Favorite>& favorites)
+    {
+        std::vector<FavoriteSection> sections;
+        for (const auto area : FAVORITE_AREAS) {
+            sections.push_back({ .area = std::string(area) });
+        }
+        for (std::size_t place = 0; place < favorites.size(); ++place) {
+            const auto area = favoriteArea(favorites[place].action);
+            auto section = std::ranges::find(sections, area, &FavoriteSection::area);
+            if (section == sections.end()) {
+                section = sections.insert(sections.end(), { .area = area });
+            }
+            section->favorites.push_back(place);
+        }
+        std::erase_if(sections, [](const FavoriteSection& section) {
+            return section.favorites.empty();
+        });
+        return sections;
+    }
 }

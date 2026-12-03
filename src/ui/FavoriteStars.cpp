@@ -41,20 +41,22 @@ namespace cheats_tools::ui
     }
 
     /**
-     * A press on a row's star: removes the favorite of its parameters where there is one, else keeps them. Answers the
-     * run's result, whose message the help line tells.
+     * A press on a row's star: removes the favorite of its parameters where there is one, else keeps them, with the time
+     * it was first kept where the row has it. Answers the run's result, whose message the help line tells.
      */
     actions::ActionResult FavoriteStars::toggle(const RowFavorite& favorite)
     {
         if (const auto place = placeOf(favorite)) {
             return _registry.run(favorites::REMOVE_FAVORITE, { { "favorite", static_cast<int>(*place) + 1 } });
         }
-        return _registry.run(favorites::ADD_FAVORITE, { { "action", favorite.action }, { "params", favorites::paramsText(favorite.params) }, { "name", favorite.name } });
+        return _registry.run(favorites::ADD_FAVORITE,
+            { { "action", favorite.action }, { "params", favorites::paramsText(favorite.params) }, { "name", favorite.name }, { "kept", favorite.kept } });
     }
 
     /**
      * The place of the favorite with the row's parameters, as a favorite keeps them (the defaults filled in, a switch's
-     * `on` left out), the favorites read again first where they are stale.
+     * `on` left out), the favorites read again first where they are stale. Parameters the registry cannot fill, as of an
+     * action no longer registered, are matched as given, so Favorites' star still removes that favorite.
      */
     std::optional<std::size_t> FavoriteStars::placeOf(const RowFavorite& favorite)
     {
@@ -64,7 +66,7 @@ namespace cheats_tools::ui
         }
         const auto params = _registry.favoriteParams(favorite.action, favorite.params);
         const auto values = std::get_if<actions::ParamValues>(&params);
-        return values ? favorites::findFavorite(_favorites.favorites, favorite.action, *values) : std::nullopt;
+        return favorites::findFavorite(_favorites.favorites, favorite.action, values ? *values : favorite.params);
     }
 
     /**

@@ -230,7 +230,17 @@ namespace cheats_tools
                     _toolPanel.showResult(areas::world::SET_WEATHER, result);
                     return result;
                 } });
-        const areas::PanelViews views{ .itemBrowser = _itemBrowserView,
+        _favoritesView = std::make_shared<areas::favorites::FavoritesView>(_actionRegistry,
+            areas::favorites::FavoritesHost{ .read =
+                                                 [] {
+                                                     return areas::favorites::readFavoritesFile();
+                                                 },
+                .run =
+                    [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                        _toolPanel.runRow(actionId, params, std::move(onResult));
+                    } });
+        const areas::PanelViews views{ .favorites = _favoritesView,
+            .itemBrowser = _itemBrowserView,
             .bulkAdds = _bulkAddsView,
             .npcSpawn = _npcSpawnView,
             .console = _consoleView,
