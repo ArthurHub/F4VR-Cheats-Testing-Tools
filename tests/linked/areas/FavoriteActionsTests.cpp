@@ -179,3 +179,30 @@ TEST_CASE("FavoriteActions: a file that is not TOML is left as it is, and add an
     CHECK(s.registry.run(areas::favorites::REMOVE_FAVORITE, { { "favorite", 1 } }).status == ResultStatus::Refused);
     CHECK(s.read().error.starts_with("line 1"));
 }
+
+TEST_CASE("FavoriteActions: the favorites query lists the file's favorites, each with whether it can run and why not")
+{
+    actions::ActionRegistry registry;
+    registry.add({ .id = "test.add", .params = { { .name = "count", .type = ParamType::Int, .defaultValue = Value(1) } }, .run = [](const Params&) {
+                      return ActionResult::done("Added.");
+                  } });
+    const favorites::FavoritesRead read{ .favorites = { { .action = "test.add", .params = { { "count", 5 } }, .name = "Add 5", .kept = "2026-12-01T10:00:00" },
+                                             { .action = "test.gone", .name = "Gone" } },
+        .skipped = 1 };
+
+    const auto listed = areas::favorites::favoritesQuery(registry, read);
+
+    CHECK(listed["skipped"] == 1);
+    CHECK_FALSE(listed.contains("error"));
+    REQUIRE(listed["favorites"].size() == 2);
+    const auto& first = listed["favorites"][0];
+    CHECK(first["favorite"] == 1);
+    CHECK(first["action"] == "test.add");
+    CHECK(first["params"] == nlohmann::json{ { "count", 5 } });
+    CHECK(first["name"] == "Add 5");
+    CHECK(first["kept"] == "2026-12-01T10:00:00");
+    CHECK(first["canRun"] == true);
+    CHECK(first["why"].is_null());
+    CHECK(listed["favorites"][1]["canRun"] == false);
+    CHECK(listed["favorites"][1]["why"] == "There is no action test.gone in this version of the mod.");
+}

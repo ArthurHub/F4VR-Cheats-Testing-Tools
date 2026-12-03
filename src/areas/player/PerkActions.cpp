@@ -10,6 +10,7 @@
 
 #include "items/GameText.h"
 #include "strings/Strings.h"
+#include "tool/QueryArgs.h"
 
 using cheats_tools::player::Perk;
 using cheats_tools::player::PerkChart;
@@ -28,7 +29,7 @@ namespace
     constexpr std::uint32_t RUNTIME_PREFIX = 0xFF000000;
 
     // devbench's perks: how many it lists by default, and at most
-    constexpr std::size_t DEFAULT_LIMIT = 50;
+    // the most perks one perks call lists
     constexpr std::size_t MAX_LIMIT = 500;
 
     bool g_gameDataLoaded = false;
@@ -352,23 +353,22 @@ namespace cheats_tools::areas::player
             return { { "loaded", false } };
         }
         std::optional<std::size_t> section;
-        if (args.contains("special") && args["special"].is_string()) {
-            const auto name = args["special"].get<std::string>();
+        if (const auto name = tool::textArg(args, "special", ""); !name.empty()) {
             const auto found = std::ranges::find(SECTION_IDS, name);
             if (found == SECTION_IDS.end()) {
                 throw std::invalid_argument(std::format("special is a SPECIAL stat or other, not {}", name));
             }
             section = static_cast<std::size_t>(found - SECTION_IDS.begin());
         }
-        const auto query = search::SearchQuery(args.contains("query") && args["query"].is_string() ? args["query"].get<std::string>() : std::string());
-        const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
+        const auto query = search::SearchQuery(tool::textArg(args, "query", ""));
+        const auto limit = tool::limitArg(args, MAX_LIMIT);
 
         const auto chartRead = perkChart();
         if (!chartRead) {
             return { { "loaded", false } };
         }
         const auto& chart = *chartRead;
-        if (args.contains("records") && args["records"].is_boolean() && args["records"].get<bool>()) {
+        if (tool::flagArg(args, "records")) {
             return recordsJson(query, limit);
         }
         const auto places = chart.find(section, query);

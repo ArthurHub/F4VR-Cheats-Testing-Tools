@@ -3,6 +3,7 @@
 #include "ActorActions.h"
 #include "CommonNpcs.h"
 #include "Config.h"
+#include "tool/DevBenchTool.h"
 
 namespace cheats_tools::areas::actors
 {
@@ -46,6 +47,44 @@ namespace cheats_tools::areas::actors
     ui::Area ActorsModule::panelArea() const
     {
         return { .id = "actors", .pages = { { .id = "spawn", .view = _spawnView } } };
+    }
+
+    /**
+     * The actors queries: the NPC records, and the spawns of the session.
+     */
+    void ActorsModule::addQueries(tool::DevBenchTool& tool)
+    {
+        tool.addQuery({ .name = "npcs",
+            .summary = "npcs finds the load order's NPCs, spawned with run actors.spawn",
+            .description =
+                "the load order's NPC records (read on the first call), every one, in name order: those of a source and a type whose names "
+                "match a query. Answers records, names (how many names they have), sharedName (how many records share a name with "
+                "another), total (how many match) and npcs, each its name, plugin and localId (the form actors.spawn takes), formId, type "
+                "(humans, ghouls, superMutants, synths, robots, creatures, other), unique, leveled, preset (flagged a face preset), sameName (how many records have its name) "
+                "and race",
+            .arguments = { { "query", { { "type", "string" }, { "description", "npcs: words that each start a word of the name; none lists every NPC" } } },
+                { "source", { { "type", "string" }, { "description", "npcs: all (the default), or a plugin's file name" } } },
+                { "type", { { "type", "string" }, { "description", "npcs: all (the default), or a type: humans, ghouls, superMutants, synths, robots, creatures, other" } } },
+                { "limit", { { "type", "integer" }, { "description", "npcs: the most to list, 50 by default, up to 1000" } } },
+                { "keywords", { { "type", "boolean" }, { "description", "npcs: true adds each race's keywords' editor IDs (raceKeywords)" } } },
+                { "form",
+                    { { "type", "string" },
+                        { "description",
+                            "npcs: a record's form ID in hex (00002F1E) instead: that record as the game has it, listed or not: name and storedName, flags, "
+                            "templateUseFlags, template and its type, preset, unique, leveled, race" } } } },
+            .handler = [](const nlohmann::json& args) {
+                return readNpcs(args);
+            } });
+        tool.addQuery({ .name = "spawned",
+            .summary = "spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run actors.removeSpawned",
+            .description = "the spawns of this session, the front page's list, in order: each its spawn (the number actors.removeSpawn takes), "
+                           "npc, plugin and localId, count (asked), left (still there), as, when and where, and actors, each its reference and as the "
+                           "game has it now: disabled, deleted, lifeState (0 alive), distance and position, aggression, inCombat, hostileToPlayer, "
+                           "hasHighProcess, factions (each faction its record gives it, PlayerFaction and RaiderFaction, with its rank, negative for not "
+                           "a member); gone for one no longer there. actors: how many are left in all; pendingFoes: foes waiting for their AI to attack",
+            .handler = [](const nlohmann::json&) {
+                return readSpawned();
+            } });
     }
 
     /**

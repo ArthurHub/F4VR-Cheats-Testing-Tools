@@ -17,6 +17,7 @@ namespace cheats_tools::areas::items
     public:
         explicit ItemsModule(const ModuleContext& context);
         ui::Area panelArea() const override;
+        void addQueries(tool::DevBenchTool& tool) override;
         void onGameDataLoaded() override;
         void onPanelOpened() override;
 

@@ -90,6 +90,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ConsoleViewTests.cpp
   linked/areas/ItemBrowserViewTests.cpp
   linked/areas/ItemKitsTests.cpp
+  linked/areas/ItemQueriesTests.cpp
   linked/areas/MapMarkersViewTests.cpp
   linked/areas/NpcSpawnViewTests.cpp
   linked/areas/TestCellsViewTests.cpp
@@ -99,6 +100,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/strings/EmbeddedStringsTests.cpp
   linked/tool/ActionJsonTests.cpp
   linked/tool/DevBenchToolTests.cpp
+  linked/tool/QueryArgsTests.cpp
   linked/ui/PanelRenderTests.cpp
   linked/ui/ToolPanelTests.cpp
   # the mod's sources under test
@@ -133,6 +135,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemActions.cpp
   ${SOURCE_DIR}/areas/items/ItemBrowserView.cpp
   ${SOURCE_DIR}/areas/items/ItemKits.cpp
+  ${SOURCE_DIR}/areas/items/ItemQueries.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/ItemsModule.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
@@ -167,6 +170,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/strings/Translations.cpp
   ${SOURCE_DIR}/tool/ActionJson.cpp
   ${SOURCE_DIR}/tool/DevBenchTool.cpp
+  ${SOURCE_DIR}/tool/QueryArgs.cpp
   ${SOURCE_DIR}/ui/ActionRows.cpp
   ${SOURCE_DIR}/ui/FavoriteStars.cpp
   ${SOURCE_DIR}/ui/HelpLine.cpp

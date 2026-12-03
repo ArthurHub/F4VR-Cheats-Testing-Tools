@@ -15,6 +15,7 @@ namespace cheats_tools::areas::favorites
     public:
         explicit FavoritesModule(const ModuleContext& context);
         ui::Area panelArea() const override;
+        void addQueries(tool::DevBenchTool& tool) override;
 
     private:
         // the page's view, which keeps its folds while the panel is closed

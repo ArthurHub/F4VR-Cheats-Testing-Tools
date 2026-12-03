@@ -10,9 +10,6 @@
 #include "actions/ActionRegistry.h"
 #include "actions/SessionTracker.h"
 #include "f4vr/ConsoleLines.h"
-#include "favorites/Favorites.h"
-#include "items/ItemIndex.h"
-#include "items/KeepRule.h"
 #include "ui/ToolPanel.h"
 
 namespace cheats_tools::tool
@@ -43,62 +40,18 @@ namespace cheats_tools::tool
     };
 
     /**
-     * An armor's biped slots (30 to 61) and the race it is made for, its name and form ID; empty for other items.
+     * A query an area module adds to the tool: a devbench action that reads the game for a test, by its name.
      */
-    struct ArmorFacts
+    struct Query
     {
-        std::vector<int> slots;
-        std::string race;
-    };
-
-    /**
-     * What the tool asks of the game's items, which the tests give without a game.
-     */
-    struct ItemsHost
-    {
-        // the items of the load order, read on the first call; null before the game's data is loaded
-        std::function<const items::ItemIndex*()> index;
-        // how many of an item, by its form ID, the player has
-        std::function<int(std::uint32_t)> inventoryCount;
-        // the editor IDs of an item's keywords, by its form ID
-        std::function<std::vector<std::string>(std::uint32_t)> keywords;
-        // an armor's biped slots and race, by its form ID
-        std::function<ArmorFacts(std::uint32_t)> armor;
-        // every stack of the player's inventory, with why Remove every item keeps it
-        std::function<std::vector<items::ListedStack>()> inventory;
-    };
-
-    /**
-     * What the tool asks of the game's places, which the tests give without a game.
-     */
-    struct NavigationHost
-    {
-        // the map markers of a worldspace and a query, as `markers` answers them, for its arguments
-        std::function<nlohmann::json(const nlohmann::json&)> markers;
-        // where the player is, as `position` answers it
-        std::function<nlohmann::json()> position;
-    };
-
-    /**
-     * What the tool asks of the game's actors, which the tests give without a game.
-     */
-    struct ActorsHost
-    {
-        // the NPC records of a query, a source and a type, as `npcs` answers them, for its arguments
-        std::function<nlohmann::json(const nlohmann::json&)> npcs;
-        // the actors spawned this session, as `spawned` answers them
-        std::function<nlohmann::json()> spawned;
-    };
-
-    /**
-     * What the World area reads for the tool.
-     */
-    struct WorldHost
-    {
-        // the date, time, timescale, freeze and difficulty at once, as `world` answers them
-        std::function<nlohmann::json()> world;
-        // the load order's weathers and the sky's, as `weathers` answers them, for its arguments
-        std::function<nlohmann::json(const nlohmann::json&)> weathers;
+        std::string name;
+        // its clause of the tool's description, which an agent reads to pick the tool ("items finds the load order's
+        // items, to add one with run items.add"); none where it adds nothing to it
+        std::string summary;
+        // its line of the action's description, and the JSON Schema properties of the arguments it reads
+        std::string description;
+        nlohmann::json arguments = nlohmann::json::object();
+        std::function<nlohmann::json(const nlohmann::json&)> handler;
     };
 
     /**
@@ -131,7 +84,7 @@ namespace cheats_tools::tool
      * `reset` is the front page's Reset all, and `panel` opens and closes the panel and shows a page or a search. Each
      * runs on the game thread, where devbench queues it to the next frame, and goes through the registry, the tracker
      * and the panel as a press does, so the panel's help line tells its result too. `console` reads what the game
-     * console printed.
+     * console printed. The area modules add their queries, which read the game for a test (`addQuery`).
      */
     class DevBenchTool
     {
@@ -152,44 +105,14 @@ namespace cheats_tools::tool
             _console = std::move(console);
         }
 
-        void setItems(ItemsHost items)
+        // a query of an area, registered with the tool's own actions, after them
+        void addQuery(Query query)
         {
-            _items = std::move(items);
+            _queries.push_back(std::move(query));
         }
 
-        // every player cheat and value at once, as `player` answers them
-        void setPlayer(std::function<nlohmann::json()> read)
-        {
-            _player = std::move(read);
-        }
-
-        // the perk chart's perks, as `perks` answers them, for its arguments
-        void setPerks(std::function<nlohmann::json(const nlohmann::json&)> read)
-        {
-            _perks = std::move(read);
-        }
-
-        void setNavigation(NavigationHost navigation)
-        {
-            _navigation = std::move(navigation);
-        }
-
-        void setActors(ActorsHost actors)
-        {
-            _actors = std::move(actors);
-        }
-
-        void setWorld(WorldHost world)
-        {
-            _world = std::move(world);
-        }
-
-        // the favorites as the file has them now, as `favorites` lists them
-        void setFavorites(std::function<favorites::FavoritesRead()> read)
-        {
-            _favorites = std::move(read);
-        }
-
+        [[nodiscard]] std::vector<std::string> queryNames() const;
+        [[nodiscard]] std::string description() const;
         void registerTool();
 
         nlohmann::json listActions() const;
@@ -197,9 +120,6 @@ namespace cheats_tools::tool
         nlohmann::json reset();
         nlohmann::json panel(const nlohmann::json& args);
         nlohmann::json console(const nlohmann::json& args);
-        nlohmann::json items(const nlohmann::json& args) const;
-        nlohmann::json inventory() const;
-        nlohmann::json listFavorites() const;
 
         void captureState(ToolState& state) const;
         static nlohmann::json stateToJson(const ToolState& state);
@@ -214,12 +134,6 @@ namespace cheats_tools::tool
         ui::ToolPanel& _panel;
         PanelHost _host;
         ConsoleHost _console;
-        ItemsHost _items;
-        std::function<nlohmann::json()> _player;
-        std::function<nlohmann::json(const nlohmann::json&)> _perks;
-        NavigationHost _navigation;
-        ActorsHost _actors;
-        WorldHost _world;
-        std::function<favorites::FavoritesRead()> _favorites;
+        std::vector<Query> _queries;
     };
 }

@@ -9,6 +9,7 @@
 
 #include "areas/GameForms.h"
 #include "strings/Strings.h"
+#include "tool/QueryArgs.h"
 
 using cheats_tools::strings::g_strings;
 using json = nlohmann::json;
@@ -302,7 +303,7 @@ namespace cheats_tools::areas::world
         if (!dataHandler) {
             return { { "loaded", false } };
         }
-        const auto query = args.value("query", std::string());
+        const auto query = tool::textArg(args, "query", "");
         const auto list = weatherList();
         json weathers = json::array();
         for (const auto weather : dataHandler->GetFormArray<RE::TESWeather>()) {

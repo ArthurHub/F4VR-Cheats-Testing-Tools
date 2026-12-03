@@ -1,17 +1,8 @@
 #include "CheatsToolsFO4.h"
 
 #include "areas/Areas.h"
-#include "areas/actors/ActorActions.h"
 #include "areas/developer/console/GameConsole.h"
-#include "areas/favorites/FavoriteActions.h"
-#include "areas/items/ItemActions.h"
-#include "areas/items/ItemScan.h"
-#include "areas/items/RemoveAll.h"
 #include "areas/navigation/NavigationActions.h"
-#include "areas/player/PerkActions.h"
-#include "areas/player/PlayerActions.h"
-#include "areas/world/WeatherActions.h"
-#include "areas/world/WorldActions.h"
 #include "f4vr/Console.h"
 #include "game/GameSettings.h"
 #include "strings/EmbeddedStrings.h"
@@ -102,61 +93,9 @@ namespace cheats_tools
                     return areas::developer::console::selectedReference();
                 },
             .lines = &f4vr::console::lines() });
-        _devBenchTool.setItems({ .index =
-                                     [] {
-                                         return areas::items::itemIndex();
-                                     },
-            .inventoryCount =
-                [](const std::uint32_t formId) {
-                    return areas::items::inventoryCount(formId);
-                },
-            .keywords =
-                [](const std::uint32_t formId) {
-                    const auto form = RE::TESForm::GetFormByID(formId);
-                    return form ? areas::items::keywordIds(*form) : std::vector<std::string>();
-                },
-            .armor =
-                [](const std::uint32_t formId) {
-                    const auto form = RE::TESForm::GetFormByID(formId);
-                    return form ? tool::ArmorFacts{ .slots = areas::items::bipedSlots(*form), .race = areas::items::armorRace(*form) } : tool::ArmorFacts();
-                },
-            .inventory =
-                [] {
-                    return areas::items::playerStacks();
-                } });
-        _devBenchTool.setPlayer([] {
-            return areas::player::readPlayer();
-        });
-        _devBenchTool.setPerks([](const nlohmann::json& args) {
-            return areas::player::readPerks(args);
-        });
-        _devBenchTool.setFavorites([] {
-            return areas::favorites::readFavoritesFile();
-        });
-        _devBenchTool.setNavigation({ .markers =
-                                          [](const nlohmann::json& args) {
-                                              return areas::navigation::readMarkers(args);
-                                          },
-            .position =
-                [] {
-                    return areas::navigation::readPosition();
-                } });
-        _devBenchTool.setActors({ .npcs =
-                                      [](const nlohmann::json& args) {
-                                          return areas::actors::readNpcs(args);
-                                      },
-            .spawned =
-                [] {
-                    return areas::actors::readSpawned();
-                } });
-        _devBenchTool.setWorld({ .world =
-                                     [] {
-                                         return areas::world::readWorld();
-                                     },
-            .weathers =
-                [](const nlohmann::json& args) {
-                    return areas::world::readWeathers(args);
-                } });
+        for (const auto& module : _modules) {
+            module->addQueries(_devBenchTool);
+        }
         _devBenchTool.registerTool();
     }
 

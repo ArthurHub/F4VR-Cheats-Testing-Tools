@@ -2,6 +2,7 @@
 
 #include "PerkActions.h"
 #include "PlayerActions.h"
+#include "tool/DevBenchTool.h"
 
 namespace cheats_tools::areas::player
 {
@@ -69,6 +70,39 @@ namespace cheats_tools::areas::player
                                switchRow(NO_FALL_DAMAGE, "movement") } },
                 { .id = "character", .rows = std::move(characterRows) },
                 { .id = "perks", .view = _perksView } } };
+    }
+
+    /**
+     * The player queries: every cheat and value, and the perk chart.
+     */
+    void PlayerModule::addQueries(tool::DevBenchTool& tool)
+    {
+        tool.addQuery({ .name = "player",
+            .summary = "player reads every player cheat and value",
+            .description = "every player cheat and value at once, as the game has them: cheats (each on or off), health, ap and rads (current, max, "
+                           "base), carryWeight (total, bonus, baseSetting), speedMult and animationMult, jumpHeight and fallHeight (their game settings), "
+                           "special (each stat), level, xp, perkPoints, survival, and heldSettings (each setting the mod "
+                           "holds and its value from before)",
+            .handler = [](const nlohmann::json&) {
+                return readPlayer();
+            } });
+        tool.addQuery({ .name = "perks",
+            .summary = "perks lists the perk chart, a rank set with run player.perkRank",
+            .description = "the perk chart of the load order (read on the first call), in its order: Strength to Luck, then other. Answers total (how "
+                           "many match), chart (how many perks it has) and perks, each its name, plugin and localId (the form player.perkRank takes), "
+                           "special (its section), needs (the SPECIAL value its first rank needs), levels (each rank's), ranks, rank (the player's), and text (the game's text of "
+                           "the next rank, the last at the top)",
+            .arguments = { { "special", { { "type", "string" }, { "description", "perks: one section, a SPECIAL stat (strength ... luck) or other; none for every one" } } },
+                { "query", { { "type", "string" }, { "description", "perks: words that each start a word of the name; none lists every perk" } } },
+                { "records",
+                    { { "type", "boolean" },
+                        { "description",
+                            "perks: true lists the perk records the chart is built from instead, every one, with formId, playable, hidden, level, next, special "
+                            "and needs, to check a perk the chart leaves out" } } },
+                { "limit", { { "type", "integer" }, { "description", "perks: the most to list, 50 by default, up to 500" } } } },
+            .handler = [](const nlohmann::json& args) {
+                return readPerks(args);
+            } });
     }
 
     /**

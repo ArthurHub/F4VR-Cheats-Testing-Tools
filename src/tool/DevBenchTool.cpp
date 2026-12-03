@@ -15,23 +15,6 @@ using json = nlohmann::json;
 namespace
 {
     constexpr auto FRONT_PAGE = "front";
-
-    // the most items one items call lists
-    constexpr std::int64_t MAX_ITEMS = 500;
-
-    /**
-     * A text argument by name, its default where it is not given; another type throws.
-     */
-    std::string textArg(const json& args, const char* name, const char* fallback)
-    {
-        if (!args.contains(name)) {
-            return fallback;
-        }
-        if (!args[name].is_string()) {
-            throw std::invalid_argument(std::format("{} must be a text", name));
-        }
-        return args[name].get<std::string>();
-    }
 }
 
 namespace cheats_tools::tool
@@ -42,17 +25,7 @@ namespace cheats_tools::tool
      */
     void DevBenchTool::registerTool()
     {
-        // an agent picks the mod's tool by this line: name what it does as features land
-        devbench::setToolDescription(
-            "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every operation "
-            "is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and pressed "
-            "through its targets. items finds the load order's items, to add one with run items.add; inventory lists the player's stacks and what "
-            "Remove every item keeps; player reads every player cheat and value; perks lists the perk chart, a rank set with run player.perkRank; "
-            "markers lists the map markers by worldspace, gone to with run navigation.goMarker; position reads where the player is; npcs finds "
-            "the load order's NPCs, spawned with run actors.spawn; spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run "
-            "actors.removeSpawned; world reads the date, time and timescale, set with run world.hour, world.day, world.month, world.year and "
-            "world.timescale, the time of day frozen with run world.freezeTime, and the difficulty with run world.difficulty, world.damageTaken "
-            "and world.damageDealt; weathers lists the load order's weathers, set with run world.setWeather");
+        devbench::setToolDescription(description());
         devbench::addAction({ .name = "actions",
             .description = "every action: id, class (readOnly, temporary, persistent, destructive), params (name, type, default where optional), "
                            "its name in the panel, the page its row is on, on and override for a temporary one (onName: the front page's name for it while on), and value for a "
@@ -104,130 +77,9 @@ namespace cheats_tools::tool
             .handler = [this](const json& args) {
                 return console(args);
             } });
-        devbench::addAction({ .name = "inventory",
-            .description = "every stack of the player's inventory, in its order: name, plugin and localId (the form items.add takes), type (the record's), "
-                           "count, worn, and keep: why Remove every item (items.removeAll) keeps it (pipBoy, quest, notPlayable, holotape, powerArmor), null where it "
-                           "removes it; with the stacks and items it would remove and keep",
-            .handler = [this](const json&) {
-                return inventory();
-            } });
-        devbench::addAction({ .name = "player",
-            .description = "every player cheat and value at once, as the game has them: cheats (each on or off), health, ap and rads (current, max, "
-                           "base), carryWeight (total, bonus, baseSetting), speedMult and animationMult, jumpHeight and fallHeight (their game settings), "
-                           "special (each stat), level, xp, perkPoints, survival, and heldSettings (each setting the mod "
-                           "holds and its value from before)",
-            .handler = [this](const json&) {
-                return _player ? _player() : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "perks",
-            .description = "the perk chart of the load order (read on the first call), in its order: Strength to Luck, then other. Answers total (how "
-                           "many match), chart (how many perks it has) and perks, each its name, plugin and localId (the form player.perkRank takes), "
-                           "special (its section), needs (the SPECIAL value its first rank needs), levels (each rank's), ranks, rank (the player's), and text (the game's text of "
-                           "the next rank, the last at the top)",
-            .arguments = { { "special", { { "type", "string" }, { "description", "perks: one section, a SPECIAL stat (strength ... luck) or other; none for every one" } } },
-                { "query", { { "type", "string" }, { "description", "perks: words that each start a word of the name; none lists every perk" } } },
-                { "records",
-                    { { "type", "boolean" },
-                        { "description",
-                            "perks: true lists the perk records the chart is built from instead, every one, with formId, playable, hidden, level, next, special "
-                            "and needs, to check a perk the chart leaves out" } } },
-                { "limit", { { "type", "integer" }, { "description", "perks: the most to list, 50 by default, up to 500" } } } },
-            .handler = [this](const json& args) {
-                return _perks ? _perks(args) : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "favorites",
-            .description = "the favorites of Favorites.toml, in the file's order: each its favorite (its place from 1, which favorites.remove takes), action, "
-                           "params (as run gets them), name, kept (local time), and canRun with why where it cannot (the plugin not loaded, the record "
-                           "or bookmark gone); error where the file is not TOML, skipped for entries left out. Keep one with run favorites.add: action, "
-                           "params as a TOML inline table, as the file has them ({ count = 25, item = { plugin = \"Fallout4.esm\", form = 0x023736 } }), "
-                           "and optionally name",
-            .handler = [this](const json&) {
-                return listFavorites();
-            } });
-        devbench::addAction({ .name = "markers",
-            .description = "the load order's map markers (read on the first call), by worldspace in load order, then by name: those of a worldspace whose "
-                           "names match a query. Answers total (how many match), unnamed (how many have no name and are left out), worldspaces (each "
-                           "its id, name and count) and markers, each its name, plugin and localId (the form navigation.goMarker takes), worldspace "
-                           "(its id), position, heading (degrees), shown, fastTravel and hidden (its flags now), raw (the bytes at 0x10 to 0x13 of its "
-                           "map marker data) and disabled (its reference)",
-            .arguments = { { "worldspace",
-                               { { "type", "string" }, { "description", "markers: all (the default), or a worldspace's id as worldspaces lists it (Fallout4.esm:0x3C)" } } },
-                { "query", { { "type", "string" }, { "description", "markers: words that each start a word of the name; none lists every marker" } } },
-                { "limit", { { "type", "integer" }, { "description", "markers: the most to list, 50 by default, up to 1000" } } } },
-            .handler = [this](const json& args) {
-                return _navigation.markers ? _navigation.markers(args) : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "position",
-            .description = "where the player is: cell (name, formId, plugin, localId), interior, worldspace (the same, for an exterior), location "
-                           "(its name), position, heading (degrees, 0 north), furniture (the reference the player sits in, null for none), "
-                           "goBlocked (why Go refuses now, empty where it moves) and queuedMove (a move the game has yet to make)",
-            .handler = [this](const json&) {
-                return _navigation.position ? _navigation.position() : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "npcs",
-            .description =
-                "the load order's NPC records (read on the first call), every one, in name order: those of a source and a type whose names "
-                "match a query. Answers records, names (how many names they have), sharedName (how many records share a name with "
-                "another), total (how many match) and npcs, each its name, plugin and localId (the form actors.spawn takes), formId, type "
-                "(humans, ghouls, superMutants, synths, robots, creatures, other), unique, leveled, preset (flagged a face preset), sameName (how many records have its name) "
-                "and race",
-            .arguments = { { "query", { { "type", "string" }, { "description", "npcs: words that each start a word of the name; none lists every NPC" } } },
-                { "source", { { "type", "string" }, { "description", "npcs: all (the default), or a plugin's file name" } } },
-                { "type", { { "type", "string" }, { "description", "npcs: all (the default), or a type: humans, ghouls, superMutants, synths, robots, creatures, other" } } },
-                { "limit", { { "type", "integer" }, { "description", "npcs: the most to list, 50 by default, up to 1000" } } },
-                { "keywords", { { "type", "boolean" }, { "description", "npcs: true adds each race's keywords' editor IDs (raceKeywords)" } } },
-                { "form",
-                    { { "type", "string" },
-                        { "description",
-                            "npcs: a record's form ID in hex (00002F1E) instead: that record as the game has it, listed or not: name and storedName, flags, "
-                            "templateUseFlags, template and its type, preset, unique, leveled, race" } } } },
-            .handler = [this](const json& args) {
-                return _actors.npcs ? _actors.npcs(args) : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "spawned",
-            .description = "the spawns of this session, the front page's list, in order: each its spawn (the number actors.removeSpawn takes), "
-                           "npc, plugin and localId, count (asked), left (still there), as, when and where, and actors, each its reference and as the "
-                           "game has it now: disabled, deleted, lifeState (0 alive), distance and position, aggression, inCombat, hostileToPlayer, "
-                           "hasHighProcess, factions (each faction its record gives it, PlayerFaction and RaiderFaction, with its rank, negative for not "
-                           "a member); gone for one no longer there. actors: how many are left in all; pendingFoes: foes waiting for their AI to attack",
-            .handler = [this](const json&) {
-                return _actors.spawned ? _actors.spawned() : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "world",
-            .description = "the game's calendar at once: hour (0 to 24), clock, day, month (1 to 12), year (2287), date, daysPassed (the days the "
-                           "game's timers count), timescale, frozen (the hour and daysPassed Freeze the time of day holds, null while off), and "
-                           "difficulty: level (0 Very Easy to 4 Very Hard, 5 Survival, 6 True Survival), name, survival, damageTaken and "
-                           "damageDealt (multipliers, times the difficulty's own) and settings (each damage setting now and the game's)",
-            .handler = [this](const json&) {
-                return _world.world ? _world.world() : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "weathers",
-            .description = "the load order's weathers, set with run world.setWeather and held with run world.holdWeather: total and weathers, "
-                           "each its name (editor ID), formId, plugin and localId (the form world.setWeather takes), kind (its section of World » Weather: "
-                           "clear, rain, fog, storm, cloudy, other), data (its raw data bytes, the classification "
-                           "flags in byte 11: 1 pleasant, 2 cloudy, 4 rainy, 8 snow), fog (its raw fog data: the distances, day and night), "
-                           "precipitation and spells (whether it has them); sky: the current, last, default and override weathers, currentPct "
-                           "(how far the current one has blended in, 0 to 1) and flags; held: the weather the mod holds, null for none; kinds: how many "
-                           "weathers each kind has",
-            .arguments = { { "query", { { "type", "string" }, { "description", "weathers: a part of the editor ID, case as written; none lists every weather" } } } },
-            .handler = [this](const json& args) {
-                return _world.weathers ? _world.weathers(args) : json{ { "loaded", false } };
-            } });
-        devbench::addAction({ .name = "items",
-            .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "
-                           "match a query, in name order. Answers total (how many match) and items, each its name, plugin and localId (the form "
-                           "items.add takes), type, groups, and have (how many the player has)",
-            .arguments = { { "query", { { "type", "string" }, { "description", "items: words that each start a word of the name; none lists every item" } } },
-                { "source", { { "type", "string" }, { "description", "items: all (the default), or a plugin's file name" } } },
-                { "type",
-                    { { "type", "string" },
-                        { "description", "items: all (the default), a type (weapons, armor, ammo, aid, books, misc, keys) or a group (weapons.energy, aid.chems, ...)" } } },
-                { "limit", { { "type", "integer" }, { "description", "items: the most to list, 50 by default, up to 500" } } },
-                { "keywords", { { "type", "boolean" }, { "description", "items: true adds each item's keywords' editor IDs" } } },
-                { "slots", { { "type", "boolean" }, { "description", "items: true adds each armor's biped slots (30 to 61) and race (its name and form ID)" } } } },
-            .handler = [this](const json& args) {
-                return items(args);
-            } });
+        for (const auto& query : _queries) {
+            devbench::addAction({ .name = query.name, .description = query.description, .arguments = query.arguments, .handler = query.handler });
+        }
         devbench::setStateProvider<ToolState>(
             "panel: open, minimized, page (<area>.<page> or front), query; on: the ids of the temporary actions that are on; lastResult: the name, "
             "status and message of the result the help line tells last, null before any; lastAction: the front page's last action, which "
@@ -240,6 +92,37 @@ namespace cheats_tools::tool
                 captureState(state);
             },
             &DevBenchTool::stateToJson);
+    }
+
+    /**
+     * The tool's description, which an agent picks the mod's tool by: what the mod is, its own actions, then each area
+     * query's clause, in the order the areas added them.
+     */
+    std::string DevBenchTool::description() const
+    {
+        std::string text =
+            "CheatsToolsFO4VR (Cheats and Tools FO4 VR): a panel in the world of cheats and test tools for the running game. Every "
+            "operation is an action run by id (actions, run, reset), and the panel is driven by panel (open, close, page, search) and "
+            "pressed through its targets.";
+        std::string clauses;
+        for (const auto& query : _queries) {
+            if (!query.summary.empty()) {
+                clauses += (clauses.empty() ? " " : "; ") + query.summary;
+            }
+        }
+        return text + clauses;
+    }
+
+    /**
+     * The names of the area queries, in the order added.
+     */
+    std::vector<std::string> DevBenchTool::queryNames() const
+    {
+        std::vector<std::string> names;
+        for (const auto& query : _queries) {
+            names.push_back(query.name);
+        }
+        return names;
     }
 
     /**
@@ -272,38 +155,6 @@ namespace cheats_tools::tool
             list.push_back(std::move(entry));
         }
         return { { "actions", std::move(list) } };
-    }
-
-    /**
-     * The favorites as the file has them now, each with whether it can run and why not, as the Favorites page shows them.
-     */
-    json DevBenchTool::listFavorites() const
-    {
-        if (!_favorites) {
-            return { { "loaded", false } };
-        }
-        const auto read = _favorites();
-        auto list = json::array();
-        for (std::size_t i = 0; i < read.favorites.size(); ++i) {
-            const auto& favorite = read.favorites[i];
-            auto params = json::object();
-            for (const auto& [name, value] : favorite.params) {
-                params[name] = toJson(value);
-            }
-            const auto why = _registry.whyNot(favorite.action, favorite.params);
-            list.push_back({ { "favorite", i + 1 },
-                { "action", favorite.action },
-                { "params", std::move(params) },
-                { "name", favorite.name },
-                { "kept", favorite.kept },
-                { "canRun", why.empty() },
-                { "why", why.empty() ? json() : json(why) } });
-        }
-        json result{ { "favorites", std::move(list) }, { "skipped", read.skipped } };
-        if (!read.error.empty()) {
-            result["error"] = read.error;
-        }
-        return result;
     }
 
     /**
@@ -386,97 +237,6 @@ namespace cheats_tools::tool
             lines.push_back({ { "n", line.number }, { "text", line.text } });
         }
         return { { "capturing", capturing }, { "lines", std::move(lines) }, { "last", _console.lines->lastNumber() } };
-    }
-
-    /**
-     * Every stack of the player's inventory with why Remove every item keeps it, and what it would remove and keep, so
-     * the keep rule is checked in the game before anything is removed.
-     */
-    json DevBenchTool::inventory() const
-    {
-        auto list = json::array();
-        std::uint32_t removeStacks = 0;
-        std::uint32_t removeItems = 0;
-        std::uint32_t keepStacks = 0;
-        std::uint32_t keepItems = 0;
-        for (const auto& stack : _items.inventory()) {
-            const bool kept = stack.keep != items::KeepReason::None;
-            (kept ? keepStacks : removeStacks) += 1;
-            (kept ? keepItems : removeItems) += stack.count;
-            list.push_back({ { "name", stack.name },
-                { "plugin", stack.plugin },
-                { "localId", std::format("0x{:X}", stack.localId) },
-                { "type", stack.type },
-                { "count", stack.count },
-                { "worn", stack.worn },
-                { "keep", kept ? json(items::keepReasonId(stack.keep)) : json(nullptr) } });
-        }
-        return { { "stacks", std::move(list) },
-            { "remove", { { "stacks", removeStacks }, { "items", removeItems } } },
-            { "keep", { { "stacks", keepStacks }, { "items", keepItems } } } };
-    }
-
-    /**
-     * The items of a source and a type whose names match a query, in name order, up to a limit. A source or a type the
-     * index does not have throws, and so do items asked for before the game's data is loaded.
-     */
-    json DevBenchTool::items(const json& args) const
-    {
-        const auto index = _items.index();
-        if (!index) {
-            throw std::runtime_error("the items are not read: load a game first");
-        }
-        const auto sourceId = textArg(args, "source", "all");
-        const auto source = index->sourceById(sourceId);
-        if (!source) {
-            throw std::invalid_argument(std::format("no source {}: all, or the file name of a plugin with items", sourceId));
-        }
-        const auto typeId = textArg(args, "type", "all");
-        const auto filter = index->filterById(typeId);
-        if (!filter) {
-            std::string known;
-            for (std::size_t place = 0; place < index->filters().size(); ++place) {
-                known += (place ? ", " : "") + index->filterId(place);
-            }
-            throw std::invalid_argument(std::format("no type {}: {}", typeId, known));
-        }
-        if (args.contains("limit") && !args["limit"].is_number_integer()) {
-            throw std::invalid_argument("limit must be a whole number");
-        }
-        const auto limit = args.contains("limit") ? args["limit"].get<std::int64_t>() : 50;
-        if (limit < 1 || limit > MAX_ITEMS) {
-            throw std::invalid_argument(std::format("limit must be 1 to {}", MAX_ITEMS));
-        }
-        const bool withKeywords = args.contains("keywords") && args["keywords"].is_boolean() && args["keywords"].get<bool>();
-        const bool withSlots = args.contains("slots") && args["slots"].is_boolean() && args["slots"].get<bool>();
-
-        const auto found = index->find(*source, *filter, search::SearchQuery(textArg(args, "query", "")));
-        auto list = json::array();
-        for (std::size_t i = 0; i < found.size() && std::cmp_less(i, limit); ++i) {
-            const auto& entry = index->entries()[found[i]];
-            auto groups = json::array();
-            for (std::size_t group = 0; group < index->groups().size(); ++group) {
-                if ((entry.groups >> group & 1) != 0) {
-                    groups.push_back(index->groups()[group].id);
-                }
-            }
-            json item{ { "name", index->name(found[i]) },
-                { "plugin", index->plugins()[entry.plugin].name },
-                { "localId", std::format("0x{:X}", index->localId(entry)) },
-                { "type", items::itemTypeId(entry.type) },
-                { "groups", std::move(groups) },
-                { "have", _items.inventoryCount(entry.formId) } };
-            if (withKeywords) {
-                item["keywords"] = _items.keywords(entry.formId);
-            }
-            if (withSlots && entry.type == items::ItemType::Armor && _items.armor) {
-                const auto armor = _items.armor(entry.formId);
-                item["slots"] = armor.slots;
-                item["race"] = armor.race;
-            }
-            list.push_back(std::move(item));
-        }
-        return { { "total", found.size() }, { "items", std::move(list) } };
     }
 
     /**

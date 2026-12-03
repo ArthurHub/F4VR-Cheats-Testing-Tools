@@ -7,6 +7,7 @@
 #include "favorites/FavoritesFile.h"
 #include "navigation/Bookmarks.h"
 #include "strings/Strings.h"
+#include "tool/ActionJson.h"
 #include "ui/Pages.h"
 
 namespace
@@ -170,5 +171,35 @@ namespace cheats_tools::areas::favorites
     cheats_tools::favorites::FavoritesRead readFavoritesFile()
     {
         return cheats_tools::favorites::readFavorites(g_favoritesFile);
+    }
+
+    /**
+     * devbench's favorites: the favorites as the file has them, each with whether it can run and why not, as the
+     * Favorites page shows them.
+     */
+    nlohmann::json favoritesQuery(const actions::ActionRegistry& registry, const cheats_tools::favorites::FavoritesRead& read)
+    {
+        using json = nlohmann::json;
+        auto list = json::array();
+        for (std::size_t i = 0; i < read.favorites.size(); ++i) {
+            const auto& favorite = read.favorites[i];
+            auto params = json::object();
+            for (const auto& [name, value] : favorite.params) {
+                params[name] = tool::toJson(value);
+            }
+            const auto why = registry.whyNot(favorite.action, favorite.params);
+            list.push_back({ { "favorite", i + 1 },
+                { "action", favorite.action },
+                { "params", std::move(params) },
+                { "name", favorite.name },
+                { "kept", favorite.kept },
+                { "canRun", why.empty() },
+                { "why", why.empty() ? json() : json(why) } });
+        }
+        json result{ { "favorites", std::move(list) }, { "skipped", read.skipped } };
+        if (!read.error.empty()) {
+            result["error"] = read.error;
+        }
+        return result;
     }
 }

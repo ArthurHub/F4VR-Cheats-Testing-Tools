@@ -18,6 +18,7 @@ namespace cheats_tools::areas::navigation
     public:
         explicit NavigationModule(const ModuleContext& context);
         ui::Area panelArea() const override;
+        void addQueries(tool::DevBenchTool& tool) override;
         void onGameDataLoaded() override;
         void onPanelOpened() override;
         void onSessionLoaded() override;

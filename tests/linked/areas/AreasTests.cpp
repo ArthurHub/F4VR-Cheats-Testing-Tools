@@ -18,6 +18,7 @@
 #include "areas/world/DifficultyActions.h"
 #include "areas/world/WeatherActions.h"
 #include "areas/world/WorldActions.h"
+#include "tool/DevBenchTool.h"
 
 using namespace cheats_tools;
 
@@ -112,6 +113,18 @@ TEST_CASE("Areas: the areas in the order a test session uses them, each with its
                         { "world", { "time", "weather", "difficulty" } },
                         { "actors", { "spawn" } },
                         { "developer", { "session", "console" } } });
+}
+
+TEST_CASE("Areas: the modules add their devbench queries, in the area list's order")
+{
+    Modules made;
+    tool::DevBenchTool tool{ made.registry, made.tracker, made.panel };
+
+    for (const auto& module : made.modules) {
+        module->addQueries(tool);
+    }
+
+    CHECK(tool.queryNames() == std::vector<std::string>{ "favorites", "items", "inventory", "player", "perks", "markers", "position", "world", "weathers", "npcs", "spawned" });
 }
 
 TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch only while the config shows it")

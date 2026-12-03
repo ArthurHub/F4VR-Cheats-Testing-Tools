@@ -4,7 +4,10 @@
 #include "Config.h"
 #include "ItemActions.h"
 #include "ItemKits.h"
+#include "ItemQueries.h"
+#include "ItemScan.h"
 #include "RemoveAll.h"
+#include "tool/DevBenchTool.h"
 
 namespace cheats_tools::areas::items
 {
@@ -69,6 +72,59 @@ namespace cheats_tools::areas::items
     ui::Area ItemsModule::panelArea() const
     {
         return { .id = "items", .pages = { { .id = "browser", .view = _browserView }, { .id = "bulk", .view = _bulkAddsView } } };
+    }
+
+    /**
+     * The items queries: the load order's items as the browser lists them, and the player's inventory with what Remove every item keeps.
+     */
+    void ItemsModule::addQueries(tool::DevBenchTool& tool)
+    {
+        const ItemQueriesHost host{ .index =
+                                        [] {
+                                            return itemIndex();
+                                        },
+            .inventoryCount =
+                [](const std::uint32_t formId) {
+                    return inventoryCount(formId);
+                },
+            .keywords =
+                [](const std::uint32_t formId) {
+                    const auto form = RE::TESForm::GetFormByID(formId);
+                    return form ? keywordIds(*form) : std::vector<std::string>();
+                },
+            .armor =
+                [](const std::uint32_t formId) {
+                    const auto form = RE::TESForm::GetFormByID(formId);
+                    return form ? ArmorFacts{ .slots = bipedSlots(*form), .race = armorRace(*form) } : ArmorFacts();
+                },
+            .inventory =
+                [] {
+                    return playerStacks();
+                } };
+        tool.addQuery({ .name = "items",
+            .summary = "items finds the load order's items, to add one with run items.add",
+            .description = "the load order's items, as the item browser lists them (read on the first call): those of a source and a type whose names "
+                           "match a query, in name order. Answers total (how many match) and items, each its name, plugin and localId (the form "
+                           "items.add takes), type, groups, and have (how many the player has)",
+            .arguments = { { "query", { { "type", "string" }, { "description", "items: words that each start a word of the name; none lists every item" } } },
+                { "source", { { "type", "string" }, { "description", "items: all (the default), or a plugin's file name" } } },
+                { "type",
+                    { { "type", "string" },
+                        { "description", "items: all (the default), a type (weapons, armor, ammo, aid, books, misc, keys) or a group (weapons.energy, aid.chems, ...)" } } },
+                { "limit", { { "type", "integer" }, { "description", "items: the most to list, 50 by default, up to 500" } } },
+                { "keywords", { { "type", "boolean" }, { "description", "items: true adds each item's keywords' editor IDs" } } },
+                { "slots", { { "type", "boolean" }, { "description", "items: true adds each armor's biped slots (30 to 61) and race (its name and form ID)" } } } },
+            .handler = [host](const nlohmann::json& args) {
+                return itemsQuery(host, args);
+            } });
+        tool.addQuery({ .name = "inventory",
+            .summary = "inventory lists the player's stacks and what Remove every item keeps",
+            .description = "every stack of the player's inventory, in its order: name, plugin and localId (the form items.add takes), type (the record's), "
+                           "count, worn, and keep: why Remove every item (items.removeAll) keeps it (pipBoy, quest, notPlayable, holotape, powerArmor), null where it "
+                           "removes it; with the stacks and items it would remove and keep",
+            .handler = [host](const nlohmann::json&) {
+                return inventoryQuery(host);
+            } });
     }
 
     /**

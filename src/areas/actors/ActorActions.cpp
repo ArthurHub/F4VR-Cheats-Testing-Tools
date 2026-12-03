@@ -19,6 +19,7 @@
 #include "items/GameText.h"
 #include "search/Search.h"
 #include "strings/Strings.h"
+#include "tool/QueryArgs.h"
 
 using cheats_tools::actors::Disposition;
 using cheats_tools::actors::NpcEntry;
@@ -45,7 +46,7 @@ namespace
     constexpr int FOE_WAIT_FRAMES = 900;
 
     // devbench's npcs: how many it lists by default, and at most
-    constexpr std::size_t DEFAULT_LIMIT = 50;
+    // the most NPCs one npcs call lists
     constexpr std::size_t MAX_LIMIT = 1000;
 
     /**
@@ -698,25 +699,22 @@ namespace cheats_tools::areas::actors
         if (!index) {
             return { { "loaded", false } };
         }
-        if (args.contains("form") && args["form"].is_string()) {
-            return recordJson(static_cast<std::uint32_t>(std::stoul(args["form"].get<std::string>(), nullptr, 16)));
+        if (const auto form = tool::textArg(args, "form", ""); !form.empty()) {
+            return recordJson(static_cast<std::uint32_t>(std::stoul(form, nullptr, 16)));
         }
-        const auto text = [&](const char* key, const std::string_view fallback) {
-            return args.contains(key) && args[key].is_string() ? args[key].get<std::string>() : std::string(fallback);
-        };
-        const auto sourceId = text("source", cheats_tools::actors::ALL_SOURCE);
+        const auto sourceId = tool::textArg(args, "source", cheats_tools::actors::ALL_SOURCE);
         const auto source = index->sourceById(sourceId);
         if (!source) {
             throw std::invalid_argument(std::format("no source {}: common, all, or a plugin with NPCs", sourceId));
         }
-        const auto typeId = text("type", "all");
+        const auto typeId = tool::textArg(args, "type", "all");
         const auto type = cheats_tools::actors::npcTypeById(typeId);
         if (!type && typeId != "all") {
             throw std::invalid_argument(std::format("no type {}: all, or one of humans, ghouls, superMutants, synths, robots, creatures, other", typeId));
         }
-        const auto query = search::SearchQuery(text("query", ""));
-        const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
-        const bool withKeywords = args.contains("keywords") && args["keywords"].is_boolean() && args["keywords"].get<bool>();
+        const auto query = search::SearchQuery(tool::textArg(args, "query", ""));
+        const auto limit = tool::limitArg(args, MAX_LIMIT);
+        const bool withKeywords = tool::flagArg(args, "keywords");
 
         const auto& entries = index->entries();
         std::size_t names = 0;

@@ -16,6 +16,7 @@
 #include "items/GameText.h"
 #include "navigation/TestCells.h"
 #include "strings/Strings.h"
+#include "tool/QueryArgs.h"
 
 using cheats_tools::areas::fileOf;
 using cheats_tools::areas::formOf;
@@ -40,7 +41,7 @@ namespace
     constexpr std::uint32_t CHANGE_MAP_MARKER_FLAGS = 0x80000000;
 
     // devbench's markers: how many it lists by default, and at most
-    constexpr std::size_t DEFAULT_LIMIT = 50;
+    // the most markers one markers call lists
     constexpr std::size_t MAX_LIMIT = 1000;
 
     bool g_gameDataLoaded = false;
@@ -700,14 +701,13 @@ namespace cheats_tools::areas::navigation
         if (!list || !loadedPlayer()) {
             return { { "loaded", false } };
         }
-        const auto worldspaceId =
-            args.contains("worldspace") && args["worldspace"].is_string() ? args["worldspace"].get<std::string>() : std::string(cheats_tools::navigation::ALL_WORLDSPACES);
+        const auto worldspaceId = tool::textArg(args, "worldspace", cheats_tools::navigation::ALL_WORLDSPACES);
         const auto worldspace = list->worldspaceById(worldspaceId);
         if (!worldspace) {
             throw std::invalid_argument(std::format("no worldspace {}: all, or a worldspace's id as worldspaces lists it", worldspaceId));
         }
-        const auto query = search::SearchQuery(args.contains("query") && args["query"].is_string() ? args["query"].get<std::string>() : std::string());
-        const auto limit = args.contains("limit") && args["limit"].is_number_integer() ? (std::min)(args["limit"].get<std::size_t>(), MAX_LIMIT) : DEFAULT_LIMIT;
+        const auto query = search::SearchQuery(tool::textArg(args, "query", ""));
+        const auto limit = tool::limitArg(args, MAX_LIMIT);
 
         auto worldspaces = json::array();
         for (const auto& world : list->worldspaces()) {
