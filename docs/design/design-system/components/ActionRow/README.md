@@ -8,7 +8,7 @@ A one-shot action: its name, its parameter, and its verb on a button.
 - **The result**, as Mods Config's `ButtonRow`: a mark after the name and the text in the help line (`HelpLine`), nothing written in the row. Done: the info mark, a 2 px `green` circle 17 px across with an `i`, until the result is read: it goes when the ray leaves the row after being on it, so a result that comes back while the ray is on the row is read at once. Refused: the hollow `amber` triangle; failed: the filled `red` one; both stay until the row runs again or the page is left.
 - Persistent: no amber mark, because Reset does not undo it; the result says what changed.
 - Destructive (remove every item, delete a reference): the button is outlined in `red`, and pressing it opens the `ConfirmDialog`.
-- The slot holds the favorite star: a favorite is the action with these parameters, run from Favorites.
+- The slot holds the favorite star: a favorite is the action with these parameters, run from Favorites. It is filled while a favorite has the row's parameters now. A destructive row and a Remove have none; where Remove is a row's second button, the star keeps the row's other action.
 - An action on a target does not keep its target: run from Favorites or by Rerun, it acts on what is picked now, and is disabled while nothing is picked.
 - An action that cannot run here (no target picked, a plugin not loaded, a teleport that needs the ray) is disabled, and the help line says what it needs: "Pick a target first." Nothing is written in the row.
 - Nothing else goes after the name but marks and tags: how many are in the inventory, the plugin, what the action does in more words, all in the help line.

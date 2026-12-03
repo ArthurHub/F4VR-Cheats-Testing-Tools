@@ -224,7 +224,7 @@ The mod knows what it created and what it changed in this session, so a test can
 | --- | --- | --- | --- |
 | Spawn registry | Every reference the mod spawned in this session, with its base record, where it was placed and how; on the front page, a row per spawn | New | 6 ✓ |
 | Remove spawned | Remove one spawn from the front page, or every one with devbench; one reference with the target actions (15) | New | 6 ✓ |
-| Reset | Every temporary change off: the cheats, the overrides released ([classes](#operation-classes)) | New | 8 |
+| Reset | Every temporary change off: the cheats, the overrides released ([classes](#operation-classes)) | New | 8 ✓ |
 | Save first | A named save made from the panel, and offered in the confirmation of a destructive action: the way back from what Reset does not undo. Named after the action and the time, so one does not overwrite another; disabled in Survival | New | 3 ✓ |
 | Checkpoints | The named saves, listed and loaded from the panel. A test is set up by hand once and saved; loading the save starts it again, and is its cleanup | New | 10 |
 
@@ -243,9 +243,9 @@ They apply across every area, as one system each, and each runs the [actions](#a
 
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
-| Favorites | Any action with its parameters, kept to run again: a weapon to add, a spawn, a weather, a place, a cheat. A value is no favorite. By area, with the actions on a target apart. Kept in the mod's own file, `Favorites.toml` under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
+| Favorites | Any action with its parameters, kept to run again: a weapon to add, a spawn, a weather, a place, a cheat, a perk at a rank. A value, a destructive action or a Remove is no favorite. By area, with the actions on a target apart. Kept in the mod's own file, `Favorites.toml` under `Mods_Config`, each form by plugin name and local form ID, so a load-order change keeps them | New | 8 |
 | Search | The panel's one search, the area list's header, as Mods Config FO4 VR's. It finds every row's name and every list's entries (items, NPCs, map markers, perks, weathers, quests): the area list keeps the pages with a match, each with how many. Pages have no search field of their own. A list joins the search when its page's milestone ships | New, MX | 1
-| Last action | The last action with its parameters, on the front page, with Rerun and its result in the help line: the last press of an action row's button that is not a switch, a value, a Remove or a destructive action. Only the last one is kept: favorites are for actions to keep | New | 8 |
+| Last action | The last action with its parameters, on the front page, with Rerun and its result in the help line: the last run, from a row, a favorite or devbench, of an action that is not a switch, a value, a Remove or a destructive action, whatever its result. Only the last one is kept: favorites are for actions to keep | New | 8 |
 | Missing content | A favorite or bookmark whose plugin or record is missing is disabled and says which | New | 5 ✓, 8 |
 | Localization | Every string the panel shows goes through one lookup, so translation files can be added without touching the pages. The file format and the fonts are Mods Config FO4 VR's. Names from the game data come from the game, in its own language | FCM, MX | 1 ✓; the files when asked for |
 
