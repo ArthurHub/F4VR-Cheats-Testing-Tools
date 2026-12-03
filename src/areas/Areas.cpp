@@ -47,7 +47,8 @@ namespace cheats_tools::areas
     /**
      * The panel's areas and pages, in the design's order, as the shipped milestones and the config have them: an area or
      * page whose milestone has not shipped is left out. Built again as the config changes, so a row the config shows,
-     * as the test switch, comes and goes. Favorites is first, an area of one page, its view. Items » Browser, Items » Bulk adds and Developer » Console are views, each
+     * as the test switch, comes and goes. The areas come in the order a test session uses them: Favorites, Items,
+     * Player, Navigation, World, Actors, Developer. Favorites is first, an area of one page, its view. Items » Browser, Items » Bulk adds and Developer » Console are views, each
      * left out without one, as Player » Perks, Actors » Spawn and Navigation's Map markers, Bookmarks and Test cells. Player » Cheats is the cheats' switches and Player » Character the
      * player's values, each in the design's sections, and World » Time the date and time, then the time's flow, before World » Weather where it has its view, and World » Difficulty last, its values with no section, the difficulty's own damage under its row and the damage with the multipliers under theirs.
      */
@@ -55,7 +56,7 @@ namespace cheats_tools::areas
     {
         std::vector<ui::Area> areas;
         if (views.favorites) {
-            areas.push_back({ .id = "favorites", .pages = { { .id = "favorites", .view = views.favorites } } });
+            areas.push_back({ .id = "favorites", .pages = { { .id = "favorites", .view = views.favorites } }, .onePage = true });
         }
         const auto cheat = [](const char* id, const char* section) {
             return ui::PageRow{ .actionId = id, .kind = ui::RowKind::Switch, .section = section };
@@ -63,6 +64,17 @@ namespace cheats_tools::areas
         const auto value = [](const char* id, const char* section) {
             return ui::PageRow{ .actionId = id, .kind = ui::RowKind::Value, .section = section };
         };
+        std::vector<ui::Page> itemPages;
+        if (views.itemBrowser) {
+            itemPages.push_back({ .id = "browser", .view = views.itemBrowser });
+        }
+        if (views.bulkAdds) {
+            itemPages.push_back({ .id = "bulk", .view = views.bulkAdds });
+        }
+        if (!itemPages.empty()) {
+            areas.push_back({ .id = "items", .pages = std::move(itemPages) });
+        }
+
         std::vector<ui::PageRow> characterRows{ value(player::HEALTH, "condition"),
             value(player::AP, "condition"),
             value(player::RADIATION, "condition"),
@@ -93,19 +105,18 @@ namespace cheats_tools::areas
         }
         areas.push_back({ .id = "player", .pages = std::move(playerPages) });
 
-        std::vector<ui::Page> itemPages;
-        if (views.itemBrowser) {
-            itemPages.push_back({ .id = "browser", .view = views.itemBrowser });
+        std::vector<ui::Page> navigationPages;
+        if (views.markers) {
+            navigationPages.push_back({ .id = "markers", .view = views.markers });
         }
-        if (views.bulkAdds) {
-            itemPages.push_back({ .id = "bulk", .view = views.bulkAdds });
+        if (views.bookmarks) {
+            navigationPages.push_back({ .id = "bookmarks", .view = views.bookmarks });
         }
-        if (!itemPages.empty()) {
-            areas.push_back({ .id = "items", .pages = std::move(itemPages) });
+        if (views.testCells) {
+            navigationPages.push_back({ .id = "testCells", .view = views.testCells });
         }
-
-        if (views.npcSpawn) {
-            areas.push_back({ .id = "actors", .pages = { { .id = "spawn", .view = views.npcSpawn } } });
+        if (!navigationPages.empty()) {
+            areas.push_back({ .id = "navigation", .pages = std::move(navigationPages) });
         }
 
         areas.push_back({ .id = "world",
@@ -126,18 +137,8 @@ namespace cheats_tools::areas
         takenRow.note = world::damageNote;
         areas.back().pages.push_back({ .id = "difficulty", .rows = { std::move(difficultyRow), value(world::DAMAGE_DEALT, ""), std::move(takenRow) } });
 
-        std::vector<ui::Page> navigationPages;
-        if (views.markers) {
-            navigationPages.push_back({ .id = "markers", .view = views.markers });
-        }
-        if (views.bookmarks) {
-            navigationPages.push_back({ .id = "bookmarks", .view = views.bookmarks });
-        }
-        if (views.testCells) {
-            navigationPages.push_back({ .id = "testCells", .view = views.testCells });
-        }
-        if (!navigationPages.empty()) {
-            areas.push_back({ .id = "navigation", .pages = std::move(navigationPages) });
+        if (views.npcSpawn) {
+            areas.push_back({ .id = "actors", .pages = { { .id = "spawn", .view = views.npcSpawn } } });
         }
 
         std::vector<ui::PageRow> sessionRows{ { .actionId = developer::WHERE_AM_I }, { .actionId = developer::SAVE } };

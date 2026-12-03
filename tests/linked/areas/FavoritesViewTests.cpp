@@ -108,7 +108,7 @@ namespace
                         [this](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                             panel.runRow(id, params, std::move(onResult));
                         } });
-            panel.setAreas({ { .id = "favorites", .pages = { { .id = "favorites", .view = view } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+            panel.setAreas({ { .id = "favorites", .pages = { { .id = "favorites", .view = view } }, .onePage = true }, { .id = "developer", .pages = { { .id = "session" } } } });
             panel.openPage(0, 0);
             drawFrames(panel, 2);
         }
@@ -155,15 +155,15 @@ TEST_CASE("FavoritesView: the favorites by the area of their action, in the area
 {
     TestSetup setup;
 
-    // Player, Items, then Navigation, whatever the file's order
-    const auto player = targetAt(ROW, "section:player");
+    // Items, Player, then Navigation, whatever the file's order
     const auto items = targetAt(ROW, "section:items");
+    const auto player = targetAt(ROW, "section:player");
     const auto navigation = targetAt(ROW, "section:navigation");
-    REQUIRE(player);
     REQUIRE(items);
+    REQUIRE(player);
     REQUIRE(navigation);
-    CHECK(player->y < items->y);
-    CHECK(items->y < navigation->y);
+    CHECK(items->y < player->y);
+    CHECK(player->y < navigation->y);
     CHECK(targetAt(ROW, FavoritesView::rowKey(1))->y < targetAt(ROW, FavoritesView::rowKey(3))->y);
 
     pressTarget(setup.panel, ROW, "section:items");

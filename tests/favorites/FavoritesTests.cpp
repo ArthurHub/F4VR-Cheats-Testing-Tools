@@ -81,10 +81,10 @@ TEST_CASE("Favorites: by the area of their action, in the area list's order, eac
 
     const auto sections = favoriteSections(favorites);
     REQUIRE(sections.size() == 5);
-    CHECK(sections[0].area == "player");
-    CHECK(sections[0].favorites == std::vector<std::size_t>{ 2 });
-    CHECK(sections[1].area == "items");
-    CHECK(sections[1].favorites == std::vector<std::size_t>{ 1, 5 });
+    CHECK(sections[0].area == "items");
+    CHECK(sections[0].favorites == std::vector<std::size_t>{ 1, 5 });
+    CHECK(sections[1].area == "player");
+    CHECK(sections[1].favorites == std::vector<std::size_t>{ 2 });
     CHECK(sections[2].area == "navigation");
     CHECK(sections[3].area == "developer");
     CHECK(sections[3].favorites == std::vector<std::size_t>{ 3 });

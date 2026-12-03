@@ -52,12 +52,14 @@ namespace cheats_tools::ui
 
     /**
      * An area of the area list, with its pages in order. An area or page whose milestone has not shipped is not in the
-     * list at all, so every area has at least one page.
+     * list at all, so every area has at least one page. An area of one page (Favorites) is itself the page: no arrow
+     * and no page crumb. Any other area keeps its arrow and page crumb while only one of its pages has shipped.
      */
     struct Area
     {
         std::string id;
         std::vector<Page> pages;
+        bool onePage = false;
     };
 
     // The keys of the panel's strings for an area, a page and an action: the name, and the help after `.help`

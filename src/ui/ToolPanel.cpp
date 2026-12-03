@@ -184,8 +184,8 @@ namespace cheats_tools::ui
 
     /**
      * The breadcrumbs, `CHEATS & TOOLS » <area> » <page>`, and Minimize and Close. The first crumb opens the front
-     * page and is the selected one while it is open; an area's crumb opens its first page, and an area with one page has
-     * no page crumb. A press on Minimize or Close calls the host's.
+     * page and is the selected one while it is open; an area's crumb opens its first page, and an area of one page
+     * (Favorites) has no page crumb. A press on Minimize or Close calls the host's.
      */
     ToolPanel::Drawn ToolPanel::drawTitleBar()
     {
@@ -196,7 +196,7 @@ namespace cheats_tools::ui
             crumbs.push_back({ .text = texts[0], .look = controls::CrumbLook::Selected });
         } else {
             const auto& area = _areas[*selection.area];
-            const bool hasPageCrumb = area.pages.size() > 1;
+            const bool hasPageCrumb = !area.onePage;
             texts.push_back(g_strings.get(areaKey(area)));
             if (hasPageCrumb) {
                 texts.push_back(g_strings.get(pageKey(area, area.pages[selection.page])));
@@ -233,9 +233,10 @@ namespace cheats_tools::ui
 
     /**
      * The area list: the search field as its header, then a row for each area, and under the open one the rows of its
-     * pages, as Mods Config's tree. An area with one page has no arrow and is itself the selected row. A row whose page
-     * has something on has the amber dot and how many, as has a closed area for all its pages. While the search has a
-     * query, it has only the areas and pages with a match, each expanded and with how many, the matches underlined.
+     * pages, as Mods Config's tree. An area of one page (Favorites) has no arrow and is itself the selected row. A row
+     * whose page has something on has the amber dot, with no count, as has a closed area for any of its pages. While the
+     * search has a query, it has only the areas and pages with a match, each expanded and with how many, the matches
+     * underlined.
      */
     ToolPanel::Drawn ToolPanel::drawAreaList(const float height)
     {
@@ -314,7 +315,7 @@ namespace cheats_tools::ui
         const auto& selection = _navigation.selection();
         const auto& area = _areas[areaPlace];
         const bool open = selection.area == areaPlace;
-        const bool hasPages = area.pages.size() > 1;
+        const bool hasPages = !area.onePage;
         const bool expanded = hasPages && (found || open);
         std::size_t onInArea = 0;
         if (!expanded) {
@@ -334,7 +335,7 @@ namespace cheats_tools::ui
                                                .show = _pageChanged && open && !hasPages,
                                                .dot = onInArea > 0,
                                                .found = nameFound,
-                                               .count = found && !hasPages ? found->count : onInArea },
+                                               .count = found && !hasPages ? found->count : 0 },
             rowWidth);
         controls::targets().add(AREA_TARGET, area.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
         if (row.pressed) {
@@ -357,7 +358,7 @@ namespace cheats_tools::ui
                                                        .show = _pageChanged && open && selection.page == pagePlace,
                                                        .dot = pageOn > 0,
                                                        .found = pageFound,
-                                                       .count = found ? found->pages[place].count() : pageOn },
+                                                       .count = found ? found->pages[place].count() : 0 },
                 rowWidth);
             controls::targets().add(PAGE_TARGET, area.id + "." + page.id, ImRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()));
             if (pageRow.pressed) {

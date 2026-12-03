@@ -789,12 +789,12 @@ TEST_CASE("Panel render: Favorites, God mode on, World folded, the ray on Gauss 
                 [&panel](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                     panel.runRow(id, params, std::move(onResult));
                 } });
-    panel.setAreas({ { .id = "favorites", .pages = { { .id = "favorites", .view = view } } },
-        { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode", .kind = ui::RowKind::Switch } } }, { .id = "character" } } },
+    panel.setAreas({ { .id = "favorites", .pages = { { .id = "favorites", .view = view } }, .onePage = true },
         { .id = "items", .pages = { { .id = "browser" }, { .id = "bulk" } } },
-        { .id = "actors", .pages = { { .id = "spawn" } } },
-        { .id = "world", .pages = { { .id = "time" }, { .id = "weather" } } },
+        { .id = "player", .pages = { { .id = "cheats", .rows = { { .actionId = "player.godMode", .kind = ui::RowKind::Switch } } }, { .id = "character" } } },
         { .id = "navigation", .pages = { { .id = "markers" }, { .id = "bookmarks" } } },
+        { .id = "world", .pages = { { .id = "time" }, { .id = "weather" } } },
+        { .id = "actors", .pages = { { .id = "spawn" } } },
         { .id = "developer", .pages = { { .id = "session" }, { .id = "console" } } } });
     registry.run("player.godMode", { { "on", true } });
     panel.openPage(0, 0);

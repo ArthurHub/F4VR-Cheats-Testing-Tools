@@ -49,7 +49,7 @@ TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch onl
     g_config.showTestSwitch = false;
 }
 
-TEST_CASE("Areas: Player comes first, its Cheats page the cheats' switches in their sections")
+TEST_CASE("Areas: Player comes first without the views, its Cheats page the cheats' switches in their sections")
 {
     const auto shown = areas::panelAreas({});
     REQUIRE(shown[0].id == "player");
@@ -120,7 +120,7 @@ TEST_CASE("Areas: Player has its Perks page last where it has its view")
     CHECK(shown[0].pages[2].view == view);
 }
 
-TEST_CASE("Areas: Navigation comes after Items and World and before Developer, its Map markers and Test cells pages where it has their views")
+TEST_CASE("Areas: Navigation comes after Items and Player and before World, its Map markers and Test cells pages where it has their views")
 {
     struct EmptyView : ui::PageView
     {
@@ -134,19 +134,44 @@ TEST_CASE("Areas: Navigation comes after Items and World and before Developer, i
     const auto shown = areas::panelAreas({ .itemBrowser = view, .markers = view, .bookmarks = view, .testCells = view });
 
     REQUIRE(shown.size() == 5);
-    CHECK(shown[1].id == "items");
-    CHECK(shown[2].id == "world");
-    CHECK(shown[3].id == "navigation");
-    REQUIRE(shown[3].pages.size() == 3);
-    CHECK(shown[3].pages[0].id == "markers");
-    CHECK(shown[3].pages[0].view == view);
-    CHECK(shown[3].pages[1].id == "bookmarks");
-    CHECK(shown[3].pages[2].id == "testCells");
+    CHECK(shown[0].id == "items");
+    CHECK(shown[1].id == "player");
+    CHECK(shown[2].id == "navigation");
+    REQUIRE(shown[2].pages.size() == 3);
+    CHECK(shown[2].pages[0].id == "markers");
+    CHECK(shown[2].pages[0].view == view);
+    CHECK(shown[2].pages[1].id == "bookmarks");
+    CHECK(shown[2].pages[2].id == "testCells");
+    CHECK(shown[3].id == "world");
     CHECK(shown[4].id == "developer");
     CHECK(areas::panelAreas({}).size() == 3);
 }
 
-TEST_CASE("Areas: Actors comes after Items and before World, with its Spawn page where it has its view")
+TEST_CASE("Areas: the areas in the order a test session uses them: Favorites, Items, Player, Navigation, World, Actors, Developer")
+{
+    struct EmptyView : ui::PageView
+    {
+        std::optional<ui::PointedRow> draw(float, float) override
+        {
+            return std::nullopt;
+        }
+    };
+
+    const std::shared_ptr<ui::PageView> view = std::make_shared<EmptyView>();
+    const auto shown = areas::panelAreas({ .favorites = view, .itemBrowser = view, .npcSpawn = view, .markers = view });
+
+    std::vector<std::string> ids;
+    for (const auto& area : shown) {
+        ids.push_back(area.id);
+    }
+    CHECK(ids == std::vector<std::string>{ "favorites", "items", "player", "navigation", "world", "actors", "developer" });
+    // Favorites alone is an area of one page; Actors keeps its pages with only Spawn shipped
+    for (const auto& area : shown) {
+        CHECK(area.onePage == (area.id == "favorites"));
+    }
+}
+
+TEST_CASE("Areas: Actors comes after World and before Developer, with its Spawn page where it has its view")
 {
     struct EmptyView : ui::PageView
     {
@@ -160,13 +185,12 @@ TEST_CASE("Areas: Actors comes after Items and before World, with its Spawn page
     const auto shown = areas::panelAreas({ .itemBrowser = view, .npcSpawn = view, .markers = view });
 
     REQUIRE(shown.size() == 6);
-    CHECK(shown[1].id == "items");
-    CHECK(shown[2].id == "actors");
-    REQUIRE(shown[2].pages.size() == 1);
-    CHECK(shown[2].pages[0].id == "spawn");
-    CHECK(shown[2].pages[0].view == view);
     CHECK(shown[3].id == "world");
-    CHECK(shown[4].id == "navigation");
+    CHECK(shown[4].id == "actors");
+    REQUIRE(shown[4].pages.size() == 1);
+    CHECK(shown[4].pages[0].id == "spawn");
+    CHECK(shown[4].pages[0].view == view);
+    CHECK(shown[5].id == "developer");
 }
 
 TEST_CASE("Areas: World's Time page has the date and time, then Freeze and the timescale")
