@@ -225,6 +225,19 @@ TEST_CASE("MapMarkersView: Filter lists the markers enabled, discovered or visit
     CHECK(setup.shownNames() == std::vector<std::string>{ "Nakano Residence" });
 }
 
+TEST_CASE("MapMarkersView: searched while it is shown, its filters stay, and the empty list counts the markers of every worldspace")
+{
+    TestSetup setup;
+    setup.view->setFilter(3);
+    drawFrames(setup.panel, 2);
+
+    setup.panel.setSearchQuery("nakano");
+    drawFrames(setup.panel, 2);
+    CHECK(setup.view->filter() == 3);
+    CHECK(setup.shownNames().empty());
+    CHECK(setup.view->matchesElsewhere() == 1);
+}
+
 TEST_CASE("MapMarkersView: the panel's search counts the markers it finds, and opening the page shows them from every worldspace")
 {
     TestSetup setup;

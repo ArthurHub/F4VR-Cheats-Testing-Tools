@@ -69,6 +69,12 @@ namespace cheats_tools::areas::actors
         }
 
         // the places of the NPCs the list shows, as it last took them, each once
+        // how many entries the search finds with every filter at All, while the filters chosen find none; 0 otherwise
+        [[nodiscard]] std::size_t matchesElsewhere() const
+        {
+            return _matchesElsewhere;
+        }
+
         [[nodiscard]] const std::vector<std::size_t>& shownNpcs() const
         {
             return _shown;
@@ -114,6 +120,9 @@ namespace cheats_tools::areas::actors
         std::vector<std::string> _typeCounts;
         std::vector<std::size_t> _typePlaces;
         const cheats_tools::actors::NpcIndex* _shownIndex = nullptr;
+        // how many entries the search finds with every filter at All while the filters chosen find none, which the empty
+        // list tells, as the area list counts them
+        std::size_t _matchesElsewhere = 0;
         std::uint32_t _shownRevision = 0;
 
         // each NPC's amount, by its place among the stops, kept for the session; a row not moved is at 1

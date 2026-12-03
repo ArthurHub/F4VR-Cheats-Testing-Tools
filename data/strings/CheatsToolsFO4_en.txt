@@ -215,6 +215,7 @@ $items.row.sameName	{} more items share this name (disable in config).
 $items.notReadYet	The items are read once a game is loaded.
 $items.nothingHere	This plugin has no items of this type.
 $items.nothingMatches	Nothing here matches the search. From All plugins searches every plugin.
+$items.matchesElsewhere	{} items match the search with every plugin and type, none with this From and Type. Press Browser in the area list to show them.
 $action.items.addEach	Add each
 $action.items.addEach.help	Adds an amount of every item the item browser lists for a source, a type and a search.
 $action.items.addEach.button	Add {} each
@@ -580,6 +581,7 @@ $testCell.TestCory01.help	Nuka-World's rides and arcade: the Nukacade games, a F
 $markers.notReadYet	The map markers are read once a game is loaded.
 $markers.none	No map marker here passes the filter.
 $markers.nothingMatches	No map marker here matches the search and the filter. From All worldspaces searches every worldspace.
+$markers.matchesElsewhere	{} map markers match the search in every worldspace with no filter, none with this From and Filter. Press Map markers in the area list to show them.
 $markers.filters.help	From and Filter. A press folds them, so more of the list fits.
 $markers.filters.helpFolded	From and Filter, folded. A press opens them.
 $markers.from	From
@@ -740,6 +742,7 @@ $page.actors.spawn.help	Any NPC of the load order, the Common NPCs first, spawne
 $actors.notReadYet	The NPCs are read once a game is loaded.
 $actors.nothingHere	This source has no NPCs of this type.
 $actors.nothingMatches	Nothing here matches the search. From All plugins searches every plugin.
+$actors.matchesElsewhere	{} NPCs match the search with every plugin and type, none with this From and Type. Press Spawn in the area list to show them.
 $actors.from	From
 $actors.from.help	Where the NPCs come from: the Common NPCs (CommonNpcs.toml, yours to extend), every plugin, or one plugin. This one has {} NPCs.
 $actors.source.common	Common NPCs

@@ -237,6 +237,20 @@ TEST_CASE("NpcSpawnView: the panel's search counts the NPCs of every plugin, and
     CHECK(setup.reloads > reloads);
 }
 
+TEST_CASE("NpcSpawnView: searched while it is shown, its filters stay, and the empty list counts the NPCs of every plugin and type")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setType(NpcType::Creatures);
+    drawFrames(setup.panel, 2);
+
+    setup.panel.setSearchQuery("raider");
+    drawFrames(setup.panel, 2);
+    CHECK(setup.view->source() == 0);
+    CHECK(setup.shownNames().empty());
+    CHECK(setup.view->matchesElsewhere() == 1);
+}
+
 TEST_CASE("NpcSpawnView: before the game's data is loaded, it lists nothing")
 {
     TestSetup setup;

@@ -135,7 +135,8 @@ namespace cheats_tools::areas::items
             { .id = "ItemRows",
                 .size = ImVec2(listWidth, std::max(rowStep, height - (listTop - pos.y))),
                 .headingHelp = "items.section",
-                .empty = g_strings.get(_list.query().empty() ? "items.nothingHere" : "items.nothingMatches"),
+                .empty = _matchesElsewhere > 0 ? g_strings.format("items.matchesElsewhere", _matchesElsewhere)
+                                               : g_strings.get(_list.query().empty() ? "items.nothingHere" : "items.nothingMatches"),
                 .pinned = typed,
                 .drawRow = [&](const std::size_t section, const std::size_t row, float) {
                     return drawItem(*index, section, _sections[section].items[row]);
@@ -231,6 +232,7 @@ namespace cheats_tools::areas::items
             sections.push_back({ .id = section.key, .name = section.name, .count = section.count, .rows = section.items.size(), .depth = section.depth });
         }
         _list.setSections(std::move(sections), _sections.size() > 1 ? ui::Headings::Folding : ui::Headings::Plain);
+        _matchesElsewhere = _shown.empty() && !_list.query().empty() ? index.find(0, 0, _list.query()).size() : 0;
 
         _sourceNames.clear();
         _sourceCounts.clear();

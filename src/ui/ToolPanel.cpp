@@ -259,7 +259,7 @@ namespace cheats_tools::ui
         }
         controls::endNavPane();
         if (pressed) {
-            _pressActed = openPage(pressed->first, pressed->second) || _pressActed;
+            _pressActed = openPage(pressed->first, pressed->second) || showSearchedPageAgain(pressed->first, pressed->second) || _pressActed;
         }
         return drawn;
     }
@@ -983,6 +983,21 @@ namespace cheats_tools::ui
     bool ToolPanel::openPage(const std::size_t area, const std::size_t page)
     {
         if (!_navigation.openPage(_areas, area, page)) {
+            return false;
+        }
+        pageShown();
+        return true;
+    }
+
+    /**
+     * A press on the page already shown, in the search's results: the page is shown again, as if just opened, so a view
+     * takes the search as one opening it does (Items » Browser sets From and Type to All, as the area list counted).
+     * Nothing outside a search, where the press is on the page the panel shows. Returns whether it was shown again.
+     */
+    bool ToolPanel::showSearchedPageAgain(const std::size_t area, const std::size_t page)
+    {
+        const auto& selection = _navigation.selection();
+        if (_searchQuery.empty() || selection.isFrontPage() || *selection.area != area || selection.page != page) {
             return false;
         }
         pageShown();

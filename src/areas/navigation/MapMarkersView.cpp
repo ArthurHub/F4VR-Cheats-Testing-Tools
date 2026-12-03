@@ -82,7 +82,8 @@ namespace cheats_tools::areas::navigation
             { .id = "MarkerRows",
                 .size = ImVec2(listWidth, (std::max)(rowStep, height - (listTop - pos.y))),
                 .headingHelp = "markers.section",
-                .empty = g_strings.get(_list.query().empty() ? "markers.none" : "markers.nothingMatches"),
+                .empty = _matchesElsewhere > 0 ? g_strings.format("markers.matchesElsewhere", _matchesElsewhere)
+                                               : g_strings.get(_list.query().empty() ? "markers.none" : "markers.nothingMatches"),
                 .drawRow = [&](const std::size_t section, const std::size_t row, float) {
                     return drawMarker(*list, _sections[section].markers[row]);
                 } });
@@ -176,6 +177,7 @@ namespace cheats_tools::areas::navigation
             sections.push_back({ .id = worldspace.id, .name = worldspace.name, .count = section.markers.size(), .rows = section.markers.size() });
         }
         _list.setSections(std::move(sections), _from == 0 ? ui::Headings::Folding : ui::Headings::None);
+        _matchesElsewhere = _shown.empty() && !_list.query().empty() ? list.find(std::nullopt, _list.query()).size() : 0;
 
         _fromNames = { g_strings.get("markers.source.all") };
         _fromCounts = { std::to_string(list.markers().size()) };

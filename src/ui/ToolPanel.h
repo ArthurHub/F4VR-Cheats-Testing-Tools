@@ -172,6 +172,7 @@ namespace cheats_tools::ui
         std::size_t onCount(const Page& page) const;
         std::optional<std::pair<const Area*, const Page*>> pageOf(const std::string& actionId) const;
         void pageShown();
+        bool showSearchedPageAgain(std::size_t area, std::size_t page);
 
         actions::ActionRegistry& _registry;
         actions::SessionTracker& _tracker;

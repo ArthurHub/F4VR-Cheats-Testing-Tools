@@ -188,6 +188,48 @@ TEST_CASE("ItemBrowserView: the panel's search counts the items it finds, and op
     CHECK(setup.shownNames() == std::vector<std::string>{ "Hunting Rifle", "Laser Rifle" });
 }
 
+TEST_CASE("ItemBrowserView: searched while it is shown, a press on its page in the results shows every plugin and type")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setSource(*setup.index.sourceById("MyMod.esp"));
+    setup.view->setFilter(*setup.index.filterById("aid.chems"));
+    drawFrames(setup.panel, 2);
+
+    setup.panel.setSearchQuery("rifle");
+    drawFrames(setup.panel, 2);
+    // the press shows the page again, as a press on another page shows that one
+    CHECK(test_panel::pressTarget(setup.panel, "page", "items.browser"));
+    drawFrames(setup.panel, 2);
+
+    CHECK(setup.view->source() == 0);
+    CHECK(setup.view->filter() == 0);
+    CHECK(setup.shownNames() == std::vector<std::string>{ "Hunting Rifle", "Laser Rifle" });
+}
+
+TEST_CASE("ItemBrowserView: searched while it is shown, its filters stay, and the empty list counts the items every plugin and type have")
+{
+    TestSetup setup;
+    setup.panel.openPage(0, 0);
+    setup.view->setFilter(*setup.index.filterById("aid.chems"));
+    drawFrames(setup.panel, 2);
+
+    setup.panel.setSearchQuery("rifle");
+    drawFrames(setup.panel, 2);
+    CHECK(setup.view->filter() == *setup.index.filterById("aid.chems"));
+    CHECK(setup.shownNames().empty());
+    CHECK(setup.view->matchesElsewhere() == 2);
+
+    // a search nothing finds anywhere, and one the filters find, count nothing elsewhere
+    setup.panel.setSearchQuery("nothing like it");
+    drawFrames(setup.panel, 2);
+    CHECK(setup.view->matchesElsewhere() == 0);
+    setup.view->setFilter(0);
+    setup.panel.setSearchQuery("rifle");
+    drawFrames(setup.panel, 2);
+    CHECK(setup.view->matchesElsewhere() == 0);
+}
+
 TEST_CASE("ItemBrowserView: a press on Add adds the slider's amount of the item")
 {
     TestSetup setup;

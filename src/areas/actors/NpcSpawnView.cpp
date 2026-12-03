@@ -97,7 +97,8 @@ namespace cheats_tools::areas::actors
             { .id = "NpcRows",
                 .size = ImVec2(listWidth, std::max(rowStep, height - (listTop - pos.y))),
                 .headingHelp = "actors.section",
-                .empty = g_strings.get(_list.query().empty() ? "actors.nothingHere" : "actors.nothingMatches"),
+                .empty = _matchesElsewhere > 0 ? g_strings.format("actors.matchesElsewhere", _matchesElsewhere)
+                                               : g_strings.get(_list.query().empty() ? "actors.nothingHere" : "actors.nothingMatches"),
                 .drawRow = [&](const std::size_t section, const std::size_t row, float) {
                     return drawNpc(*index, _sections[section].npcs[row]);
                 } });
@@ -211,6 +212,7 @@ namespace cheats_tools::areas::actors
             sections.push_back({ .id = section.key, .name = section.name, .count = section.npcs.size(), .rows = section.npcs.size() });
         }
         _list.setSections(std::move(sections), _sections.size() > 1 ? ui::Headings::Folding : ui::Headings::Plain);
+        _matchesElsewhere = _sections.empty() && !_list.query().empty() ? index.find(ALL_PLUGINS, std::nullopt, _list.query()).size() : 0;
 
         _sourceNames.clear();
         _sourceCounts.clear();

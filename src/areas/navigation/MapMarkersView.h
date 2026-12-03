@@ -64,6 +64,12 @@ namespace cheats_tools::areas::navigation
         }
 
         // the places of the markers the list shows, in its order, as it last took them
+        // how many entries the search finds with every filter at All, while the filters chosen find none; 0 otherwise
+        [[nodiscard]] std::size_t matchesElsewhere() const
+        {
+            return _matchesElsewhere;
+        }
+
         [[nodiscard]] const std::vector<std::size_t>& shownMarkers() const
         {
             return _shown;
@@ -101,6 +107,9 @@ namespace cheats_tools::areas::navigation
         std::vector<std::string> _filterNames;
         std::vector<std::string> _filterCounts;
         const cheats_tools::navigation::MarkerList* _shownList = nullptr;
+        // how many entries the search finds with every filter at All while the filters chosen find none, which the empty
+        // list tells, as the area list counts them
+        std::size_t _matchesElsewhere = 0;
 
         // whether the filters are folded, kept for the session
         bool _filtersFolded = false;

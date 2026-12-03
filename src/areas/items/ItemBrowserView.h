@@ -81,6 +81,12 @@ namespace cheats_tools::areas::items
         }
 
         // the places of the items the list shows, as it last drew them
+        // how many entries the search finds with every filter at All, while the filters chosen find none; 0 otherwise
+        [[nodiscard]] std::size_t matchesElsewhere() const
+        {
+            return _matchesElsewhere;
+        }
+
         [[nodiscard]] const std::vector<std::size_t>& shownItems() const
         {
             return _shown;
@@ -133,6 +139,9 @@ namespace cheats_tools::areas::items
         // the places of the types and groups the Type list shows: those the source has items of, and the chosen one
         std::vector<std::size_t> _filterPlaces;
         const cheats_tools::items::ItemIndex* _shownIndex = nullptr;
+        // how many entries the search finds with every filter at All while the filters chosen find none, which the empty
+        // list tells, as the area list counts them
+        std::size_t _matchesElsewhere = 0;
         std::uint32_t _shownRevision = 0;
 
         // each row's amount, by its place among the stops, kept for the session; a row not moved is at the first
