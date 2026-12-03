@@ -44,8 +44,7 @@ namespace
                 return described;
             }
         }
-        const auto key = cheats_tools::ui::actionKey(action.id);
-        return g_strings.has(key) ? g_strings.get(key) : action.id;
+        return cheats_tools::ui::actionName(action.id);
     }
 
     /**

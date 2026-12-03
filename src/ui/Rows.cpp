@@ -6,6 +6,8 @@
 
 #include "imgui/controls/Frames.h"
 #include "imgui/controls/Icons.h"
+#include "imgui/controls/Labelled.h"
+#include "imgui/controls/Rows.h"
 #include "imgui/controls/Targets.h"
 #include "strings/Strings.h"
 
@@ -93,5 +95,34 @@ namespace cheats_tools::ui
         const auto& star = g_pointedStar;
         const auto help = star.pressedKey == star.key && !star.result.empty() ? star.result : strings::g_strings.get(star.kept ? "row.favorite.helpKept" : "row.favorite.help");
         return { .text = strings::g_strings.get("row.favorite"), .help = help };
+    }
+
+    /**
+     * Draws a switch row at the cursor, in the content's row width, its star in the slot where it has a favorite.
+     */
+    SwitchDrawn drawSwitchRow(const SwitchRow& row)
+    {
+        namespace controls = f4cf::imgui::controls;
+        const auto rowPos = ImGui::GetCursorScreenPos();
+        bool flipped = row.on;
+        const auto offText = strings::g_strings.get("row.off");
+        const auto onText = strings::g_strings.get("row.on");
+        SwitchDrawn drawn;
+        drawn.pressed = controls::labelledSwitcher(row.name,
+            flipped,
+            { .mark = row.mark,
+                .tone = row.on ? controls::Tone::Warning : controls::Tone::Normal,
+                .disabled = row.disabled,
+                .found = row.found,
+                .dot = row.on,
+                .slot = slotWidth(),
+                .key = row.key },
+            offText.c_str(),
+            onText.c_str());
+        drawn.hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+        if (row.favorite) {
+            drawn.onStar = drawFavoriteStar(slotBox(rowPos.x + controls::rowWidth(), rowPos.y), drawn.hovered, *row.favorite, row.key);
+        }
+        return drawn;
     }
 }

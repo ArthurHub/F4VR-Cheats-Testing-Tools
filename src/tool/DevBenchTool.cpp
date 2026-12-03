@@ -134,7 +134,7 @@ namespace cheats_tools::tool
         auto list = json::array();
         for (const auto action : _registry.actions()) {
             auto entry = toJson(*action);
-            entry["name"] = g_strings.get(ui::actionKey(action->id));
+            entry["name"] = ui::actionName(action->id);
             for (const auto& area : _panel.areas()) {
                 for (const auto& page : area.pages) {
                     if (std::ranges::any_of(page.rows, [&](const ui::PageRow& row) {

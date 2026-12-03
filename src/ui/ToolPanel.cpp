@@ -589,8 +589,6 @@ namespace cheats_tools::ui
             }
         }
         const auto runText = g_strings.get("row.run");
-        const auto offText = g_strings.get("row.off");
-        const auto onText = g_strings.get("row.on");
         const auto found = shownPageFound();
         const std::string* section = nullptr;
         for (std::size_t place = 0; place < page.rows.size(); ++place) {
@@ -608,28 +606,15 @@ namespace cheats_tools::ui
             const auto nameFound = foundIn(_searchQuery, name);
             if (pageRow.kind == RowKind::Switch) {
                 const bool on = action->isOn && action->isOn();
-                const auto rowPos = ImGui::GetCursorScreenPos();
-                bool flipped = on;
-                const bool pressed = controls::labelledSwitcher(name,
-                    flipped,
-                    { .mark = _rowResults[action->id].mark(),
-                        .tone = on ? controls::Tone::Warning : controls::Tone::Normal,
-                        .found = nameFound,
-                        .dot = on,
-                        .slot = slotWidth(),
-                        .key = action->id },
-                    offText.c_str(),
-                    onText.c_str());
-                const bool hovered = ImGui::IsItemHovered();
                 const RowFavorite favorite{ .action = action->id };
-                const bool onStar = drawFavoriteStar(slotBox(rowPos.x + controls::rowWidth(), rowPos.y), hovered, favorite, action->id);
-                _rowResults[action->id].follow(hovered);
-                if (pressed) {
+                const auto row = drawSwitchRow({ .name = name, .on = on, .mark = _rowResults[action->id].mark(), .found = nameFound, .key = action->id, .favorite = &favorite });
+                _rowResults[action->id].follow(row.hovered);
+                if (row.pressed) {
                     runRow(action->id, { { "on", !on } });
                 }
-                if (onStar) {
+                if (row.onStar) {
                     drawn.pointed = favoritePointed();
-                } else if (hovered) {
+                } else if (row.hovered) {
                     drawn.pointed = pointedRow(name, optionalText(key + ".help"), action->id);
                 }
             } else if (pageRow.kind == RowKind::Value) {
@@ -913,15 +898,6 @@ namespace cheats_tools::ui
             _pressActed = true;
             dropConfirmation();
         }
-    }
-
-    /**
-     * The name the panel shows an action by: its text, or its id where the strings have none.
-     */
-    std::string ToolPanel::actionName(const std::string& actionId) const
-    {
-        const auto key = actionKey(actionId);
-        return g_strings.has(key) ? g_strings.get(key) : actionId;
     }
 
     /**

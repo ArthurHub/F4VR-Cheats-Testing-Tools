@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "strings/Strings.h"
+
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
 namespace cheats_tools::ui
@@ -82,5 +84,14 @@ namespace cheats_tools::ui
     inline std::string actionKey(const std::string& actionId)
     {
         return "action." + actionId;
+    }
+
+    /**
+     * An action's name as the panel shows it: its text by key, else its id, for an action a string file lacks.
+     */
+    inline std::string actionName(const std::string& actionId)
+    {
+        const auto key = actionKey(actionId);
+        return strings::g_strings.has(key) ? strings::g_strings.get(key) : actionId;
     }
 }

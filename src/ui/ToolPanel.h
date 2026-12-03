@@ -164,7 +164,6 @@ namespace cheats_tools::ui
         void drawConfirmation();
         void runConfirmed(bool saveFirst);
         void runNow(const std::string& actionId, const actions::ParamValues& params, const RowResultHandler& onResult);
-        [[nodiscard]] std::string actionName(const std::string& actionId) const;
         void updateSearch();
         [[nodiscard]] const search::PageFound* shownPageFound() const;
         PointedRow pointedRow(const std::string& name, const std::string& help, const std::string& resultKey) const;

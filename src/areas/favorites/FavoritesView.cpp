@@ -131,8 +131,7 @@ namespace cheats_tools::areas::favorites
         const auto& favorite = _read.favorites[place];
         const auto action = _registry.find(favorite.action);
         const auto key = rowKey(place);
-        const auto actionNameKey = "action." + favorite.action;
-        const auto name = !favorite.name.empty() ? favorite.name : g_strings.has(actionNameKey) ? g_strings.get(actionNameKey) : favorite.action;
+        const auto name = !favorite.name.empty() ? favorite.name : ui::actionName(favorite.action);
         const bool canRun = _whyNot[place].empty();
         const ui::RowFavorite star{ .action = favorite.action, .params = favorite.params, .name = favorite.name, .kept = favorite.kept };
         auto& result = _results[place];
@@ -144,18 +143,10 @@ namespace cheats_tools::areas::favorites
         bool onStar = false;
         if (action && action->actionClass == actions::ActionClass::Temporary && action->isOn) {
             const bool on = action->isOn();
-            const auto rowPos = ImGui::GetCursorScreenPos();
-            bool flipped = on;
-            const auto offText = g_strings.get("row.off");
-            const auto onText = g_strings.get("row.on");
-            const bool pressed = controls::labelledSwitcher(name,
-                flipped,
-                { .mark = result.mark(), .tone = on ? controls::Tone::Warning : controls::Tone::Normal, .disabled = !canRun, .dot = on, .slot = ui::slotWidth(), .key = key },
-                offText.c_str(),
-                onText.c_str());
-            hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
-            onStar = ui::drawFavoriteStar(ui::slotBox(rowPos.x + controls::rowWidth(), rowPos.y), hovered, star, key);
-            if (pressed && canRun) {
+            const auto row = ui::drawSwitchRow({ .name = name, .on = on, .mark = result.mark(), .disabled = !canRun, .key = key, .favorite = &star });
+            hovered = row.hovered;
+            onStar = row.onStar;
+            if (row.pressed && canRun) {
                 _host.run(favorite.action, { { "on", !on } }, onResult);
             }
         } else {
