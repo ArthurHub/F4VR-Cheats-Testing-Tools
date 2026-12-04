@@ -32,22 +32,22 @@ repos:
         exclude: ^data/
         args: [--maxkb=2048]
 
-  # Each game's config spec, read as Mods Config reads it, against the config the mod ships for it: what the menu would report,
-  # a missing key, and a value that is not its setting's default. The framework carries the checker
+  # The one config spec, read as each game's Mods Config reads it, against the one config both games ship: what the menu would
+  # report, a missing key, and a value that is not its setting's default. The framework carries the checker
   # (external/F4VR-CommonFramework/tools/config-spec-check/); it runs on Windows, so the Linux CI skips it and the build
   # runs it.
   - repo: local
     hooks:
       - id: config-spec-check
         name: config spec matches the config (VR)
-        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod-vr/ModsConfigFO4/Config/CheatsToolsFO4VR --data data/mod-vr --file config=data/config/CheatsToolsFO4VR.toml
+        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod/ModsConfigFO4/Config/CheatsToolsFO4 --data data/mod --file config=data/config/CheatsToolsFO4.toml --game vr
         # a path from the repository's root, which "system" does not find on Windows
         language: script
         pass_filenames: false
-        files: ^data/(mod-vr|config)/
+        files: ^data/(mod|config)/
       - id: config-spec-check-flat
         name: config spec matches the config (flat)
-        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod-flat/ModsConfigFO4/Config/CheatsToolsFO4 --data data/mod-flat --file config=data/config/CheatsToolsFO4.toml
+        entry: external/F4VR-CommonFramework/tools/config-spec-check/ModsConfigSpecCheck.exe data/mod/ModsConfigFO4/Config/CheatsToolsFO4 --data data/mod --file config=data/config/CheatsToolsFO4.toml --game flat
         language: script
         pass_filenames: false
-        files: ^data/(mod-flat|config)/
+        files: ^data/(mod|config)/

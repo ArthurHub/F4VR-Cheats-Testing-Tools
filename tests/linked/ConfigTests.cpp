@@ -2,8 +2,8 @@
 
 #include "Config.h"
 
-// The mod's config as it ships: data/config/CheatsToolsFO4VR.toml in VR and CheatsToolsFO4.toml on flat, embedded in
-// this executable as in the mod's DLL.
+// The mod's config as it ships: data/config/CheatsToolsFO4.toml, one for both games, embedded in this executable as in
+// the mod's DLL.
 
 TEST_CASE("Config: the shipped config loads with its values")
 {

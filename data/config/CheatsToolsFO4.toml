@@ -1,26 +1,61 @@
-[CheatsToolsFO4]
+[Main]
+
 #
 # ---------------
 # Live Reload:
 # Any change to the file while the game is running will be detected and applied immediately.
 # Useful to modify advanced settings and seeing the effects without restarting the game.
+#
+# ---------------
+# VR and flat:
+# Fallout 4 VR and flat Fallout 4 ship this same file, each its own copy. A key or a section marked "VR only"
+# or "Flat only" is read by that game alone; the other game keeps it and ignores it.
+#
+# --------------
+# Input Binding (VR only):
+# A controller binding is a 'k' key: { hand = "offhand", type = "tap", button = "grip" }, with an optional
+# duration (seconds), suppress (true/false) and modifier = { hand = "offhand", button = "grip" }.
+# A thumbstick push is { hand = "primary", type = "axis", direction = "up" }; { type = "none" } turns it off.
+# Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/input-binding.md
+# A Windows path goes in single quotes, where a backslash is just a backslash: 'Textures\CheatsToolsFO4VR\icon.dds'.
 
 
 [Panel]
 
-# The panel's window: its size and its place on the screen, and the size of its text.
+# The panel: in VR, how large it is, where it opens, moving it, and putting it in front of you again; in flat
+# Fallout 4, its window on the screen and the size of its text.
 
-# The window's width and height as shares of the screen's, from 0.2 to 1, and its center from the screen's
-# left and top edges, from 0 to 1. Moving or resizing the window with the mouse writes them. A larger window
-# has more room for its rows, with the text at the same size. It is always kept on the screen, and at least
-# as large as the panel's layout at its text size.
+# VR only. How large the panel is, with its text and its rows. Higher is larger: 7 is a sixth larger than 6.
+# To read it better make it larger, or bring it nearer with fDistance.
+fScale = 6.0
+
+# VR only. How far in front of your eyes the panel opens, in game units, about 1.4 cm each.
+fDistance = 160.0
+
+# VR only. Back, on the hand that points at the panel: one step back, and from the front page it closes the
+# panel. The default is to tap the grip of either hand. Holding the grip moves the panel, see kMoveBinding.
+kBackBinding = { hand = "any", type = "tap", button = "grip" }
+
+# VR only. Moves the panel: point at it and work this binding on the hand that points. The panel follows that
+# hand until you let go, and stays where you leave it. The default is to hold the grip of either hand for
+# 0.3 s, longer than the tap of kBackBinding.
+kMoveBinding = { hand = "any", type = "hold", button = "grip", duration = 0.3 }
+
+# VR only. Puts the panel in front of you again, where you look now, also after you moved it. The default is
+# to press in the offhand thumbstick and hold it.
+kRecenterBinding = { hand = "offhand", type = "longpress", button = "thumbstick" }
+
+# Flat only. The window's width and height as shares of the screen's, from 0.2 to 1, and its center from the
+# screen's left and top edges, from 0 to 1. Moving or resizing the window with the mouse writes them. A larger
+# window has more room for its rows, with the text at the same size. It is always kept on the screen, and at
+# least as large as the panel's layout at its text size.
 fScreenWidth = 0.6
 fScreenHeight = 0.667
 fScreenX = 0.5
 fScreenY = 0.5
 
-# The size of the panel's text, from 0.6 to 1.6: 1 is the panel at two thirds of the screen's height, as the
-# default window. Larger text makes a larger window.
+# Flat only. The size of the panel's text, from 0.6 to 1.6: 1 is the panel at two thirds of the screen's
+# height, as the default window. Larger text makes a larger window.
 fTextSize = 1.0
 
 
@@ -87,15 +122,52 @@ fFlowFlag1 = 0.0
 fFlowFlag2 = 0.0
 fFlowFlag3 = 0.0
 
-# Mod-defined text scratch values.
+# Mod-defined text scratch values; in VR, sFlowText1 also supplies haptictest sequences.
 sFlowText1 = ""
 sFlowText2 = ""
 
+# VR only. Mod-defined scratch transform, read as config->debug.transform; tune it in-game with
+# sAdjustTarget = "transform".
+# Format: { pos = [x, y, z], rot = [heading, roll, attitude], scale = s }, rotation in degrees, each key optional.
+tTransform = { pos = [0.0, 0.0, 0.0], rot = [0.0, 0.0, 0.0], scale = 1.0 }
+
+# VR only. Selects an in-game live-tuning target; "none" or "" disables it and restores controller input.
+# Examples: "flag123"; "haptictest"; "Main::tSomeTransform"
+# Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/debug-config.md
+sAdjustTarget = "none"
+
 # Writes named game-state dumps to the mod log and removes each name after it runs.
-# Examples: ["geometry", "all_nodes"]
+# Examples: ["skelly", "fp_skelly"]; ["geometry", "all_nodes"]; in VR also ["ui_tree"] and ["pipboy"]
 # Timing: "perf_reset" starts a perf window, then "perf" logs what each part of the frame cost since.
 # Guide: https://github.com/ArthurHub/F4VR-CommonFramework/blob/main/docs/debug-config.md
 aDumpDataOnce = []
+
+# VR only. In-world debug draw overlay: master switch, names of the channels to skip (e.g.
+# ["npc-detection"]), and a controller binding to enable/disable the overlay in-headset.
+# HUD placement: center, center-left, center-right, center-top, center-top-left, center-top-right.
+bDebugDrawEnabled = true
+kDebugDrawToggleBinding = { hand = "offhand", type = "longpress", button = "a" }
+aDebugDrawDisabledChannels = []
+sDebugDrawHudPlacement = "center-top-left"
+
+# VR only. Which implementation resolves the world depth that hides overlays behind the world.
+# auto (shipped) | depthpass (count only depth-testing passes) | direct (never resample; wrong under
+# an upscaler) | off (no occlusion at all - overlays draw on top). A support switch: leave on auto.
+sSceneDepthStrategy = "auto"
+
+# VR only. Where the overlays draw: auto (shipped) draws them under the game's menus, in the pass that draws
+# the menus, and falls back to submit where that pass cannot be hooked | submit (always on top of the
+# finished frame, over the game's menus). A support switch: leave on auto. Debug draw is always on top.
+sOverlayDrawPass = "auto"
+
+# VR only. Investigate the scene-depth capture that hides overlays behind the world: adds its rows to the
+# debug draw overlay, and re-runs the side-by-side comparison of the shipped policy against its alternative.
+# Off by default; the capture reports itself to the log either way.
+bSceneDepthDiagnostics = false
+
+# VR only. Mark the fingertip that presses the VR UI buttons with a small sphere.
+# Without it the sphere is shown only while no hand is drawn at the controller (no FRIK).
+bVRUIShowFingerTip = false
 
 # Shows a test switch on Developer » Session that only writes to the log, to try the panel's switches,
 # the front page's list of what is on, and Reset.

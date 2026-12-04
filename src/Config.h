@@ -23,8 +23,8 @@ namespace cheats_tools
     }
 
     /**
-     * The mod's config: data/config/CheatsToolsFO4VR.toml in VR and CheatsToolsFO4.toml on flat, embedded as the default
-     * and reloaded live from the user's copy.
+     * The mod's config: data/config/CheatsToolsFO4.toml, which both games embed as the default, each reading its own keys,
+     * and reloaded live from the user's copy, each game's in its own folder.
      */
     class Config : public ConfigBase
     {

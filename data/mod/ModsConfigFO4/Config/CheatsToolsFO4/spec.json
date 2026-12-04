@@ -1,16 +1,36 @@
 {
   "minSchemaVersion": 1,
-  "modName": "CheatsToolsFO4",
-  "displayName": "Cheats and Tools FO4",
-  "help": "Cheats and tools for changing and testing the running game, from a panel on the screen.",
-  "category": "Utilities",
+  "modName": {
+    "vr": "CheatsToolsFO4VR",
+    "flat": "CheatsToolsFO4"
+  },
+  "displayName": {
+    "vr": "Cheats and Tools FO4 VR",
+    "flat": "Cheats and Tools FO4"
+  },
+  "help": {
+    "vr": "Cheats and tools for changing and testing the running game, from a panel in the world.",
+    "flat": "Cheats and tools for changing and testing the running game, from a panel on the screen."
+  },
+  "category": {
+    "vr": "VR",
+    "flat": "Utilities"
+  },
   "specVersion": 1,
-  "f4sePluginRequirements": ["CheatsToolsFO4"],
+  "f4sePluginRequirements": [
+    {
+      "vr": "CheatsToolsFO4VR",
+      "flat": "CheatsToolsFO4"
+    }
+  ],
   "files": {
     "config": {
       "format": "toml",
       "root": "myGames",
-      "path": "Mods_Config/CheatsToolsFO4/CheatsToolsFO4.toml",
+      "path": {
+        "vr": "Mods_Config/CheatsToolsFO4VR/CheatsToolsFO4VR.toml",
+        "flat": "Mods_Config/CheatsToolsFO4/CheatsToolsFO4.toml"
+      },
       "pathFromClientState": "configFile"
     }
   },
@@ -28,7 +48,10 @@
       "content": [
         {
           "type": "text",
-          "text": "Change and test the running game: cheats, equipment, spawning, teleporting and the game's settings, then a sandbox and a developer toolkit. The panel opens from this menu's quick launch."
+          "text": {
+            "vr": "Change and test the running game without leaving the headset: cheats, equipment, spawning, teleporting and the game's settings, then a sandbox and a developer toolkit. The panel opens from this menu's quick launch.",
+            "flat": "Change and test the running game: cheats, equipment, spawning, teleporting and the game's settings, then a sandbox and a developer toolkit. The panel opens from this menu's quick launch."
+          }
         }
       ]
     },
@@ -38,6 +61,96 @@
     {
       "type": "section",
       "text": "Panel",
+      "visibleWhen": {
+        "game": "vr"
+      },
+      "content": [
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Size",
+          "help": "How large the panel is, with its text and its rows. To read it better make it larger, or bring it nearer.",
+          "default": 6.0,
+          "valueOptions": {
+            "min": 3.0,
+            "max": 12.0,
+            "step": 0.5
+          },
+          "storage": {
+            "path": ["Panel", "fScale"]
+          }
+        },
+        {
+          "type": "slider",
+          "valueType": "float",
+          "text": "Distance",
+          "help": "How far in front of your eyes the panel opens, in game units, about 1.4 cm each.",
+          "default": 160.0,
+          "valueOptions": {
+            "min": 60.0,
+            "max": 400.0,
+            "step": 10.0
+          },
+          "storage": {
+            "path": ["Panel", "fDistance"]
+          }
+        },
+        {
+          "type": "cf.inputBinding",
+          "text": "Back",
+          "help": "One step back, on the hand that points at the panel. On the front page it closes the panel.",
+          "default": {
+            "hand": "any",
+            "type": "tap",
+            "button": "grip"
+          },
+          "valueOptions": {
+            "types": ["tap", "press", "release", "longpress", "double"],
+            "buttons": ["grip", "a", "b", "thumbstick"]
+          },
+          "storage": {
+            "path": ["Panel", "kBackBinding"]
+          }
+        },
+        {
+          "type": "cf.inputBinding",
+          "text": "Move the panel",
+          "help": "Point at the panel and hold this on that hand: the panel follows the hand until you let go. Make it longer than Back's tap on the same button.",
+          "default": {
+            "hand": "any",
+            "type": "hold",
+            "button": "grip",
+            "duration": 0.3
+          },
+          "valueOptions": {
+            "types": ["press", "longpress", "hold"],
+            "buttons": ["grip", "a", "b", "thumbstick"]
+          },
+          "storage": {
+            "path": ["Panel", "kMoveBinding"]
+          }
+        },
+        {
+          "type": "cf.inputBinding",
+          "text": "Recenter the panel",
+          "help": "Brings the panel back in front of you, where you look now, also after you moved it.",
+          "default": {
+            "hand": "offhand",
+            "type": "longpress",
+            "button": "thumbstick"
+          },
+          "storage": {
+            "path": ["Panel", "kRecenterBinding"]
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": "Panel",
+      "visibleWhen": {
+        "game": "flat"
+      },
       "content": [
         {
           "type": "slider",
@@ -270,6 +383,19 @@
           },
           "storage": {
             "path": ["Debug", "iLogLevel"]
+          }
+        },
+        {
+          "type": "switcher",
+          "valueType": "bool",
+          "text": "Debug draw",
+          "visibleWhen": {
+            "game": "vr"
+          },
+          "help": "Draws the mod's debug overlay in the world.",
+          "default": true,
+          "storage": {
+            "path": ["Debug", "bDebugDrawEnabled"]
           }
         },
         {
