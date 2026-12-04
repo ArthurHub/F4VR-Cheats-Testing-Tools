@@ -54,6 +54,7 @@ namespace cheats_tools::actions
 
     bool canFavorite(const Action& action);
     bool canRerun(const Action& action);
+    ParamValues withoutTargets(const Action& action, ParamValues values);
 
     /**
      * Every action of the mod, by id, in the order registered, and the one way to run them.

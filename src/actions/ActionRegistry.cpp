@@ -108,6 +108,19 @@ namespace cheats_tools::actions
     }
 
     /**
+     * The parameters given without the action's targets, as a favorite and the last action keep them.
+     */
+    ParamValues withoutTargets(const Action& action, ParamValues values)
+    {
+        for (const auto& param : action.params) {
+            if (param.target) {
+                values.erase(param.name);
+            }
+        }
+        return values;
+    }
+
+    /**
      * Registers an action, at load. A bad definition is a bug in the mod, so it throws: an empty or taken id, no
      * handler, a temporary action that cannot tell it is on or turn itself off, or a parameter's name taken or its
      * default of another type. A destructive action gets `confirm` and `saveFirst`, both false by default.
@@ -178,8 +191,9 @@ namespace cheats_tools::actions
     }
 
     /**
-     * The parameters a favorite of the action keeps of those given: checked, with the defaults filled in, and a
-     * switch's `on` left out, as its favorite is its switch; or why not.
+     * The parameters a favorite of the action keeps of those given: checked, with the defaults filled in, a switch's
+     * `on` left out, as its favorite is its switch, and its targets left out, as a favorite acts on their default; or
+     * why not.
      */
     std::variant<ParamValues, std::string> ActionRegistry::favoriteParams(const std::string_view id, ParamValues given) const
     {
@@ -196,13 +210,14 @@ namespace cheats_tools::actions
         if (isSwitch) {
             values.erase("on");
         }
-        return values;
+        return action ? withoutTargets(*action, std::move(values)) : values;
     }
 
     /**
      * Why a run of the action of the id with these parameters cannot run now, as a favorite or Rerun would: no such
-     * action or bad parameters, a form not in the game (the form check, naming its plugin), or the action's own check.
-     * A switch's favorite has no `on`, so it is checked as turned on. Empty where it can run.
+     * action or bad parameters, a form not in the game (the form check, naming its plugin; an empty form, a target's
+     * default, names none), or the action's own check. A switch's favorite has no `on`, so it is checked as turned on.
+     * Empty where it can run.
      */
     std::string ActionRegistry::whyNot(const std::string_view id, const ParamValues& given) const
     {
@@ -218,7 +233,7 @@ namespace cheats_tools::actions
         const auto& params = std::get<Params>(checked);
         if (_formCheck) {
             for (const auto& value : params.values() | std::views::values) {
-                if (const auto form = std::get_if<FormRef>(&value)) {
+                if (const auto form = std::get_if<FormRef>(&value); form && !form->plugin.empty()) {
                     if (auto why = _formCheck(*form); !why.empty()) {
                         return why;
                     }

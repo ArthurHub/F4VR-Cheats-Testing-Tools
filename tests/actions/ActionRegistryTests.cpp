@@ -591,3 +591,28 @@ TEST_CASE("ActionRegistry: a switch's favorite keeps no on, and is checked as tu
     CHECK(std::get<int>(amount.at("amount")) == 1);
     CHECK(std::get<std::string>(registry.favoriteParams("test.amount", { { "on", true } })) == "test.amount has no parameter on.");
 }
+
+TEST_CASE("ActionRegistry: a favorite leaves out a target, which a run fills with its default, and an empty form names nothing missing")
+{
+    ActionRegistry registry;
+    registry.add({ .id = "test.attach",
+        .actionClass = ActionClass::Persistent,
+        .params = { { .name = "mod", .type = ParamType::Form },
+            { .name = "item", .type = ParamType::Form, .defaultValue = Value(FormRef{}), .target = true },
+            { .name = "stack", .type = ParamType::Int, .defaultValue = Value(-1), .target = true } },
+        .run = [](const Params& params) {
+            return ActionResult::done(params.getForm("item").plugin.empty() ? "On the held weapon." : "On the item.");
+        } });
+    registry.setFormCheck([](const FormRef& form) {
+        return form.plugin == "Fallout4.esm" ? std::string() : std::format("{} is not loaded.", form.plugin);
+    });
+    const FormRef barrel{ .plugin = "Fallout4.esm", .localId = 0xD2A93 };
+    const FormRef rifle{ .plugin = "Fallout4.esm", .localId = 0xDF42E };
+
+    const auto kept = std::get<ParamValues>(registry.favoriteParams("test.attach", { { "mod", barrel }, { "item", rifle }, { "stack", 1 } }));
+    CHECK(kept.size() == 1);
+    CHECK(std::get<FormRef>(kept.at("mod")) == barrel);
+    CHECK(registry.whyNot("test.attach", kept).empty());
+    CHECK(registry.run("test.attach", kept).message == "On the held weapon.");
+    CHECK(registry.whyNot("test.attach", { { "mod", barrel }, { "item", FormRef{ .plugin = "DLCCoast.esm", .localId = 0x1 } } }) == "DLCCoast.esm is not loaded.");
+}

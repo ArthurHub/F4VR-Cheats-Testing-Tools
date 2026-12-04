@@ -91,14 +91,15 @@ namespace cheats_tools::actions
     }
 
     /**
-     * Keeps a run as the last action where `canRerun` allows it, refused or failed too, so Rerun tries it again. Records
+     * Keeps a run as the last action where `canRerun` allows it, refused or failed too, so Rerun tries it again, its
+     * targets left out as a favorite leaves them, so Rerun acts on their default. Records
      * a temporary action a run left on, keeping its place if it was on already, and drops one a run left off.
      */
     void SessionTracker::onRun(const Action& action, const Params& params, const ActionResult& result)
     {
         if (canRerun(action)) {
             _lastAction = LastAction{ .action = action.id,
-                .params = params.values(),
+                .params = withoutTargets(action, params.values()),
                 .name = action.describe ? action.describe(params) : std::string(),
                 .result = result,
                 .serial = ++_lastSerial };

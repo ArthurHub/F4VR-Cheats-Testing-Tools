@@ -608,13 +608,14 @@ namespace cheats_tools::areas::items
     /**
      * Registers the mods' actions, persistent as the item they change is the save's, each pending until the game has
      * made it: Attach, the Remove of a legendary effect, and Equip, which act on a carried item, `item` and its
-     * `stack` (its place in the item's chain of stacks; -1 the equipped one, else the first). Attach's item is optional;
-     * the Remove is not a favorite, as no Remove is, nor is Equip, which acts on the item picked.
+     * `stack` (its place in the item's chain of stacks; -1 the equipped one, else the first), both targets, which
+     * Attach's favorite and the last action leave out, so theirs goes on the held weapon or a worn piece. The Remove is
+     * not a favorite, as no Remove is, nor is Equip, which acts on the item picked.
      */
     void registerModActions(ActionRegistry& registry)
     {
-        const ParamDef item{ .name = "item", .type = ParamType::Form, .defaultValue = FormRef{} };
-        const ParamDef stack{ .name = "stack", .type = ParamType::Int, .defaultValue = -1 };
+        const ParamDef item{ .name = "item", .type = ParamType::Form, .defaultValue = FormRef{}, .target = true };
+        const ParamDef stack{ .name = "stack", .type = ParamType::Int, .defaultValue = -1, .target = true };
         registry.add({ .id = ATTACH_MOD,
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "mod", .type = ParamType::Form }, item, stack },

@@ -55,13 +55,15 @@ namespace cheats_tools::actions
     };
 
     /**
-     * A parameter an action takes. One with no default is required.
+     * A parameter an action takes. One with no default is required. A target is what a run acts on, as the item a page
+     * has picked: a favorite and the last action leave it out, so theirs runs with its default (the held weapon).
      */
     struct ParamDef
     {
         std::string name;
         ParamType type = ParamType::Int;
         std::optional<Value> defaultValue;
+        bool target = false;
     };
 
     /**

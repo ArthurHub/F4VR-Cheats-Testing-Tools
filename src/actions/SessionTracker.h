@@ -37,7 +37,7 @@ namespace cheats_tools::actions
 
         /**
          * The last run of an action `canRerun` allows, whatever ran it and whatever its result: its id, its parameters
-         * as it ran with them, what its `describe` named them (empty for none), its result, and a number that grows with
+         * as it ran with them but its targets, what its `describe` named them (empty for none), its result, and a number that grows with
          * each, so the panel sees a new one.
          */
         struct LastAction

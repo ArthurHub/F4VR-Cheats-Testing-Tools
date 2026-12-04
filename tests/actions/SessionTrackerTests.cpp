@@ -210,3 +210,21 @@ TEST_CASE("SessionTracker: the last action is the last run of a persistent actio
     tracker.clear();
     CHECK_FALSE(tracker.lastAction());
 }
+
+TEST_CASE("SessionTracker: the last action leaves out its targets, so Rerun acts on their default")
+{
+    ActionRegistry registry;
+    SessionTracker tracker(registry);
+    registry.add({ .id = "items.attachMod",
+        .actionClass = ActionClass::Persistent,
+        .params = { { .name = "mod", .type = ParamType::Int }, { .name = "stack", .type = ParamType::Int, .defaultValue = Value(-1), .target = true } },
+        .run = [](const Params&) {
+            return ActionResult::done("Attached.");
+        } });
+
+    registry.run("items.attachMod", { { "mod", 7 }, { "stack", 2 } });
+
+    REQUIRE(tracker.lastAction());
+    CHECK(tracker.lastAction()->params.size() == 1);
+    CHECK(std::get<int>(tracker.lastAction()->params.at("mod")) == 7);
+}
