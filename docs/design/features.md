@@ -98,12 +98,11 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 | Add to inventory | Any amount, on round stops or typed exactly; a weapon with its ammo | CT, PALM | 3 ✓ |
 | Bulk adds | Every crafting component, every key, caps, every magazine, every vanilla bobblehead with its effect (picked up from the world, as Cheat Terminal does); ammo for the held weapon and for every weapon carried | CT, New | 3 ✓ |
 | Item kits | Named sets of items added in one go, kept in `ItemKits.toml` so a mod's items join: shipped with a survival kit, the common weapons, chems, explosives, armor sets and the unique weapons | New | 3 ✓ |
-| Mods and legendary effects | The mods that fit the held, equipped or chosen item, attached at once or added loose; legendary effects the same way. A kit's item names its mods, added with them attached: a kit of a weapon with each of its scopes | CT | 9 |
+| Mods and legendary effects | The mods that fit the held, worn or chosen item, attached at once or added loose, and the item equipped from the same page; legendary effects the same way, the one attached removed. A kit's item names its mods, added with them attached: a kit per weapon with each of its scopes, for testing scopes | CT | 9 |
 | Remove | Every item but the Pip-Boy and quest items (after a confirmation), or chosen items | CT, New | 3 ✓ |
 | Personal storage | Eight containers that open from the panel | CT | 14 |
 | Scratch containers | Two containers to open, purge and copy | CT | 14 |
 | Vanilla containers | Personal storage and the scratch containers are containers that already exist in a vanilla cell the player never visits, known by their form IDs, so nothing of the mod's own is in the save. Which ones is picked when milestone 14 starts | New | 14 |
-| Add and equip | Add, then equip; with ROCK, into the hand | New | 9 |
 | Spawn in the world | At the pointed spot | New | 16 |
 | Power armor, ready to wear | A frame with a full set and a fusion core, placed in front of the player; at the pointed spot with milestone 16 | GME | 9 |
 
@@ -254,7 +253,6 @@ They apply across every area, as one system each, and each runs the [actions](#a
 | Feature | What it does | Source | Milestone |
 | --- | --- | --- | --- |
 | Mods Config FO4 VR | The mod's settings as a config spec page, and its quick launch entry, the only way to open the panel: pressing it closes Mods Config and opens the panel | New | 1 ✓ |
-| ROCK | Items into the hand | New | 9 |
 | devbench | The mod's actions as a devbench tool: list them, run one with its parameters, read its result. An agent or a script sets up a test in a running game and checks it | New | 1 ✓ |
 
 ## Other mods

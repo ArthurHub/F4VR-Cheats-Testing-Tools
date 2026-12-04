@@ -12,7 +12,7 @@ The milestones that build the mod, in order. When to release is decided separate
 ## How the work is done
 
 - One commit at a time, reviewed and tried in the game before it is committed. Each milestone ends with its "done when", tried in the headset.
-- A milestone's commits are planned when it starts, in `mod-plan-phase-<n>.md` ([phase 1](mod-plan-phase-1.md)). Numbering: mod commits `M`, framework commits `F`. A new commit takes the next free number; a commit keeps its number when it moves to another milestone.
+- A milestone's commits are planned when it starts, in `mod-plan-phase-<n>.md` ([phase 1](mod-plan-phase-1.md), [phase 2](mod-plan-phase-2.md)). Numbering: mod commits `M`, framework commits `F`. A new commit takes the next free number; a commit keeps its number when it moves to another milestone.
 - Every feature is built as [actions](features.md#actions) of the registry, from the first one: the panel's rows, favorites, Rerun and devbench run the same action.
 - devbench runs any action from milestone 1 on, so a milestone's "done when" is checked from a script before it is tried in the headset.
 - Game-free code (the action registry, the item index, search, the spawn registry, favorites, value rules) is unit tested, linking the framework and CommonLibF4 with `REL::NO_GAME`.
@@ -56,7 +56,7 @@ What each milestone holds:
 
 | # | Milestone | Done when | Status |
 | --- | --- | --- | --- |
-| 9 | Mods and legendary | A mod of the load order is attached to the held weapon, a legendary effect added; a weapon is added and equipped | todo |
+| 9 | Mods and legendary | A mod of the load order is attached to the held weapon, a legendary effect added; a power armor set is placed ready to enter | todo |
 | 10 | Checkpoints | A test set up by hand is saved under a name from the panel; loading it from the panel starts the test again, with its cheats still on | todo |
 | 11 | Entry-point cheats | No spread, no sway, perfect VATS, easy locks, chem strength, always critical, stored VATS criticals, infinite AP and infinite carry weight work through one hook; one-shot kill, perfect stealth and infinite items work their own way; each is listed on the front page while on ([open](open-questions.md#dll-only)) | todo |
 | 12 | Debug views | The bounds, axes and names of nearby references are drawn in the world, each a switch listed on the front page while on; the damage of each hit shows as it happens | todo |

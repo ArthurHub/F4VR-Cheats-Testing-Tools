@@ -97,4 +97,5 @@ Fallout 4 VR keeps an editor ID map (VR `0x59357F0`; 211,531 entries in the test
 
 | Feature | What it does | Source |
 | --- | --- | --- |
+| ROCK | An item added straight into the hand. Equipping stays the Pip-Boy's: the browser only adds | New |
 | Extension API | Other mods register actions and switches in the [registry](features.md#actions) the mod's own features use: each gets a row, is listed on the front page while on, and goes off with Reset. Such as FRIK's skeleton view and ROCK's grab zones. Reached the same way as Mods Config FO4 VR's native API, so a mod author learns one pattern. Built last: until then, a mod's debug toggle is a setting in Mods Config FO4 VR | New |
