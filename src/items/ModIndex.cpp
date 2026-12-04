@@ -118,15 +118,15 @@ namespace cheats_tools::items
     }
 
     /**
-     * Whether a mod fits an item with the open slots given: of the item's kind, its attach point one of them, and one of
-     * its target keywords the item's, or none.
+     * Whether a mod fits an item with the open slots given, as the game's Mod::CanBeUsedOnForm tests it: of the item's
+     * kind, its attach point one of them, and every one of its target keywords the item's.
      */
     bool ModIndex::fitsOpen(const ModEntry& mod, const ModTarget& item, const std::vector<std::uint32_t>& open) const
     {
         if (mod.kind != item.kind || mod.attachPoint == 0 || !contains(open, mod.attachPoint)) {
             return false;
         }
-        return mod.targetKeywords.empty() || std::ranges::any_of(mod.targetKeywords, [&item](const std::uint32_t keyword) {
+        return std::ranges::all_of(mod.targetKeywords, [&item](const std::uint32_t keyword) {
             return contains(item.keywords, keyword);
         });
     }
@@ -142,7 +142,9 @@ namespace cheats_tools::items
 
     /**
      * What fits an item, a slot per open slot: the legendary slot first, then the others in their order. Each lists, by
-     * name, the named mods that fit it, and the one attached in it, the last attached there, whether it fits or not.
+     * name, the named mods that fit it, and the one attached in it, the last attached there, whether it fits or not. A
+     * slot is named by slotName, unless another slot of the item has the game's name too (a mod's seven "Adjust : X
+     * Offset"), when both are named by their editor IDs.
      */
     ModFit ModIndex::fit(const ModTarget& item) const
     {
@@ -172,6 +174,17 @@ namespace cheats_tools::items
             auto* slot = mod.name.empty() ? nullptr : slotOf(mod.attachPoint);
             if (slot && (slot->attached == place || fitsOpen(mod, item, open))) {
                 slot->mods.push_back(place);
+            }
+        }
+        for (auto& slot : fit.slots) {
+            slot.name = slotName(slot.attachPoint);
+            const auto* own = keyword(slot.attachPoint);
+            const bool shared = own && std::ranges::any_of(fit.slots, [&](const ModSlot& other) {
+                const auto* theirs = other.attachPoint != slot.attachPoint ? keyword(other.attachPoint) : nullptr;
+                return theirs && theirs->name == slot.name;
+            });
+            if (shared) {
+                slot.name = slotNameOf(own->editorId);
             }
         }
         return fit;
@@ -267,7 +280,8 @@ namespace cheats_tools::items
 
     /**
      * A slot's name as the panel shows it: the name the game gives its attach point, else one made from its editor ID
-     * (slotNameOf), else its form ID in hex for a keyword the scan did not give.
+     * (slotNameOf), else its form ID in hex for a keyword the scan did not give. The game's name is passed over where it
+     * is a mod's ("No Muzzle", "No Material").
      */
     std::string ModIndex::slotName(const std::uint32_t attachPoint) const
     {
@@ -275,6 +289,7 @@ namespace cheats_tools::items
         if (!found) {
             return std::format("{:08X}", attachPoint);
         }
-        return found->name.empty() ? slotNameOf(found->editorId) : found->name;
+        const bool usable = !found->name.empty() && !found->name.starts_with("No ");
+        return usable ? found->name : slotNameOf(found->editorId);
     }
 }

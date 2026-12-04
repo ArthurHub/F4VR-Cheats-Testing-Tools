@@ -219,6 +219,43 @@ $items.matchesElsewhere	{} items match the search with every plugin and type, no
 $action.items.addEach	Add each
 $action.items.addEach.help	Adds an amount of every item the item browser lists for a source, a type and a search.
 $action.items.addEach.button	Add {} each
+$action.items.attachMod	Attach
+$action.items.attachMod.help	Attaches the mod to the item, in place of the mod in its slot, which is not given back.
+$action.items.attachMod.button	Attach
+$action.items.removeLegendary	Remove the legendary effect
+$action.items.removeLegendary.help	Takes the legendary effect off the item, which Attach puts back.
+$action.items.removeLegendary.button	Remove
+$action.items.equip	Equip the item
+$action.items.equip.help	Equips the item, in place of what you hold or wear in its slots.
+$action.items.equip.button	Equip
+$items.mods.notRead	Not done: load a game first.
+$items.mods.notCarried	Not done: you carry no item {} of {}.
+$items.mods.noForm	Not done: the game has no form {}.
+$items.mods.callFailed	Failed: the game did not take the call.
+$items.mods.notEquippedAgain	Done with {}, but the game did not equip {} again.
+$items.attachMod.notFound	Not attached: there is no mod {} of {}.
+$items.attachMod.nothingFits	Not attached: nothing you hold or wear takes {}.
+$items.attachMod.doesNotFit	Not attached: {} does not take {}.
+$items.attachMod.already	Not attached: {} is already on {}.
+$items.attachMod.attaching	Attaching {} to {}.
+$items.attachMod.done	Attached {} to {}.
+$items.attachMod.renamed	Attached {}. It is now {}.
+$items.attachMod.timedOut	Not attached: the game did not attach {} to {}.
+$items.attachMod.notWritten	Not attached: the game did not take {} on {}.
+$items.removeLegendary.nothing	Not removed: nothing you hold or wear has a legendary effect.
+$items.removeLegendary.none	Not removed: {} has no legendary effect.
+$items.removeLegendary.removing	Removing {} from {}.
+$items.removeLegendary.done	Removed {}. It is now {}.
+$items.removeLegendary.timedOut	Not removed: the game did not remove {} from {}.
+$items.removeLegendary.notWritten	Not removed: the game did not take {} off {}.
+$items.equip.noItem	Not equipped: pick an item first.
+$items.equip.held	Not equipped: {} is in your hand.
+$items.equip.worn	Not equipped: you wear {} already.
+$items.equip.powerArmor	Not equipped: {} is a power armor piece, which goes on a frame.
+$items.equip.refusedByGame	Not equipped: the game refused {}.
+$items.equip.equipping	Equipping {}.
+$items.equip.done	Equipped {}.
+$items.equip.timedOut	Not equipped: the game did not equip {}.
 $items.each.name	Each of the {} listed
 $items.each.button	Add {} each
 $items.each.items	items

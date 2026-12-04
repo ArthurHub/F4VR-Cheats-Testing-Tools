@@ -167,6 +167,14 @@ namespace cheats_tools::areas::items
     }
 
     /**
+     * Whether the game's data is loaded, so its records can be read.
+     */
+    bool gameDataLoaded()
+    {
+        return g_gameDataLoaded;
+    }
+
+    /**
      * The items of the load order, read the first time they are asked for once the game's data is loaded, and kept for
      * the run, as the load order does not change; listed as the config's [Items] says at each ask, so a change of it
      * shows at once. Null before the data is loaded. Game thread only.

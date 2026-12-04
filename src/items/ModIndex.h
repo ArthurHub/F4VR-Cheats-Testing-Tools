@@ -33,7 +33,7 @@ namespace cheats_tools::items
      * An object mod as the game's scan gives it: its form ID, its plugin (by its place in the index's plugins), the kind
      * of item it goes on (a weapon or an armor), its name in UTF-8, empty for a mod the workbench does not name, its attach
      * point (the slot it goes in, a keyword's form ID, 0 for none), its attach parents (the slots it opens), its target
-     * keywords (an item needs one of them, `ma_*`; none fits any item), and its loose item (the misc item the workbench
+     * keywords (an item needs every one of them, `ma_*`; none fits any item), and its loose item (the misc item the workbench
      * gives back, 0 for none). Whether it is a legendary effect the index sets, from its attach point.
      */
     struct ModEntry
@@ -51,7 +51,8 @@ namespace cheats_tools::items
 
     /**
      * An item the index is asked what fits: its kind, its record's attach parent slots in the record's order, its
-     * record's keywords, and the form IDs of the mods attached to it, in the order they were attached.
+     * keywords (its instance's where it has its own, which its mods change, else its record's), and the form IDs of the
+     * mods attached to it, in the order they were attached.
      */
     struct ModTarget
     {
@@ -62,13 +63,14 @@ namespace cheats_tools::items
     };
 
     /**
-     * A slot of an item and the mods that fit it, by their places in the index, by name: its attach point, whether it is
-     * the legendary slot, and the mod attached in it now, named or not, which is listed with the others where it has a
-     * name, whether or not it fits.
+     * A slot of an item and the mods that fit it, by their places in the index, by name: its attach point, its name as
+     * the panel shows it, whether it is the legendary slot, and the mod attached in it now, named or not, which is listed
+     * with the others where it has a name, whether or not it fits.
      */
     struct ModSlot
     {
         std::uint32_t attachPoint = 0;
+        std::string name;
         bool legendary = false;
         std::vector<std::size_t> mods;
         std::optional<std::size_t> attached;
@@ -88,8 +90,8 @@ namespace cheats_tools::items
 
     /**
      * Every object mod of the load order that goes on a weapon or an armor, built once from the game's scan, and what
-     * fits an item by the workbench's rule without its recipe: a mod of the item's kind whose attach point is one of the
-     * item's open slots and whose target keywords include one of the item's, or that has none. Mods are kept sorted by
+     * fits an item by the workbench's rule without its recipe (Mod::CanBeUsedOnForm): a mod of the item's kind whose
+     * attach point is one of the item's open slots and whose every target keyword the item has, or that has none. Mods are kept sorted by
      * name, then load order, then form ID, so each slot's are in that order. A mod with no name is kept, for the slots
      * it opens and to know it attached, and never listed. Places in it are stable for its life.
      */

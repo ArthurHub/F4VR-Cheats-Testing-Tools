@@ -1,0 +1,648 @@
+#include "ModActions.h"
+
+#include <algorithm>
+#include <format>
+#include <optional>
+
+#include "ItemActions.h"
+#include "ModScan.h"
+#include "areas/GameForms.h"
+#include "items/GameText.h"
+#include "strings/Strings.h"
+
+using cheats_tools::strings::g_strings;
+using namespace cheats_tools::actions;
+using namespace cheats_tools::items;
+using cheats_tools::areas::items::ModStack;
+
+namespace
+{
+    // the keyword of power armor pieces
+    constexpr std::string_view POWER_ARMOR_KEYWORD = "ArmorTypePower";
+
+    std::optional<ModIndex> g_modIndex;
+
+    bool contains(const std::vector<std::uint32_t>& list, const std::uint32_t value)
+    {
+        return std::ranges::find(list, value) != list.end();
+    }
+
+    /**
+     * The power armor keyword, found once by its editor ID among the data handler's keywords; null where it is not.
+     */
+    const RE::BGSKeyword* powerArmorKeyword()
+    {
+        static const RE::BGSKeyword* keyword = [] {
+            const auto dataHandler = RE::TESDataHandler::GetSingleton();
+            if (!dataHandler) {
+                return static_cast<const RE::BGSKeyword*>(nullptr);
+            }
+            for (const auto found : dataHandler->GetFormArray<RE::BGSKeyword>()) {
+                if (found && _stricmp(found->formEditorID.c_str(), POWER_ARMOR_KEYWORD.data()) == 0) {
+                    return static_cast<const RE::BGSKeyword*>(found);
+                }
+            }
+            return static_cast<const RE::BGSKeyword*>(nullptr);
+        }();
+        return keyword;
+    }
+
+    /**
+     * Every weapon and armor stack of the player's inventory, read under the inventory's lock as Remove every item reads
+     * it: the held weapon first, then the worn pieces, then the others in the inventory's order. A stack's name is the
+     * instance's as the game shows it (BGSInventoryItem::GetDisplayFullName, the VR address library's 277641), its mods
+     * its instance's (BGSObjectInstanceExtra's index data, a disabled one not attached), its keywords its instance's
+     * where it has its own, as the game's BGSKeywordForm::GetInstanceKeywordData takes them (its instance from
+     * BGSInventoryItem::GetInstanceData, 491493), else its record's, its legendary effect the extra data's
+     * (ExtraDataList::GetLegendaryMod, 178075), and its dead mods those the game does not find as a mod by form ID.
+     */
+    std::vector<ModStack> readStacks(RE::PlayerCharacter& player)
+    {
+        std::vector<ModStack> stacks;
+        if (!player.inventoryList) {
+            return stacks;
+        }
+        const auto powerArmor = powerArmorKeyword();
+        const RE::BSAutoReadLock lock{ player.inventoryList->rwLock };
+        for (auto& item : player.inventoryList->data) {
+            if (!item.object) {
+                continue;
+            }
+            const auto type = item.object->GetFormType();
+            if (type != RE::ENUM_FORM_ID::kWEAP && type != RE::ENUM_FORM_ID::kARMO) {
+                continue;
+            }
+            const auto plugin = cheats_tools::areas::pluginOf(*item.object);
+            const auto keywords = item.object->As<RE::BGSKeywordForm>();
+            const ModStack base{ .formId = item.object->formID,
+                .plugin = plugin ? plugin->first : std::string(),
+                .localId = plugin ? plugin->second : 0,
+                .powerArmor = powerArmor && keywords && keywords->HasKeyword(powerArmor),
+                .target = { .kind = type == RE::ENUM_FORM_ID::kWEAP ? ItemType::Weapon : ItemType::Armor,
+                    .slots = cheats_tools::areas::items::recordSlots(*item.object),
+                    .keywords = cheats_tools::areas::items::recordKeywords(*item.object) } };
+            std::uint32_t index = 0;
+            for (auto stack = item.stackData.get(); stack; stack = stack->nextStack.get(), ++index) {
+                auto read = base;
+                read.stack = index;
+                read.count = stack->GetCount();
+                read.equipped = stack->IsEquipped();
+                if (const auto instanceData = item.GetInstanceData(index)) {
+                    if (const auto own = instanceData->GetKeywordData()) {
+                        read.target.keywords = cheats_tools::areas::items::keywordsOf(*own);
+                    }
+                }
+                const auto shown = item.GetDisplayFullName(index);
+                read.name = gameTextToUtf8(shown && shown[0] != '\0' ? std::string_view(shown) : RE::TESFullName::GetFullName(*item.object, false));
+                if (const auto extra = stack->extra.get()) {
+                    if (const auto instance = extra->GetByType<RE::BGSObjectInstanceExtra>(); instance && instance->values) {
+                        for (const auto& data : instance->GetIndexData()) {
+                            read.instance.push_back({ .formId = data.objectID, .index = data.index, .rank = data.rank, .disabled = data.disabled != 0 });
+                            if (!RE::TESForm::GetFormByID<RE::BGSMod::Attachment::Mod>(data.objectID)) {
+                                ++read.deadMods;
+                            }
+                            if (data.disabled == 0 && data.objectID != 0) {
+                                read.target.attached.push_back(data.objectID);
+                            }
+                        }
+                    }
+                    if (const auto legendary = extra->GetLegendaryMod()) {
+                        read.legendary = legendary->formID;
+                    }
+                }
+                stacks.push_back(std::move(read));
+            }
+        }
+        std::ranges::stable_sort(stacks, {}, [](const ModStack& stack) {
+            return stack.held() ? 0 : stack.worn() ? 1 : 2;
+        });
+        return stacks;
+    }
+
+    /**
+     * The stack of an item a run names: its place in the item's chain, or with -1 the equipped one of the item, else its
+     * first. None where the player carries no such stack.
+     */
+    const ModStack* givenStack(const std::vector<ModStack>& stacks, const std::uint32_t formId, const int stack)
+    {
+        const ModStack* first = nullptr;
+        for (const auto& read : stacks) {
+            if (read.formId != formId) {
+                continue;
+            }
+            if (stack >= 0 ? read.stack == static_cast<std::uint32_t>(stack) : read.equipped) {
+                return &read;
+            }
+            if (!first || read.stack < first->stack) {
+                first = &read;
+            }
+        }
+        return stack >= 0 ? nullptr : first;
+    }
+
+    /**
+     * The item's form ID a run's `item` names, 0 for none given; none where its plugin or record is not in the game.
+     */
+    std::optional<std::uint32_t> itemFormOf(const Params& params)
+    {
+        const auto& ref = params.getForm("item");
+        if (ref.plugin.empty()) {
+            return 0u;
+        }
+        const auto form = cheats_tools::areas::formOf(ref);
+        return form ? std::optional(form->formID) : std::nullopt;
+    }
+
+    /**
+     * Why the player and the mods cannot be read now, empty where they can.
+     */
+    std::string notReady(const RE::PlayerCharacter* player, const ModIndex* index)
+    {
+        return !player || !player->loadedData || !index ? g_strings.get("items.mods.notRead") : std::string();
+    }
+
+    /**
+     * A mod's name for a result: the index's, else the game's, else its form ID.
+     */
+    std::string modName(const ModIndex& index, const std::uint32_t formId)
+    {
+        if (const auto place = index.findFormId(formId); place && !index.entries()[*place].name.empty()) {
+            return index.entries()[*place].name;
+        }
+        const auto form = RE::TESForm::GetFormByID(formId);
+        const auto name = form ? RE::TESFullName::GetFullName(*form, false) : std::string_view();
+        return name.empty() ? std::format("{:08X}", formId) : gameTextToUtf8(name);
+    }
+
+    /**
+     * What a pending run looks for in the player's stacks of its item: the item, whether the stack it acted on was
+     * equipped, its name then, and the mod.
+     */
+    struct Acted
+    {
+        std::uint32_t formId = 0;
+        bool equipped = false;
+        std::string name;
+        std::uint32_t mod = 0;
+        std::string modName;
+    };
+
+    /**
+     * The player's stacks now, none while no player is loaded, for a pending run's poll.
+     */
+    std::vector<ModStack> stacksNow()
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        return player && player->loadedData ? readStacks(*player) : std::vector<ModStack>();
+    }
+
+    /**
+     * How many stacks of an item have a mod attached.
+     */
+    std::size_t stacksWithMod(const std::vector<ModStack>& stacks, const std::uint32_t formId, const std::uint32_t mod)
+    {
+        return static_cast<std::size_t>(std::ranges::count_if(stacks, [&](const ModStack& stack) {
+            return stack.formId == formId && contains(stack.target.attached, mod);
+        }));
+    }
+
+    /**
+     * The place of the equipped stack of an item in the player's inventory, none where no stack of it is equipped.
+     */
+    std::optional<std::uint32_t> equippedStack(RE::PlayerCharacter& player, const RE::TESBoundObject& object)
+    {
+        if (!player.inventoryList) {
+            return std::nullopt;
+        }
+        const RE::BSAutoReadLock lock{ player.inventoryList->rwLock };
+        for (auto& item : player.inventoryList->data) {
+            if (item.object != &object) {
+                continue;
+            }
+            std::uint32_t index = 0;
+            for (auto stack = item.stackData.get(); stack; stack = stack->nextStack.get(), ++index) {
+                if (stack->IsEquipped()) {
+                    return index;
+                }
+            }
+        }
+        return std::nullopt;
+    }
+
+    /**
+     * Whether a mod of an instance's list is one the game finds as a mod, as its own BGSObjectInstanceExtra functions
+     * take it; a dead one (a form ID of 0, as a plugin no longer loaded leaves one) applies nothing.
+     */
+    bool isLiveMod(const RE::BGSMod::ObjectIndexData& data)
+    {
+        return RE::TESForm::GetFormByID<RE::BGSMod::Attachment::Mod>(data.objectID) != nullptr;
+    }
+
+    /**
+     * Moves the dead mods of a stack's instance to the end of its list, the live ones keeping their order, in place under
+     * the inventory's lock: the same entries in the same buffer, each dead one still there. The engine's
+     * BGSObjectInstanceExtra::RemoveMod (1136607), which AddMod and RemoveInvalidMods call too, counts only the live mods
+     * before the one it removes and removes by that place in the whole list, so a dead one before it would make it take
+     * off the wrong one. Answers how many it moved past a live one.
+     */
+    std::size_t moveDeadModsLast(RE::PlayerCharacter& player, const RE::TESBoundObject& object, const std::uint32_t stackIndex)
+    {
+        if (!player.inventoryList) {
+            return 0;
+        }
+        const RE::BSAutoWriteLock lock{ player.inventoryList->rwLock };
+        for (auto& item : player.inventoryList->data) {
+            if (item.object != &object) {
+                continue;
+            }
+            std::uint32_t index = 0;
+            for (auto stack = item.stackData.get(); stack; stack = stack->nextStack.get(), ++index) {
+                if (index != stackIndex) {
+                    continue;
+                }
+                const auto extra = stack->extra.get();
+                const auto instance = extra ? extra->GetByType<RE::BGSObjectInstanceExtra>() : nullptr;
+                if (!instance || !instance->values) {
+                    return 0;
+                }
+                const auto mods = instance->GetIndexData();
+                const auto firstDead = std::ranges::find_if_not(mods, isLiveMod);
+                const auto live = std::ranges::count_if(firstDead, mods.end(), isLiveMod);
+                std::ranges::stable_partition(mods, isLiveMod);
+                return static_cast<std::size_t>(live);
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Attaches or removes a mod on one stack of an item the player carries, as the game's own
+     * GameScript::ModifyInventoryItemMod does (the Papyrus natives' backend, the VR address library's 608383, read in
+     * the VR binary) without its refusal of an item the player carries more than one of: the game's
+     * BGSInventoryItem::ModifyModDataFunctor (its vtable 1045422; slot 0 to attach, 0xFF to remove) written to the stack
+     * at its place (CheckStackIDFunctor) through BGSInventoryList::FindAndWriteStackDataForItem (1354005), split off a
+     * stack of more than one, taking the equipped state with it (the write refuses that on a stack it does not split, so
+     * a single one keeps it as the game's own does); then an equipped stack unequipped and equipped again, as
+     * PostModifyInventoryItemMod (1153963) does, so the game builds it anew. An equip-locked stack is left as written.
+     * A stack with dead mods has them moved to the end of its list first (moveDeadModsLast). Answers whether the game
+     * wrote it, as far as the write tells: a removal from a stack with dead mods counts as written.
+     */
+    bool writeStackMod(RE::PlayerCharacter& player, RE::TESBoundObject& object, const ModStack& stack, RE::BGSMod::Attachment::Mod& mod, const bool attach)
+    {
+        if (stack.deadMods > 0) {
+            if (const auto moved = moveDeadModsLast(player, object, stack.stack); moved > 0) {
+                logger::info("Mods: moved {} dead mods of {} ({:08X}, stack {}) to the end of its list, past {} live ones",
+                    stack.deadMods,
+                    stack.name,
+                    object.formID,
+                    stack.stack,
+                    moved);
+            }
+        }
+        bool success = true;
+        RE::BGSInventoryItem::CheckStackIDFunctor compare(stack.stack);
+        RE::BGSInventoryItem::ModifyModDataFunctor write(&mod, attach ? 0 : static_cast<std::int8_t>(-1), attach, &success);
+        write.transferEquippedToSplitStack = stack.equipped && stack.count > 1;
+        player.FindAndWriteStackDataForInventoryItem(&object, compare, write);
+        // a removal's success is the count of live mods before above the count of every mod after, which dead mods,
+        // counted after only, make false: its run reads the stack back instead
+        const bool written = success || (!attach && stack.deadMods > 0);
+        if (!written || !stack.equipped) {
+            return written;
+        }
+        if (write.equipLocked) {
+            logger::warn("Mods: {:08X} is equip-locked, so it is not equipped again", object.formID);
+            return true;
+        }
+        const auto manager = RE::ActorEquipManager::GetSingleton();
+        const auto again = equippedStack(player, object);
+        if (!manager || !again) {
+            return true;
+        }
+        const RE::BGSObjectInstance unequip(&object, nullptr);
+        manager->UnequipObject(&player, &unequip, 1, nullptr, 0xFFFFFFFF, false, false, true, false, nullptr);
+        const RE::BGSObjectInstance equip(&object, nullptr);
+        manager->EquipObject(&player, equip, *again, 1, nullptr, true, false, true, false, false);
+        return true;
+    }
+
+    /**
+     * The stack a result tells of, its name, place and whether it is equipped.
+     */
+    void addStackData(ActionResult& result, const ModStack& stack)
+    {
+        result.data.emplace_back("item", stack.name);
+        result.data.emplace_back("stack", static_cast<int>(stack.stack));
+        result.data.emplace_back("equipped", stack.equipped);
+    }
+
+    /**
+     * Attaches a mod of the index to a stack of an item the player carries, as the workbench does (writeStackMod). With
+     * no item, the held weapon, else the first worn piece the mod fits. Refused for a mod that does not fit, or that the
+     * item has already. Pending until a stack of the item has the mod and is equipped again where the one picked was, the
+     * result naming the item anew where the game renamed it; one the game did not equip again fails, saying so.
+     */
+    ActionResult attachMod(const Params& params)
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        const auto index = cheats_tools::areas::items::modIndex();
+        if (const auto why = notReady(player, index); !why.empty()) {
+            return ActionResult::refused(why);
+        }
+        const auto& modRef = params.getForm("mod");
+        const auto place = index->findForm(modRef.plugin, modRef.localId);
+        if (!place) {
+            return ActionResult::refused(g_strings.format("items.attachMod.notFound", std::format("0x{:X}", modRef.localId), modRef.plugin));
+        }
+        const auto& entry = index->entries()[*place];
+        const auto mod = RE::TESForm::GetFormByID<RE::BGSMod::Attachment::Mod>(entry.formId);
+        if (!mod) {
+            return ActionResult::failed(g_strings.format("items.mods.noForm", std::format("{:08X}", entry.formId)));
+        }
+        const auto name = modName(*index, entry.formId);
+        const auto stacks = readStacks(*player);
+        const auto itemForm = itemFormOf(params);
+        const ModStack* target = nullptr;
+        if (!itemForm) {
+            const auto& ref = params.getForm("item");
+            return ActionResult::refused(g_strings.format("items.mods.notCarried", std::format("0x{:X}", ref.localId), ref.plugin));
+        }
+        if (*itemForm == 0) {
+            const auto fitting = std::ranges::find_if(stacks, [&](const ModStack& stack) {
+                return stack.equipped && index->fits(*place, stack.target);
+            });
+            if (fitting == stacks.end()) {
+                return ActionResult::refused(g_strings.format("items.attachMod.nothingFits", name));
+            }
+            target = &*fitting;
+        } else {
+            target = givenStack(stacks, *itemForm, params.getInt("stack"));
+            if (!target) {
+                const auto& ref = params.getForm("item");
+                return ActionResult::refused(g_strings.format("items.mods.notCarried", std::format("0x{:X}", ref.localId), ref.plugin));
+            }
+            if (!index->fits(*place, target->target)) {
+                return ActionResult::refused(g_strings.format("items.attachMod.doesNotFit", target->name, name));
+            }
+        }
+        if (contains(target->target.attached, entry.formId)) {
+            return ActionResult::refused(g_strings.format("items.attachMod.already", name, target->name));
+        }
+        const auto item = RE::TESForm::GetFormByID<RE::TESBoundObject>(target->formId);
+        if (!item) {
+            return ActionResult::failed(g_strings.format("items.mods.noForm", std::format("{:08X}", target->formId)));
+        }
+        if (!writeStackMod(*player, *item, *target, *mod, true)) {
+            return ActionResult::failed(g_strings.format("items.attachMod.notWritten", name, target->name));
+        }
+        logger::info("Mods: attaching {} ({:08X}) to {} ({:08X}, stack {}{})",
+            entry.name,
+            entry.formId,
+            target->name,
+            target->formId,
+            target->stack,
+            target->equipped ? ", equipped" : "");
+
+        const Acted acted{ .formId = target->formId, .equipped = target->equipped, .name = target->name, .mod = entry.formId, .modName = name };
+        const auto before = stacksWithMod(stacks, target->formId, entry.formId);
+        return ActionResult::pendingUntil(
+            g_strings.format("items.attachMod.attaching", name, target->name),
+            [acted, before]() -> std::optional<ActionResult> {
+                const auto now = stacksNow();
+                const auto modded = std::ranges::find_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && contains(stack.target.attached, acted.mod) && stack.equipped == acted.equipped;
+                });
+                if (stacksWithMod(now, acted.formId, acted.mod) <= before || modded == now.end()) {
+                    return std::nullopt;
+                }
+                auto result = modded->name != acted.name ? ActionResult::done(g_strings.format("items.attachMod.renamed", acted.modName, modded->name))
+                                                         : ActionResult::done(g_strings.format("items.attachMod.done", acted.modName, modded->name));
+                addStackData(result, *modded);
+                logger::info("Mods: {}", result.message);
+                return result;
+            },
+            cheats_tools::areas::items::MOD_TIMEOUT,
+            [acted, before] {
+                return ActionResult::failed(stacksWithMod(stacksNow(), acted.formId, acted.mod) > before
+                                                ? g_strings.format("items.mods.notEquippedAgain", acted.modName, acted.name)
+                                                : g_strings.format("items.attachMod.timedOut", acted.modName, acted.name));
+            });
+    }
+
+    /**
+     * Takes the legendary effect off a stack of an item the player carries, as the workbench does (writeStackMod). With
+     * no item, the held weapon, else the first worn piece with one. Refused for an item with none. Pending until the
+     * stack has none and is equipped again where it was, its new name in the result.
+     */
+    ActionResult removeLegendary(const Params& params)
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        const auto index = cheats_tools::areas::items::modIndex();
+        if (const auto why = notReady(player, index); !why.empty()) {
+            return ActionResult::refused(why);
+        }
+        const auto stacks = readStacks(*player);
+        const auto itemForm = itemFormOf(params);
+        const auto& ref = params.getForm("item");
+        if (!itemForm) {
+            return ActionResult::refused(g_strings.format("items.mods.notCarried", std::format("0x{:X}", ref.localId), ref.plugin));
+        }
+        const ModStack* target = nullptr;
+        if (*itemForm == 0) {
+            const auto legendary = std::ranges::find_if(stacks, [](const ModStack& stack) {
+                return stack.equipped && stack.legendary != 0;
+            });
+            if (legendary == stacks.end()) {
+                return ActionResult::refused(g_strings.get("items.removeLegendary.nothing"));
+            }
+            target = &*legendary;
+        } else {
+            target = givenStack(stacks, *itemForm, params.getInt("stack"));
+            if (!target) {
+                return ActionResult::refused(g_strings.format("items.mods.notCarried", std::format("0x{:X}", ref.localId), ref.plugin));
+            }
+            if (target->legendary == 0) {
+                return ActionResult::refused(g_strings.format("items.removeLegendary.none", target->name));
+            }
+        }
+        const auto item = RE::TESForm::GetFormByID<RE::TESBoundObject>(target->formId);
+        const auto mod = RE::TESForm::GetFormByID<RE::BGSMod::Attachment::Mod>(target->legendary);
+        if (!item || !mod) {
+            return ActionResult::failed(g_strings.format("items.mods.noForm", std::format("{:08X}", item ? target->legendary : target->formId)));
+        }
+        const auto name = modName(*index, target->legendary);
+        if (!writeStackMod(*player, *item, *target, *mod, false)) {
+            return ActionResult::failed(g_strings.format("items.removeLegendary.notWritten", name, target->name));
+        }
+        logger::info("Mods: removing {} ({:08X}) from {} ({:08X}, stack {})", name, target->legendary, target->name, target->formId, target->stack);
+
+        const Acted acted{ .formId = target->formId, .equipped = target->equipped, .name = target->name, .mod = target->legendary, .modName = name };
+        const auto before = std::ranges::count_if(stacks, [&](const ModStack& stack) {
+            return stack.formId == acted.formId && stack.legendary == acted.mod;
+        });
+        return ActionResult::pendingUntil(
+            g_strings.format("items.removeLegendary.removing", name, target->name),
+            [acted, before]() -> std::optional<ActionResult> {
+                const auto now = stacksNow();
+                const auto left = std::ranges::count_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && stack.legendary == acted.mod;
+                });
+                const auto cleared = std::ranges::find_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && stack.legendary == 0 && stack.equipped == acted.equipped;
+                });
+                if (left >= before || cleared == now.end()) {
+                    return std::nullopt;
+                }
+                auto result = ActionResult::done(g_strings.format("items.removeLegendary.done", acted.modName, cleared->name));
+                addStackData(result, *cleared);
+                logger::info("Mods: {}", result.message);
+                return result;
+            },
+            cheats_tools::areas::items::MOD_TIMEOUT,
+            [acted, before] {
+                const auto now = stacksNow();
+                const auto left = std::ranges::count_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && stack.legendary == acted.mod;
+                });
+                return ActionResult::failed(left < before ? g_strings.format("items.mods.notEquippedAgain", acted.modName, acted.name)
+                                                          : g_strings.format("items.removeLegendary.timedOut", acted.modName, acted.name));
+            });
+    }
+
+    /**
+     * Equips a weapon or an armor the player carries, in place of what is held or worn in its slots, through
+     * ActorEquipManager::EquipObject with RobCo PALM's arguments on VR (the VR address library's 988029, the stack's
+     * instance from BGSInventoryItem::GetInstanceData, 491493). With -1, the first stack of the item not equipped.
+     * Refused with no item, for a stack equipped already and for a power armor piece, which goes on a frame. Pending
+     * until a stack of the item named as the one picked is equipped.
+     */
+    ActionResult equip(const Params& params)
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        const auto index = cheats_tools::areas::items::modIndex();
+        if (const auto why = notReady(player, index); !why.empty()) {
+            return ActionResult::refused(why);
+        }
+        const auto& ref = params.getForm("item");
+        const auto itemForm = itemFormOf(params);
+        if (itemForm && *itemForm == 0) {
+            return ActionResult::refused(g_strings.get("items.equip.noItem"));
+        }
+        const auto stacks = readStacks(*player);
+        const ModStack* target = nullptr;
+        if (itemForm && params.getInt("stack") < 0) {
+            const auto free = std::ranges::find_if(stacks, [&](const ModStack& stack) {
+                return stack.formId == *itemForm && !stack.equipped;
+            });
+            target = free != stacks.end() ? &*free : givenStack(stacks, *itemForm, -1);
+        } else if (itemForm) {
+            target = givenStack(stacks, *itemForm, params.getInt("stack"));
+        }
+        if (!target) {
+            return ActionResult::refused(g_strings.format("items.mods.notCarried", std::format("0x{:X}", ref.localId), ref.plugin));
+        }
+        if (target->powerArmor) {
+            return ActionResult::refused(g_strings.format("items.equip.powerArmor", target->name));
+        }
+        if (target->equipped) {
+            return ActionResult::refused(g_strings.format(target->held() ? "items.equip.held" : "items.equip.worn", target->name));
+        }
+
+        std::optional<RE::BGSObjectInstance> instance;
+        if (player->inventoryList) {
+            const RE::BSAutoReadLock lock{ player->inventoryList->rwLock };
+            for (auto& item : player->inventoryList->data) {
+                if (item.object && item.object->formID == target->formId) {
+                    instance.emplace(item.object, item.GetInstanceData(target->stack));
+                    break;
+                }
+            }
+        }
+        const auto manager = RE::ActorEquipManager::GetSingleton();
+        if (!instance || !manager) {
+            return ActionResult::failed(g_strings.get("items.mods.callFailed"));
+        }
+        if (!manager->EquipObject(player, *instance, target->stack, 1, nullptr, false, false, true, true, false)) {
+            return ActionResult::failed(g_strings.format("items.equip.refusedByGame", target->name));
+        }
+        logger::info("Mods: equipping {} ({:08X}, stack {})", target->name, target->formId, target->stack);
+
+        const Acted acted{ .formId = target->formId, .name = target->name };
+        return ActionResult::pendingUntil(
+            g_strings.format("items.equip.equipping", target->name),
+            [acted]() -> std::optional<ActionResult> {
+                const auto now = stacksNow();
+                const auto equipped = std::ranges::find_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && stack.equipped && stack.name == acted.name;
+                });
+                if (equipped == now.end()) {
+                    return std::nullopt;
+                }
+                auto result = ActionResult::done(g_strings.format("items.equip.done", equipped->name));
+                addStackData(result, *equipped);
+                return result;
+            },
+            cheats_tools::areas::items::MOD_TIMEOUT,
+            [acted] {
+                return ActionResult::failed(g_strings.format("items.equip.timedOut", acted.name));
+            });
+    }
+
+    /**
+     * The mod Attach attaches, as the index names it, else as the game does; empty where it is not in the game.
+     */
+    std::string describeMod(const Params& params)
+    {
+        const auto& ref = params.getForm("mod");
+        const auto index = cheats_tools::areas::items::modIndex();
+        if (const auto place = index ? index->findForm(ref.plugin, ref.localId) : std::nullopt) {
+            return index->entries()[*place].name;
+        }
+        const auto form = cheats_tools::areas::formOf(ref);
+        return form ? gameTextToUtf8(RE::TESFullName::GetFullName(*form, false)) : std::string();
+    }
+}
+
+namespace cheats_tools::areas::items
+{
+    /**
+     * Registers the mods' actions, persistent as the item they change is the save's, each pending until the game has
+     * made it: Attach, the Remove of a legendary effect, and Equip, which act on a carried item, `item` and its
+     * `stack` (its place in the item's chain of stacks; -1 the equipped one, else the first). Attach's item is optional;
+     * the Remove is not a favorite, as no Remove is, nor is Equip, which acts on the item picked.
+     */
+    void registerModActions(ActionRegistry& registry)
+    {
+        const ParamDef item{ .name = "item", .type = ParamType::Form, .defaultValue = FormRef{} };
+        const ParamDef stack{ .name = "stack", .type = ParamType::Int, .defaultValue = -1 };
+        registry.add({ .id = ATTACH_MOD,
+            .actionClass = ActionClass::Persistent,
+            .params = { { .name = "mod", .type = ParamType::Form }, item, stack },
+            .run = attachMod,
+            .pends = true,
+            .describe = describeMod });
+        registry.add({ .id = REMOVE_LEGENDARY, .actionClass = ActionClass::Persistent, .params = { item, stack }, .run = removeLegendary, .pends = true, .favorite = false });
+        registry.add({ .id = EQUIP, .actionClass = ActionClass::Persistent, .params = { item, stack }, .run = equip, .pends = true, .favorite = false });
+    }
+
+    /**
+     * The object mods of the load order, read the first time they are asked for once the game's data is loaded, and kept
+     * for the run, as the load order does not change. Null before the data is loaded. Game thread only.
+     */
+    const ModIndex* modIndex()
+    {
+        if (!g_modIndex && gameDataLoaded()) {
+            g_modIndex = scanMods();
+        }
+        return g_modIndex ? &*g_modIndex : nullptr;
+    }
+
+    /**
+     * The player's weapon and armor stacks, the held weapon first, then the worn pieces, then the others; none while no
+     * player is loaded. Game thread only.
+     */
+    std::vector<ModStack> modStacks()
+    {
+        return stacksNow();
+    }
+}

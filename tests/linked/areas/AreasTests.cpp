@@ -124,7 +124,8 @@ TEST_CASE("Areas: the modules add their devbench queries, in the area list's ord
         module->addQueries(tool);
     }
 
-    CHECK(tool.queryNames() == std::vector<std::string>{ "favorites", "items", "inventory", "player", "perks", "markers", "position", "world", "weathers", "npcs", "spawned" });
+    CHECK(tool.queryNames() ==
+          std::vector<std::string>{ "favorites", "items", "inventory", "mods", "player", "perks", "markers", "position", "world", "weathers", "npcs", "spawned" });
 }
 
 TEST_CASE("Areas: the Session page has Where am I, Save, and the test switch only while the config shows it")

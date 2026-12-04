@@ -180,12 +180,18 @@ TEST_CASE("Mods: two plugins' mods of one name are both listed, in load order")
     CHECK(mods.entries()[barrels[1]].formId == MY_LONG_BARREL);
 }
 
-TEST_CASE("Mods: a mod fits where one of its target keywords is the item's")
+TEST_CASE("Mods: a mod fits where the item has every one of its target keywords")
 {
-    const auto mods = index();
+    auto entries = ::entries();
+    entries.push_back({ .formId = 0x100C, .name = "Pipe Rifle Receiver", .attachPoint = RECEIVER, .targetKeywords = { MA_COMBAT_RIFLE, MA_PIPE_GUN } });
+    const ModIndex mods(plugins(), keywords(), entries);
+    auto both = combatRifle();
+    both.keywords = { MA_PIPE_GUN, MA_COMBAT_RIFLE };
 
     CHECK(mods.fits(placeOf(mods, AUTOMATIC_RECEIVER), combatRifle()));
     CHECK(!mods.fits(placeOf(mods, PIPE_RECEIVER), combatRifle()));
+    CHECK(!mods.fits(placeOf(mods, 0x100C), combatRifle()));
+    CHECK(mods.fits(placeOf(mods, 0x100C), both));
 }
 
 TEST_CASE("Mods: a mod with no target keywords fits any item of its kind that has its slot")
@@ -308,6 +314,28 @@ TEST_CASE("Mods: a slot is named as the game names it, else from its editor ID, 
     CHECK(mods.keyword(MA_PIPE_GUN)->editorId == "ma_PipeGun");
     CHECK(!mods.keyword(0x999));
     CHECK(slotNameOf("ap_PowerArmor_TorsoMisc") == "Torso Misc");
+    CHECK(slotNameOf("ap_WeaponMaterial") == "Weapon Material");
     CHECK(slotNameOf("Barrel") == "Barrel");
     CHECK(slotNameOf("ap_gun_") == "ap_gun_");
+}
+
+TEST_CASE("Mods: a slot's name from the game is passed over where it is a mod's or another slot of the item has it")
+{
+    const ModIndex mods(plugins(),
+        { { .formId = RECEIVER, .editorId = "ap_gun_Receiver", .name = "Receiver" },
+            { .formId = MUZZLE, .editorId = "ap_gun_Muzzle", .name = "No Muzzle" },
+            { .formId = 0x110, .editorId = "ap_VRCP_AdjustableReceiverPosX", .name = "Adjust : X Offset" },
+            { .formId = 0x111, .editorId = "ap_VRCP_AdjustableReceiverPosY", .name = "Adjust : X Offset" } },
+        { { .formId = 0x2001, .name = "Standard Receiver", .attachPoint = RECEIVER } });
+    const ModTarget both{ .slots = { RECEIVER, MUZZLE, 0x110, 0x111 } };
+    const ModTarget one{ .slots = { 0x110 } };
+
+    CHECK(mods.slotName(MUZZLE) == "Muzzle");
+    CHECK(mods.slotName(0x110) == "Adjust : X Offset");
+    std::vector<std::string> names;
+    for (const auto& slot : mods.fit(both).slots) {
+        names.push_back(slot.name);
+    }
+    CHECK(names == std::vector<std::string>{ "Receiver", "Muzzle", "Adjustable Receiver Pos X", "Adjustable Receiver Pos Y" });
+    CHECK(mods.fit(one).slots[0].name == "Adjust : X Offset");
 }

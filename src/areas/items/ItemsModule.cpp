@@ -6,6 +6,8 @@
 #include "ItemKits.h"
 #include "ItemQueries.h"
 #include "ItemScan.h"
+#include "ModActions.h"
+#include "ModQueries.h"
 #include "RemoveAll.h"
 #include "tool/DevBenchTool.h"
 
@@ -21,6 +23,7 @@ namespace cheats_tools::areas::items
         registerItemActions(context.registry);
         registerBulkActions(context.registry, modFolder() / KITS_FILE);
         registerRemoveAction(context.registry);
+        registerModActions(context.registry);
         _browserView = std::make_shared<ItemBrowserView>(ItemBrowserHost{ .index =
                                                                               [] {
                                                                                   return itemIndex();
@@ -116,6 +119,35 @@ namespace cheats_tools::areas::items
                            "removes it; with the stacks and items it would remove and keep",
             .handler = [host](const nlohmann::json&) {
                 return inventoryQuery(host);
+            } });
+        const ModQueriesHost modsHost{ .index =
+                                           [] {
+                                               return modIndex();
+                                           },
+            .stacks =
+                [] {
+                    return modStacks();
+                },
+            .keywordId =
+                [](const std::uint32_t formId) {
+                    const auto keyword = RE::TESForm::GetFormByID<RE::BGSKeyword>(formId);
+                    return keyword ? std::string(keyword->formEditorID.c_str()) : std::format("{:08X}", formId);
+                } };
+        tool.addQuery({ .name = "mods",
+            .summary = "mods lists the mods that fit the held weapon or an item carried, to attach one with run items.attachMod",
+            .description = "the load order's object mods that fit an item the player carries, by the workbench's rule without its recipe (read on the "
+                           "first call): by slot, Legendary first, each slot its name, attach point and attached mod, each mod its name, plugin and "
+                           "localId (the mod items.attachMod takes), form, attachPoint, opens, targetKeywords, looseItem, legendary, attached and fits. "
+                           "items: true lists the player's weapon and armor stacks instead (name, form, plugin, localId, stack, kind, held, worn, "
+                           "powerArmor, legendary, mods)",
+            .arguments = { { "form", { { "type", "string" }, { "description", "mods: the item's form ID in hex; the held weapon by default" } } },
+                { "stack",
+                    { { "type", "integer" }, { "description", "mods: the item's stack, its place in the item's chain of stacks; the equipped one by default, else the first" } } },
+                { "query", { { "type", "string" }, { "description", "mods: words that each start a word of a mod's name" } } },
+                { "raw", { { "type", "boolean" }, { "description", "mods: true adds the item's record slots and keywords, its open slots and its instance's mods" } } },
+                { "items", { { "type", "boolean" }, { "description", "mods: true lists the player's weapon and armor stacks instead" } } } },
+            .handler = [modsHost](const nlohmann::json& args) {
+                return modsQuery(modsHost, args);
             } });
     }
 

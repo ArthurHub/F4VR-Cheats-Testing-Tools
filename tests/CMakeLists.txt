@@ -98,6 +98,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ItemKitsTests.cpp
   linked/areas/ItemQueriesTests.cpp
   linked/areas/MapMarkersViewTests.cpp
+  linked/areas/ModQueriesTests.cpp
   linked/areas/NpcSpawnViewTests.cpp
   linked/areas/TestCellsViewTests.cpp
   linked/areas/WeatherViewTests.cpp
@@ -145,6 +146,9 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ItemQueries.cpp
   ${SOURCE_DIR}/areas/items/ItemScan.cpp
   ${SOURCE_DIR}/areas/items/ItemsModule.cpp
+  ${SOURCE_DIR}/areas/items/ModActions.cpp
+  ${SOURCE_DIR}/areas/items/ModQueries.cpp
+  ${SOURCE_DIR}/areas/items/ModScan.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksView.cpp
@@ -169,6 +173,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/items/GameText.cpp
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
+  ${SOURCE_DIR}/items/ModIndex.cpp
   ${SOURCE_DIR}/navigation/Bookmarks.cpp
   ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp

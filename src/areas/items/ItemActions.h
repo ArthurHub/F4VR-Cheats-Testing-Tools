@@ -16,6 +16,7 @@ namespace cheats_tools::areas::items
 
     void registerItemActions(actions::ActionRegistry& registry);
     void setGameDataLoaded();
+    bool gameDataLoaded();
     const cheats_tools::items::ItemIndex* itemIndex();
     int inventoryCount(std::uint32_t formId);
 }
