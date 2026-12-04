@@ -28,6 +28,7 @@ add_executable(${PROJECT_NAME}_tests
   items/ItemIndexTests.cpp
   items/KeepRuleTests.cpp
   items/ModIndexTests.cpp
+  items/PowerArmorSetsTests.cpp
   navigation/BookmarksTests.cpp
   navigation/MarkerListTests.cpp
   player/PerkChartTests.cpp
@@ -56,6 +57,7 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
   ${SOURCE_DIR}/items/ModIndex.cpp
+  ${SOURCE_DIR}/items/PowerArmorSets.cpp
   ${SOURCE_DIR}/navigation/Bookmarks.cpp
   ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp
@@ -150,6 +152,8 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ModActions.cpp
   ${SOURCE_DIR}/areas/items/ModQueries.cpp
   ${SOURCE_DIR}/areas/items/ModScan.cpp
+  ${SOURCE_DIR}/areas/items/PowerArmorActions.cpp
+  ${SOURCE_DIR}/areas/items/PowerArmorQueries.cpp
   ${SOURCE_DIR}/areas/items/ModsView.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp
@@ -176,6 +180,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/items/ItemIndex.cpp
   ${SOURCE_DIR}/items/KeepRule.cpp
   ${SOURCE_DIR}/items/ModIndex.cpp
+  ${SOURCE_DIR}/items/PowerArmorSets.cpp
   ${SOURCE_DIR}/navigation/Bookmarks.cpp
   ${SOURCE_DIR}/navigation/MarkerList.cpp
   ${SOURCE_DIR}/player/PerkChart.cpp

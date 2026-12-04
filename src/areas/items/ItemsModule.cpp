@@ -8,6 +8,8 @@
 #include "ItemScan.h"
 #include "ModActions.h"
 #include "ModQueries.h"
+#include "PowerArmorActions.h"
+#include "PowerArmorQueries.h"
 #include "RemoveAll.h"
 #include "areas/GameForms.h"
 #include "tool/DevBenchTool.h"
@@ -25,6 +27,7 @@ namespace cheats_tools::areas::items
         registerBulkActions(context.registry, modFolder() / KITS_FILE);
         registerRemoveAction(context.registry);
         registerModActions(context.registry);
+        registerPowerArmorActions(context.registry);
         _browserView = std::make_shared<ItemBrowserView>(ItemBrowserHost{ .index =
                                                                               [] {
                                                                                   return itemIndex();
@@ -171,6 +174,17 @@ namespace cheats_tools::areas::items
                 { "items", { { "type", "boolean" }, { "description", "mods: true lists the player's weapon and armor stacks instead" } } } },
             .handler = [modsHost](const nlohmann::json& args) {
                 return modsQuery(modsHost, args);
+            } });
+        tool.addQuery({ .name = "powerArmor",
+            .summary = "powerArmor lists the power armor sets, to place one with run items.placePowerArmor",
+            .description = "the load order's power armor by family (read on the first call): sets (how many), families, each its id (the set "
+                           "items.placePowerArmor takes), name, set (it has a piece in every slot), missing slots and slots, each slot's pieces (formId, "
+                           "plugin, localId, name), the set's first; loose, the pieces of no family or slot; and frames, the furniture records that are "
+                           "power armor frames (FurnitureTypePowerArmor) with their keywords. ref: a reference's inventory stacks instead, each its count, "
+                           "flags, equipped and health (a fusion core's charge, a piece's condition; null for full)",
+            .arguments = { { "ref", { { "type", "string" }, { "description", "powerArmor: a reference's form ID in hex, or player" } } } },
+            .handler = [](const nlohmann::json& args) {
+                return powerArmorQuery(args);
             } });
     }
 

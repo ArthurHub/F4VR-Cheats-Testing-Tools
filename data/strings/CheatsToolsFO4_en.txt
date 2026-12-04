@@ -228,6 +228,9 @@ $action.items.removeLegendary.button	Remove
 $action.items.equip	Equip the item
 $action.items.equip.help	Equips the item, in place of what you hold or wear in its slots.
 $action.items.equip.button	Equip
+$action.items.placePowerArmor	Place power armor
+$action.items.placePowerArmor.help	Places a frame with the set and a fusion core in front of you, ready to enter.
+$action.items.placePowerArmor.button	Place
 $items.mods.notRead	Not done: load a game first.
 $items.mods.notCarried	Not done: you carry no item {} of {}.
 $items.mods.noForm	Not done: the game has no form {}.
@@ -279,6 +282,13 @@ $items.attachMod.attaching	Attaching {} to {}.
 $items.attachMod.done	Attached {} to {}.
 $items.attachMod.renamed	Attached {}. It is now {}.
 $items.attachMod.timedOut	Not attached: the game did not attach {} to {}.
+$items.powerArmor.set	{} power armor
+$items.placePowerArmor.placing	Placing {}.
+$items.placePowerArmor.done	Placed {} in front of you.
+$items.placePowerArmor.timedOut	Not placed: the game did not show {}.
+$items.placePowerArmor.failed	Not placed: the game did not place {}.
+$items.placePowerArmor.unknown	Not placed: there is no power armor set {}.
+$items.placePowerArmor.noGame	Not placed: no game is loaded.
 $items.attachMod.notWritten	Not attached: the game did not take {} on {}.
 $items.removeLegendary.nothing	Not removed: nothing you hold or wear has a legendary effect.
 $items.removeLegendary.none	Not removed: {} has no legendary effect.
