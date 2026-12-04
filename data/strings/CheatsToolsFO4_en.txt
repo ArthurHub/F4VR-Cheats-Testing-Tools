@@ -387,7 +387,8 @@ $action.items.addKit.help	Adds every item of a kit of ItemKits.toml, by its name
 $action.items.addKit.button	Add
 $items.kit.done	Added {}: {} items.
 $items.kit.doneMissing	Added {}: {} items. {} are not in the load order.
-$items.kit.unknown	Not added: there is no kit {}.
+$items.kit.modsSkipped	{} mods were skipped: not in the load order, or they do not fit.
+$items.kit.unknownNot added: there is no kit {}.
 $items.kit.badFile	Not added: ItemKits.toml has an error, {}
 $action.items.removeAll	Remove every item
 $action.items.removeAll.button	Remove

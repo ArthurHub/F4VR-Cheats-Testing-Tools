@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <format>
+#include <map>
 #include <memory>
 #include <optional>
 
+#include "Inventory.h"
 #include "ItemActions.h"
 #include "ItemScan.h"
 #include "ModScan.h"
@@ -687,6 +689,63 @@ namespace
         const auto form = cheats_tools::areas::formOf(ref);
         return form ? gameTextToUtf8(RE::TESFullName::GetFullName(*form, false)) : std::string();
     }
+
+    // an item's builds: each set of mods its stacks have (sorted), with how many of the item have it
+    using Builds = std::map<std::vector<std::uint32_t>, std::uint32_t>;
+
+    /**
+     * How many of an item have each set of mods, over all its stacks.
+     */
+    Builds buildsOf(const std::vector<ModStack>& stacks, const std::uint32_t formId)
+    {
+        Builds builds;
+        for (const auto& stack : stacks) {
+            if (stack.formId == formId) {
+                auto mods = stack.target.attached;
+                std::ranges::sort(mods);
+                builds[std::move(mods)] += stack.count;
+            }
+        }
+        return builds;
+    }
+
+    /**
+     * The build that one more of the item has after a change, the first that grew, holding the mod given where it is not
+     * 0; none where none grew.
+     */
+    std::optional<std::vector<std::uint32_t>> grownBuild(const Builds& before, const Builds& after, const std::uint32_t mod)
+    {
+        for (const auto& [mods, count] : after) {
+            const auto old = before.find(mods);
+            if ((old == before.end() || old->second < count) && (mod == 0 || std::ranges::binary_search(mods, mod))) {
+                return mods;
+            }
+        }
+        return std::nullopt;
+    }
+
+    /**
+     * A stack of the item with a build: a single one not equipped first, then any not equipped, then any. Copies of one
+     * build are alike, so a kit's copy is whichever has its build.
+     */
+    const ModStack* stackOfBuild(const std::vector<ModStack>& stacks, const std::uint32_t formId, const std::vector<std::uint32_t>& build)
+    {
+        const ModStack* found = nullptr;
+        int foundRank = 3;
+        for (const auto& stack : stacks) {
+            auto mods = stack.target.attached;
+            std::ranges::sort(mods);
+            if (stack.formId != formId || mods != build) {
+                continue;
+            }
+            const int rank = stack.equipped ? 2 : stack.count > 1 ? 1 : 0;
+            if (rank < foundRank) {
+                found = &stack;
+                foundRank = rank;
+            }
+        }
+        return found;
+    }
 }
 
 namespace cheats_tools::areas::items
@@ -732,5 +791,54 @@ namespace cheats_tools::areas::items
     std::vector<ModStack> modStacks()
     {
         return stacksNow();
+    }
+
+    /**
+     * Adds copies of an item to the player one at a time, each given mods of the index in order as Attach gives one
+     * (writeStackMod), the first copy with its weapon's ammo where asked. A copy is found by its build (its set of mods), as the add
+     * merges it into a stack alike and a write splits it off one: the build that grew after the add, then after each
+     * write. A mod is skipped and counted where it is not in the load order (no place), does not fit the copy as built
+     * so far (KitMod), or is not seen written; one its build has already is left. The copy is written as not equipped,
+     * so a split leaves the equipped state where it was.
+     */
+    KitCopies addModdedCopies(RE::PlayerCharacter& player, RE::TESBoundObject& object, const int count, const std::vector<std::optional<std::size_t>>& mods, const bool withAmmo)
+    {
+        KitCopies made;
+        const auto index = modIndex();
+        for (int copy = 0; copy < count; ++copy) {
+            const auto before = buildsOf(readStacks(player), object.formID);
+            if (copy == 0 && withAmmo) {
+                addItem(player, object, 1);
+            } else {
+                addToPlayer(player, object, 1);
+            }
+            ++made.copies;
+            auto build = grownBuild(before, buildsOf(readStacks(player), object.formID), 0);
+            for (const auto place : mods) {
+                const auto stacks = readStacks(player);
+                const auto stack = build && index ? stackOfBuild(stacks, object.formID, *build) : nullptr;
+                const auto step = stack ? index->kitMod(stack->target, place) : KitMod::Skip;
+                if (step == KitMod::Attached) {
+                    continue;
+                }
+                const auto mod = step == KitMod::Attach ? RE::TESForm::GetFormByID<RE::BGSMod::Attachment::Mod>(index->entries()[*place].formId) : nullptr;
+                if (!mod) {
+                    ++made.modsSkipped;
+                    continue;
+                }
+                auto unequipped = *stack;
+                unequipped.equipped = false;
+                const auto builds = buildsOf(stacks, object.formID);
+                const auto grown =
+                    writeStackMod(player, object, unequipped, *mod, true) ? grownBuild(builds, buildsOf(readStacks(player), object.formID), mod->formID) : std::nullopt;
+                if (!grown) {
+                    logger::warn("Mods: kit copy {} of {:08X} did not take mod {:08X}", copy + 1, object.formID, mod->formID);
+                    ++made.modsSkipped;
+                    continue;
+                }
+                build = grown;
+            }
+        }
+        return made;
     }
 }

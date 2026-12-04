@@ -1,6 +1,8 @@
 #pragma once
 
 #include <chrono>
+#include <cstddef>
+#include <optional>
 #include <vector>
 
 #include "ModStack.h"
@@ -16,7 +18,17 @@ namespace cheats_tools::areas::items
     // how long an attach, a legendary effect's removal and an equip wait for the game to make them
     inline constexpr std::chrono::milliseconds MOD_TIMEOUT{ 5000 };
 
+    /**
+     * What adding a kit's copies with mods made: how many copies, and how many of their mods were skipped.
+     */
+    struct KitCopies
+    {
+        int copies = 0;
+        int modsSkipped = 0;
+    };
+
     void registerModActions(actions::ActionRegistry& registry);
     const cheats_tools::items::ModIndex* modIndex();
     std::vector<ModStack> modStacks();
+    KitCopies addModdedCopies(RE::PlayerCharacter& player, RE::TESBoundObject& object, int count, const std::vector<std::optional<std::size_t>>& mods, bool withAmmo);
 }

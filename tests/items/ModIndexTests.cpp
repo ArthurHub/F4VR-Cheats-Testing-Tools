@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -272,6 +273,25 @@ TEST_CASE("Mods: attaching replaces the slot's mod, and a slot that no longer op
     CHECK(shortBarrel.attached == std::vector{ SHORT_BARREL });
     CHECK(mods.openSlots(shortBarrel) == std::vector{ RECEIVER, BARREL, LEGENDARY });
     CHECK(mods.withAttached(combatRifle(), mods.entries().size()).attached.empty());
+}
+
+TEST_CASE("Mods: a kit attaches its mods in order, a part before the slot it opens, and skips what does not fit")
+{
+    const auto mods = index();
+    auto item = combatRifle();
+    item.attached = { STANDARD_RECEIVER };
+
+    // a muzzle before the barrel that opens it does not fit; after it, it does
+    CHECK(mods.kitMod(item, placeOf(mods, SUPPRESSOR)) == KitMod::Skip);
+    CHECK(mods.kitMod(item, placeOf(mods, LONG_BARREL)) == KitMod::Attach);
+    const auto barrel = mods.withAttached(item, placeOf(mods, LONG_BARREL));
+    CHECK(mods.kitMod(barrel, placeOf(mods, SUPPRESSOR)) == KitMod::Attach);
+    // the default build's own mod is on already, another gun's mod and an armor's do not fit, a missing one is skipped
+    CHECK(mods.kitMod(barrel, placeOf(mods, STANDARD_RECEIVER)) == KitMod::Attached);
+    CHECK(mods.kitMod(barrel, placeOf(mods, PIPE_RECEIVER)) == KitMod::Skip);
+    CHECK(mods.kitMod(barrel, placeOf(mods, SHADOWED_LINING)) == KitMod::Skip);
+    CHECK(mods.kitMod(barrel, std::nullopt) == KitMod::Skip);
+    CHECK(mods.kitMod(barrel, mods.entries().size()) == KitMod::Skip);
 }
 
 TEST_CASE("Mods: a search keeps the mods whose names match, and every slot")

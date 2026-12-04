@@ -90,6 +90,17 @@ namespace cheats_tools::items
         [[nodiscard]] std::size_t count() const;
     };
 
+    /**
+     * What a kit does with one of an item's mods, as it builds a copy of the item mod by mod: attach it, find it on the
+     * copy already (the item's default build has it), or skip it.
+     */
+    enum class KitMod : std::uint8_t
+    {
+        Attach,
+        Attached,
+        Skip,
+    };
+
     std::string slotNameOf(std::string_view editorId);
 
     /**
@@ -126,6 +137,7 @@ namespace cheats_tools::items
         [[nodiscard]] ModFit fit(const ModTarget& item) const;
         [[nodiscard]] ModFit find(const ModFit& fit, const search::SearchQuery& query) const;
         [[nodiscard]] ModTarget withAttached(const ModTarget& item, std::size_t place) const;
+        [[nodiscard]] KitMod kitMod(const ModTarget& item, std::optional<std::size_t> place) const;
         [[nodiscard]] std::uint32_t localId(const ModEntry& entry) const;
         [[nodiscard]] std::optional<std::size_t> findForm(std::string_view plugin, std::uint32_t localId) const;
         [[nodiscard]] std::optional<std::size_t> findFormId(std::uint32_t formId) const;

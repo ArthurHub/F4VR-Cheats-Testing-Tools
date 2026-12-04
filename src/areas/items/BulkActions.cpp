@@ -2,6 +2,7 @@
 
 #include <array>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -9,6 +10,7 @@
 #include "Inventory.h"
 #include "ItemActions.h"
 #include "ItemKits.h"
+#include "ModActions.h"
 #include "items/GameText.h"
 #include "strings/Strings.h"
 
@@ -341,7 +343,9 @@ namespace
     /**
      * Adds a kit of ItemKits.toml by its name, read again for the run: each of its items in its amount, a weapon with
      * its ammo, found in the index by its plugin and form ID. An item the load order does not have is skipped and
-     * counted, as a kit may hold the DLC's and mods' items.
+     * counted, as a kit may hold the DLC's and mods' items. An item with mods is added a copy at a time, each given
+     * its mods (addModdedCopies), a weapon's ammo once in the run however many lines name it (a scope kit's line per
+     * optic), the mods skipped counted too.
      */
     ActionResult addKit(const Params& params)
     {
@@ -360,6 +364,10 @@ namespace
         }
         int added = 0;
         int missing = 0;
+        int modsSkipped = 0;
+        const auto mods = modIndex();
+        // the items whose copies with mods have brought their ammo in this run
+        std::set<std::uint32_t> withAmmo;
         for (const auto& item : kit->items) {
             const auto place = at.index->findForm(item.plugin, item.localId);
             const auto object = place ? formAt(*at.index, *place) : nullptr;
@@ -368,12 +376,26 @@ namespace
                 ++missing;
                 continue;
             }
-            addItem(*at.player, *object, static_cast<std::uint32_t>(item.count));
-            ++added;
+            if (item.mods.empty()) {
+                addItem(*at.player, *object, static_cast<std::uint32_t>(item.count));
+                ++added;
+                continue;
+            }
+            std::vector<std::optional<std::size_t>> places;
+            for (const auto& mod : item.mods) {
+                places.push_back(mods ? mods->findForm(mod.plugin, mod.localId) : std::nullopt);
+            }
+            const auto copies = addModdedCopies(*at.player, *object, item.count, places, withAmmo.insert(object->formID).second);
+            added += copies.copies > 0 ? 1 : 0;
+            modsSkipped += copies.modsSkipped;
         }
-        logger::info("Items: added kit '{}': {} items, {} missing", name, added, missing);
-        auto result = ActionResult::done(missing > 0 ? g_strings.format("items.kit.doneMissing", name, added, missing) : g_strings.format("items.kit.done", name, added));
-        result.data = { { "kit", name }, { "items", added }, { "missing", missing } };
+        logger::info("Items: added kit '{}': {} items, {} missing, {} mods skipped", name, added, missing, modsSkipped);
+        auto message = missing > 0 ? g_strings.format("items.kit.doneMissing", name, added, missing) : g_strings.format("items.kit.done", name, added);
+        if (modsSkipped > 0) {
+            message += " " + g_strings.format("items.kit.modsSkipped", modsSkipped);
+        }
+        auto result = ActionResult::done(message);
+        result.data = { { "kit", name }, { "items", added }, { "missing", missing }, { "modsSkipped", modsSkipped } };
         return result;
     }
 

@@ -1,5 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
+#include <string>
+
 #include "Resources.h"
 #include "areas/items/ItemKits.h"
 #include "core/common/CommonUtils.h"
@@ -61,6 +64,53 @@ items = [{ plugin = "Fallout4.esm", form = 0x0F }]
     CHECK(read.skipped == 7);
 }
 
+TEST_CASE("ItemKits: an item's mods in order, a bare form ID within the item's plugin, a table any plugin's")
+{
+    const auto read = parseKits(R"(
+[[kit]]
+name = "Scopes"
+items = [
+    { plugin = "Fallout4.esm", form = 0x04F46A, count = 2, mods = [0x1D4C2, { plugin = "MyMods.esl", form = 0x801 }] },
+    { plugin = "Fallout4.esm", form = 0x04F46A, mods = [] },
+]
+)");
+
+    CHECK(read.error.empty());
+    CHECK(read.skipped == 0);
+    REQUIRE(read.kits.size() == 1);
+    REQUIRE(read.kits[0].items.size() == 2);
+    const auto& mods = read.kits[0].items[0].mods;
+    REQUIRE(mods.size() == 2);
+    CHECK(mods[0].plugin == "Fallout4.esm");
+    CHECK(mods[0].localId == 0x1D4C2);
+    CHECK(mods[1].plugin == "MyMods.esl");
+    CHECK(mods[1].localId == 0x801);
+    CHECK(read.kits[0].items[0].count == 2);
+    CHECK(read.kits[0].items[1].mods.empty());
+}
+
+TEST_CASE("ItemKits: an item with a mod it cannot read, or more copies with mods than the most, is left out")
+{
+    const auto read = parseKits(R"(
+[[kit]]
+name = "Bad mods"
+items = [
+    { plugin = "Fallout4.esm", form = 0x0F, mods = [0] },
+    { plugin = "Fallout4.esm", form = 0x0F, mods = ["0x1D4C2"] },
+    { plugin = "Fallout4.esm", form = 0x0F, mods = [{ form = 0x1D4C2 }] },
+    { plugin = "Fallout4.esm", form = 0x0F, mods = 0x1D4C2 },
+    { plugin = "Fallout4.esm", form = 0x0F, count = 101, mods = [0x1D4C2] },
+    { plugin = "Fallout4.esm", form = 0x0F, count = 100, mods = [0x1D4C2] },
+    { plugin = "Fallout4.esm", form = 0x0F, count = 101 },
+]
+)");
+
+    CHECK(read.error.empty());
+    REQUIRE(read.kits.size() == 1);
+    CHECK(read.kits[0].items.size() == 2);
+    CHECK(read.skipped == 5);
+}
+
 TEST_CASE("ItemKits: the shipped kits all read")
 {
     const auto defaults = f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_KITS);
@@ -70,5 +120,10 @@ TEST_CASE("ItemKits: the shipped kits all read")
 
     CHECK(read.error.empty());
     CHECK(read.skipped == 0);
-    CHECK(read.kits.size() == 6);
+    CHECK(read.kits.size() == 16);
+    // a scope kit's copies, each with the parts that make a rifle before its optic
+    const auto laser = std::ranges::find(read.kits, std::string("Scopes: Laser Rifle"), &ItemKit::name);
+    REQUIRE(laser != read.kits.end());
+    CHECK(laser->items.size() == 9);
+    CHECK(laser->items[0].mods.size() == 3);
 }

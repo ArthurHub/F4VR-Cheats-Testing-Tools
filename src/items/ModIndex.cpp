@@ -241,6 +241,22 @@ namespace cheats_tools::items
     }
 
     /**
+     * What a kit does with a mod of its item on a copy as built so far: Attached where the copy has it, Attach where it
+     * fits the copy now (so a part goes on before a mod of the slot it opens), else Skip, as for a mod not in the load
+     * order (no place).
+     */
+    KitMod ModIndex::kitMod(const ModTarget& item, const std::optional<std::size_t> place) const
+    {
+        if (!place || *place >= _entries.size()) {
+            return KitMod::Skip;
+        }
+        if (contains(item.attached, _entries[*place].formId)) {
+            return KitMod::Attached;
+        }
+        return fits(*place, item) ? KitMod::Attach : KitMod::Skip;
+    }
+
+    /**
      * A mod's form ID within its plugin: the low 12 bits for a light plugin, else the low 24.
      */
     std::uint32_t ModIndex::localId(const ModEntry& entry) const

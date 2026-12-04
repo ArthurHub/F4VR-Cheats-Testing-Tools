@@ -1,6 +1,7 @@
 #include "ItemKits.h"
 
 #include <format>
+#include <optional>
 
 #include <toml++/toml.hpp>
 
@@ -13,15 +14,46 @@ namespace
 {
     // the most of one item a kit adds
     constexpr std::int64_t MAX_KIT_COUNT = 1'000'000;
+
+    /**
+     * Whether a form ID within a plugin is one: above 0 and at most 24 bits.
+     */
+    bool validLocalId(const std::int64_t form)
+    {
+        return form > 0 && form <= 0xFFFFFF;
+    }
+
+    /**
+     * The mods of a kit's item from its `mods` array: a bare number a form ID within the item's own plugin, an inline
+     * table a `plugin` and a `form`. None where an entry is neither, so the item is left out.
+     */
+    std::optional<std::vector<cheats_tools::areas::items::KitItemMod>> parseMods(const toml::array& mods, const std::string& itemPlugin)
+    {
+        std::vector<cheats_tools::areas::items::KitItemMod> parsed;
+        for (const auto& mod : mods) {
+            if (const auto form = mod.value<std::int64_t>(); mod.is_integer() && form && validLocalId(*form)) {
+                parsed.push_back({ .plugin = itemPlugin, .localId = static_cast<std::uint32_t>(*form) });
+                continue;
+            }
+            const auto* fields = mod.as_table();
+            const auto plugin = fields ? (*fields)["plugin"].value<std::string>() : std::nullopt;
+            const auto form = fields ? (*fields)["form"].value<std::int64_t>() : std::nullopt;
+            if (!plugin || plugin->empty() || !form || !validLocalId(*form)) {
+                return std::nullopt;
+            }
+            parsed.push_back({ .plugin = *plugin, .localId = static_cast<std::uint32_t>(*form) });
+        }
+        return parsed;
+    }
 }
 
 namespace cheats_tools::areas::items
 {
     /**
      * The kits of a file's text: each `[[kit]]` with a `name` and its `items`, each an inline table of a `plugin`, a
-     * `form` (the form ID within the plugin) and a `count` (1 where it is left out), in the file's order. An item with
-     * no plugin, no form or a count out of 1 to MAX_KIT_COUNT is left out and counted, and so is a kit with no name or
-     * no item left.
+     * `form` (the form ID within the plugin), a `count` (1 where it is left out) and its `mods` (parseMods), in the
+     * file's order. An item with no plugin, no form, a count out of 1 to MAX_KIT_COUNT (MAX_KIT_COPIES_WITH_MODS with
+     * mods) or a mod it cannot read is left out and counted, and so is a kit with no name or no item left.
      */
     KitsRead parseKits(const std::string_view text)
     {
@@ -47,11 +79,17 @@ namespace cheats_tools::areas::items
                         const auto plugin = fields ? (*fields)["plugin"].value<std::string>() : std::nullopt;
                         const auto form = fields ? (*fields)["form"].value<std::int64_t>() : std::nullopt;
                         const auto count = fields ? (*fields)["count"].value_or(std::int64_t{ 1 }) : std::int64_t{ 0 };
-                        if (!plugin || plugin->empty() || !form || *form <= 0 || *form > 0xFFFFFF || count < 1 || count > MAX_KIT_COUNT) {
+                        std::optional<std::vector<KitItemMod>> mods = std::vector<KitItemMod>();
+                        if (fields && fields->contains("mods")) {
+                            const auto* list = (*fields)["mods"].as_array();
+                            mods = list && plugin ? parseMods(*list, *plugin) : std::nullopt;
+                        }
+                        const auto maxCount = mods && !mods->empty() ? std::int64_t{ MAX_KIT_COPIES_WITH_MODS } : MAX_KIT_COUNT;
+                        if (!plugin || plugin->empty() || !form || !validLocalId(*form) || count < 1 || count > maxCount || !mods) {
                             ++read.skipped;
                             continue;
                         }
-                        parsed.items.push_back({ .plugin = *plugin, .localId = static_cast<std::uint32_t>(*form), .count = static_cast<int>(count) });
+                        parsed.items.push_back({ .plugin = *plugin, .localId = static_cast<std::uint32_t>(*form), .count = static_cast<int>(count), .mods = *mods });
                     }
                 }
             }

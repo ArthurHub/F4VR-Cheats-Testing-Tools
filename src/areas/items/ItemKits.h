@@ -8,14 +8,28 @@
 
 namespace cheats_tools::areas::items
 {
+    // the most copies of an item with mods a kit adds, each one its own stack and writes
+    inline constexpr int MAX_KIT_COPIES_WITH_MODS = 100;
+
     /**
-     * An item of a kit: its plugin's file name, its form ID within that plugin, and how many.
+     * An object mod a kit's item is given: its plugin's file name and its form ID within that plugin.
+     */
+    struct KitItemMod
+    {
+        std::string plugin;
+        std::uint32_t localId = 0;
+    };
+
+    /**
+     * An item of a kit: its plugin's file name, its form ID within that plugin, how many, and the mods each copy is
+     * given in order, none for the item as the game builds it.
      */
     struct KitItem
     {
         std::string plugin;
         std::uint32_t localId = 0;
         int count = 1;
+        std::vector<KitItemMod> mods;
     };
 
     /**
