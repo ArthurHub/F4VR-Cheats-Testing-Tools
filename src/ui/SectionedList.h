@@ -116,7 +116,7 @@ namespace cheats_tools::ui
 
         void setQuery(search::SearchQuery query);
         void clear();
-        void setSections(std::vector<ListSection> sections, Headings headings);
+        void setSections(std::vector<ListSection> sections, Headings headings, bool toTop = true);
         [[nodiscard]] bool takeScrollToTop();
         [[nodiscard]] bool folded(std::string_view id) const;
         void toggle(const std::string& id);

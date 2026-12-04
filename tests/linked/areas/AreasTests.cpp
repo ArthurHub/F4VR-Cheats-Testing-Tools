@@ -107,7 +107,7 @@ TEST_CASE("Areas: the areas in the order a test session uses them, each with its
         CHECK(area.onePage == (area.id == "favorites"));
     }
     CHECK(listed == std::vector<std::pair<std::string, std::vector<std::string>>>{ { "favorites", { "favorites" } },
-                        { "items", { "browser", "bulk" } },
+                        { "items", { "browser", "mods", "bulk" } },
                         { "player", { "cheats", "character", "perks" } },
                         { "navigation", { "markers", "bookmarks", "testCells" } },
                         { "world", { "time", "weather", "difficulty" } },

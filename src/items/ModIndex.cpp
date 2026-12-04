@@ -141,10 +141,11 @@ namespace cheats_tools::items
     }
 
     /**
-     * What fits an item, a slot per open slot: the legendary slot first, then the others in their order. Each lists, by
-     * name, the named mods that fit it, and the one attached in it, the last attached there, whether it fits or not. A
-     * slot is named by slotName, unless another slot of the item has the game's name too (a mod's seven "Adjust : X
-     * Offset"), when both are named by their editor IDs.
+     * What fits an item, a slot per open slot: the legendary slot first, then the others in their order that list a mod.
+     * Each lists, by name, the named mods that fit it, and the one attached in it, the last attached there, whether it
+     * fits or not; an inert legendary effect, which changes nothing, only where it is attached. A slot is named by
+     * slotName, unless another slot listed has the game's name too (a mod's seven "Adjust : X Offset"), when both are
+     * named by their editor IDs.
      */
     ModFit ModIndex::fit(const ModTarget& item) const
     {
@@ -172,10 +173,13 @@ namespace cheats_tools::items
         for (std::size_t place = 0; place < _entries.size(); ++place) {
             const auto& mod = _entries[place];
             auto* slot = mod.name.empty() ? nullptr : slotOf(mod.attachPoint);
-            if (slot && (slot->attached == place || fitsOpen(mod, item, open))) {
+            if (slot && (slot->attached == place || (!(mod.legendary && mod.inert) && fitsOpen(mod, item, open)))) {
                 slot->mods.push_back(place);
             }
         }
+        std::erase_if(fit.slots, [](const ModSlot& slot) {
+            return !slot.legendary && slot.mods.empty();
+        });
         for (auto& slot : fit.slots) {
             slot.name = slotName(slot.attachPoint);
             const auto* own = keyword(slot.attachPoint);

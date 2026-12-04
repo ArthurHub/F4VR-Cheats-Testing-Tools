@@ -113,7 +113,8 @@ namespace cheats_tools::ui
                 .exact = spec.exactAmount,
                 .secondText = spec.secondText,
                 .wholeRow = spec.wholeRow,
-                .secondWhileDisabled = spec.secondWhileDisabled },
+                .secondWhileDisabled = spec.secondWhileDisabled,
+                .mainDisabled = spec.mainDisabled },
             { .mark = spec.mark, .tone = spec.tone, .disabled = !spec.enabled, .found = spec.found, .dot = spec.dot, .tag = spec.tag, .slot = slotWidth(), .key = spec.key });
         drawn.hovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
         drawn.pressed = pressed.amount;

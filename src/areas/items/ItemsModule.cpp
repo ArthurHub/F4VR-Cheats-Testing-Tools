@@ -9,6 +9,7 @@
 #include "ModActions.h"
 #include "ModQueries.h"
 #include "RemoveAll.h"
+#include "areas/GameForms.h"
 #include "tool/DevBenchTool.h"
 
 namespace cheats_tools::areas::items
@@ -51,6 +52,27 @@ namespace cheats_tools::areas::items
                         logger::warn("Items: the browser's option {} was not set: {}", key, set.error());
                     }
                 } });
+        _modsView = std::make_shared<ModsView>(ModsHost{ .index =
+                                                             [] {
+                                                                 return modIndex();
+                                                             },
+            .stacks =
+                [] {
+                    return modStacks();
+                },
+            .formRef = [](const std::uint32_t formId) -> std::optional<actions::FormRef> {
+                const auto form = RE::TESForm::GetFormByID(formId);
+                const auto plugin = form ? pluginOf(*form) : std::nullopt;
+                return plugin ? std::optional(actions::FormRef{ .plugin = plugin->first, .localId = plugin->second }) : std::nullopt;
+            },
+            .itemName =
+                [](const std::string& name) {
+                    return g_config.hideSortingTags ? std::string(cheats_tools::items::withoutTag(name)) : name;
+                },
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
+                } });
         _bulkAddsView = std::make_shared<BulkAddsView>(BulkAddsHost{ .kits =
                                                                          [] {
                                                                              return readKits(modFolder() / KITS_FILE);
@@ -62,11 +84,11 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * Items: Browser, then Bulk adds.
+     * Items: Browser, Mods, then Bulk adds.
      */
     ui::Area ItemsModule::panelArea() const
     {
-        return { .id = "items", .pages = { { .id = "browser", .view = _browserView }, { .id = "bulk", .view = _bulkAddsView } } };
+        return { .id = "items", .pages = { { .id = "browser", .view = _browserView }, { .id = "mods", .view = _modsView }, { .id = "bulk", .view = _bulkAddsView } } };
     }
 
     /**
@@ -137,7 +159,8 @@ namespace cheats_tools::areas::items
             .summary = "mods lists the mods that fit the held weapon or an item carried, to attach one with run items.attachMod",
             .description = "the load order's object mods that fit an item the player carries, by the workbench's rule without its recipe (read on the "
                            "first call): by slot, Legendary first, each slot its name, attach point and attached mod, each mod its name, plugin and "
-                           "localId (the mod items.attachMod takes), form, attachPoint, opens, targetKeywords, looseItem, legendary, attached and fits. "
+                           "localId (the mod items.attachMod takes), form, attachPoint, opens, targetKeywords, looseItem, legendary, inert (no property: a legendary one is listed "
+                           "only attached), attached and fits. "
                            "items: true lists the player's weapon and armor stacks instead (name, form, plugin, localId, stack, kind, held, worn, "
                            "powerArmor, legendary, mods)",
             .arguments = { { "form", { { "type", "string" }, { "description", "mods: the item's form ID in hex; the held weapon by default" } } },
@@ -160,10 +183,19 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * Reads the items, so the search finds them.
+     * Reads the items and the mods, so the search finds them.
      */
     void ItemsModule::onPanelOpened()
     {
         itemIndex();
+        modIndex();
+    }
+
+    /**
+     * Mods forgets the item picked: the inventory is the save's.
+     */
+    void ItemsModule::onSessionLoaded()
+    {
+        _modsView->forget();
     }
 }

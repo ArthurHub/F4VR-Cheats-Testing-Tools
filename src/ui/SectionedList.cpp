@@ -24,14 +24,14 @@ namespace cheats_tools::ui
 
     /**
      * The sections the view took for the query, in the order they are drawn, each under the one before it where it is
-     * deeper. A list taken again starts at its top.
+     * deeper. A list taken again starts at its top, unless `toTop` is false, as for the same item changed.
      */
-    void SectionedList::setSections(std::vector<ListSection> sections, const Headings headings)
+    void SectionedList::setSections(std::vector<ListSection> sections, const Headings headings, const bool toTop)
     {
         _sections = std::move(sections);
         _headings = headings;
         _stale = false;
-        _scrollToTop = true;
+        _scrollToTop = _scrollToTop || toTop;
     }
 
     /**

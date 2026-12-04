@@ -20,6 +20,7 @@
 #include "areas/favorites/FavoriteActions.h"
 #include "areas/favorites/FavoritesView.h"
 #include "areas/items/ItemBrowserView.h"
+#include "areas/items/ModsView.h"
 #include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
@@ -815,4 +816,83 @@ TEST_CASE("Panel render: Favorites, God mode on, World folded, the ray on Gauss 
     }
     WARN("Saved " << test_render::saveRender("favorites"));
     ui::setFavoriteStars(nullptr);
+}
+
+TEST_CASE("Panel render: Items » Mods, the held combat rifle, the ray on Automatic Receiver", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    using cheats_tools::items::ItemType;
+    constexpr std::uint32_t receiver = 0x100;
+    constexpr std::uint32_t barrel = 0x101;
+    constexpr std::uint32_t muzzle = 0x102;
+    constexpr std::uint32_t legendary = 0x103;
+    constexpr std::uint32_t lining = 0x104;
+    constexpr std::uint32_t rifle = 0x200;
+    const std::vector rifleOnly{ rifle };
+    cheats_tools::items::ModIndex index{ { { .name = "Fallout4.esm", .index = 0 } },
+        { { .formId = receiver, .editorId = "ap_gun_Receiver", .name = "Receiver" },
+            { .formId = barrel, .editorId = "ap_gun_Barrel" },
+            { .formId = muzzle, .editorId = "ap_gun_Muzzle", .name = "Muzzle" },
+            { .formId = legendary, .editorId = "ap_Legendary" },
+            { .formId = lining, .editorId = "ap_armor_Lining" },
+            { .formId = rifle, .editorId = "ma_CombatRifle" } },
+        { { .formId = 0x1001, .name = "Standard Receiver", .attachPoint = receiver, .targetKeywords = rifleOnly },
+            { .formId = 0x1002, .name = "Automatic Receiver", .attachPoint = receiver, .targetKeywords = rifleOnly, .looseItem = 0x5002 },
+            { .formId = 0x1003, .name = "Hardened Receiver", .attachPoint = receiver, .targetKeywords = rifleOnly, .looseItem = 0x5003 },
+            { .formId = 0x1004, .name = "Short Barrel", .attachPoint = barrel, .targetKeywords = rifleOnly },
+            { .formId = 0x1005, .name = "Long Barrel", .attachPoint = barrel, .attachParents = { muzzle }, .targetKeywords = rifleOnly, .looseItem = 0x5005 },
+            { .formId = 0x1006, .name = "Suppressor", .attachPoint = muzzle, .targetKeywords = rifleOnly, .looseItem = 0x5006 },
+            { .formId = 0x1007, .name = "No Muzzle", .attachPoint = muzzle, .targetKeywords = rifleOnly },
+            { .formId = 0x1008, .name = "Instigating", .attachPoint = legendary },
+            { .formId = 0x1009, .name = "Two Shot", .attachPoint = legendary } } };
+    const std::vector<areas::items::ModStack> stacks{
+        { .formId = 0xDF42E,
+            .plugin = "Fallout4.esm",
+            .localId = 0xDF42E,
+            .name = "Hardened Combat Rifle",
+            .baseName = "Combat Rifle",
+            .equipped = true,
+            .target = { .kind = ItemType::Weapon, .slots = { receiver, barrel, legendary }, .keywords = rifleOnly, .attached = { 0x1003, 0x1005, 0x1007, 0x1008 } },
+            .legendary = 0x1008 },
+        { .formId = 0x7B9C7,
+            .plugin = "Fallout4.esm",
+            .localId = 0x7B9C7,
+            .name = "Leather Left Arm",
+            .equipped = true,
+            .target = { .kind = ItemType::Armor, .slots = { lining } } },
+        { .formId = 0x4822, .plugin = "Fallout4.esm", .localId = 0x4822, .name = "10mm Pistol", .target = { .kind = ItemType::Weapon, .slots = { legendary } } },
+    };
+    const auto view = std::make_shared<areas::items::ModsView>(areas::items::ModsHost{ .index = [&index]() -> const cheats_tools::items::ModIndex* {
+                                                                                          return &index;
+                                                                                      },
+        .stacks =
+            [&stacks] {
+                return stacks;
+            },
+        .formRef =
+            [](const std::uint32_t formId) {
+                return std::optional(actions::FormRef{ .plugin = "Fallout4.esm", .localId = formId });
+            },
+        .itemName =
+            [](const std::string& name) {
+                return name;
+            },
+        .run =
+            [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                onResult(actions::ActionResult::done("Attached Long Barrel."));
+            } });
+    panel.setAreas(
+        { { .id = "items", .pages = { { .id = "browser" }, { .id = "mods", .view = view }, { .id = "bulk" } } }, { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 1);
+    test_panel::drawFrames(panel, 3);
+    const auto at = test_panel::targetAt("row", "Fallout4.esm:0x1002");
+    REQUIRE(at);
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, *at);
+    }
+    WARN("Saved " << test_render::saveRender("items-mods"));
 }

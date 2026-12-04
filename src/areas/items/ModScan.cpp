@@ -16,6 +16,10 @@ namespace
     constexpr std::uint32_t LIGHT_PREFIX = 0xFE000000;
     constexpr std::uint32_t RUNTIME_PREFIX = 0xFF000000;
 
+    // the block of a mod's data that holds its properties, as BGSMod::Container::GetData (the VR address library's
+    // 659507) reads it; block 0 holds the mods it includes
+    constexpr std::uint8_t PROPERTY_BLOCK = 1;
+
     /**
      * A typed keyword's form ID, by its index among the game's keywords of its type (BGSKeyword::GetTypedKeywordByIndex,
      * the typed keyword arrays at the VR address library's 1095775); 0 for an index out of range.
@@ -62,10 +66,10 @@ namespace cheats_tools::areas::items
 {
     /**
      * Reads the load order's object mods of weapons and armor into the mod index: each mod's attach point and the slots
-     * it opens from its record, its target keywords and its loose item from the game's maps by mod, which keep them off
-     * the record (BGSMod::Attachment::GetAllModAssociations and GetAllLooseMods), and the keywords they name with their
-     * editor IDs and the names the game gives them (a keyword's name is in the game's sparse name map,
-     * TESFullName::GetFullName). Runtime forms are left out.
+     * it opens from its record, whether it has any property, its target keywords and its loose item from the game's maps
+     * by mod, which keep them off the record (BGSMod::Attachment::GetAllModAssociations and GetAllLooseMods), and the
+     * keywords they name with their editor IDs and the names the game gives them (a keyword's name is in the game's
+     * sparse name map, TESFullName::GetFullName). Runtime forms are left out.
      */
     ModIndex scanMods()
     {
@@ -117,7 +121,8 @@ namespace cheats_tools::areas::items
                 .attachPoint = typedKeyword(RE::KeywordType::kAttachPoint, mod->attachPoint.keywordIndex),
                 .attachParents = typedKeywords(mod->attachParents),
                 .targetKeywords = association != associations.end() && association->second ? typedKeywords(*association->second) : std::vector<std::uint32_t>(),
-                .looseItem = loose != looseMods.end() && loose->second ? loose->second->formID : 0 };
+                .looseItem = loose != looseMods.end() && loose->second ? loose->second->formID : 0,
+                .inert = static_cast<const RE::BGSMod::Container&>(*mod).GetBuffer<RE::BGSMod::Property::Mod>(PROPERTY_BLOCK).empty() };
             keywordIds.insert(entry.attachPoint);
             keywordIds.insert(entry.attachParents.begin(), entry.attachParents.end());
             keywordIds.insert(entry.targetKeywords.begin(), entry.targetKeywords.end());

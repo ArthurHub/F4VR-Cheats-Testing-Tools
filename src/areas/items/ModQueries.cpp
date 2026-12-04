@@ -87,6 +87,7 @@ namespace
             { "targetKeywords", keywordNames(index, mod.targetKeywords) },
             { "looseItem", mod.looseItem != 0 ? json(hex(mod.looseItem)) : json(nullptr) },
             { "legendary", mod.legendary },
+            { "inert", mod.inert },
             { "attached", attached == place },
             { "fits", index.fits(place, item.target) } };
     }

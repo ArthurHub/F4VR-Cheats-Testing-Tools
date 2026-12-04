@@ -99,6 +99,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ItemQueriesTests.cpp
   linked/areas/MapMarkersViewTests.cpp
   linked/areas/ModQueriesTests.cpp
+  linked/areas/ModsViewTests.cpp
   linked/areas/NpcSpawnViewTests.cpp
   linked/areas/TestCellsViewTests.cpp
   linked/areas/WeatherViewTests.cpp
@@ -149,6 +150,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ModActions.cpp
   ${SOURCE_DIR}/areas/items/ModQueries.cpp
   ${SOURCE_DIR}/areas/items/ModScan.cpp
+  ${SOURCE_DIR}/areas/items/ModsView.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksView.cpp

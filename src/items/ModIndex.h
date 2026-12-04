@@ -33,8 +33,10 @@ namespace cheats_tools::items
      * An object mod as the game's scan gives it: its form ID, its plugin (by its place in the index's plugins), the kind
      * of item it goes on (a weapon or an armor), its name in UTF-8, empty for a mod the workbench does not name, its attach
      * point (the slot it goes in, a keyword's form ID, 0 for none), its attach parents (the slots it opens), its target
-     * keywords (an item needs every one of them, `ma_*`; none fits any item), and its loose item (the misc item the workbench
-     * gives back, 0 for none). Whether it is a legendary effect the index sets, from its attach point.
+     * keywords (an item needs every one of them, `ma_*`; none fits any item), its loose item (the misc item the workbench
+     * gives back, 0 for none), and whether it is inert: it has no property, so it changes nothing on the item, as Sim
+     * Settlements 2's descriptions on the legendary slot. Whether it is a legendary effect the index sets, from its
+     * attach point.
      */
     struct ModEntry
     {
@@ -46,6 +48,7 @@ namespace cheats_tools::items
         std::vector<std::uint32_t> attachParents;
         std::vector<std::uint32_t> targetKeywords;
         std::uint32_t looseItem = 0;
+        bool inert = false;
         bool legendary = false;
     };
 
@@ -77,7 +80,8 @@ namespace cheats_tools::items
     };
 
     /**
-     * What fits an item, a section per slot: Legendary first where the item has it, then its other slots in its order.
+     * What fits an item, a section per slot: Legendary first where the item has it, then its other slots in its order
+     * that list a mod.
      */
     struct ModFit
     {

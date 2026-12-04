@@ -233,6 +233,44 @@ $items.mods.notCarried	Not done: you carry no item {} of {}.
 $items.mods.noForm	Not done: the game has no form {}.
 $items.mods.callFailed	Failed: the game did not take the call.
 $items.mods.notEquippedAgain	Done with {}, but the game did not equip {} again.
+$items.mods.notDrawn	Done with {}, but the game did not draw {} again: press the trigger.
+$items.mods.notReadYet	The mods are read once the game's data is loaded.
+$items.mods.noItem	Nothing you hold, wear or carry takes mods. Pick up a weapon or a piece of armor.
+$items.mods.nothingFits	No mod of the load order fits {}. Pick another item.
+$items.mods.nothingMatches	No mod that fits {} matches the search.
+$items.mods.heading.none	No item
+$items.mods.heading.help	The item whose mods the page shows, and Equip the item. A press folds them, so more of the list fits.
+$items.mods.heading.helpFolded	The item and Equip the item, folded. A press opens them.
+$items.mods.where.held	held
+$items.mods.where.worn	worn
+$items.mods.where.stack	stack {}
+$items.mods.item	Item
+$items.mods.item.none	None
+$items.mods.item.help	The item whose mods the page shows: what you hold, what you wear, then what you carry that a mod fits. Picking it does not equip it.
+$items.mods.item.helpNone	Nothing you hold, wear or carry takes mods.
+$items.mods.equip	Equip the item
+$items.mods.equip.button	Equip
+$items.mods.equip.none	There is no item to equip.
+$items.mods.equip.held	{} is in your hand.
+$items.mods.equip.worn	You wear {}.
+$items.mods.equip.powerArmor	{} is a power armor piece, which goes on a frame.
+$items.mods.equip.replacesHeld	Equips {} in place of the {} in your hand.
+$items.mods.equip.toHand	Equips {} in your hand.
+$items.mods.equip.replacesWorn	Equips {} in place of {}.
+$items.mods.equip.wear	Equips {}.
+$items.mods.legendary	Legendary
+$items.mods.section.help	{} mods fit this slot. A press folds the section.
+$items.mods.section.helpFolded	{} mods fit this slot, folded. A press opens the section.
+$items.mods.tag.attached	Attached
+$items.mods.addLoose	Add loose
+$items.mods.remove	Remove
+$items.mods.row.from	From {}, for the {}.
+$items.mods.row.attached	Attached, in the {}. Another mod of the slot replaces it.
+$items.mods.row.legendaryFrom	A legendary effect from {}. The game renames the item for it.
+$items.mods.row.legendaryAttached	The item's legendary effect. Remove leaves it with none.
+$items.mods.row.replaces	Replaces {}, which is not given back.
+$items.mods.row.loose	Add loose puts it in the inventory instead, for a workbench.
+$items.mods.row.stays	It stays in the save: Reset does not take it back.
 $items.attachMod.notFound	Not attached: there is no mod {} of {}.
 $items.attachMod.nothingFits	Not attached: nothing you hold or wear takes {}.
 $items.attachMod.doesNotFit	Not attached: {} does not take {}.
@@ -297,6 +335,8 @@ $items.part.twoHanded	Two-handed
 $items.part.grenades	Grenades
 $items.part.mines	Mines
 $items.part.other	Other
+$page.items.mods	Mods
+$page.items.mods.help	The mods and legendary effects that fit an item you have, attached at once. They stay in the save: Reset does not take them back.
 $page.items.bulk	Bulk adds
 $page.items.bulk.help	Many items in one action. They stay in the save: Reset does not take them back.
 $items.bulk.add	Add

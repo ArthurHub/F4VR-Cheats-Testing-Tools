@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <format>
+#include <memory>
 #include <optional>
 
 #include "ItemActions.h"
+#include "ItemScan.h"
 #include "ModScan.h"
 #include "areas/GameForms.h"
 #include "items/GameText.h"
@@ -77,6 +79,8 @@ namespace
             const ModStack base{ .formId = item.object->formID,
                 .plugin = plugin ? plugin->first : std::string(),
                 .localId = plugin ? plugin->second : 0,
+                .baseName = gameTextToUtf8(RE::TESFullName::GetFullName(*item.object, false)),
+                .bipedSlots = type == RE::ENUM_FORM_ID::kARMO ? cheats_tools::areas::items::bipedSlots(*item.object) : std::vector<int>(),
                 .powerArmor = powerArmor && keywords && keywords->HasKeyword(powerArmor),
                 .target = { .kind = type == RE::ENUM_FORM_ID::kWEAP ? ItemType::Weapon : ItemType::Armor,
                     .slots = cheats_tools::areas::items::recordSlots(*item.object),
@@ -185,7 +189,44 @@ namespace
         std::string name;
         std::uint32_t mod = 0;
         std::string modName;
+        bool drawn = false;
     };
+
+    // how long a pending run waits for the weapon to be drawn before it asks again: the engine ignores a draw asked just
+    // after the weapon's last switch settled
+    constexpr std::chrono::milliseconds DRAW_RETRY{ 250 };
+
+    /**
+     * When a pending run last asked the game to draw the held weapon, and how many times.
+     */
+    struct DrawAsk
+    {
+        std::optional<std::chrono::steady_clock::time_point> at;
+        int asks = 0;
+    };
+
+    /**
+     * Whether the held weapon is drawn again after a write equipped it again, where it was drawn before: the game's
+     * re-equip, its own after a mod write too (PostModifyInventoryItemMod), at times leaves it holstered on VR, the hand
+     * empty until the trigger draws it. Until it is, the game is asked to draw it (PlayerCharacter::DrawWeaponMagicHands,
+     * VR's vtable +0x648, as its own equip draw calls it), again every DRAW_RETRY. True for a run that had no weapon
+     * drawn.
+     */
+    bool drawnAgain(const Acted& acted, DrawAsk& ask)
+    {
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        if (!acted.drawn || !player || player->GetWeaponMagicDrawn()) {
+            return true;
+        }
+        const auto now = std::chrono::steady_clock::now();
+        if (!ask.at || now - *ask.at >= DRAW_RETRY) {
+            ask.at = now;
+            ++ask.asks;
+            player->DrawWeaponMagicHands(true);
+            logger::info("Mods: {} is not drawn again after the re-equip, so it is drawn (ask {})", acted.name, ask.asks);
+        }
+        return false;
+    }
 
     /**
      * The player's stacks now, none while no player is loaded, for a pending run's poll.
@@ -339,8 +380,9 @@ namespace
     /**
      * Attaches a mod of the index to a stack of an item the player carries, as the workbench does (writeStackMod). With
      * no item, the held weapon, else the first worn piece the mod fits. Refused for a mod that does not fit, or that the
-     * item has already. Pending until a stack of the item has the mod and is equipped again where the one picked was, the
-     * result naming the item anew where the game renamed it; one the game did not equip again fails, saying so.
+     * item has already. Pending until a stack of the item has the mod and is equipped again where the one picked was, a
+     * held weapon drawn again where it was (drawnAgain), the result naming the item anew where the game renamed it; one
+     * the game did not equip again fails, saying so, and one it did not draw again is done, saying to press the trigger.
      */
     ActionResult attachMod(const Params& params)
     {
@@ -392,6 +434,7 @@ namespace
         if (!item) {
             return ActionResult::failed(g_strings.format("items.mods.noForm", std::format("{:08X}", target->formId)));
         }
+        const bool drawn = target->held() && player->GetWeaponMagicDrawn();
         if (!writeStackMod(*player, *item, *target, *mod, true)) {
             return ActionResult::failed(g_strings.format("items.attachMod.notWritten", name, target->name));
         }
@@ -403,16 +446,17 @@ namespace
             target->stack,
             target->equipped ? ", equipped" : "");
 
-        const Acted acted{ .formId = target->formId, .equipped = target->equipped, .name = target->name, .mod = entry.formId, .modName = name };
+        const Acted acted{ .formId = target->formId, .equipped = target->equipped, .name = target->name, .mod = entry.formId, .modName = name, .drawn = drawn };
         const auto before = stacksWithMod(stacks, target->formId, entry.formId);
+        const auto ask = std::make_shared<DrawAsk>();
         return ActionResult::pendingUntil(
             g_strings.format("items.attachMod.attaching", name, target->name),
-            [acted, before]() -> std::optional<ActionResult> {
+            [acted, before, ask]() -> std::optional<ActionResult> {
                 const auto now = stacksNow();
                 const auto modded = std::ranges::find_if(now, [&](const ModStack& stack) {
                     return stack.formId == acted.formId && contains(stack.target.attached, acted.mod) && stack.equipped == acted.equipped;
                 });
-                if (stacksWithMod(now, acted.formId, acted.mod) <= before || modded == now.end()) {
+                if (stacksWithMod(now, acted.formId, acted.mod) <= before || modded == now.end() || !drawnAgain(acted, *ask)) {
                     return std::nullopt;
                 }
                 auto result = modded->name != acted.name ? ActionResult::done(g_strings.format("items.attachMod.renamed", acted.modName, modded->name))
@@ -423,16 +467,50 @@ namespace
             },
             cheats_tools::areas::items::MOD_TIMEOUT,
             [acted, before] {
-                return ActionResult::failed(stacksWithMod(stacksNow(), acted.formId, acted.mod) > before
-                                                ? g_strings.format("items.mods.notEquippedAgain", acted.modName, acted.name)
-                                                : g_strings.format("items.attachMod.timedOut", acted.modName, acted.name));
+                const auto now = stacksNow();
+                const auto modded = std::ranges::find_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && contains(stack.target.attached, acted.mod) && stack.equipped == acted.equipped;
+                });
+                if (modded != now.end()) {
+                    return ActionResult::done(g_strings.format("items.mods.notDrawn", acted.modName, modded->name));
+                }
+                return ActionResult::failed(stacksWithMod(now, acted.formId, acted.mod) > before ? g_strings.format("items.mods.notEquippedAgain", acted.modName, acted.name)
+                                                                                                 : g_strings.format("items.attachMod.timedOut", acted.modName, acted.name));
             });
+    }
+
+    /**
+     * Why Attach with no item cannot run now, as a favorite or Rerun runs it: nothing held or worn takes the mod, or no
+     * game is loaded. Empty with an item given, which the run checks, and for a mod the index does not have, which the
+     * run names.
+     */
+    std::string checkAttach(const Params& params)
+    {
+        if (!params.getForm("item").plugin.empty()) {
+            return {};
+        }
+        const auto player = RE::PlayerCharacter::GetSingleton();
+        const auto index = cheats_tools::areas::items::modIndex();
+        if (auto why = notReady(player, index); !why.empty()) {
+            return why;
+        }
+        const auto& ref = params.getForm("mod");
+        const auto place = index->findForm(ref.plugin, ref.localId);
+        if (!place) {
+            return {};
+        }
+        const auto stacks = readStacks(*player);
+        const bool fits = std::ranges::any_of(stacks, [&](const ModStack& stack) {
+            return stack.equipped && index->fits(*place, stack.target);
+        });
+        return fits ? std::string() : g_strings.format("items.attachMod.nothingFits", modName(*index, index->entries()[*place].formId));
     }
 
     /**
      * Takes the legendary effect off a stack of an item the player carries, as the workbench does (writeStackMod). With
      * no item, the held weapon, else the first worn piece with one. Refused for an item with none. Pending until the
-     * stack has none and is equipped again where it was, its new name in the result.
+     * stack has none and is equipped again where it was, a held weapon drawn again where it was, its new name in the
+     * result.
      */
     ActionResult removeLegendary(const Params& params)
     {
@@ -471,18 +549,20 @@ namespace
             return ActionResult::failed(g_strings.format("items.mods.noForm", std::format("{:08X}", item ? target->legendary : target->formId)));
         }
         const auto name = modName(*index, target->legendary);
+        const bool drawn = target->held() && player->GetWeaponMagicDrawn();
         if (!writeStackMod(*player, *item, *target, *mod, false)) {
             return ActionResult::failed(g_strings.format("items.removeLegendary.notWritten", name, target->name));
         }
         logger::info("Mods: removing {} ({:08X}) from {} ({:08X}, stack {})", name, target->legendary, target->name, target->formId, target->stack);
 
-        const Acted acted{ .formId = target->formId, .equipped = target->equipped, .name = target->name, .mod = target->legendary, .modName = name };
+        const Acted acted{ .formId = target->formId, .equipped = target->equipped, .name = target->name, .mod = target->legendary, .modName = name, .drawn = drawn };
         const auto before = std::ranges::count_if(stacks, [&](const ModStack& stack) {
             return stack.formId == acted.formId && stack.legendary == acted.mod;
         });
+        const auto ask = std::make_shared<DrawAsk>();
         return ActionResult::pendingUntil(
             g_strings.format("items.removeLegendary.removing", name, target->name),
-            [acted, before]() -> std::optional<ActionResult> {
+            [acted, before, ask]() -> std::optional<ActionResult> {
                 const auto now = stacksNow();
                 const auto left = std::ranges::count_if(now, [&](const ModStack& stack) {
                     return stack.formId == acted.formId && stack.legendary == acted.mod;
@@ -490,7 +570,7 @@ namespace
                 const auto cleared = std::ranges::find_if(now, [&](const ModStack& stack) {
                     return stack.formId == acted.formId && stack.legendary == 0 && stack.equipped == acted.equipped;
                 });
-                if (left >= before || cleared == now.end()) {
+                if (left >= before || cleared == now.end() || !drawnAgain(acted, *ask)) {
                     return std::nullopt;
                 }
                 auto result = ActionResult::done(g_strings.format("items.removeLegendary.done", acted.modName, cleared->name));
@@ -504,6 +584,12 @@ namespace
                 const auto left = std::ranges::count_if(now, [&](const ModStack& stack) {
                     return stack.formId == acted.formId && stack.legendary == acted.mod;
                 });
+                const auto cleared = std::ranges::find_if(now, [&](const ModStack& stack) {
+                    return stack.formId == acted.formId && stack.legendary == 0 && stack.equipped == acted.equipped;
+                });
+                if (left < before && cleared != now.end()) {
+                    return ActionResult::done(g_strings.format("items.mods.notDrawn", acted.modName, cleared->name));
+                }
                 return ActionResult::failed(left < before ? g_strings.format("items.mods.notEquippedAgain", acted.modName, acted.name)
                                                           : g_strings.format("items.removeLegendary.timedOut", acted.modName, acted.name));
             });
@@ -621,7 +707,8 @@ namespace cheats_tools::areas::items
             .params = { { .name = "mod", .type = ParamType::Form }, item, stack },
             .run = attachMod,
             .pends = true,
-            .describe = describeMod });
+            .describe = describeMod,
+            .check = checkAttach });
         registry.add({ .id = REMOVE_LEGENDARY, .actionClass = ActionClass::Persistent, .params = { item, stack }, .run = removeLegendary, .pends = true, .favorite = false });
         registry.add({ .id = EQUIP, .actionClass = ActionClass::Persistent, .params = { item, stack }, .run = equip, .pends = true, .favorite = false });
     }

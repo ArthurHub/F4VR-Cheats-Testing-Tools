@@ -326,7 +326,10 @@ TEST_CASE("Mods: a slot's name from the game is passed over where it is a mod's 
             { .formId = MUZZLE, .editorId = "ap_gun_Muzzle", .name = "No Muzzle" },
             { .formId = 0x110, .editorId = "ap_VRCP_AdjustableReceiverPosX", .name = "Adjust : X Offset" },
             { .formId = 0x111, .editorId = "ap_VRCP_AdjustableReceiverPosY", .name = "Adjust : X Offset" } },
-        { { .formId = 0x2001, .name = "Standard Receiver", .attachPoint = RECEIVER } });
+        { { .formId = 0x2001, .name = "Standard Receiver", .attachPoint = RECEIVER },
+            { .formId = 0x2002, .name = "No Muzzle", .attachPoint = MUZZLE },
+            { .formId = 0x2003, .name = "Centered", .attachPoint = 0x110 },
+            { .formId = 0x2004, .name = "Raised", .attachPoint = 0x111 } });
     const ModTarget both{ .slots = { RECEIVER, MUZZLE, 0x110, 0x111 } };
     const ModTarget one{ .slots = { 0x110 } };
 
@@ -338,4 +341,28 @@ TEST_CASE("Mods: a slot's name from the game is passed over where it is a mod's 
     }
     CHECK(names == std::vector<std::string>{ "Receiver", "Muzzle", "Adjustable Receiver Pos X", "Adjustable Receiver Pos Y" });
     CHECK(mods.fit(one).slots[0].name == "Adjust : X Offset");
+}
+
+TEST_CASE("Mods: a slot no mod is listed in is left out, but Legendary")
+{
+    const ModIndex mods(plugins(), keywords(), { { .formId = STANDARD_RECEIVER, .name = "Standard Receiver", .attachPoint = RECEIVER, .targetKeywords = { MA_COMBAT_RIFLE } } });
+
+    CHECK(slotsOf(mods.fit(combatRifle())) == std::vector<std::uint32_t>{ LEGENDARY, RECEIVER });
+    CHECK(mods.fit(combatRifle()).slots[0].mods.empty());
+}
+
+TEST_CASE("Mods: an inert legendary effect, which changes nothing, is listed only where it is attached")
+{
+    auto inert = entries();
+    inert.push_back({ .formId = 0x100D, .name = "Armory Description", .attachPoint = LEGENDARY, .inert = true });
+    inert.push_back({ .formId = 0x100E, .name = "Plain Barrel", .attachPoint = BARREL, .targetKeywords = { MA_COMBAT_RIFLE }, .inert = true });
+    const ModIndex mods(plugins(), keywords(), inert);
+    auto rifle = combatRifle();
+
+    CHECK(names(mods, mods.fit(rifle).slots[0].mods) == std::vector<std::string>{ "Instigating" });
+    CHECK(names(mods, mods.fit(rifle).slots[2].mods) == std::vector<std::string>{ "Long Barrel", "Long Barrel", "Plain Barrel", "Short Barrel" });
+    rifle.attached.push_back(0x100D);
+    const auto attached = mods.fit(rifle);
+    CHECK(names(mods, attached.slots[0].mods) == std::vector<std::string>{ "Armory Description", "Instigating" });
+    CHECK(attached.slots[0].attached == placeOf(mods, 0x100D));
 }
