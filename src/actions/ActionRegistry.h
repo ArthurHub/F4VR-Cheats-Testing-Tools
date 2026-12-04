@@ -33,8 +33,8 @@ namespace cheats_tools::actions
     };
 
     /**
-     * The run waiting for a save, as devbench's state tells it: the action that runs once the save is done, the save's
-     * name, and since when it waits.
+     * The run waiting, as devbench's state tells it: the action that runs once the save is done or that waits for the
+     * game, the save's name (empty while it waits for the game), and since when it waits.
      */
     struct PendingRun
     {
@@ -105,8 +105,9 @@ namespace cheats_tools::actions
 
     private:
         /**
-         * A run that waits for a save: the action that saves, its parameters and what its result is once the save is
-         * done; with Save first, the destructive action that runs then.
+         * A run that waits, its action and its parameters, for a save: its name, what its result is once the save is
+         * done, and with Save first the destructive action that runs then; or for the game: what asks it each frame,
+         * how long, and the result after that.
          */
         struct Waiting
         {
@@ -117,10 +118,15 @@ namespace cheats_tools::actions
             std::chrono::steady_clock::time_point since;
             const Action* then = nullptr;
             Params thenParams;
+            std::function<std::optional<ActionResult>()> poll;
+            std::chrono::milliseconds timeout{ 0 };
+            std::function<ActionResult()> timedOut;
         };
 
         ActionResult runChecked(const Action& action, const Params& params);
         ActionResult runSavingFirst(const Action& action, const Params& params);
+        std::vector<FinishedRun> pollWaiting();
+        std::vector<FinishedRun> endPolled(ActionResult result);
         std::vector<FinishedRun> endWaiting(const std::string& why);
         void tell(const Action& action, const Params& params, const ActionResult& result) const;
 

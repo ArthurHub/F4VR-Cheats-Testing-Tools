@@ -32,7 +32,9 @@ Done when: a mod of the load order is attached to the held weapon, a legendary e
 | # | Commit | Status |
 | --- | --- | --- |
 | M55 | This plan, and its decisions in the design docs | in review |
-| M56 | The mod index, plain std: the object mods, their slots and target keywords, what fits an item, legendary effects; unit tests | in review |
+| M56 | The mod index, plain std: the object mods, their slots and target keywords, what fits an item, legendary effects; unit tests | done |
+| F19 | Framework: a Papyrus method called on a form, `callPapyrusMethod`, as the player's `AttachModToInventoryItem` | done |
+| M57a | A run pending on the game: an action that `pends` answers Pending with a poll the registry asks each frame, until its result or its timeout, a save one kind of wait; unit tests | in review |
 | M57 | The mods checked from devbench: the scan, `items.attachMod` through the native with two stacks of one weapon, `items.removeLegendary`, `items.equip`; devbench's `mods` | todo |
 | M58 | Items » Mods: Item, Equip the item, Legendary and the slots with Attach, Add loose and Remove; a target parameter left out of a favorite and of the last action; mods in the search | todo |
 | M59 | Kits with mods: an item's `mods` in `ItemKits.toml`, and the ten scope kits, their form IDs checked in the game | todo |

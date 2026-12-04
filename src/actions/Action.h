@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -126,8 +127,9 @@ namespace cheats_tools::actions
     /**
      * What a run did. The message is the sentence the help line shows; the data are named values for devbench.
      * Failed is an error on the way; Refused is a run the action declined, as an unsafe target or a bad parameter.
-     * Pending is a run waiting for a save the game writes on a later frame: the registry finishes it once the save is
-     * done, with the result `onSaved` gives then.
+     * Pending is a run the game finishes on a later frame, waiting for one of two things: a save, which the registry
+     * ends once it is done, with the result `onSaved` gives then; or the game, which `poll` asks each frame from the
+     * next one, until it answers a result or `timeout` passes, when the result is `timedOut`'s.
      */
     struct ActionResult
     {
@@ -135,9 +137,15 @@ namespace cheats_tools::actions
         std::string message;
         std::vector<std::pair<std::string, Value>> data;
 
-        // Pending only: the name of the save waited for, and the result once it is done
+        // Pending on a save only: the name of the save waited for, and the result once it is done
         std::string awaitedSave;
         std::function<ActionResult()> onSaved;
+
+        // Pending on the game only: the result once the game has done the run, none until then; how long to ask, and
+        // the result after that (a generic failure without it)
+        std::function<std::optional<ActionResult>()> poll;
+        std::chrono::milliseconds timeout{ 0 };
+        std::function<ActionResult()> timedOut;
 
         [[nodiscard]] bool isDone() const
         {
@@ -162,6 +170,12 @@ namespace cheats_tools::actions
         static ActionResult pending(std::string message, std::string save, std::function<ActionResult()> onSaved)
         {
             return { .status = ResultStatus::Pending, .message = std::move(message), .awaitedSave = std::move(save), .onSaved = std::move(onSaved) };
+        }
+
+        static ActionResult pendingUntil(std::string message, std::function<std::optional<ActionResult>()> poll, const std::chrono::milliseconds timeout,
+            std::function<ActionResult()> timedOut = {})
+        {
+            return { .status = ResultStatus::Pending, .message = std::move(message), .poll = std::move(poll), .timeout = timeout, .timedOut = std::move(timedOut) };
         }
     };
 
@@ -194,7 +208,8 @@ namespace cheats_tools::actions
      * A temporary action also tells whether it is on, as the game has it now, and turns itself off for Reset. An
      * override, which holds the game's own choice off (a held weather), is released rather than turned off, and names
      * what it holds with `onName` for the front page ("Weather held: CommonwealthRadstorm").
-     * One that saves the game answers Pending until the save is done, and says so with `awaitsSave`.
+     * One that answers Pending, until a save is done or the game has done the run, says so with `pends`: it runs only
+     * while no other run waits.
      * A value action takes `value` and reads the game's with `readValue`, empty while there is none to show.
      * A favorite keeps an action with its parameters unless it is not `favorite` (a Remove, the favorites' own, Rerun)
      * or `canFavorite` refuses it. `describe` names what its parameters pick ("Raider Waster, as foes"), empty to use
@@ -208,7 +223,7 @@ namespace cheats_tools::actions
         ActionClass actionClass = ActionClass::ReadOnly;
         std::vector<ParamDef> params;
         std::function<ActionResult(const Params&)> run;
-        bool awaitsSave = false;
+        bool pends = false;
         bool favorite = true;
         bool rerun = true;
         std::function<std::string(const Params&)> describe;

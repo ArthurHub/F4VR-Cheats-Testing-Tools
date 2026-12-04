@@ -172,7 +172,7 @@ namespace
                         return ActionResult::done("Saved as " + name + ".");
                     });
                 },
-            .awaitsSave = true };
+            .pends = true };
     }
 
     /**
@@ -325,7 +325,7 @@ TEST_CASE("ActionRegistry: a save that does not start refuses Save first")
             [](const Params&) {
                 return ActionResult::refused("Not saved: Survival.");
             },
-        .awaitsSave = true });
+        .pends = true });
     s.registry.setSaveFirst({ .saveAction = "test.refusingSave", .saveName = [](const Action&) {
                                  return std::string("Before");
                              } });
@@ -338,17 +338,173 @@ TEST_CASE("ActionRegistry: a save that does not start refuses Save first")
     CHECK(s.removes == 0);
 }
 
-TEST_CASE("ActionRegistry: a pending result from an action that does not save has failed")
+TEST_CASE("ActionRegistry: a pending result from an action that does not pend, or with nothing to wait for, has failed")
 {
     ActionRegistry registry;
-    registry.add({ .id = "test.notSaving", .actionClass = ActionClass::Persistent, .run = [](const Params&) {
+    registry.add({ .id = "test.notPending", .actionClass = ActionClass::Persistent, .run = [](const Params&) {
                       return ActionResult::pending("Waiting.", "Some save", [] {
                           return ActionResult::done("");
                       });
                   } });
+    registry.add({ .id = "test.nothing",
+        .actionClass = ActionClass::Persistent,
+        .run =
+            [](const Params&) {
+                return ActionResult{ .status = ResultStatus::Pending, .message = "Waiting." };
+            },
+        .pends = true });
 
-    CHECK(registry.run("test.notSaving").status == ResultStatus::Failed);
+    CHECK(registry.run("test.notPending").status == ResultStatus::Failed);
+    CHECK(registry.run("test.nothing").message == "Failed: test.nothing answered pending with nothing to wait for.");
     CHECK_FALSE(registry.pending());
+}
+
+namespace
+{
+    /**
+     * A registry with an action that waits for the game, as an attach the game makes on a later frame: done once the
+     * test says the game did it, with a clock the test moves; and a save action.
+     */
+    struct PollingRegistry
+    {
+        ActionRegistry registry;
+        std::optional<ActionResult> answer;
+        bool timedOutGiven = true;
+        std::chrono::steady_clock::time_point now{};
+        std::vector<std::string> heard;
+
+        PollingRegistry()
+        {
+            registry.add({ .id = "test.attach",
+                .actionClass = ActionClass::Persistent,
+                .run =
+                    [this](const Params&) {
+                        return ActionResult::pendingUntil(
+                            "Attaching.",
+                            [this] {
+                                return answer;
+                            },
+                            std::chrono::milliseconds(5000),
+                            timedOutGiven ? std::function([] {
+                                return ActionResult::failed("Not attached.");
+                            })
+                                          : std::function<ActionResult()>());
+                    },
+                .pends = true });
+            registry.add(saveAction());
+            registry.setClock([this] {
+                return now;
+            });
+            registry.addRunListener([this](const Action& action, const Params&, const ActionResult& result) {
+                heard.push_back(action.id + " " + result.message);
+            });
+        }
+    };
+}
+
+TEST_CASE("ActionRegistry: a run waiting for the game ends on the frame its poll answers")
+{
+    PollingRegistry p;
+
+    const auto result = p.registry.run("test.attach");
+
+    CHECK(result.status == ResultStatus::Pending);
+    REQUIRE(p.registry.pending());
+    CHECK(p.registry.pending()->actionId == "test.attach");
+    CHECK(p.registry.pending()->save.empty());
+    CHECK(p.registry.update().empty());
+    CHECK(p.registry.onGameSaved("").empty());
+
+    p.answer = ActionResult::done("Attached.");
+    const auto finished = p.registry.update();
+
+    REQUIRE(finished.size() == 1);
+    CHECK(finished[0].actionId == "test.attach");
+    CHECK(finished[0].result.message == "Attached.");
+    CHECK_FALSE(p.registry.pending());
+    CHECK(p.heard == std::vector<std::string>{ "test.attach Attaching.", "test.attach Attached." });
+}
+
+TEST_CASE("ActionRegistry: a run waiting for the game fails after its timeout, with its own result or a generic one")
+{
+    PollingRegistry p;
+    p.registry.run("test.attach");
+
+    p.now += std::chrono::milliseconds(4999);
+    CHECK(p.registry.update().empty());
+    p.now += std::chrono::milliseconds(1);
+    const auto finished = p.registry.update();
+
+    REQUIRE(finished.size() == 1);
+    CHECK(finished[0].result.message == "Not attached.");
+    CHECK_FALSE(p.registry.pending());
+
+    p.timedOutGiven = false;
+    p.registry.run("test.attach");
+    p.now += std::chrono::seconds(5);
+    const auto generic = p.registry.update();
+
+    REQUIRE(generic.size() == 1);
+    CHECK(generic[0].result.status == ResultStatus::Failed);
+    CHECK(generic[0].result.message == "Failed: test.attach was not done within 5 s.");
+}
+
+TEST_CASE("ActionRegistry: one run waits at a time, for the game or a save")
+{
+    PollingRegistry p;
+    p.registry.run("test.attach");
+
+    CHECK(p.registry.run("test.attach").message == "Not run: waiting for test.attach to be done.");
+    CHECK(p.registry.run("test.save").status == ResultStatus::Refused);
+
+    p.answer = ActionResult::done("Attached.");
+    p.registry.update();
+    p.registry.run("test.save", { { "name", std::string("Mine") } });
+
+    CHECK(p.registry.run("test.attach").message == "Not run: waiting for the save Mine.");
+}
+
+TEST_CASE("ActionRegistry: a game loaded fails the run waiting for the game")
+{
+    PollingRegistry p;
+    p.registry.run("test.attach");
+
+    const auto finished = p.registry.dropPending();
+
+    REQUIRE(finished.size() == 1);
+    CHECK(finished[0].result.message == "Failed: a game was loaded before test.attach was done.");
+    CHECK_FALSE(p.registry.pending());
+    CHECK(p.registry.update().empty());
+}
+
+TEST_CASE("ActionRegistry: a poll that throws or answers Pending again has failed")
+{
+    PollingRegistry p;
+    p.registry.add({ .id = "test.throwing",
+        .actionClass = ActionClass::Persistent,
+        .run =
+            [](const Params&) {
+                return ActionResult::pendingUntil(
+                    "Waiting.",
+                    []() -> std::optional<ActionResult> {
+                        throw std::runtime_error("no player");
+                    },
+                    std::chrono::seconds(1));
+            },
+        .pends = true });
+    p.registry.run("test.throwing");
+
+    const auto thrown = p.registry.update();
+
+    REQUIRE(thrown.size() == 1);
+    CHECK(thrown[0].result.message == "Failed: no player");
+
+    p.registry.run("test.attach");
+    p.answer = ActionResult::pendingUntil("Again.", {}, std::chrono::seconds(1));
+    const auto again = p.registry.update();
+
+    REQUIRE(again.size() == 1);
+    CHECK(again[0].result.message == "Failed: test.attach answered pending again.");
 }
 
 TEST_CASE("ActionRegistry: a favorite keeps any action but a value, a destructive one and one that is no favorite")

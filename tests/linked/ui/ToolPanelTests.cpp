@@ -406,7 +406,7 @@ namespace
                             return actions::ActionResult::done("Saved.");
                         });
                     },
-                .awaitsSave = true });
+                .pends = true });
             registry.add({ .id = REMOVE_ALL, .actionClass = actions::ActionClass::Destructive, .run = [this](const actions::Params&) {
                               ++removes;
                               return actions::ActionResult::done("Removed.");

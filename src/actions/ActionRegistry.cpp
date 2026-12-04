@@ -230,9 +230,10 @@ namespace cheats_tools::actions
 
     /**
      * Runs the action of the id with the given parameters, and tells the listeners. An unknown id or a bad parameter is
-     * refused before the handler, as is a destructive action without `confirm`, and a run that saves while another
-     * waits for its save. With `saveFirst`, a destructive action saves first and runs once the save is done. A handler
-     * that throws has failed, with what it threw as the message.
+     * refused before the handler, as is a destructive action without `confirm`, and a run that may wait (an action that
+     * `pends`, Save first) while another waits. With `saveFirst`, a destructive action saves first and runs once the
+     * save is done. A handler that throws has failed, with what it threw as the message; one that answers Pending
+     * waits for its save or the game, one at a time.
      */
     ActionResult ActionRegistry::run(const std::string_view id, const ParamValues& given)
     {
@@ -251,8 +252,9 @@ namespace cheats_tools::actions
             return ActionResult::refused(std::format("Not run: {} is destructive, so it runs only with {}.", id, CONFIRM_PARAM));
         }
         const bool saveFirst = destructive && params.getBool(SAVE_FIRST_PARAM);
-        if ((action->awaitsSave || saveFirst) && _waiting) {
-            return ActionResult::refused(std::format("Not run: waiting for the save {}.", _waiting->save));
+        if ((action->pends || saveFirst) && _waiting) {
+            return ActionResult::refused(
+                _waiting->poll ? std::format("Not run: waiting for {} to be done.", _waiting->action->id) : std::format("Not run: waiting for the save {}.", _waiting->save));
         }
         if (saveFirst) {
             return runSavingFirst(*action, params);
@@ -260,10 +262,13 @@ namespace cheats_tools::actions
 
         auto result = runChecked(*action, params);
         if (result.status == ResultStatus::Pending) {
-            if (!action->awaitsSave || result.awaitedSave.empty() || !result.onSaved) {
-                result = ActionResult::failed(std::format("Failed: {} answered pending with no save to wait for.", id));
-            } else {
+            const bool onSave = !result.awaitedSave.empty() && result.onSaved;
+            if (!action->pends || (!onSave && !result.poll)) {
+                result = ActionResult::failed(std::format("Failed: {} answered pending with nothing to wait for.", id));
+            } else if (onSave) {
                 _waiting = Waiting{ .action = action, .params = params, .save = result.awaitedSave, .onSaved = result.onSaved, .since = _clock() };
+            } else {
+                _waiting = Waiting{ .action = action, .params = params, .since = _clock(), .poll = result.poll, .timeout = result.timeout, .timedOut = result.timedOut };
             }
         }
         tell(*action, params, result);
@@ -306,7 +311,8 @@ namespace cheats_tools::actions
     }
 
     /**
-     * The run waiting for a save, if one does: the action that runs once it is done, the save's name and since when.
+     * The run waiting, if one does: the action that runs once the save is done or that waits for the game, the save's
+     * name (empty for the game) and since when.
      */
     std::optional<PendingRun> ActionRegistry::pending() const
     {
@@ -323,7 +329,7 @@ namespace cheats_tools::actions
      */
     std::vector<FinishedRun> ActionRegistry::onGameSaved(const std::string_view name)
     {
-        if (!_waiting || _waiting->save != name) {
+        if (!_waiting || _waiting->poll || _waiting->save != name) {
             return {};
         }
         auto waiting = std::move(*_waiting);
@@ -352,23 +358,73 @@ namespace cheats_tools::actions
     }
 
     /**
-     * Each frame: a run that has waited for its save SAVE_TIMEOUT or more fails, and its action does not run.
+     * Each frame: the run waiting for the game is asked whether it is done; a run that has waited for its save
+     * SAVE_TIMEOUT or more fails, and its action does not run.
      */
     std::vector<FinishedRun> ActionRegistry::update()
     {
-        if (!_waiting || _clock() - _waiting->since < SAVE_TIMEOUT) {
+        if (!_waiting) {
+            return {};
+        }
+        if (_waiting->poll) {
+            return pollWaiting();
+        }
+        if (_clock() - _waiting->since < SAVE_TIMEOUT) {
             return {};
         }
         return endWaiting(std::format("the save {} was not done within {} s", _waiting->save, SAVE_TIMEOUT.count()));
     }
 
     /**
-     * A game was loaded: a run waiting for a save ends without running, as the save it waited for is of another game.
+     * Asks the game whether the run waiting for it is done, and ends the run with the poll's result once it has one, or
+     * with the timed-out result once it has waited its timeout. A poll or a timed-out result that throws, or a poll that
+     * answers Pending again, has failed.
+     */
+    std::vector<FinishedRun> ActionRegistry::pollWaiting()
+    {
+        const auto& waiting = *_waiting;
+        std::optional<ActionResult> result;
+        try {
+            result = waiting.poll();
+            if (!result && _clock() - waiting.since >= waiting.timeout) {
+                result = waiting.timedOut ? waiting.timedOut()
+                                          : ActionResult::failed(
+                                                std::format("Failed: {} was not done within {:g} s.", waiting.action->id, std::chrono::duration<double>(waiting.timeout).count()));
+            }
+        } catch (const std::exception& e) {
+            result = ActionResult::failed(std::format("Failed: {}", e.what()));
+        }
+        if (!result) {
+            return {};
+        }
+        if (result->status == ResultStatus::Pending) {
+            result = ActionResult::failed(std::format("Failed: {} answered pending again.", waiting.action->id));
+        }
+        return endPolled(std::move(*result));
+    }
+
+    /**
+     * Ends the run waiting for the game with its final result, and tells the listeners.
+     */
+    std::vector<FinishedRun> ActionRegistry::endPolled(ActionResult result)
+    {
+        auto waiting = std::move(*_waiting);
+        _waiting.reset();
+        tell(*waiting.action, waiting.params, result);
+        return { { .actionId = waiting.action->id, .result = std::move(result) } };
+    }
+
+    /**
+     * A game was loaded: a run waiting for a save ends without running, as the save it waited for is of another game,
+     * and a run waiting for the game fails, as that game is gone.
      */
     std::vector<FinishedRun> ActionRegistry::dropPending()
     {
         if (!_waiting) {
             return {};
+        }
+        if (_waiting->poll) {
+            return endPolled(ActionResult::failed(std::format("Failed: a game was loaded before {} was done.", _waiting->action->id)));
         }
         return endWaiting(std::format("a game was loaded before the save {} was done", _waiting->save));
     }

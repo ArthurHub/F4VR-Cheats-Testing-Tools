@@ -139,7 +139,7 @@ namespace cheats_tools::areas::developer
             .actionClass = ActionClass::Persistent,
             .params = { { .name = "name", .type = ParamType::String, .defaultValue = Value(std::string()) } },
             .run = saveGame,
-            .awaitsSave = true,
+            .pends = true,
             .rerun = false });
         registry.add({ .id = RERUN,
             .actionClass = ActionClass::Persistent,
