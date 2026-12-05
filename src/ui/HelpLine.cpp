@@ -1,19 +1,12 @@
 #include "HelpLine.h"
 
-#include <algorithm>
 #include <array>
 
 #include "Drawing.h"
 #include "Theme.h"
+#include "core/imgui/controls/Footers.h"
 #include "core/imgui/controls/Marks.h"
 #include "core/imgui/controls/Text.h"
-
-namespace
-{
-    // the lines the footer has room for: in the body size, and in the detail size for a help that needs more
-    constexpr int BODY_LINES = 2;
-    constexpr int DETAIL_LINES = 3;
-}
 
 namespace cheats_tools::ui
 {
@@ -36,9 +29,9 @@ namespace cheats_tools::ui
     }
 
     /**
-     * Draws the line from a place at the top of the footer, in the middle of the footer's height. It is two lines of
-     * body text at most: a help that needs a third is drawn in the detail size, where three lines fit, and a longer one
-     * ends in an ellipsis. A done result is green after the info mark, a refused one amber after the warning mark, and a
+     * Draws the line from a place at the top of the footer, in the middle of the footer's height, fitted by the
+     * framework's `drawHelpText`: two lines of body text at most, a help that needs a third in the detail size, where
+     * three lines fit, and a longer one ending in an ellipsis. A done result is green after the info mark, a refused one amber after the warning mark, and a
      * failed one turns the whole line red after the error mark.
      */
     void HelpLine::draw(const ImVec2& at, const float lineWidth) const
@@ -52,20 +45,7 @@ namespace cheats_tools::ui
             controls::TextPiece{ .text = {}, .color = resultColor, .mark = mark },
             controls::TextPiece{ .text = _result, .color = resultColor },
             controls::TextPiece{ .text = _help, .color = failed ? colors().error : colors().muted } };
-        int lines = controls::countTextLines(pieces, lineWidth);
-        if (lines == 0) {
-            return;
-        }
-        const bool detail = lines > BODY_LINES;
-        if (detail) {
-            ImGui::PushFont(nullptr, look().detailFontSize);
-            lines = (std::min)(controls::countTextLines(pieces, lineWidth), DETAIL_LINES);
-        }
-        const float height = static_cast<float>(lines) * ImGui::GetFontSize();
-        controls::drawTextPieces(pieces, ImVec2(at.x, at.y + (theme::FOOTER_HEIGHT - height) * 0.5f), lineWidth, lines);
-        if (detail) {
-            ImGui::PopFont();
-        }
+        controls::drawHelpText(pieces, ImRect(at.x, at.y, at.x + lineWidth, at.y + theme::FOOTER_HEIGHT));
     }
 
     /**
