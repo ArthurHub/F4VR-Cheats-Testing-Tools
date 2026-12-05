@@ -101,19 +101,6 @@ namespace cheats_tools::areas::items
                 .params = ammoParams(AMMO_CARRIED) } };
         drawSection(g_strings.get("items.bulk.section.ammo"), ammo, width, pointed);
 
-        const auto& read = kits();
-        const auto kitList = kitRows();
-        if (_query.empty() || std::ranges::any_of(kitList, [this](const Row& row) {
-                return matches(row.label);
-            })) {
-            drawSection(g_strings.get("items.bulk.section.kits"), kitList, width, pointed);
-            if (_query.empty() && !read.error.empty()) {
-                ui::drawMutedText(g_strings.format("items.bulk.kitsError", read.error), width);
-            } else if (_query.empty() && kitList.empty()) {
-                ui::drawMutedText(g_strings.get("items.bulk.noKits"), width);
-            }
-        }
-
         const std::array remove{ Row{ .key = REMOVE_ALL,
             .label = g_strings.get("action.items.removeAll"),
             .help = g_strings.get("action.items.removeAll.help"),
@@ -146,18 +133,7 @@ namespace cheats_tools::areas::items
                  "action.items.removeAll" }) {
             count += matches(g_strings.get(key)) ? 1 : 0;
         }
-        for (const auto& row : kitRows()) {
-            count += matches(row.label) ? 1 : 0;
-        }
         return count;
-    }
-
-    /**
-     * Opened, the page reads the kits again, so a change of the file shows.
-     */
-    void BulkAddsView::shown(bool)
-    {
-        _kits.reset();
     }
 
     /**
@@ -227,34 +203,5 @@ namespace cheats_tools::areas::items
             return pointed;
         }
         return std::nullopt;
-    }
-
-    /**
-     * A row for each kit of the kits file, in its order: its name, and how many items it adds in its help.
-     */
-    std::vector<BulkAddsView::Row> BulkAddsView::kitRows()
-    {
-        std::vector<Row> rows;
-        for (const auto& kit : kits().kits) {
-            rows.push_back({ .key = "kit:" + kit.name,
-                .label = kit.name,
-                .help = g_strings.format("items.bulk.kit.help", kit.items.size()),
-                .actionId = ADD_KIT,
-                .params = [name = kit.name](int) {
-                    return actions::ParamValues{ { "kit", name } };
-                } });
-        }
-        return rows;
-    }
-
-    /**
-     * The kits, read from the host the first time they are asked for after the page opens.
-     */
-    const KitsRead& BulkAddsView::kits()
-    {
-        if (!_kits) {
-            _kits = _host.kits ? _host.kits() : KitsRead{};
-        }
-        return *_kits;
     }
 }

@@ -99,6 +99,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ItemBrowserViewTests.cpp
   linked/areas/ItemKitsTests.cpp
   linked/areas/ItemQueriesTests.cpp
+  linked/areas/KitsViewTests.cpp
   linked/areas/MapMarkersViewTests.cpp
   linked/areas/ModQueriesTests.cpp
   linked/areas/ModsViewTests.cpp
@@ -156,6 +157,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/PowerArmorActions.cpp
   ${SOURCE_DIR}/areas/items/PowerArmorQueries.cpp
   ${SOURCE_DIR}/areas/items/PowerArmorView.cpp
+  ${SOURCE_DIR}/areas/items/KitsView.cpp
   ${SOURCE_DIR}/areas/items/ModsView.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp

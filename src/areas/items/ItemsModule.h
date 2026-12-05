@@ -4,6 +4,7 @@
 
 #include "BulkAddsView.h"
 #include "ItemBrowserView.h"
+#include "KitsView.h"
 #include "ModsView.h"
 #include "PowerArmorView.h"
 #include "areas/AreaModule.h"
@@ -12,7 +13,8 @@ namespace cheats_tools::areas::items
 {
     /**
      * Items: the item actions, the bulk adds and Remove every item, the mods' and power armor's actions, the Browser's,
-     * Mods', Power armor's and Bulk adds' views, and the load order's items and mods, read once the game's data is loaded.
+     * Mods', Power armor's, Kits' and Bulk adds' views, and the load order's items and mods, read once the game's data
+     * is loaded.
      */
     class ItemsModule : public AreaModule
     {
@@ -33,6 +35,9 @@ namespace cheats_tools::areas::items
 
         // Power armor's view, which keeps its last Place's result while the panel is closed
         std::shared_ptr<PowerArmorView> _powerArmorView;
+
+        // Kits' view, which keeps its folds and its last Add's result while the panel is closed
+        std::shared_ptr<KitsView> _kitsView;
 
         // Bulk adds' view, which keeps its amounts and plugin while the panel is closed
         std::shared_ptr<BulkAddsView> _bulkAddsView;

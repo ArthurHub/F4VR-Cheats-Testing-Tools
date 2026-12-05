@@ -33,11 +33,13 @@ namespace cheats_tools::areas::items
     };
 
     /**
-     * An item kit: a named set of items that Bulk adds adds in one go.
+     * An item kit: a named set of items that Items » Kits adds in one go, and the section it is listed in, empty for
+     * the page's own (Kits).
      */
     struct ItemKit
     {
         std::string name;
+        std::string section;
         std::vector<KitItem> items;
     };
 

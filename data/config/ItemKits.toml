@@ -1,22 +1,24 @@
-# Item kits: the Kits section of Items » Bulk adds. Adding a kit adds every item of it, a weapon with its ammo
+# Item kits: the kits of Items » Kits. Adding a kit adds every item of it, a weapon with its ammo
 # (iMagazinesWithWeapon in [Items]). The file is read again each time the page opens.
 #
-# name  - the kit's name, as the page shows it
-# items - the kit's items, each { plugin = "<file name>", form = <form ID within the plugin>, count = <how many> }:
-#         the form ID without the plugin's load-order index (0x023736 for Fallout4.esm's Stimpak, 0x800 for a
-#         light plugin's first form), as the item browser's help line and devbench's items show it; count is 1
-#         where it is left out
-#         An item may also take mods = [...], the object mods each copy is given, in order, a part before the slot it
-#         opens (a stock before a scope): each a form ID within the item's own plugin (0x1877FE), or
-#         { plugin = "<file name>", form = <form ID> } for another plugin's. Such an item is added a copy at a time,
-#         at most 100, a weapon with its ammo once in the kit; a mod that is not in the load order or does not fit is
-#         skipped and counted
+# name    - the kit's name, as the page shows it, by which a favorite keeps it
+# section - the section of the page it is listed in; left out, Kits. The sections are in the order this file first
+#           names them, with a heading each where there is more than one
+# items   - the kit's items, each { plugin = "<file name>", form = <form ID within the plugin>, count = <how many> }:
+#           the form ID without the plugin's load-order index (0x023736 for Fallout4.esm's Stimpak, 0x800 for a
+#           light plugin's first form), as the item browser's help line and devbench's items show it; count is 1
+#           where it is left out
+#           An item may also take mods = [...], the object mods each copy is given, in order, a part before the slot it
+#           opens (a stock before a scope): each a form ID within the item's own plugin (0x1877FE), or
+#           { plugin = "<file name>", form = <form ID> } for another plugin's. Such an item is added a copy at a time,
+#           at most 100, a weapon with its ammo once in the kit; a mod that is not in the load order or does not fit is
+#           skipped and counted
 #
 # The kits are in the order of this file. An item of a plugin that is not loaded is skipped as the kit is added, so
 # a kit may hold the DLC's and mods' items. A kit without a name or an item is left out.
 #
 # This file is written with the shipped kits once, when it is missing: to get the kits of a newer version, delete or
-# rename it, and it is written again as the Bulk adds page next opens.
+# rename it, and it is written again as the Kits page next opens.
 
 [[kit]]
 name = "Survival kit"
@@ -145,7 +147,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Hunting Rifle"
+name = "Hunting Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x04F46A, mods = [0x181B34] }, # Reflex Sight (Circle)
     { plugin = "Fallout4.esm", form = 0x04F46A, mods = [0x148416] }, # Reflex Sight (Dot)
@@ -160,7 +163,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Combat Rifle"
+name = "Combat Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x0DF42E, mods = [0x148421] }, # Reflex Sight (Circle)
     { plugin = "Fallout4.esm", form = 0x0DF42E, mods = [0x18004B] }, # Reflex Sight (Dot)
@@ -175,7 +179,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Gauss Rifle"
+name = "Gauss Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x0D1EB0, mods = [0x1AC255] }, # Gauss Reflex Sight
     { plugin = "Fallout4.esm", form = 0x0D1EB0, mods = [0x179B51] }, # Short Scope
@@ -189,7 +194,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Laser Rifle"
+name = "Laser Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x09983B, mods = [0x091FB5, 0x091FB6, 0x1877FE] }, # Long Barrel + Full Stock + Reflex Sight
     { plugin = "Fallout4.esm", form = 0x09983B, mods = [0x091FB5, 0x091FB6, 0x1877FD] }, # Long Barrel + Full Stock + Short Scope
@@ -203,7 +209,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Plasma Rifle"
+name = "Plasma Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x100AE9, mods = [0x111F7C, 0x115AB9] }, # Standard Stock + Reflex Sight
     { plugin = "Fallout4.esm", form = 0x100AE9, mods = [0x111F7C, 0x1B6363] }, # Standard Stock + Short Scope
@@ -217,7 +224,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Institute Laser Rifle"
+name = "Institute Laser Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x1633CC, mods = [0x1633CD, 0x1A48F5, 0x1A760C] }, # Long Barrel + Full Stock + Reflex Sight
     { plugin = "Fallout4.esm", form = 0x1633CC, mods = [0x1633CD, 0x1A48F5, 0x1633D4] }, # Long Barrel + Full Stock + Short Scope
@@ -231,7 +239,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Laser Musket"
+name = "Laser Musket with scopes"
+section = "Scopes"
 items = [
     { plugin = "Fallout4.esm", form = 0x01DACF, mods = [0x1AE32E] }, # Reflex Sight
     { plugin = "Fallout4.esm", form = 0x01DACF, mods = [0x1AE32A] }, # Short Scope
@@ -245,7 +254,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Lever-Action Rifle"
+name = "Lever-Action Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "DLCCoast.esm", form = 0x02C8B0, mods = [0x049CF1] }, # Reflex Sight (Circle)
     { plugin = "DLCCoast.esm", form = 0x02C8B0, mods = [0x049CF0] }, # Reflex Sight (Dot)
@@ -258,7 +268,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Radium Rifle"
+name = "Radium Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "DLCCoast.esm", form = 0x025FC4, mods = [0x025FCC] }, # Reflex Sight
     { plugin = "DLCCoast.esm", form = 0x025FC4, mods = [0x025FCF] }, # Short Scope
@@ -270,7 +281,8 @@ items = [
 ]
 
 [[kit]]
-name = "Scopes: Handmade Rifle"
+name = "Handmade Rifle with scopes"
+section = "Scopes"
 items = [
     { plugin = "DLCNukaWorld.esm", form = 0x033B60, mods = [0x033B79] }, # Reflex Sight (Circle)
     { plugin = "DLCNukaWorld.esm", form = 0x033B60, mods = [0x033B7A] }, # Reflex Sight (Dot)

@@ -31,7 +31,7 @@ namespace
     };
 
     /**
-     * The panel with Items » Bulk adds only, with two kits, whose runs are recorded, and run through the panel as the
+     * The panel with Items » Bulk adds only, whose runs are recorded, and run through the panel as the
      * mod's host does: Remove every item is a destructive action of the registry, which asks first.
      */
     struct TestSetup
@@ -51,17 +51,11 @@ namespace
                               ++removes;
                               return actions::ActionResult::done("Removed.");
                           } });
-            view = std::make_shared<BulkAddsView>(areas::items::BulkAddsHost{
-                .kits =
-                    [] {
-                        return areas::items::KitsRead{ .kits = { { .name = "Survival kit", .items = { { .plugin = "Fallout4.esm", .localId = 0x23736, .count = 25 } } },
-                                                           { .name = "Test gear", .items = { { .plugin = "MyMod.esp", .localId = 0x800 } } } } };
-                    },
-                .run =
-                    [this](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
-                        runs.push_back({ .id = id, .params = params });
-                        panel.runRow(id, params, std::move(onResult));
-                    } });
+            view =
+                std::make_shared<BulkAddsView>(areas::items::BulkAddsHost{ .run = [this](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    runs.push_back({ .id = id, .params = params });
+                    panel.runRow(id, params, std::move(onResult));
+                } });
             panel.setAreas({ { .id = "items", .pages = { { .id = "bulk", .view = view } } } });
             panel.openPage(0, 0);
             drawFrames(panel, 2);
@@ -88,7 +82,7 @@ namespace
     };
 }
 
-TEST_CASE("BulkAddsView: a section's rows, each by its action, and a row for each kit")
+TEST_CASE("BulkAddsView: a section's rows, each by its action, and no kit: they are a page of their own")
 {
     TestSetup setup;
     for (const auto* key : { areas::items::ADD_COMPONENTS, areas::items::ADD_CAPS, areas::items::ADD_KEYS, areas::items::ADD_MAGAZINES, areas::items::ADD_BOBBLEHEADS }) {
@@ -101,12 +95,10 @@ TEST_CASE("BulkAddsView: a section's rows, each by its action, and a row for eac
     for (const auto* key : { "items.addAmmo.held", "items.addAmmo.carried" }) {
         CHECK(test_panel::targetAt(ROW, key));
     }
-    setup.panel.setSearchQuery("survival");
+    setup.panel.setSearchQuery("kit");
     drawFrames(setup.panel, 2);
-    CHECK(test_panel::targetAt(ROW, "kit:Survival kit"));
-    setup.panel.setSearchQuery("gear");
-    drawFrames(setup.panel, 2);
-    CHECK(test_panel::targetAt(ROW, "kit:Test gear"));
+    CHECK_FALSE(test_panel::targetAt(ROW, "kit:Survival kit"));
+    CHECK(setup.view->search(search::SearchQuery("survival")) == 0);
 }
 
 TEST_CASE("BulkAddsView: a press on a row's button runs its action with the slider's amount")
@@ -127,30 +119,16 @@ TEST_CASE("BulkAddsView: a press on a row's button runs its action with the slid
     CHECK(setup.runs[2].params == actions::ParamValues{ { "weapons", std::string("carried") }, { "magazines", 1 } });
 }
 
-TEST_CASE("BulkAddsView: a kit's row adds the kit by its name")
-{
-    TestSetup setup;
-    setup.panel.setSearchQuery("gear");
-    drawFrames(setup.panel, 2);
-    setup.pressButton("kit:Test gear");
-
-    REQUIRE(setup.runs.size() == 1);
-    CHECK(setup.runs[0].id == areas::items::ADD_KIT);
-    CHECK(setup.runs[0].params == actions::ParamValues{ { "kit", std::string("Test gear") } });
-}
-
 TEST_CASE("BulkAddsView: the panel's search keeps the rows whose names it finds, and counts them")
 {
     TestSetup setup;
     CHECK(setup.view->search(search::SearchQuery("caps")) == 1);
-    CHECK(setup.view->search(search::SearchQuery("survival")) == 1);
 
     setup.panel.setSearchQuery("caps");
     drawFrames(setup.panel, 2);
 
     CHECK(test_panel::targetAt(ROW, areas::items::ADD_CAPS));
     CHECK_FALSE(test_panel::targetAt(ROW, areas::items::ADD_KEYS));
-    CHECK_FALSE(test_panel::targetAt(ROW, "kit:Survival kit"));
 }
 
 TEST_CASE("BulkAddsView: Remove every item asks the panel's confirmation, and runs after its verb")

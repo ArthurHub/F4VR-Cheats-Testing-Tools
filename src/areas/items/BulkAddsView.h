@@ -7,7 +7,6 @@
 #include <span>
 #include <string>
 
-#include "ItemKits.h"
 #include "actions/Action.h"
 #include "ui/ActionRows.h"
 #include "ui/PageView.h"
@@ -20,8 +19,6 @@ namespace cheats_tools::areas::items
      */
     struct BulkAddsHost
     {
-        // the kits of the kits file, read again at each call
-        std::function<KitsRead()> kits;
         // runs an action with its params as a press on its row does, a destructive one after the panel's confirmation,
         // and gives the row each of its results
         std::function<void(const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult)> run;
@@ -39,8 +36,8 @@ namespace cheats_tools::areas::items
     /**
      * Items » Bulk adds, as the design system's BulkAddsPage: many items in one action, by section. Crafting (every
      * component, an amount of each), caps and keys, magazines and bobbleheads, ammo for the weapons in hand or carried,
-     * the kits of the kits file, and Remove every item, which asks first. Each row runs its action through the host; the
-     * panel's search keeps the rows whose names it finds.
+     * and Remove every item, which asks first. Each row runs its action through the host; the panel's search keeps the
+     * rows whose names it finds.
      */
     class BulkAddsView : public ui::PageView
     {
@@ -51,7 +48,6 @@ namespace cheats_tools::areas::items
 
         std::optional<ui::PointedRow> draw(float width, float height) override;
         std::size_t search(const search::SearchQuery& query) override;
-        void shown(bool searching) override;
 
     private:
         /**
@@ -75,14 +71,9 @@ namespace cheats_tools::areas::items
         bool matches(const std::string& label) const;
         void drawSection(const std::string& heading, std::span<const Row> rows, float width, std::optional<ui::PointedRow>& pointed);
         std::optional<ui::PointedRow> drawRow(const Row& row);
-        std::vector<Row> kitRows();
-        const KitsRead& kits();
 
         BulkAddsHost _host;
         search::SearchQuery _query;
-
-        // the kits, read as the page is first drawn and again as it opens
-        std::optional<KitsRead> _kits;
 
         // each row's amount, by its place among its stops, and its last result, by its key, kept for the session
         std::map<std::string, std::size_t> _stops;

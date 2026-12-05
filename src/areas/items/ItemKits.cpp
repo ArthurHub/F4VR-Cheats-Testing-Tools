@@ -50,10 +50,11 @@ namespace
 namespace cheats_tools::areas::items
 {
     /**
-     * The kits of a file's text: each `[[kit]]` with a `name` and its `items`, each an inline table of a `plugin`, a
-     * `form` (the form ID within the plugin), a `count` (1 where it is left out) and its `mods` (parseMods), in the
-     * file's order. An item with no plugin, no form, a count out of 1 to MAX_KIT_COUNT (MAX_KIT_COPIES_WITH_MODS with
-     * mods) or a mod it cannot read is left out and counted, and so is a kit with no name or no item left.
+     * The kits of a file's text: each `[[kit]]` with a `name`, its `section` (none for the page's own) and its `items`,
+     * each an inline table of a `plugin`, a `form` (the form ID within the plugin), a `count` (1 where it is left out)
+     * and its `mods` (parseMods), in the file's order. An item with no plugin, no form, a count out of 1 to
+     * MAX_KIT_COUNT (MAX_KIT_COPIES_WITH_MODS with mods) or a mod it cannot read is left out and counted, and so is a
+     * kit with no name, a section that is not text, or no item left.
      */
     KitsRead parseKits(const std::string_view text)
     {
@@ -73,6 +74,15 @@ namespace cheats_tools::areas::items
             ItemKit parsed;
             if (kit) {
                 parsed.name = (*kit)["name"].value_or(std::string());
+                if (kit->contains("section")) {
+                    const auto section = (*kit)["section"].value<std::string>();
+                    if (!section) {
+                        logger::warn("Kits: the kit '{}' is left out: its section is not text", parsed.name);
+                        ++read.skipped;
+                        continue;
+                    }
+                    parsed.section = *section;
+                }
                 if (const auto* items = (*kit)["items"].as_array()) {
                     for (const auto& item : *items) {
                         const auto* fields = item.as_table();

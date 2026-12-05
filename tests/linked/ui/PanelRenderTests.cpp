@@ -10,6 +10,7 @@
 #include <string>
 
 #include "Config.h"
+#include "Resources.h"
 #include "TestPanel.h"
 #include "TestRender.h"
 #include "actors/NpcIndex.h"
@@ -20,6 +21,7 @@
 #include "areas/favorites/FavoriteActions.h"
 #include "areas/favorites/FavoritesView.h"
 #include "areas/items/ItemBrowserView.h"
+#include "areas/items/KitsView.h"
 #include "areas/items/ModsView.h"
 #include "areas/items/PowerArmorView.h"
 #include "areas/navigation/BookmarksView.h"
@@ -27,6 +29,7 @@
 #include "areas/navigation/TestCellsView.h"
 #include "areas/player/PerksView.h"
 #include "areas/world/WeatherView.h"
+#include "core/common/CommonUtils.h"
 #include "core/imgui/controls/Sliders.h"
 #include "favorites/FavoritesFile.h"
 #include "player/PerkChart.h"
@@ -947,4 +950,41 @@ TEST_CASE("Panel render: Items » Power armor, the vanilla sets, the ray on T-60
         test_panel::drawFrame(panel, ImVec2(at->x - 200.0f, at->y));
     }
     WARN("Saved " << test_render::saveRender("items-power-armor"));
+}
+
+TEST_CASE("Panel render: Items » Kits, the shipped kits, the ray on Chems added", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    const auto defaults = f4cf::common::getEmbeddedResourceAsStringIfExists(IDR_KITS);
+    REQUIRE(defaults);
+    const auto read = areas::items::parseKits(*defaults);
+    const auto view = std::make_shared<areas::items::KitsView>(areas::items::KitsHost{ .kits =
+                                                                                           [&read] {
+                                                                                               return read;
+                                                                                           },
+        .run =
+            [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                onResult(actions::ActionResult::done(strings::g_strings.format("items.kit.done", "Chems", 61)));
+            } });
+    panel.setAreas({ { .id = "items", .pages = { { .id = "browser" }, { .id = "mods" }, { .id = "powerArmor" }, { .id = "kits", .view = view }, { .id = "bulk" } } },
+        { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 3);
+    test_panel::drawFrames(panel, 3);
+    for (const auto& target : controls::targets().targets()) {
+        if (target.kind == "row" && target.key == areas::items::KitsView::rowKey("Chems")) {
+            const controls::SliderLayout layout;
+            for (const bool pressed : { false, false, true, false, false }) {
+                test_panel::drawFrame(panel, ImVec2(target.rect.Max.x - ui::slotWidth() - layout.valueWidth * 0.5f, target.rect.GetCenter().y), pressed);
+            }
+            for (int frame = 0; frame < 3; ++frame) {
+                test_panel::drawFrame(panel, ImVec2(target.rect.Min.x + 200.0f, target.rect.GetCenter().y));
+            }
+            break;
+        }
+    }
+    WARN("Saved " << test_render::saveRender("items-kits"));
 }

@@ -1,0 +1,8 @@
+Items » Kits (milestone 9): the kits of `ItemKits.toml` in the mod's folder, each a named set of items added in one action, a page of its own between Power armor and Bulk adds, as the list grows with what people add to the file.
+
+- **Sections:** the kits in the file's order, by the `section` each names, in the order the file first names them; a kit with none is under Kits. The shipped file has Kits (Survival kit, Common weapons, Chems, Explosives, Armor sets, Unique weapons) and Scopes, a kit per rifle with a copy for each of its optics ("Hunting Rifle with scopes"). With more than one section each has a folding heading with its count, open at first, the folds kept for the session; with one there is no heading.
+- **Rows:** each kit an `ActionRow` with its name, a plain **Add**, pressed on its button only, and the star, which keeps the kit by its name.
+- The help line says how many items it adds and where the kits are: "Chems: Adds the kit's 15 items, a weapon with its ammo. The kits are in ItemKits.toml in the mod's folder." The result: "Added Chems: 61 items.", with how many are not in the load order and how many mods were skipped where there are.
+- The file is read again each time the page is shown, so a change shows. With no kits, the list says where they go; a file that is not TOML, what is wrong with it.
+- A search finds a kit by its name.
+- Persistent: Reset does not take the items back; an Add is the front page's last action, for Rerun.

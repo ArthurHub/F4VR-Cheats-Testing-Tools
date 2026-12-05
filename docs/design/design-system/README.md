@@ -158,7 +158,7 @@ Every page of phase 1 has a component:
 | 6 NPCs | `NpcSpawnPage`; the spawns on the front page (`FrontPage`) |
 | 7 World | `TimePage`, `WeatherPage`, `DifficultyPage` |
 | 8 Workflow | `FavoritesPage`; Last action with Rerun on `FrontPage` |
-| 9 Mods and legendary | `ModsPage`, `PowerArmorPage`; a placed frame on `FrontPage` |
+| 9 Mods and legendary | `ModsPage`, `PowerArmorPage`, `KitsPage`; a placed frame on `FrontPage` |
 | 10 Checkpoints | `CheckpointsPage` |
 | 15–17 (phase 3) | `TargetBar`, `InspectList` |
 

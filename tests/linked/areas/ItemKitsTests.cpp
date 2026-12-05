@@ -122,8 +122,34 @@ TEST_CASE("ItemKits: the shipped kits all read")
     CHECK(read.skipped == 0);
     CHECK(read.kits.size() == 16);
     // a scope kit's copies, each with the parts that make a rifle before its optic
-    const auto laser = std::ranges::find(read.kits, std::string("Scopes: Laser Rifle"), &ItemKit::name);
+    const auto laser = std::ranges::find(read.kits, std::string("Laser Rifle with scopes"), &ItemKit::name);
     REQUIRE(laser != read.kits.end());
     CHECK(laser->items.size() == 9);
     CHECK(laser->items[0].mods.size() == 3);
+    CHECK(laser->section == "Scopes");
+    CHECK(read.kits[0].section.empty());
+}
+
+TEST_CASE("ItemKits: a kit's section, none where it is left out, and a kit whose section is not text left out")
+{
+    const auto read = parseKits(R"(
+[[kit]]
+name = "Survival kit"
+items = [{ plugin = "Fallout4.esm", form = 0x023736 }]
+
+[[kit]]
+name = "Hunting Rifle with scopes"
+section = "Scopes"
+items = [{ plugin = "Fallout4.esm", form = 0x04F46A }]
+
+[[kit]]
+name = "Bad section"
+section = 3
+items = [{ plugin = "Fallout4.esm", form = 0x04F46A }]
+)");
+
+    CHECK(read.skipped == 1);
+    REQUIRE(read.kits.size() == 2);
+    CHECK(read.kits[0].section.empty());
+    CHECK(read.kits[1].section == "Scopes");
 }

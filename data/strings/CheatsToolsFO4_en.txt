@@ -359,6 +359,15 @@ $items.powerArmor.row.help	Places a frame 3 m in front of you with the six {} pi
 $items.powerArmor.noGame	No game loaded.
 $items.powerArmor.none	No power armor sets in the load order.
 $items.powerArmor.nothingMatches	No power armor set matches the search.
+$page.items.kits	Kits
+$page.items.kits.help	The kits of ItemKits.toml in the mod's folder, each a set of items added in one action. They stay in the save: Reset does not take them back.
+$items.kits.section.kits	Kits
+$items.kits.section.help	{} kits. A press folds the section.
+$items.kits.section.helpFolded	{} kits, folded. A press opens the section.
+$items.kits.row.help	Adds the kit's {} items, a weapon with its ammo. The kits are in ItemKits.toml in the mod's folder.
+$items.kits.none	No kits: add them to ItemKits.toml in the mod's folder.
+$items.kits.nothingMatches	No kit matches the search.
+$items.kits.error	ItemKits.toml has an error, {}
 $page.items.bulk	Bulk adds
 $page.items.bulk.help	Many items in one action. They stay in the save: Reset does not take them back.
 $items.bulk.add	Add
@@ -366,7 +375,6 @@ $items.bulk.section.crafting	Crafting
 $items.bulk.section.capsKeys	Caps and keys
 $items.bulk.section.magazines	Magazines and bobbleheads
 $items.bulk.section.ammo	Ammo
-$items.bulk.section.kits	Kits
 $items.bulk.section.remove	Remove
 $action.items.addComponents	Every crafting component, of each
 $action.items.addComponents.help	Adds the amount of every crafting component of the load order: the scrap item of each, as steel and adhesive.
@@ -401,9 +409,6 @@ $items.bulk.ammoNoWeapon	Not added: no weapon is in your hand.
 $items.bulk.ammoNoWeapons	Not added: you carry no weapon that takes ammo.
 $items.bulk.ammoNone	Not added: {} takes no ammo.
 $items.bulk.ammoUnknown	Not added: the weapons are held or carried, not {}.
-$items.bulk.kit.help	Adds the kit's {} items, a weapon with its ammo. The kits are in ItemKits.toml in the mod's folder.
-$items.bulk.noKits	No kits: add them to ItemKits.toml in the mod's folder.
-$items.bulk.kitsError	ItemKits.toml has an error, {}
 $action.items.addKit	Add kit
 $action.items.addKit.help	Adds every item of a kit of ItemKits.toml, by its name.
 $action.items.addKit.button	Add
