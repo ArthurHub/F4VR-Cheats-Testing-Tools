@@ -87,13 +87,12 @@ namespace cheats_tools
     }
 
     /**
-     * Gives the framework the design system's theme, and the panel its look, its size and scale, and its place from
-     * where it was put in front of the player. The curve's radius is in the panel's own units, so the curve is the same
-     * at any scale and distance. Back closes the framework's keyboard.
+     * Gives the panel its look in the framework's theme, which is the design system's by default, its size and scale,
+     * and its place from where it was put in front of the player. The curve's radius is in the panel's own units, so the
+     * curve is the same at any scale and distance. Back closes the framework's keyboard.
      */
     void GamePanel::applyLook()
     {
-        controls::get().setTheme(theme::designTheme());
         _panel->setStyle(imgui::panelStyle(controls::get().theme()));
         _panel->setSize(PANEL_WIDTH, PANEL_HEIGHT);
         _panel->setScale(g_config.panelScale);

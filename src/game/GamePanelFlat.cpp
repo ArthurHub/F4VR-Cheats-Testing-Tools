@@ -96,12 +96,11 @@ namespace cheats_tools
     }
 
     /**
-     * Gives the framework the design system's theme, and the panel and the badge its look. The panel's size on the
-     * screen follows the config each frame, in its placement.
+     * Gives the panel and the badge their look in the framework's theme, which is the design system's by default. The
+     * panel's size on the screen follows the config each frame, in its placement.
      */
     void GamePanel::applyLook()
     {
-        controls::get().setTheme(theme::designTheme());
         f4cf::imgui::dressCanvas(*_panel, controls::get().theme());
         f4cf::imgui::dressCanvas(*_badge, controls::get().theme());
     }

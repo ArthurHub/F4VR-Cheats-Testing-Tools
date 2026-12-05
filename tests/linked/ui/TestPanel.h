@@ -28,13 +28,13 @@ namespace test_panel
     constexpr ImVec2 POINTER_AWAY(-1000.0f, -1000.0f);
 
     /**
-     * The framework's test context for the panel: its size, the design system's theme, which the mod gives the
-     * framework, and the supersample; the targets recorded, as devbench records them to find what to press.
+     * The framework's test context for the panel: its size, the framework's default theme, the design system's, which
+     * the mod draws in, and the supersample; the targets recorded, as devbench records them to find what to press.
      */
     struct PanelContext : f4cf::test::ImGuiTestContext
     {
         PanelContext()
-            : ImGuiTestContext(ImVec2(PANEL_WIDTH, PANEL_HEIGHT), theme::designTheme(), SUPERSAMPLE)
+            : ImGuiTestContext(ImVec2(PANEL_WIDTH, PANEL_HEIGHT), f4cf::imgui::Theme{}, SUPERSAMPLE)
         {
             controls::targets().setRecording(true);
         }

@@ -11,7 +11,7 @@ namespace cheats_tools
 namespace cheats_tools::ui
 {
     /**
-     * The theme that is set, which the panel is drawn in: the design system's (`theme::designTheme()`). Its sizes are
+     * The theme that is set, which the panel is drawn in: the framework's default, the design system's. Its sizes are
      * read as the panel draws, not `Theme.h`'s constants.
      */
     inline const f4cf::imgui::Theme& look()
