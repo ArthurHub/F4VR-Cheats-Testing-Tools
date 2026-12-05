@@ -17,14 +17,25 @@ namespace cheats_tools::actors
     inline constexpr auto REMOVE_SPAWNED_ACTION = "actors.removeSpawned";
 
     /**
-     * One Spawn pressed: its number in the session, the NPC record (its form ID in this game, name, plugin and form ID
-     * within it), how many were asked and the disposition given, when and where (as the game side words them), and the
-     * references placed that are still there, by form ID.
+     * What a spawn placed: NPCs (Actors » Spawn), or a power armor frame with its set (Items » Power armor).
+     */
+    enum class SpawnKind : std::uint8_t
+    {
+        Npc,
+        PowerArmor
+    };
+
+    /**
+     * One Spawn or Place pressed: its number in the session, what it placed and the record placed (its form ID in this
+     * game, name, plugin and form ID within it; a frame is named by its set), how many were asked and an NPC's
+     * disposition, when and where (as the game side words them), and the references placed that are still there, by
+     * form ID.
      */
     struct Spawn
     {
         int number = 0;
-        std::uint32_t npc = 0;
+        SpawnKind kind = SpawnKind::Npc;
+        std::uint32_t record = 0;
         std::string name;
         std::string plugin;
         std::uint32_t localId = 0;
@@ -36,14 +47,15 @@ namespace cheats_tools::actors
     };
 
     /**
-     * A spawn's actors as the game has them now, for the front page's help line: how many are dead, how many in combat,
-     * and how far the nearest is in meters, none while none is loaded.
+     * A spawn's references as the game has them now, for the front page's help line: how many actors are dead, how many
+     * in combat, how far the nearest is in meters (none while none is loaded), and whether the player is in a frame of it.
      */
     struct SpawnStates
     {
         int dead = 0;
         int inCombat = 0;
         std::optional<float> nearestMeters;
+        bool worn = false;
     };
 
     /**
@@ -65,7 +77,7 @@ namespace cheats_tools::actors
         [[nodiscard]] std::size_t referenceCount() const;
         bool forgetGone(const std::function<bool(std::uint32_t)>& gone);
         std::optional<std::vector<std::uint32_t>> remove(int number);
-        std::vector<std::uint32_t> removeAll();
+        std::vector<std::uint32_t> removeAll(const std::function<bool(const Spawn&)>& keep = {});
         void clear();
 
     private:

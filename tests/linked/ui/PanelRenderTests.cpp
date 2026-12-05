@@ -21,11 +21,13 @@
 #include "areas/favorites/FavoritesView.h"
 #include "areas/items/ItemBrowserView.h"
 #include "areas/items/ModsView.h"
+#include "areas/items/PowerArmorView.h"
 #include "areas/navigation/BookmarksView.h"
 #include "areas/navigation/MapMarkersView.h"
 #include "areas/navigation/TestCellsView.h"
 #include "areas/player/PerksView.h"
 #include "areas/world/WeatherView.h"
+#include "core/imgui/controls/Sliders.h"
 #include "favorites/FavoritesFile.h"
 #include "player/PerkChart.h"
 #include "strings/EmbeddedStrings.h"
@@ -895,4 +897,54 @@ TEST_CASE("Panel render: Items » Mods, the held combat rifle, the ray on Automa
         test_panel::drawFrame(panel, *at);
     }
     WARN("Saved " << test_render::saveRender("items-mods"));
+}
+
+TEST_CASE("Panel render: Items » Power armor, the vanilla sets, the ray on T-60 placed", "[.render]")
+{
+    test_panel::PanelContext context;
+    actions::ActionRegistry registry;
+    actions::SessionTracker tracker{ registry };
+    ui::ToolPanel panel{ registry, tracker };
+    strings::loadEmbeddedStrings();
+    const std::vector<std::string> slots{ "Helmet", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" };
+    std::vector<cheats_tools::items::PowerArmorPiece> pieces;
+    std::uint32_t formId = 0x154AB0;
+    for (const auto family : { "Raider", "T45", "T51", "T60", "X01" }) {
+        for (const auto& slot : slots) {
+            pieces.push_back({ .formId = ++formId,
+                .plugin = "Fallout4.esm",
+                .localId = formId,
+                .name = std::string(family) + " " + slot,
+                .keywords = { "ArmorTypePower", std::string("dn_PowerArmor_") + family, "dn_PowerArmor_" + slot } });
+        }
+    }
+    const cheats_tools::items::PowerArmorSets sets(std::move(pieces));
+    const auto view = std::make_shared<areas::items::PowerArmorView>(areas::items::PowerArmorHost{ .sets =
+                                                                                                       [&sets] {
+                                                                                                           return &sets;
+                                                                                                       },
+        .run =
+            [](const std::string&, const actions::ParamValues&, const ui::RowResultHandler& onResult) {
+                onResult(actions::ActionResult::done(strings::g_strings.format("items.placePowerArmor.done", "T-60 power armor")));
+            } });
+    panel.setAreas({ { .id = "items", .pages = { { .id = "browser" }, { .id = "mods" }, { .id = "powerArmor", .view = view }, { .id = "bulk" } } },
+        { .id = "developer", .pages = { { .id = "session" } } } });
+    panel.openPage(0, 2);
+    test_panel::drawFrames(panel, 3);
+    const auto at = test_panel::targetAt("row", "T60");
+    REQUIRE(at);
+    // a press on Place, in the value's place before the slot
+    for (const auto& target : controls::targets().targets()) {
+        if (target.kind == "row" && target.key == "T60") {
+            const controls::SliderLayout layout;
+            for (const bool pressed : { false, false, true, false, false }) {
+                test_panel::drawFrame(panel, ImVec2(target.rect.Max.x - ui::slotWidth() - layout.valueWidth * 0.5f, target.rect.GetCenter().y), pressed);
+            }
+            break;
+        }
+    }
+    for (int frame = 0; frame < 3; ++frame) {
+        test_panel::drawFrame(panel, ImVec2(at->x - 200.0f, at->y));
+    }
+    WARN("Saved " << test_render::saveRender("items-power-armor"));
 }

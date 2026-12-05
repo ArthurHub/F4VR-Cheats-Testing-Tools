@@ -10,6 +10,7 @@
 #include "ModQueries.h"
 #include "PowerArmorActions.h"
 #include "PowerArmorQueries.h"
+#include "PowerArmorView.h"
 #include "RemoveAll.h"
 #include "areas/GameForms.h"
 #include "tool/DevBenchTool.h"
@@ -76,6 +77,14 @@ namespace cheats_tools::areas::items
                 [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                     _context.panel.runRow(actionId, params, std::move(onResult));
                 } });
+        _powerArmorView = std::make_shared<PowerArmorView>(PowerArmorHost{ .sets =
+                                                                               [] {
+                                                                                   return powerArmorSets();
+                                                                               },
+            .run =
+                [this](const std::string& actionId, const actions::ParamValues& params, ui::RowResultHandler onResult) {
+                    _context.panel.runRow(actionId, params, std::move(onResult));
+                } });
         _bulkAddsView = std::make_shared<BulkAddsView>(BulkAddsHost{ .kits =
                                                                          [] {
                                                                              return readKits(modFolder() / KITS_FILE);
@@ -87,11 +96,15 @@ namespace cheats_tools::areas::items
     }
 
     /**
-     * Items: Browser, Mods, then Bulk adds.
+     * Items: Browser, Mods, Power armor, then Bulk adds.
      */
     ui::Area ItemsModule::panelArea() const
     {
-        return { .id = "items", .pages = { { .id = "browser", .view = _browserView }, { .id = "mods", .view = _modsView }, { .id = "bulk", .view = _bulkAddsView } } };
+        return { .id = "items",
+            .pages = { { .id = "browser", .view = _browserView },
+                { .id = "mods", .view = _modsView },
+                { .id = "powerArmor", .view = _powerArmorView },
+                { .id = "bulk", .view = _bulkAddsView } } };
     }
 
     /**

@@ -228,6 +228,7 @@ namespace
     struct SpawnSetup : TestSetup
     {
         std::vector<int> removed;
+        bool frameWorn = false;
 
         SpawnSetup()
         {
@@ -239,7 +240,7 @@ namespace
                     tracker.spawns().remove(params.getInt("spawn"));
                     return actions::ActionResult::done("Removed.");
                 } });
-            tracker.spawns().add({ .npc = 0x100,
+            tracker.spawns().add({ .record = 0x100,
                 .name = "Raider",
                 .plugin = "Fallout4.esm",
                 .localId = 0x100,
@@ -248,7 +249,7 @@ namespace
                 .when = "14:56",
                 .where = "Sanctuary Hills",
                 .references = { 0xFF000001, 0xFF000002, 0xFF000003 } });
-            tracker.spawns().add({ .npc = 0x200,
+            tracker.spawns().add({ .record = 0x200,
                 .name = "Settler",
                 .plugin = "Fallout4.esm",
                 .localId = 0x200,
@@ -256,8 +257,20 @@ namespace
                 .disposition = actors::Disposition::Ally,
                 .when = "15:02",
                 .references = { 0xFF000004 } });
-            panel.setActions({ .spawnStates = [](const actors::Spawn& spawn) {
-                return actors::SpawnStates{ .dead = spawn.number == 1 ? 1 : 0, .inCombat = spawn.number == 1 ? 2 : 0, .nearestMeters = 12.4f };
+            tracker.spawns().add({ .kind = actors::SpawnKind::PowerArmor,
+                .record = 0x19DED9,
+                .name = "T-60 power armor",
+                .plugin = "Fallout4.esm",
+                .localId = 0x19DED9,
+                .count = 1,
+                .when = "15:10",
+                .where = "Sanctuary Hills",
+                .references = { 0xFF000005 } });
+            panel.setActions({ .spawnStates = [this](const actors::Spawn& spawn) {
+                return actors::SpawnStates{ .dead = spawn.number == 1 ? 1 : 0,
+                    .inCombat = spawn.number == 1 ? 2 : 0,
+                    .nearestMeters = 12.4f,
+                    .worn = spawn.number == 3 && frameWorn };
             } });
             drawFrames(panel, 2);
         }
@@ -284,6 +297,26 @@ TEST_CASE("ToolPanel: the front page lists each spawn, how many are left of how 
     CHECK(settler.find("Settler · 1 · as an ally") != std::string::npos);
     CHECK(settler.find(strings::g_strings.format("frontPage.spawnWhen", "15:02")) != std::string::npos);
     CHECK(settler.find("dead") == std::string::npos);
+}
+
+TEST_CASE("ToolPanel: a power armor frame placed is a row named by its set, its help line where it is or that you are in it")
+{
+    SpawnSetup setup;
+
+    CHECK(targetAt(ROW, "frontPage.spawn.3"));
+    pointAt(setup.panel, ROW, "frontPage.spawn.3");
+    auto frame = setup.panel.helpLine().text();
+    CHECK(frame.find("T-60 power armor") != std::string::npos);
+    CHECK(frame.find(" · ") == std::string::npos);
+    CHECK(frame.find(strings::g_strings.format("frontPage.placedWhenWhere", "15:10", "Sanctuary Hills")) != std::string::npos);
+    CHECK(frame.find(strings::g_strings.format("frontPage.spawnDistance", 12)) != std::string::npos);
+    CHECK(frame.find(strings::g_strings.get("frontPage.frameRemoveHelp")) != std::string::npos);
+
+    setup.frameWorn = true;
+    pointAt(setup.panel, ROW, "frontPage.spawn.3");
+    frame = setup.panel.helpLine().text();
+    CHECK(frame.find(strings::g_strings.get("frontPage.spawnWorn")) != std::string::npos);
+    CHECK(frame.find(strings::g_strings.format("frontPage.spawnDistance", 12)) == std::string::npos);
 }
 
 TEST_CASE("ToolPanel: a spawn's Remove removes that spawn only")

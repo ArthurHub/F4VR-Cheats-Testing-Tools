@@ -21,6 +21,13 @@ namespace cheats_tools::actors
     inline constexpr float COLUMN_SPACING = 70.0f;
     inline constexpr int ROW_SIZE = 5;
 
+    // a power armor frame's spots, in game units: the first FIRST_ROW_DISTANCE ahead, the frames of a row about 1.5 m
+    // apart, five to a row, two rows; a spot is taken while a frame stands within about 1.2 m of it
+    inline constexpr float FRAME_SPACING = 105.0f;
+    inline constexpr int FRAME_ROW_SIZE = 5;
+    inline constexpr int FRAME_ROWS = 2;
+    inline constexpr float FRAME_CLEARANCE = 84.0f;
+
     /**
      * An NPC's kind, by the actor type keyword of its race, so a mod's race joins its kind; Other for a race with none.
      */
@@ -75,4 +82,6 @@ namespace cheats_tools::actors
     std::string_view dispositionId(Disposition disposition);
     std::vector<SpawnSpot> spawnSpots(int count);
     WorldOffset worldOffset(const SpawnSpot& spot, float heading);
+    std::vector<SpawnSpot> frameSpots();
+    SpawnSpot freeFrameSpot(const std::vector<WorldOffset>& frames, float heading);
 }

@@ -158,11 +158,12 @@ Every page of phase 1 has a component:
 | 6 NPCs | `NpcSpawnPage`; the spawns on the front page (`FrontPage`) |
 | 7 World | `TimePage`, `WeatherPage`, `DifficultyPage` |
 | 8 Workflow | `FavoritesPage`; Last action with Rerun on `FrontPage` |
+| 9 Mods and legendary | `ModsPage`, `PowerArmorPage`; a placed frame on `FrontPage` |
 | 10 Checkpoints | `CheckpointsPage` |
 | 15–17 (phase 3) | `TargetBar`, `InspectList` |
 
 ## What this system does not have yet
 
-- Phase 2: mods and legendary effects (9); debug views and the damage readout (12); the quest browser (13); the Cheat Terminal remainder: reputation, companion and vendor teleports, Survival, workshops, settlements, storage (14).
+- Phase 2: debug views and the damage readout (12); the quest browser (13); the Cheat Terminal remainder: reputation, companion and vendor teleports, Survival, workshops, settlements, storage (14).
 - Phase 3: the nearby list (15); the actor page: AI, factions, equipment, actor values (18); the views on the target (19).
 - Backlog: the pick's outline in the world, the item preview card and browser filters, the weapon and armor inspectors, the form, cell and globals browsers, game and INI settings, events, sharing bookmarks, missing content.

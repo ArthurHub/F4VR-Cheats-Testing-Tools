@@ -69,15 +69,19 @@ namespace cheats_tools::actors
     }
 
     /**
-     * Takes every spawn out of the list, answering their references in the order spawned.
+     * Takes every spawn out of the list but those `keep` keeps (the frame the player is in), answering their references
+     * in the order spawned.
      */
-    std::vector<std::uint32_t> SpawnRegistry::removeAll()
+    std::vector<std::uint32_t> SpawnRegistry::removeAll(const std::function<bool(const Spawn&)>& keep)
     {
         std::vector<std::uint32_t> references;
-        for (auto& spawn : _spawns) {
+        std::erase_if(_spawns, [&](const Spawn& spawn) {
+            if (keep && keep(spawn)) {
+                return false;
+            }
             references.insert(references.end(), spawn.references.begin(), spawn.references.end());
-        }
-        _spawns.clear();
+            return true;
+        });
         return references;
     }
 

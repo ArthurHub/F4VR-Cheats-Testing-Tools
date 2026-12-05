@@ -104,7 +104,7 @@ Cheat Terminal's script features that this mod carries run through vanilla forms
 | Scratch containers | Two containers to open, purge and copy | CT | 14 |
 | Vanilla containers | Personal storage and the scratch containers are containers that already exist in a vanilla cell the player never visits, known by their form IDs, so nothing of the mod's own is in the save. Which ones is picked when milestone 14 starts | New | 14 |
 | Spawn in the world | At the pointed spot | New | 16 |
-| Power armor, ready to wear | A frame with a full set and a fusion core, placed in front of the player; at the pointed spot with milestone 16 | GME | 9 |
+| Power armor, ready to wear | A frame with a full set and a fusion core, placed in front of the player from Items » Power armor, and listed on the front page with Remove; at the pointed spot with milestone 16 | GME | 9 |
 
 ## Actors
 

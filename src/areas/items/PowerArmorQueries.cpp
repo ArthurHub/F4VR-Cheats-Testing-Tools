@@ -12,9 +12,6 @@ using json = nlohmann::json;
 
 namespace
 {
-    // the keyword of the furniture a power armor frame is
-    constexpr std::string_view FRAME_KEYWORD = "FurnitureTypePowerArmor";
-
     /**
      * The editor IDs of a form's keywords.
      */

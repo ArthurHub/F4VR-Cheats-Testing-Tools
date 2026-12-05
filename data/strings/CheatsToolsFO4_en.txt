@@ -81,6 +81,11 @@ $frontPage.spawnInCombat	{} in combat
 $frontPage.spawnStates	{}.
 $frontPage.spawnNearest	The nearest is {} m away.
 $frontPage.spawnRemoveHelp	Remove takes them away, and nothing else.
+$frontPage.placedWhenWhere	Placed at {} in {}.
+$frontPage.placedWhen	Placed at {}.
+$frontPage.spawnWorn	You are in it.
+$frontPage.spawnDistance	It is {} m away.
+$frontPage.frameRemoveHelp	Remove takes it away, with what it still holds.
 $quickLaunch.text	Cheats & Tools
 $quickLaunch.help	Opens the panel for cheats and testing in the running game. This menu closes.
 $quickLaunch.button	Open
@@ -229,7 +234,7 @@ $action.items.equip	Equip the item
 $action.items.equip.help	Equips the item, in place of what you hold or wear in its slots.
 $action.items.equip.button	Equip
 $action.items.placePowerArmor	Place power armor
-$action.items.placePowerArmor.help	Places a frame with the set and a fusion core in front of you, ready to enter.
+$action.items.placePowerArmor.help	Places a frame with the set and a fusion core 3 m in front of you, ready to enter. The front page lists it, with Remove.
 $action.items.placePowerArmor.button	Place
 $items.mods.notRead	Not done: load a game first.
 $items.mods.notCarried	Not done: you carry no item {} of {}.
@@ -284,7 +289,7 @@ $items.attachMod.renamed	Attached {}. It is now {}.
 $items.attachMod.timedOut	Not attached: the game did not attach {} to {}.
 $items.powerArmor.set	{} power armor
 $items.placePowerArmor.placing	Placing {}.
-$items.placePowerArmor.done	Placed {} in front of you.
+$items.placePowerArmor.done	Placed {} in front of you. The front page lists it, with Remove.
 $items.placePowerArmor.timedOut	Not placed: the game did not show {}.
 $items.placePowerArmor.failed	Not placed: the game did not place {}.
 $items.placePowerArmor.unknown	Not placed: there is no power armor set {}.
@@ -347,6 +352,13 @@ $items.part.mines	Mines
 $items.part.other	Other
 $page.items.mods	Mods
 $page.items.mods.help	The mods and legendary effects that fit an item you have, attached at once. They stay in the save: Reset does not take them back.
+$page.items.powerArmor	Power armor
+$page.items.powerArmor.help	Every power armor set of the load order, placed in front of you ready to enter. It stays in the save: Reset does not take it back.
+$items.powerArmor.section.sets	Sets
+$items.powerArmor.row.help	Places a frame 3 m in front of you with the six {} pieces and a fusion core, ready to enter. From {}. It stays in the save: Reset does not take it back.
+$items.powerArmor.noGame	No game loaded.
+$items.powerArmor.none	No power armor sets in the load order.
+$items.powerArmor.nothingMatches	No power armor set matches the search.
 $page.items.bulk	Bulk adds
 $page.items.bulk.help	Many items in one action. They stay in the save: Reset does not take them back.
 $items.bulk.add	Add
@@ -807,7 +819,7 @@ $action.actors.spawn	Spawn
 $action.actors.spawn.help	Spawns the NPC in front of you, as an ally, neutral or a foe. The front page lists each spawn, with Remove.
 $action.actors.spawn.button	Spawn {}
 $action.actors.removeSpawned	Remove spawned
-$action.actors.removeSpawned.help	Takes away every actor the mod spawned this session, and nothing else.
+$action.actors.removeSpawned.help	Takes away every actor and power armor frame the mod spawned this session, and nothing else; the power armor you are in stays.
 $actors.as.ally	an ally
 $actors.as.neutral	neutral
 $actors.as.foe	a foe
@@ -820,9 +832,14 @@ $actors.spawn.doneUnique	Spawned {} × {}, a copy of a unique NPC, as its record
 $actors.removeSpawned.done	Removed {} spawned actors.
 $actors.removeSpawned.none	Nothing spawned to remove.
 $action.actors.removeSpawn	Remove
-$action.actors.removeSpawn.help	Takes away this spawn's actors that are still there.
+$action.actors.removeSpawn.help	Takes away what of this spawn is still there: its actors, or its power armor frame.
 $actors.removeSpawn.notFound	Not removed: no spawn {} this session.
 $actors.removeSpawned.doneOne	Removed the spawned actor.
+$actors.removeSpawned.frames	Removed {} power armor frames.
+$actors.removeSpawned.frameOne	Removed the power armor frame.
+$actors.removeSpawned.wornKept	The power armor you are in stays.
+$actors.removeSpawn.frameDone	Removed the {}.
+$actors.removeSpawn.worn	Not removed: you are in it. Exit the power armor first.
 $area.actors	Actors
 $area.actors.help	NPCs of the load order, to spawn beside you as allies, neutral or foes.
 $page.actors.spawn	Spawn

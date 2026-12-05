@@ -11,7 +11,7 @@ The areas and their pages, in the list's order, each page with its milestone in 
 | Area | Pages |
 | --- | --- |
 | Favorites | (one page: every favorite action, by area) |
-| Items | Browser (3); Bulk adds (3); Mods (9): mods and legendary effects; Storage (14): personal, scratch and vanilla containers |
+| Items | Browser (3); Mods (9): mods and legendary effects; Power armor (9): a set placed ready to enter; Bulk adds (3); Storage (14): personal, scratch and vanilla containers |
 | Player | Cheats (4); Character (4): health, AP and radiation, carry weight, movement, SPECIAL, level, XP, perk points, and the chances (14); Perks (4); Actor values (18), with status effects; Reputation (14): standing with Cheat Terminal's factions; Appearance (14): the looks menu, rename, height |
 | Navigation | Map markers (5); Bookmarks (5); Test cells (5); Settlements (14): each settlement's workbench |
 | World | Time (7); Weather (7); Difficulty (7); Quests (13): the quest browser; Toggles (18): world toggles, clearing the area; Survival (14); Workshops (14) |

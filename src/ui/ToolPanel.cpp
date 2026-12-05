@@ -497,8 +497,8 @@ namespace cheats_tools::ui
 
     /**
      * The front page's Spawned this session, the session tracker's spawn registry: a row per spawn, its name, how many
-     * are left of how many and as what ("Raider · 3 of 5 · as foes"), with Remove. A press removes from the list being
-     * drawn, so it runs after the rows.
+     * are left of how many and as what ("Raider · 3 of 5 · as foes"), a power armor frame its set's name alone, with
+     * Remove. A press removes from the list being drawn, so it runs after the rows.
      */
     void ToolPanel::drawSpawned(Drawn& drawn)
     {
@@ -514,10 +514,12 @@ namespace cheats_tools::ui
             const auto key = std::format("frontPage.spawn.{}", spawn.number);
             const auto left = static_cast<int>(spawn.references.size());
             const auto many = left == 1 ? "one" : "many";
-            const auto label = g_strings.format("frontPage.spawnRow",
-                spawn.name,
-                left == spawn.count ? std::to_string(left) : g_strings.format("frontPage.spawnLeft", left, spawn.count),
-                g_strings.get(std::format("frontPage.spawnAs.{}.{}", many, actors::dispositionId(spawn.disposition))));
+            const auto label = spawn.kind == actors::SpawnKind::PowerArmor
+                                   ? spawn.name
+                                   : g_strings.format("frontPage.spawnRow",
+                                         spawn.name,
+                                         left == spawn.count ? std::to_string(left) : g_strings.format("frontPage.spawnLeft", left, spawn.count),
+                                         g_strings.get(std::format("frontPage.spawnAs.{}.{}", many, actors::dispositionId(spawn.disposition))));
             const auto row = drawActionRow(ImGui::GetCursorScreenPos(),
                 { .key = key,
                     .label = label,
@@ -543,10 +545,23 @@ namespace cheats_tools::ui
 
     /**
      * A spawn's help line: when and where it was spawned, how many of its actors are dead and in combat and how far the
-     * nearest is (the host's, as the game has them now), and what Remove does.
+     * nearest is (the host's, as the game has them now), and what Remove does. A power armor frame's: when and where it
+     * was placed, that the player is in it or how far it is, and what Remove does.
      */
     std::string ToolPanel::spawnHelp(const actors::Spawn& spawn) const
     {
+        if (spawn.kind == actors::SpawnKind::PowerArmor) {
+            auto help = spawn.where.empty() ? g_strings.format("frontPage.placedWhen", spawn.when) : g_strings.format("frontPage.placedWhenWhere", spawn.when, spawn.where);
+            if (_actions.spawnStates) {
+                const auto states = _actions.spawnStates(spawn);
+                if (states.worn) {
+                    help += " " + g_strings.get("frontPage.spawnWorn");
+                } else if (states.nearestMeters) {
+                    help += " " + g_strings.format("frontPage.spawnDistance", static_cast<int>(*states.nearestMeters + 0.5f));
+                }
+            }
+            return help + " " + g_strings.get("frontPage.frameRemoveHelp");
+        }
         auto help = spawn.where.empty() ? g_strings.format("frontPage.spawnWhen", spawn.when) : g_strings.format("frontPage.spawnWhenWhere", spawn.when, spawn.where);
         if (_actions.spawnStates) {
             const auto states = _actions.spawnStates(spawn);

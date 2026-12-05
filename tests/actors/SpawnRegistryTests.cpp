@@ -11,7 +11,7 @@ namespace
 {
     Spawn spawn(const std::uint32_t npc, std::vector<std::uint32_t> references, const Disposition disposition = Disposition::Foe)
     {
-        return { .npc = npc,
+        return { .record = npc,
             .name = "Raider",
             .plugin = "Fallout4.esm",
             .localId = npc,
@@ -74,6 +74,24 @@ TEST_CASE("SpawnRegistry: Remove takes one spawn's references, Remove spawned ev
     CHECK(registry.removeAll() == std::vector<std::uint32_t>{ 0xFF000001, 0xFF000002, 0xFF000004 });
     CHECK(registry.spawns().empty());
     CHECK(registry.removeAll().empty());
+}
+
+TEST_CASE("SpawnRegistry: Remove spawned keeps what it is told to keep, the frame worn")
+{
+    SpawnRegistry registry;
+    registry.add(spawn(0x100, { 0xFF000001 }));
+    auto frame = spawn(0x19DED9, { 0xFF000002 });
+    frame.kind = SpawnKind::PowerArmor;
+    frame.name = "T-45 power armor";
+    registry.add(std::move(frame));
+    registry.add(spawn(0x300, { 0xFF000003 }));
+
+    CHECK(registry.removeAll([](const Spawn& spawn) {
+        return spawn.kind == SpawnKind::PowerArmor;
+    }) == std::vector<std::uint32_t>{ 0xFF000001, 0xFF000003 });
+    REQUIRE(registry.spawns().size() == 1);
+    CHECK(registry.spawns()[0].number == 2);
+    CHECK(registry.spawns()[0].kind == SpawnKind::PowerArmor);
 }
 
 TEST_CASE("SpawnRegistry: the session's end empties it, and the numbers go on")

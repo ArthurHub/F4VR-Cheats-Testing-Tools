@@ -76,10 +76,12 @@ namespace cheats_tools::areas::actors
         tool.addQuery({ .name = "spawned",
             .summary = "spawned lists the spawns of this session, one removed with run actors.removeSpawn, all with run actors.removeSpawned",
             .description = "the spawns of this session, the front page's list, in order: each its spawn (the number actors.removeSpawn takes), "
-                           "npc, plugin and localId, count (asked), left (still there), as, when and where, and actors, each its reference and as the "
-                           "game has it now: disabled, deleted, lifeState (0 alive), distance and position, aggression, inCombat, hostileToPlayer, "
+                           "kind (npc, or powerArmor: a frame items.placePowerArmor placed), name, plugin and localId, count (asked), left (still there), "
+                           "as, when and where, and actors, each its reference and as the game has it now: base, name, disabled, deleted, worn (the frame "
+                           "the player is in), distance and position, and an actor's lifeState (0 alive), aggression, inCombat, hostileToPlayer, "
                            "hasHighProcess, factions (each faction its record gives it, PlayerFaction and RaiderFaction, with its rank, negative for not "
-                           "a member); gone for one no longer there. actors: how many are left in all; pendingFoes: foes waiting for their AI to attack",
+                           "a member); gone for one no longer there. actors: how many references are left in all; pendingFoes: foes waiting for their AI "
+                           "to attack; wornFrame: the power armor frame the player is in, null for none",
             .handler = [](const nlohmann::json&) {
                 return readSpawned();
             } });

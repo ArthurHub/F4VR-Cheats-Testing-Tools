@@ -103,6 +103,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   linked/areas/ModQueriesTests.cpp
   linked/areas/ModsViewTests.cpp
   linked/areas/NpcSpawnViewTests.cpp
+  linked/areas/PowerArmorViewTests.cpp
   linked/areas/TestCellsViewTests.cpp
   linked/areas/WeatherViewTests.cpp
   linked/areas/PerksViewTests.cpp
@@ -154,6 +155,7 @@ add_executable(${PROJECT_NAME}_linked_tests
   ${SOURCE_DIR}/areas/items/ModScan.cpp
   ${SOURCE_DIR}/areas/items/PowerArmorActions.cpp
   ${SOURCE_DIR}/areas/items/PowerArmorQueries.cpp
+  ${SOURCE_DIR}/areas/items/PowerArmorView.cpp
   ${SOURCE_DIR}/areas/items/ModsView.cpp
   ${SOURCE_DIR}/areas/items/RemoveAll.cpp
   ${SOURCE_DIR}/areas/navigation/BookmarksFile.cpp

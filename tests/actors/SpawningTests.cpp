@@ -81,3 +81,48 @@ TEST_CASE("Spawning: a spot turns with the player's heading")
     CHECK(offset.x == Approx(100.0f));
     CHECK(offset.y == Approx(-10.0f).margin(1e-4));
 }
+
+TEST_CASE("Spawning: a frame's spots, the middle first, then out to the sides, then a row further")
+{
+    const auto spots = frameSpots();
+    REQUIRE(spots.size() == static_cast<std::size_t>(FRAME_ROW_SIZE * FRAME_ROWS));
+    CHECK(spots[0].forward == Approx(FIRST_ROW_DISTANCE));
+    CHECK(spots[0].right == Approx(0.0f));
+    CHECK(spots[1].right == Approx(FRAME_SPACING));
+    CHECK(spots[2].right == Approx(-FRAME_SPACING));
+    CHECK(spots[3].right == Approx(2.0f * FRAME_SPACING));
+    CHECK(spots[4].right == Approx(-2.0f * FRAME_SPACING));
+    CHECK(spots[5].forward == Approx(FIRST_ROW_DISTANCE + FRAME_SPACING));
+    CHECK(spots[5].right == Approx(0.0f));
+}
+
+TEST_CASE("Spawning: a frame goes to the first spot no frame stands near")
+{
+    // facing east: ahead is +x, the right -y
+    const float east = std::numbers::pi_v<float> / 2.0f;
+    CHECK(freeFrameSpot({}, east).right == Approx(0.0f));
+
+    // a frame 3 m ahead, a little off: the spot to the right
+    auto spot = freeFrameSpot({ { .x = FIRST_ROW_DISTANCE + 20.0f, .y = 10.0f } }, east);
+    CHECK(spot.forward == Approx(FIRST_ROW_DISTANCE));
+    CHECK(spot.right == Approx(FRAME_SPACING));
+
+    // a frame beyond the clearance leaves the middle free
+    spot = freeFrameSpot({ { .x = FIRST_ROW_DISTANCE, .y = FRAME_CLEARANCE + 1.0f } }, east);
+    CHECK(spot.right == Approx(0.0f));
+
+    // the middle and the right taken: the left
+    spot = freeFrameSpot({ { .x = FIRST_ROW_DISTANCE, .y = 0.0f }, { .x = FIRST_ROW_DISTANCE, .y = -FRAME_SPACING } }, east);
+    CHECK(spot.right == Approx(-FRAME_SPACING));
+}
+
+TEST_CASE("Spawning: with every frame spot taken, the first")
+{
+    std::vector<WorldOffset> frames;
+    for (const auto& spot : frameSpots()) {
+        frames.push_back(worldOffset(spot, 0.0f));
+    }
+    const auto spot = freeFrameSpot(frames, 0.0f);
+    CHECK(spot.forward == Approx(FIRST_ROW_DISTANCE));
+    CHECK(spot.right == Approx(0.0f));
+}

@@ -106,4 +106,43 @@ namespace cheats_tools::actors
         const float c = std::cos(heading);
         return { .x = spot.forward * s + spot.right * c, .y = spot.forward * c - spot.right * s };
     }
+
+    /**
+     * Where a power armor frame may stand, in the order tried: FRAME_ROWS rows, the first FIRST_ROW_DISTANCE ahead and
+     * the next FRAME_SPACING further, each from the middle out, right before left (middle, right, left, two right, two
+     * left), FRAME_SPACING apart.
+     */
+    std::vector<SpawnSpot> frameSpots()
+    {
+        std::vector<SpawnSpot> spots;
+        for (int row = 0; row < FRAME_ROWS; ++row) {
+            const float forward = FIRST_ROW_DISTANCE + static_cast<float>(row) * FRAME_SPACING;
+            for (int i = 0; i < FRAME_ROW_SIZE; ++i) {
+                const int step = (i + 1) / 2;
+                const float side = i % 2 == 1 ? 1.0f : -1.0f;
+                spots.push_back({ .forward = forward, .right = static_cast<float>(step) * side * FRAME_SPACING });
+            }
+        }
+        return spots;
+    }
+
+    /**
+     * The first of the frame spots with no frame within FRAME_CLEARANCE of it, on the ground's plane, for the frames
+     * standing near, each as a world offset from the player, and the player's heading in radians; the first spot where
+     * every one is taken.
+     */
+    SpawnSpot freeFrameSpot(const std::vector<WorldOffset>& frames, const float heading)
+    {
+        const auto spots = frameSpots();
+        for (const auto& spot : spots) {
+            const auto at = worldOffset(spot, heading);
+            const bool taken = std::ranges::any_of(frames, [&](const WorldOffset& frame) {
+                return std::hypot(frame.x - at.x, frame.y - at.y) < FRAME_CLEARANCE;
+            });
+            if (!taken) {
+                return spot;
+            }
+        }
+        return spots.front();
+    }
 }
