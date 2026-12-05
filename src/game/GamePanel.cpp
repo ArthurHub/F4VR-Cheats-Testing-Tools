@@ -5,6 +5,7 @@
 #include "areas/developer/SessionActions.h"
 #include "core/modsconfig/ModsConfigFO4Api.h"
 #include "strings/Strings.h"
+#include "ui/Drawing.h"
 
 using cheats_tools::strings::g_strings;
 
@@ -20,6 +21,24 @@ namespace
         const auto player = RE::PlayerCharacter::GetSingleton();
         return player && player->loadedData;
     }
+
+#ifndef ENABLE_FALLOUT_VR
+    /**
+     * The minimized panel's badge on flat: the panel's title, and how to show it again.
+     */
+    void drawBadge()
+    {
+        using namespace cheats_tools::ui;
+        ImGui::PushFont(nullptr, look().titleFontSize);
+        ImGui::PushStyleColor(ImGuiCol_Text, colors().accent);
+        ImGui::TextUnformatted(g_strings.get("panel.title").c_str());
+        ImGui::PopStyleColor();
+        ImGui::PopFont();
+        ImGui::PushStyleColor(ImGuiCol_Text, colors().muted);
+        ImGui::TextUnformatted(g_strings.get("badge.restore").c_str());
+        ImGui::PopStyleColor();
+    }
+#endif
 }
 
 namespace cheats_tools
@@ -88,8 +107,8 @@ namespace cheats_tools
 
     /**
      * Does what a press asked since the last frame: open, or show a minimized panel again; close; minimize; restore.
-     * Then, while the panel is shown, Back goes one step back, and closes the panel from the front page, and the
-     * runtime's side does its frame. A change of the config is taken here too.
+     * Then, while the panel is shown, Back goes one step back, and closes the panel from the front page, and in VR the
+     * recenter binding puts it in front of the player again. A change of the config is taken here too.
      */
     void GamePanel::onFrameUpdate()
     {
@@ -100,7 +119,7 @@ namespace cheats_tools
             return;
         }
         if (g_config.panelChanged.exchange(false)) {
-            applyLook();
+            _surface.applyLook(g_config.panel);
         }
         if (std::exchange(_closeRequested, false)) {
             close();
@@ -115,11 +134,15 @@ namespace cheats_tools
         if (_minimized) {
             return;
         }
-        if (backPressed() && !_content.back()) {
+        if (_surface.backPressed() && !_content.back()) {
             close();
             return;
         }
-        updateSurface();
+#ifdef ENABLE_FALLOUT_VR
+        if (input::controllers().check(g_config.panel.recenterBinding)) {
+            _surface.recenter();
+        }
+#endif
     }
 
     /**
@@ -160,20 +183,44 @@ namespace cheats_tools
             return;
         }
         logger::info("Close the panel");
-        destroySurface();
+        _surface.close();
         _open = false;
         _minimized = false;
         _closeRequested = _minimizeRequested = _restoreRequested = false;
     }
 
     /**
-     * Makes the panel on the front page, shown.
+     * Makes the panel on the front page, shown, with its wrist buttons or its badge hidden. A drag of the flat window is
+     * kept in the config.
      */
     void GamePanel::open()
     {
         logger::info("Open the panel");
         _content.reset();
-        createSurface();
+        g_config.panelChanged = false;
+        _surface.open({ .draw =
+                              [this] {
+                                  _content.draw();
+                              },
+                          .wristTitle = g_strings.get("panel.title"),
+                          .restoreText = g_strings.get("wrist.restore"),
+                          .exitText = g_strings.get("wrist.exit"),
+                          .restorePressed =
+                              [this] {
+                                  _restoreRequested = true;
+                              },
+                          .exitPressed =
+                              [this] {
+                                  _closeRequested = true;
+                              },
+#ifndef ENABLE_FALLOUT_VR
+                          .drawBadge = drawBadge,
+#endif
+                          .windowChanged =
+                              [](const f4cf::imgui::FlatPanelShares& shares) {
+                                  g_config.savePanelWindow(shares);
+                              } },
+            g_config.panel);
         _open = true;
         _minimized = false;
         if (_openListener) {
@@ -189,7 +236,8 @@ namespace cheats_tools
         if (minimized) {
             _content.dropConfirmation();
         }
-        showMinimized(minimized);
+        _surface.setPanelShown(!minimized);
+        _surface.setMinimizedShown(minimized);
         _minimized = minimized;
     }
 }

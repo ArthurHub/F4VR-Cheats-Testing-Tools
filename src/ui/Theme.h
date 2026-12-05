@@ -1,6 +1,6 @@
 // The design system's tokens (docs/design/design-system/tokens.json) for the C++ that draws the panel, kept by hand:
-// copied from Mods Config FO4 VR's generated Theme.h, with this mod's sizes. A token changed there changes here. The
-// framework's default imgui::Theme is these tokens, and the panel is drawn in it.
+// copied from Mods Config FO4 VR's generated Theme.h, with this mod's sizes. A token changed there changes here, and in
+// the framework's default imgui::Theme, which is these tokens and which the panel is drawn in.
 #pragma once
 
 #include <imgui.h>

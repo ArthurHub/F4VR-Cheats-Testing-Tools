@@ -18,19 +18,24 @@ TEST_CASE("Config: the shipped config loads with its values")
     CHECK(config.debug.drawHudPlacement == "center-top-left");
 
     // [Panel], as the shipped file has it
-    CHECK(f4cf::common::fEqual(config.panelScale, 6.0f));
-    CHECK(f4cf::common::fEqual(config.panelDistance, 160.0f));
-    CHECK(config.backBinding.type == f4cf::input::ActivationType::Tap);
-    CHECK(config.backBinding.button == vr::k_EButton_Grip);
-    CHECK(config.moveBinding.type == f4cf::input::ActivationType::HoldDown);
-    CHECK(config.recenterBinding.hand == f4cf::input::Hand::Offhand);
+    CHECK(f4cf::common::fEqual(config.panel.scale, 6.0f));
+    CHECK(f4cf::common::fEqual(config.panel.distance, 160.0f));
+    CHECK(f4cf::common::fEqual(config.panel.width, 24.0f));
+    CHECK(f4cf::common::fEqual(config.panel.height, 15.0f));
+    CHECK(config.panel.backBinding.type == f4cf::input::ActivationType::Tap);
+    CHECK(config.panel.backBinding.button == vr::k_EButton_Grip);
+    CHECK(config.panel.moveBinding.type == f4cf::input::ActivationType::HoldDown);
+    CHECK(config.panel.recenterBinding.hand == f4cf::input::Hand::Offhand);
 #else
     // [Panel], as the shipped file has it: the window at the middle of the screen, at the default text size
-    CHECK(f4cf::common::fEqual(config.flatPanel.width, 0.6f));
-    CHECK(f4cf::common::fEqual(config.flatPanel.height, 0.667f));
-    CHECK(f4cf::common::fEqual(config.flatPanel.centerX, 0.5f));
-    CHECK(f4cf::common::fEqual(config.flatPanel.centerY, 0.5f));
-    CHECK(f4cf::common::fEqual(config.flatPanel.textSize, 1.0f));
+    CHECK(f4cf::common::fEqual(config.panel.window.width, 0.6f));
+    CHECK(f4cf::common::fEqual(config.panel.window.height, 0.667f));
+    CHECK(f4cf::common::fEqual(config.panel.window.centerX, 0.5f));
+    CHECK(f4cf::common::fEqual(config.panel.window.centerY, 0.5f));
+    CHECK(f4cf::common::fEqual(config.panel.window.textSize, 1.0f));
+    // the least window is the layout the rows are laid out for
+    CHECK(f4cf::common::fEqual(config.panel.minWidth, 24.0f));
+    CHECK(f4cf::common::fEqual(config.panel.minHeight, 15.0f));
 #endif
     CHECK(config.panelChanged);
 

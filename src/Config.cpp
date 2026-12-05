@@ -4,13 +4,21 @@ namespace
 {
     const char* PANEL_SECTION = "Panel";
 
-#ifdef ENABLE_FALLOUT_VR
-    // the shipped Back, move and recenter, Mods Config FO4 VR's: a tap of the grip is Back, and a hold of it longer than
-    // a tap moves the panel
+    // the shipped Back, Mods Config FO4 VR's: a tap of the grip, shorter than the hold that moves the panel
     constexpr input::InputBinding BACK_BINDING{ .hand = input::Hand::Any, .type = input::ActivationType::Tap, .button = vr::k_EButton_Grip };
-    constexpr input::InputBinding MOVE_BINDING{ .hand = input::Hand::Any, .type = input::ActivationType::HoldDown, .button = vr::k_EButton_Grip, .duration = 0.3f };
-    constexpr input::InputBinding RECENTER_BINDING{ .hand = input::Hand::Offhand, .type = input::ActivationType::LongPress, .button = vr::k_EButton_SteamVR_Touchpad };
-#endif
+
+    /**
+     * The panel where the config has no key: the framework's, 24 by 15 units, and on flat at least that large, as the
+     * rows are laid out for it, with a window 0.6 of the screen's width.
+     */
+    f4cf::imgui::PanelSettings panelDefaults()
+    {
+        f4cf::imgui::PanelSettings defaults;
+        defaults.minWidth = defaults.width;
+        defaults.minHeight = defaults.height;
+        defaults.window.width = 0.6f;
+        return defaults;
+    }
 }
 
 namespace cheats_tools
@@ -21,24 +29,9 @@ namespace cheats_tools
      */
     void Config::loadConfigInternal(const toml::table& config)
     {
-        const auto panel = config[PANEL_SECTION];
-#ifdef ENABLE_FALLOUT_VR
-        // a panel too small to read or too near to point at is kept at a size and a distance that works
-        panelScale = (std::max)(panel["fScale"].value_or(6.0f), 1.0f);
-        panelDistance = (std::max)(panel["fDistance"].value_or(160.0f), 20.0f);
-        backBinding = getInputBindingValue(config, PANEL_SECTION, "kBackBinding", BACK_BINDING);
-        moveBinding = getInputBindingValue(config, PANEL_SECTION, "kMoveBinding", MOVE_BINDING);
-        recenterBinding = getInputBindingValue(config, PANEL_SECTION, "kRecenterBinding", RECENTER_BINDING);
-#else
-        // a window of the screen's shares, which the framework keeps on the screen and at its least size, and a text size
-        // that can be read
-        constexpr ui::FlatPanelShares defaults;
-        flatPanel.width = std::clamp(panel["fScreenWidth"].value_or(defaults.width), 0.2f, 1.0f);
-        flatPanel.height = std::clamp(panel["fScreenHeight"].value_or(defaults.height), 0.2f, 1.0f);
-        flatPanel.centerX = std::clamp(panel["fScreenX"].value_or(defaults.centerX), 0.0f, 1.0f);
-        flatPanel.centerY = std::clamp(panel["fScreenY"].value_or(defaults.centerY), 0.0f, 1.0f);
-        flatPanel.textSize = std::clamp(panel["fTextSize"].value_or(defaults.textSize), 0.6f, 1.6f);
-#endif
+        // a panel has a size and stands in front of the player, and its window is on the screen, whatever the file says
+        panel = imgui::readPanelSettings(config, panelDefaults());
+        panel.backBinding = getInputBindingValue(config, PANEL_SECTION, "kBackBinding", BACK_BINDING);
 
         consoleInSurvival = config["Console"]["bConsoleInSurvival"].value_or(false);
 
@@ -57,18 +50,17 @@ namespace cheats_tools
         panelChanged = true;
     }
 
-#ifndef ENABLE_FALLOUT_VR
     /**
      * Keeps the window where a drag of it left it, as shares of the screen, in memory at once and in the file, whose
-     * comments and other values stay as they are. The text size is not a drag's. Game thread.
+     * comments and other values stay as they are: the mod's own write is not read back. The text size is not a drag's.
+     * Game thread.
      */
-    void Config::saveFlatPanel(const ui::FlatPanelShares& shares)
+    void Config::savePanelWindow(const imgui::FlatPanelShares& shares)
     {
-        flatPanel.width = shares.width;
-        flatPanel.height = shares.height;
-        flatPanel.centerX = shares.centerX;
-        flatPanel.centerY = shares.centerY;
-        saveConfigValues(PANEL_SECTION, { { "fScreenWidth", shares.width }, { "fScreenHeight", shares.height }, { "fScreenX", shares.centerX }, { "fScreenY", shares.centerY } });
+        panel.window.width = shares.width;
+        panel.window.height = shares.height;
+        panel.window.centerX = shares.centerX;
+        panel.window.centerY = shares.centerY;
+        imgui::savePanelWindow(*this, shares);
     }
-#endif
 }

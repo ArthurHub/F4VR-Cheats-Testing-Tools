@@ -6,7 +6,7 @@
 #include "Resources.h"
 #include "core/common/CommonUtils.h"
 #include "core/config/ConfigBase.h"
-#include "ui/FlatPlacement.h"
+#include "core/imgui/PanelSurface.h"
 #ifdef ENABLE_FALLOUT_VR
 #include "vr/input/VRControllersManager.h"
 #endif
@@ -33,21 +33,11 @@ namespace cheats_tools
             : ConfigBase(Version::PROJECT, IDR_CONFIG)
         {}
 
-#ifdef ENABLE_FALLOUT_VR
-        // [Panel]: how large the panel is and how far in front of the player it opens
-        float panelScale = 6.0f;
-        float panelDistance = 160.0f;
+        // [Panel], as the framework's panel reads it: in VR its size, where it opens, and Back, the move and the
+        // recenter; on flat its window, as shares of the screen, and its text size, which a drag of the window writes
+        imgui::PanelSettings panel;
 
-        // Back on the hand that points at the panel, the hold that moves it, and the binding that puts it in front again
-        input::InputBinding backBinding;
-        input::InputBinding moveBinding;
-        input::InputBinding recenterBinding;
-#else
-        // [Panel]: the panel's window on the screen, as shares of it, and its text size, which a drag of the window writes
-        ui::FlatPanelShares flatPanel;
-
-        void saveFlatPanel(const ui::FlatPanelShares& shares);
-#endif
+        void savePanelWindow(const imgui::FlatPanelShares& shares);
 
         // [Console]: the console runs in a Survival save, and the game's console is allowed there for the session
         bool consoleInSurvival = false;
