@@ -56,7 +56,7 @@ What each milestone holds:
 
 | # | Milestone | Done when | Status |
 | --- | --- | --- | --- |
-| 9 | Mods and legendary | A mod of the load order is attached to the held weapon, a legendary effect added; a power armor set is placed ready to enter | todo |
+| 9 | Mods and legendary | A mod of the load order is attached to the held weapon, a legendary effect added; a power armor set is placed ready to enter | done |
 | 10 | Checkpoints | A test set up by hand is saved under a name from the panel; loading it from the panel starts the test again, with its cheats still on | todo |
 | 11 | Entry-point cheats | No spread, no sway, perfect VATS, easy locks, chem strength, always critical, stored VATS criticals, infinite AP and infinite carry weight work through one hook; one-shot kill, perfect stealth and infinite items work their own way; each is listed on the front page while on ([open](open-questions.md#dll-only)) | todo |
 | 12 | Debug views | The bounds, axes and names of nearby references are drawn in the world, each a switch listed on the front page while on; the damage of each hit shows as it happens | todo |

@@ -44,4 +44,4 @@ Done when: a mod of the load order is attached to the held weapon, a legendary e
 | M60 | Power armor: the sets from the families' keywords, plain std; `items.placePowerArmor`, a frame placed with a set and a fusion core; devbench's `powerArmor`; checked in the game, the frames removed from the console | done |
 | M61 | Power armor in the panel: Items » Power armor, a page of its own; the spawn registry taking a placed frame with Remove on the front page, refused while worn | done |
 | M62 | Items » Kits, a page of its own: the kits out of Bulk adds, by a `section` each kit of `ItemKits.toml` names; the scope kits named "<rifle> with scopes" in Scopes | done |
-| M63 | Remove every item runs at once from its red row, no confirmation: a destructive action that does not `ask` | in review |
+| M63 | Remove every item runs at once from its red row, no confirmation: a destructive action that does not `ask` | done |
