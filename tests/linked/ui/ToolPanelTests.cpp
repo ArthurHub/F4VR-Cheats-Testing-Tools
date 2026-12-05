@@ -409,8 +409,10 @@ TEST_CASE("ToolPanel: a search that matches nothing leaves the area list empty")
 
 namespace
 {
-    // the destructive action the confirmation tests ask about, by an id the strings have the confirmation's texts of
-    constexpr auto REMOVE_ALL = "items.removeAll";
+    // the destructive action the confirmation tests ask about; its texts are their keys, which the strings do not have
+    constexpr auto REMOVE_ALL = "test.removeAll";
+    // a destructive action that does not ask
+    constexpr auto REMOVE_NOW = "test.removeNow";
 
     /**
      * A registry with a save action that waits for the game and a destructive action, the panel over them with a page
@@ -423,6 +425,7 @@ namespace
         actions::SessionTracker tracker{ registry };
         ui::ToolPanel panel{ registry, tracker };
         int removes = 0;
+        int removedNow = 0;
         bool saveBlocked = false;
         std::vector<actions::ActionResult> rowResults;
 
@@ -444,10 +447,18 @@ namespace
                               ++removes;
                               return actions::ActionResult::done("Removed.");
                           } });
+            registry.add({ .id = REMOVE_NOW,
+                .actionClass = actions::ActionClass::Destructive,
+                .run =
+                    [this](const actions::Params& params) {
+                        removedNow += params.getBool(actions::CONFIRM_PARAM) ? 1 : 0;
+                        return actions::ActionResult::done("Removed now.");
+                    },
+                .ask = false });
             registry.setSaveFirst({ .saveAction = "test.save", .saveName = [](const actions::Action&) {
                                        return std::string("Before");
                                    } });
-            panel.setAreas({ { .id = "items", .pages = { { .id = "danger", .rows = { { .actionId = REMOVE_ALL } } } } } });
+            panel.setAreas({ { .id = "items", .pages = { { .id = "danger", .rows = { { .actionId = REMOVE_ALL }, { .actionId = REMOVE_NOW } } } } } });
             panel.setActions({ .saveBlocked = [this] {
                 return saveBlocked;
             } });
@@ -473,7 +484,7 @@ TEST_CASE("ToolPanel: a destructive row opens the confirmation and runs nothing,
     REQUIRE(setup.panel.confirmation());
     CHECK(setup.panel.confirmation()->actionId == REMOVE_ALL);
     CHECK(setup.removes == 0);
-    CHECK(targetAt("button", strings::g_strings.get("action.items.removeAll.confirm.verb")));
+    CHECK(targetAt("button", strings::g_strings.get("action.test.removeAll.confirm.verb")));
 
     CHECK(setup.pressButton("confirm.cancel"));
     CHECK_FALSE(setup.panel.confirmation());
@@ -499,11 +510,22 @@ TEST_CASE("ToolPanel: the confirmation's verb runs the action with confirm")
     ConfirmSetup setup;
     pressTarget(setup.panel, ROW, REMOVE_ALL);
 
-    CHECK(setup.pressButton("action.items.removeAll.confirm.verb"));
+    CHECK(setup.pressButton("action.test.removeAll.confirm.verb"));
     CHECK_FALSE(setup.panel.confirmation());
     CHECK(setup.removes == 1);
     REQUIRE(setup.panel.lastResult());
     CHECK(setup.panel.lastResult()->result.message == "Removed.");
+}
+
+TEST_CASE("ToolPanel: a destructive row that does not ask runs at once, confirmed, and opens no confirmation")
+{
+    ConfirmSetup setup;
+
+    pressTarget(setup.panel, ROW, REMOVE_NOW);
+    CHECK_FALSE(setup.panel.confirmation());
+    CHECK(setup.removedNow == 1);
+    REQUIRE(setup.panel.lastResult());
+    CHECK(setup.panel.lastResult()->result.message == "Removed now.");
 }
 
 TEST_CASE("ToolPanel: Save first saves, and the row gets the run's last result once the game has saved")

@@ -47,10 +47,14 @@ namespace
         TestSetup()
         {
             strings::loadEmbeddedStrings();
-            registry.add({ .id = areas::items::REMOVE_ALL, .actionClass = actions::ActionClass::Destructive, .run = [this](const actions::Params&) {
-                              ++removes;
-                              return actions::ActionResult::done("Removed.");
-                          } });
+            registry.add({ .id = areas::items::REMOVE_ALL,
+                .actionClass = actions::ActionClass::Destructive,
+                .run =
+                    [this](const actions::Params&) {
+                        ++removes;
+                        return actions::ActionResult::done("Removed.");
+                    },
+                .ask = false });
             view =
                 std::make_shared<BulkAddsView>(areas::items::BulkAddsHost{ .run = [this](const std::string& id, const actions::ParamValues& params, ui::RowResultHandler onResult) {
                     runs.push_back({ .id = id, .params = params });
@@ -131,20 +135,25 @@ TEST_CASE("BulkAddsView: the panel's search keeps the rows whose names it finds,
     CHECK_FALSE(test_panel::targetAt(ROW, areas::items::ADD_KEYS));
 }
 
-TEST_CASE("BulkAddsView: Remove every item asks the panel's confirmation, and runs after its verb")
+TEST_CASE("BulkAddsView: Remove every item runs at once, confirmed, with no confirmation")
 {
     TestSetup setup;
     setup.panel.setSearchQuery("remove");
     drawFrames(setup.panel, 2);
     setup.pressButton(areas::items::REMOVE_ALL);
 
-    REQUIRE(setup.panel.confirmation());
-    CHECK(setup.panel.confirmation()->actionId == areas::items::REMOVE_ALL);
-    CHECK(setup.removes == 0);
-
-    test_panel::pressTarget(setup.panel, "button", strings::g_strings.get("action.items.removeAll.confirm.verb"));
-    CHECK(setup.removes == 1);
     CHECK_FALSE(setup.panel.confirmation());
+    CHECK(setup.removes == 1);
     REQUIRE(setup.panel.lastResult());
     CHECK(setup.panel.lastResult()->result.message == "Removed.");
+}
+
+TEST_CASE("BulkAddsView: the mod's Remove every item is destructive and does not ask")
+{
+    actions::ActionRegistry registry;
+    areas::items::registerRemoveAction(registry);
+    const auto action = registry.find(areas::items::REMOVE_ALL);
+    REQUIRE(action);
+    CHECK(action->actionClass == actions::ActionClass::Destructive);
+    CHECK_FALSE(action->ask);
 }

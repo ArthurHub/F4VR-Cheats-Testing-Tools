@@ -218,6 +218,8 @@ namespace cheats_tools::actions
      * the action's own name, and `check` says why its parameters cannot run now (a bookmark gone), empty where they can.
      * A run of a persistent action a favorite can keep becomes the front page's last action, which Rerun runs again,
      * unless it is not `rerun` (a save, a bookmark made, a perk's rank set as a value).
+     * A destructive action's row opens the panel's confirmation first unless it does not `ask` (Remove every item),
+     * which runs it at once, with `confirm`.
      */
     struct Action
     {
@@ -239,5 +241,8 @@ namespace cheats_tools::actions
 
         // Value only
         std::function<std::optional<ValueSpec>()> readValue;
+
+        // Destructive only
+        bool ask = true;
     };
 }

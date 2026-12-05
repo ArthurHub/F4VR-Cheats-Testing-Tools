@@ -419,10 +419,7 @@ $items.kit.unknownNot added: there is no kit {}.
 $items.kit.badFile	Not added: ItemKits.toml has an error, {}
 $action.items.removeAll	Remove every item
 $action.items.removeAll.button	Remove
-$action.items.removeAll.help	Removes everything you carry but the Pip-Boy, quest items and holotapes, worn items too. Reset does not bring them back.
-$action.items.removeAll.confirm.title	Remove every item?
-$action.items.removeAll.confirm.text	Removes everything you carry but the Pip-Boy, quest items and holotapes, worn items too. Reset does not bring them back.
-$action.items.removeAll.confirm.verb	Remove
+$action.items.removeAll.help	Removes everything you carry but the Pip-Boy, quest items and holotapes, worn items too, at once. Reset does not bring them back: make a save first to come back to.
 $items.removeAll.done	Removed {} items in {} stacks.
 $items.removeAll.nothing	Nothing to remove.
 $items.removeAll.kept	Kept {}.

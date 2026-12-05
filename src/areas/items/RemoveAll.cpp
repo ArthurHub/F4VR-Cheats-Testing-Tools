@@ -188,11 +188,12 @@ namespace
 namespace cheats_tools::areas::items
 {
     /**
-     * Registers Remove every item, destructive: the registry runs it only confirmed, and Save first saves before it.
+     * Registers Remove every item, destructive: the registry runs it only confirmed, and Save first saves before it;
+     * its row runs it at once, confirmed, with no question, its red button saying what it is.
      */
     void registerRemoveAction(ActionRegistry& registry)
     {
-        registry.add({ .id = REMOVE_ALL, .actionClass = ActionClass::Destructive, .run = removeAll });
+        registry.add({ .id = REMOVE_ALL, .actionClass = ActionClass::Destructive, .run = removeAll, .ask = false });
     }
 
     /**

@@ -811,14 +811,21 @@ namespace cheats_tools::ui
     }
 
     /**
-     * Runs an action as a press on its row asks: a destructive one opens the confirmation first, any other runs at once.
-     * The row gets each result through `onResult`, and a run that waits for a save its last one as well.
+     * Runs an action as a press on its row asks: a destructive one opens the confirmation first, or runs at once with
+     * `confirm` where it does not `ask`; any other runs at once. The row gets each result through `onResult`, and a run
+     * that waits for a save its last one as well.
      */
     void ToolPanel::runRow(const std::string& actionId, const actions::ParamValues& params, RowResultHandler onResult)
     {
         _pressActed = true;
         if (const auto action = _registry.find(actionId); action && action->actionClass == actions::ActionClass::Destructive) {
-            ask(actionId, params, std::move(onResult));
+            if (action->ask) {
+                ask(actionId, params, std::move(onResult));
+                return;
+            }
+            auto confirmed = params;
+            confirmed[std::string(actions::CONFIRM_PARAM)] = true;
+            runNow(actionId, confirmed, onResult);
             return;
         }
         runNow(actionId, params, onResult);
