@@ -20,13 +20,6 @@ namespace
     }
 }
 
-TEST_CASE("Search: a word matches the start of a word, in any case and without accents")
-{
-    CHECK(matchRanges(SearchQuery("god"), "God mode") == std::vector<TextRange>{ { 0, 3 } });
-    CHECK(matchRanges(SearchQuery("MODE"), "God mode") == std::vector<TextRange>{ { 4, 8 } });
-    CHECK(matchRanges(SearchQuery("ode"), "God mode").empty());
-}
-
 TEST_CASE("An editor ID is searched by its words, split at case and digits, its matches in its own bytes")
 {
     CHECK(identifierWords("DebugRange") == "Debug Range");
@@ -40,8 +33,6 @@ TEST_CASE("An editor ID is searched by its words, split at case and digits, its 
     CHECK(matchIdentifierRanges(SearchQuery("unused cellar"), "zUnusedCellar02") == std::vector<TextRange>{ { 1, 7 }, { 7, 13 } });
     CHECK(matchIdentifierRanges(SearchQuery("02"), "zUnusedCellar02") == std::vector<TextRange>{ { 13, 15 } });
     CHECK(matchIdentifierRanges(SearchQuery("ange"), "DebugRange").empty());
-    CHECK(matchRanges(SearchQuery("cafe"), "Caf\xC3\xA9 table") == std::vector<TextRange>{ { 0, 5 } });
-    CHECK(SearchQuery(" , ").empty());
 }
 
 TEST_CASE("Search: an empty query finds nothing")
@@ -94,16 +85,6 @@ TEST_CASE("Search: a row that matches keeps its area's other pages out")
     REQUIRE(found.area(0));
     CHECK(found.area(0)->pages.size() == 1);
     CHECK(found.count == 1);
-}
-
-TEST_CASE("Search: a folded name matches when every word of the query starts a word of it")
-{
-    const FoldedName name("Caf\xC3\xA9 Table");
-
-    CHECK(matchesName(SearchQuery("tab cafe"), name));
-    CHECK(!matchesName(SearchQuery("cafe chair"), name));
-    CHECK(!matchesName(SearchQuery("able"), name));
-    CHECK(!matchesName(SearchQuery(""), name));
 }
 
 TEST_CASE("Search: a page shows with the entries of its view that match, which its counts add")

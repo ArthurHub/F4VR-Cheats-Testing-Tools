@@ -5,69 +5,19 @@
 #include <string_view>
 #include <vector>
 
+#include "core/imgui/controls/TextSearch.h"
+
 // Plain std: no PCH, F4SE or CommonLibF4, so the unit tests compile it by itself.
 
 namespace cheats_tools::search
 {
-    /**
-     * A range of the bytes of a name: where a word of a query matched it, which the panel underlines.
-     */
-    struct TextRange
-    {
-        std::size_t begin = 0;
-        std::size_t end = 0;
-
-        bool operator==(const TextRange&) const = default;
-    };
-
-    /**
-     * What the player typed in the search field, as the words it is matched by: folded to lower case without accents,
-     * and split at spaces and punctuation. A query with no word finds nothing.
-     */
-    class SearchQuery
-    {
-    public:
-        SearchQuery() = default;
-        explicit SearchQuery(std::string_view text);
-
-        [[nodiscard]] bool empty() const
-        {
-            return _words.empty();
-        }
-
-        [[nodiscard]] const std::vector<std::u32string>& words() const
-        {
-            return _words;
-        }
-
-        // the text as it was typed
-        [[nodiscard]] const std::string& text() const
-        {
-            return _text;
-        }
-
-    private:
-        std::vector<std::u32string> _words;
-        std::string _text;
-    };
-
-    /**
-     * A name as the search matches it, folded once, so a long list (the items) is not folded again for each query.
-     */
-    class FoldedName
-    {
-    public:
-        FoldedName() = default;
-        explicit FoldedName(std::string_view name);
-
-        [[nodiscard]] const std::u32string& text() const
-        {
-            return _text;
-        }
-
-    private:
-        std::u32string _text;
-    };
+    // what the player typed, a name folded once, and where its words match a name, as the framework's controls match
+    // them: each word of the query starts a word of the name, case and accents ignored
+    using FoldedName = f4cf::imgui::controls::FoldedName;
+    using SearchQuery = f4cf::imgui::controls::SearchQuery;
+    using TextRange = f4cf::imgui::controls::TextRange;
+    using f4cf::imgui::controls::matches;
+    using f4cf::imgui::controls::matchRanges;
 
     /**
      * The names the search matches, as the panel shows them: each area with its pages, each page with the rows it
@@ -135,8 +85,6 @@ namespace cheats_tools::search
         [[nodiscard]] const PageFound* page(std::size_t area, std::size_t page) const;
     };
 
-    bool matchesName(const SearchQuery& query, const FoldedName& name);
-    std::vector<TextRange> matchRanges(const SearchQuery& query, std::string_view name);
     std::string identifierWords(std::string_view id);
     std::vector<TextRange> matchIdentifierRanges(const SearchQuery& query, std::string_view id);
     PanelFound searchAreas(const std::vector<SearchArea>& areas, const SearchQuery& query);

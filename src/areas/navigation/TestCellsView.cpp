@@ -82,7 +82,7 @@ namespace cheats_tools::areas::navigation
     {
         std::vector<std::size_t> places;
         for (std::size_t place = 0; place < TEST_CELLS.size(); ++place) {
-            if (_host.loaded(TEST_CELLS[place]) && (query.empty() || search::matchesName(query, _folded[place]))) {
+            if (_host.loaded(TEST_CELLS[place]) && (query.empty() || search::matches(query, _folded[place]))) {
                 places.push_back(place);
             }
         }

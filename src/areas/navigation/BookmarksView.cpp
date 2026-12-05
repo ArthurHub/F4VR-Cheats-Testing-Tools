@@ -120,7 +120,7 @@ namespace cheats_tools::areas::navigation
     {
         std::vector<std::size_t> places;
         for (const auto place : cheats_tools::navigation::newestFirst(_read.bookmarks)) {
-            if (query.empty() || search::matchesName(query, search::FoldedName(_read.bookmarks[place].name))) {
+            if (query.empty() || search::matches(query, search::FoldedName(_read.bookmarks[place].name))) {
                 places.push_back(place);
             }
         }

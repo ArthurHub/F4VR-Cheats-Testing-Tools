@@ -141,7 +141,7 @@ namespace cheats_tools::areas::items
      */
     bool BulkAddsView::matches(const std::string& label) const
     {
-        return _query.empty() || search::matchesName(_query, search::FoldedName(label));
+        return _query.empty() || search::matches(_query, search::FoldedName(label));
     }
 
     /**

@@ -43,7 +43,7 @@ namespace cheats_tools::navigation
      */
     bool sameBookmarkName(const std::string_view a, const std::string_view b)
     {
-        return search::FoldedName(a).text() == search::FoldedName(b).text();
+        return search::FoldedName(a) == search::FoldedName(b);
     }
 
     /**

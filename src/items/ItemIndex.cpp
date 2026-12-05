@@ -82,7 +82,7 @@ namespace cheats_tools::items
         std::vector<std::size_t> order(entries.size());
         std::iota(order.begin(), order.end(), std::size_t{ 0 });
         std::ranges::sort(order, [&](const std::size_t a, const std::size_t b) {
-            return std::tie(bareNames[a].text(), entries[a].plugin, entries[a].formId) < std::tie(bareNames[b].text(), entries[b].plugin, entries[b].formId);
+            return std::tie(bareNames[a], entries[a].plugin, entries[a].formId) < std::tie(bareNames[b], entries[b].plugin, entries[b].formId);
         });
         _entries.reserve(entries.size());
         _names.reserve(entries.size());
@@ -90,7 +90,7 @@ namespace cheats_tools::items
         _bareRanges.reserve(entries.size());
         _nameIds.reserve(entries.size());
         for (const auto place : order) {
-            const bool sameName = !_bareNames.empty() && bareNames[place].text() == _bareNames.back().text();
+            const bool sameName = !_bareNames.empty() && bareNames[place] == _bareNames.back();
             _nameIds.push_back(_nameIds.empty() ? 0 : _nameIds.back() + (sameName ? 0 : 1));
             const auto bare = withoutTag(entries[place].name);
             _bareRanges.emplace_back(static_cast<std::size_t>(bare.data() - entries[place].name.data()), bare.size());
@@ -244,7 +244,7 @@ namespace cheats_tools::items
             if (_options.collapseSameNames && !found.empty() && _nameIds[found.back()] == _nameIds[place]) {
                 continue;
             }
-            if (isIn(_entries[place], source, filter) && (query.empty() || search::matchesName(query, _options.hideTags ? _bareNames[place] : _names[place]))) {
+            if (isIn(_entries[place], source, filter) && (query.empty() || search::matches(query, _options.hideTags ? _bareNames[place] : _names[place]))) {
                 found.push_back(place);
             }
         }

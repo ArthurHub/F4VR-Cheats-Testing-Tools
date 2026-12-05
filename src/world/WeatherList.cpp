@@ -84,7 +84,7 @@ namespace cheats_tools::world
     {
         std::vector<std::size_t> places;
         for (std::size_t place = 0; place < _weathers.size(); ++place) {
-            if ((!kind || _weathers[place].kind == *kind) && (query.empty() || search::matchesName(query, _folded[place]))) {
+            if ((!kind || _weathers[place].kind == *kind) && (query.empty() || search::matches(query, _folded[place]))) {
                 places.push_back(place);
             }
         }

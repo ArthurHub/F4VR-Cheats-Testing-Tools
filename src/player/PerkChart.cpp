@@ -122,7 +122,7 @@ namespace cheats_tools::player
         std::vector<std::size_t> places;
         for (std::size_t place = 0; place < _perks.size(); ++place) {
             const auto& perk = _perks[place];
-            if ((!section || perk.section == *section) && (query.empty() || search::matchesName(query, perk.folded))) {
+            if ((!section || perk.section == *section) && (query.empty() || search::matches(query, perk.folded))) {
                 places.push_back(place);
             }
         }

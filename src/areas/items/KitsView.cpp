@@ -69,7 +69,7 @@ namespace cheats_tools::areas::items
         }
         kits();
         return static_cast<std::size_t>(std::ranges::count_if(_folded, [&](const search::FoldedName& name) {
-            return search::matchesName(query, name);
+            return search::matches(query, name);
         }));
     }
 
@@ -120,7 +120,7 @@ namespace cheats_tools::areas::items
         const auto& read = kits();
         _sections.clear();
         for (std::size_t place = 0; place < read.kits.size(); ++place) {
-            if (!_list.query().empty() && !search::matchesName(_list.query(), _folded[place])) {
+            if (!_list.query().empty() && !search::matches(_list.query(), _folded[place])) {
                 continue;
             }
             const auto& kit = read.kits[place];

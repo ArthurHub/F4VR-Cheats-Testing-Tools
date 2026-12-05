@@ -194,7 +194,7 @@ namespace
         auto list = json::array();
         std::size_t total = 0;
         for (const auto& record : g_records) {
-            if (!query.empty() && !cheats_tools::search::matchesName(query, cheats_tools::search::FoldedName(record.name))) {
+            if (!query.empty() && !cheats_tools::search::matches(query, cheats_tools::search::FoldedName(record.name))) {
                 continue;
             }
             ++total;

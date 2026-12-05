@@ -36,8 +36,8 @@ namespace cheats_tools::actors
         std::vector<std::size_t> order(entries.size());
         std::iota(order.begin(), order.end(), std::size_t{ 0 });
         std::ranges::stable_sort(order, [&](const std::size_t a, const std::size_t b) {
-            if (names[a].text() != names[b].text()) {
-                return names[a].text() < names[b].text();
+            if (names[a] != names[b]) {
+                return names[a] < names[b];
             }
             if (entries[a].leveled != entries[b].leveled) {
                 return entries[a].leveled;
@@ -51,7 +51,7 @@ namespace cheats_tools::actors
         _names.reserve(entries.size());
         _nameIds.reserve(entries.size());
         for (const auto place : order) {
-            const bool sameName = !_names.empty() && names[place].text() == _names.back().text();
+            const bool sameName = !_names.empty() && names[place] == _names.back();
             _nameIds.push_back(_nameIds.empty() ? 0 : _nameIds.back() + (sameName ? 0 : 1));
             _entries.push_back(std::move(entries[place]));
             _names.push_back(std::move(names[place]));
@@ -170,7 +170,7 @@ namespace cheats_tools::actors
             if (_options.oneOfEachName && !everyRecord && !found.empty() && _nameIds[found.back()] == _nameIds[place]) {
                 continue;
             }
-            if (isIn(place, source, type) && (query.empty() || search::matchesName(query, _names[place]))) {
+            if (isIn(place, source, type) && (query.empty() || search::matches(query, _names[place]))) {
                 found.push_back(place);
             }
         }
@@ -186,7 +186,7 @@ namespace cheats_tools::actors
         std::vector<std::vector<std::size_t>> found(_groups.size());
         for (std::size_t group = 0; group < _groups.size(); ++group) {
             for (const auto place : _groups[group].npcs) {
-                if ((!type || _entries[place].type == *type) && (query.empty() || search::matchesName(query, _names[place]))) {
+                if ((!type || _entries[place].type == *type) && (query.empty() || search::matches(query, _names[place]))) {
                     found[group].push_back(place);
                 }
             }

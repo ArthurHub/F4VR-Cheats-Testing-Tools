@@ -70,12 +70,14 @@ add_executable(${PROJECT_NAME}_tests
   ${SOURCE_DIR}/ui/SectionedList.cpp
   ${SOURCE_DIR}/world/GameDate.cpp
   ${SOURCE_DIR}/world/WeatherList.cpp
+  # the framework's plain-std sources they build on
+  ${F4VR_COMMON_FRAMEWORK_PATH_SELECTED}/src/core/imgui/controls/TextSearch.cpp
 )
 
 # No link-time optimization, which the framework's test pieces are not compiled for
 set_target_properties(${PROJECT_NAME}_tests PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
 target_compile_features(${PROJECT_NAME}_tests PRIVATE cxx_std_23)
-target_include_directories(${PROJECT_NAME}_tests PRIVATE ${SOURCE_DIR})
+target_include_directories(${PROJECT_NAME}_tests PRIVATE ${SOURCE_DIR} ${F4VR_COMMON_FRAMEWORK_PATH_SELECTED}/src)
 target_compile_options(${PROJECT_NAME}_tests PRIVATE /utf-8 /permissive- /W4 /external:anglebrackets /external:W0)
 target_link_libraries(${PROJECT_NAME}_tests PRIVATE F4CF::test_main)
 

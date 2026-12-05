@@ -85,7 +85,7 @@ namespace cheats_tools::items
         std::vector<std::size_t> order(entries.size());
         std::iota(order.begin(), order.end(), std::size_t{ 0 });
         std::ranges::sort(order, [&](const std::size_t a, const std::size_t b) {
-            return std::tie(names[a].text(), entries[a].plugin, entries[a].formId) < std::tie(names[b].text(), entries[b].plugin, entries[b].formId);
+            return std::tie(names[a], entries[a].plugin, entries[a].formId) < std::tie(names[b], entries[b].plugin, entries[b].formId);
         });
         _entries.reserve(entries.size());
         _names.reserve(entries.size());
@@ -206,7 +206,7 @@ namespace cheats_tools::items
         }
         for (auto& slot : found.slots) {
             std::erase_if(slot.mods, [&](const std::size_t place) {
-                return place >= _names.size() || !search::matchesName(query, _names[place]);
+                return place >= _names.size() || !search::matches(query, _names[place]);
             });
         }
         return found;

@@ -62,7 +62,7 @@ namespace cheats_tools::navigation
             _markers.push_back({ .record = std::move(record), .worldspace = place->second, .folded = std::move(folded) });
         }
         std::ranges::sort(_markers, [](const Marker& a, const Marker& b) {
-            return std::tie(a.worldspace, a.folded.text(), a.record.formId) < std::tie(b.worldspace, b.folded.text(), b.record.formId);
+            return std::tie(a.worldspace, a.folded, a.record.formId) < std::tie(b.worldspace, b.folded, b.record.formId);
         });
     }
 
@@ -99,7 +99,7 @@ namespace cheats_tools::navigation
         std::vector<std::size_t> places;
         for (std::size_t place = 0; place < _markers.size(); ++place) {
             const auto& marker = _markers[place];
-            if ((!worldspace || marker.worldspace == *worldspace) && keeps(filter, marker.record) && (query.empty() || search::matchesName(query, marker.folded))) {
+            if ((!worldspace || marker.worldspace == *worldspace) && keeps(filter, marker.record) && (query.empty() || search::matches(query, marker.folded))) {
                 places.push_back(place);
             }
         }

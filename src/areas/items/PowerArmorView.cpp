@@ -90,7 +90,7 @@ namespace cheats_tools::areas::items
         }
         return _sets ? static_cast<std::size_t>(std::ranges::count_if(*_sets,
                            [&](const SetRow& set) {
-                               return search::matchesName(query, set.folded);
+                               return search::matches(query, set.folded);
                            }))
                      : 0;
     }
@@ -132,7 +132,7 @@ namespace cheats_tools::areas::items
         _shown.clear();
         if (_sets) {
             for (std::size_t place = 0; place < _sets->size(); ++place) {
-                if (_list.query().empty() || search::matchesName(_list.query(), (*_sets)[place].folded)) {
+                if (_list.query().empty() || search::matches(_list.query(), (*_sets)[place].folded)) {
                     _shown.push_back(place);
                 }
             }
