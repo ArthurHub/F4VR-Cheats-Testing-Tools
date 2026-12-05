@@ -222,7 +222,7 @@ target_compile_definitions(${PROJECT_NAME}_linked_tests PRIVATE
 target_include_directories(${PROJECT_NAME}_linked_tests PRIVATE ${BUILD_DIR}/include ${SOURCE_DIR})
 target_precompile_headers(${PROJECT_NAME}_linked_tests PRIVATE ${SOURCE_DIR}/PCH.h)
 target_compile_options(${PROJECT_NAME}_linked_tests PRIVATE /utf-8 /permissive- /W4 /external:anglebrackets /external:W0)
-target_link_libraries(${PROJECT_NAME}_linked_tests PRIVATE F4CF::framework F4CF::test_main F4CF::test_no_game delayimp)
+target_link_libraries(${PROJECT_NAME}_linked_tests PRIVATE F4CF::framework F4CF::test_main F4CF::test_no_game F4CF::test_imgui delayimp)
 
 # VR: openvr_api.dll is in the game's folder and not here, and the executable would not start without it. So it is
 # loaded on its first call, which no test makes. Release drops the unused import whole, hence the ignored warning.
